@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four Frogs Family · Rana Chura Žába Groda</title>
+<meta name="description" content="Living family archives: your family tree as a wheel, a story map and a timeline the whole family can click through.">
+<style>
+  :root {
+    --pond: #1f4d3a;
+    --lily: #f4f1e6;
+    --ink: #22302a;
+    --moss: #5f8f4e;
+    --reed: #c29a2b;
+    --card: #fffdf6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--lily);
+    color: var(--ink);
+    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    line-height: 1.6;
+  }
+  header {
+    background: var(--pond);
+    color: var(--lily);
+    text-align: center;
+    padding: 56px 20px 64px;
+  }
+  .frogs { display: flex; justify-content: center; gap: 14px; margin-bottom: 26px; }
+  .frogs svg { width: 62px; height: 62px; }
+  h1 {
+    margin: 0;
+    font-size: clamp(1.9rem, 6vw, 3.2rem);
+    font-weight: 400;
+    letter-spacing: 0.02em;
+  }
+  .sub {
+    margin: 14px auto 0;
+    max-width: 30em;
+    font-style: italic;
+    font-size: 1.1rem;
+    opacity: 0.9;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 44px 20px 20px; }
+  h2 {
+    font-weight: 400;
+    font-size: 1.6rem;
+    margin: 0 0 10px;
+    color: var(--pond);
+  }
+  p { margin: 0 0 18px; font-size: 1.08rem; }
+  .trio {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin: 26px 0 14px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid #e2dcc6;
+    border-top: 4px solid var(--moss);
+    border-radius: 6px;
+    padding: 18px 18px 8px;
+  }
+  .card h3 { margin: 0 0 6px; font-size: 1.2rem; font-weight: 400; color: var(--pond); }
+  .card p { font-size: 1rem; margin-bottom: 12px; }
+  .extra {
+    border-left: 4px solid var(--reed);
+    background: var(--card);
+    padding: 14px 18px;
+    border-radius: 0 6px 6px 0;
+    margin: 0 0 40px;
+  }
+  .extra p { margin: 0; }
+  footer {
+    text-align: center;
+    padding: 28px 20px 44px;
+    font-size: 0.95rem;
+    color: #5c6a62;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="frogs" aria-hidden="true">
+    <svg viewBox="0 0 64 64"><ellipse cx="32" cy="40" rx="24" ry="17" fill="#5f8f4e"/><circle cx="19" cy="22" r="9" fill="#5f8f4e"/><circle cx="45" cy="22" r="9" fill="#5f8f4e"/><circle cx="19" cy="21" r="4" fill="#f4f1e6"/><circle cx="45" cy="21" r="4" fill="#f4f1e6"/><circle cx="19" cy="21" r="2" fill="#22302a"/><circle cx="45" cy="21" r="2" fill="#22302a"/><path d="M21 43 Q32 51 43 43" fill="none" stroke="#22302a" stroke-width="2" stroke-linecap="round"/></svg>
+    <svg viewBox="0 0 64 64"><ellipse cx="32" cy="40" rx="24" ry="17" fill="#7aa35f"/><circle cx="19" cy="22" r="9" fill="#7aa35f"/><circle cx="45" cy="22" r="9" fill="#7aa35f"/><circle cx="19" cy="21" r="4" fill="#f4f1e6"/><circle cx="45" cy="21" r="4" fill="#f4f1e6"/><circle cx="19" cy="21" r="2" fill="#22302a"/><circle cx="45" cy="21" r="2" fill="#22302a"/><path d="M21 43 Q32 51 43 43" fill="none" stroke="#22302a" stroke-width="2" stroke-linecap="round"/></svg>
+    <svg viewBox="0 0 64 64"><ellipse cx="32" cy="40" rx="24" ry="17" fill="#8fb26b"/><circle cx="19" cy="22" r="9" fill="#8fb26b"/><circle cx="45" cy="22" r="9" fill="#8fb26b"/><circle cx="19" cy="21" r="4" fill="#f4f1e6"/><circle cx="45" cy="21" r="4" fill="#f4f1e6"/><circle cx="19" cy="21" r="2" fill="#22302a"/><circle cx="45" cy="21" r="2" fill="#22302a"/><path d="M21 43 Q32 51 43 43" fill="none" stroke="#22302a" stroke-width="2" stroke-linecap="round"/></svg>
+    <svg viewBox="0 0 64 64"><ellipse cx="32" cy="40" rx="24" ry="17" fill="#c29a2b"/><circle cx="19" cy="22" r="9" fill="#c29a2b"/><circle cx="45" cy="22" r="9" fill="#c29a2b"/><circle cx="19" cy="21" r="4" fill="#f4f1e6"/><circle cx="45" cy="21" r="4" fill="#f4f1e6"/><circle cx="19" cy="21" r="2" fill="#22302a"/><circle cx="45" cy="21" r="2" fill="#22302a"/><path d="M21 43 Q32 51 43 43" fill="none" stroke="#22302a" stroke-width="2" stroke-linecap="round"/></svg>
+  </div>
+  <h1>Rana Chura Žába Groda</h1>
+  <p class="sub">That's "frog" four times over. One for each generation.</p>
+</header>
+
+<main>
+  <h2>A living family archive</h2>
+  <p>Most family trees live in a file only one cousin knows how to open. We turn yours into a website the whole family can click through, with every record, photo and story sitting right where it belongs.</p>
+
+  <h2>Get your family tree-o</h2>
+  <p>Three ways to see the same family:</p>
+
+  <div class="trio">
+    <div class="card">
+      <h3>The Wheel</h3>
+      <p>Everyone at a glance, generation by generation, with a card for each ancestor.</p>
+    </div>
+    <div class="card">
+      <h3>The StoryMap</h3>
+      <p>Where they came from and how they got here, drawn across the map.</p>
+    </div>
+    <div class="card">
+      <h3>The Timeline</h3>
+      <p>Each family line set against the history happening around it.</p>
+    </div>
+  </div>
+
+  <div class="extra">
+    <p><strong>Plus a Calendar, on the house.</strong> Birthdays, anniversaries and the dates worth remembering.</p>
+  </div>
+</main>
+
+<footer>
+  fourfrogs.family · More coming soon
+</footer>
+
+</body>
+</html>
