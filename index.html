@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rana Chura Žába Groda</title>
 <style>
-  html, body { height: 100%; }
+  html, body { min-height: 100%; }
   body {
     margin: 0;
+    min-height: 100vh;
     background: #2c4d3c;
     color: #f4f1e6;
     font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
@@ -19,9 +20,9 @@
     padding: 24px;
     box-sizing: border-box;
   }
-  .branch { width: min(640px, 92vw); height: auto; display: block; }
+  .tree { width: min(560px, 92vw); height: auto; display: block; overflow: visible; }
   h1 {
-    margin: 28px 0 0;
+    margin: 20px 0 0;
     font-size: clamp(1.9rem, 6.5vw, 3.4rem);
     font-weight: 400;
     letter-spacing: 0.02em;
@@ -30,59 +31,119 @@
 </head>
 <body>
 
-<svg class="branch" viewBox="0 0 640 190" role="img" aria-label="Four frogs sitting on a tree branch">
-  <!-- twigs and leaves -->
-  <g fill="none" stroke="#8a6a44" stroke-linecap="round">
-    <path d="M70 150 Q52 128 34 122" stroke-width="5"/>
-    <path d="M318 142 Q322 164 340 174" stroke-width="5"/>
-    <path d="M580 146 Q600 126 618 122" stroke-width="5"/>
+<svg class="tree" viewBox="0 -70 640 450" role="img" aria-label="Four frogs hopping from branch to branch of a family tree">
+  <!-- family tree -->
+  <g fill="none" stroke="#8a6a44" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M320 380 C314 270 326 170 320 104 C318 72 300 56 240 54" stroke-width="16"/>
+    <path d="M320 318 C260 306 200 262 86 262" stroke-width="10"/>
+    <path d="M321 276 C380 264 440 226 554 226" stroke-width="10"/>
+    <path d="M321 214 C272 202 230 162 106 162" stroke-width="9"/>
+    <path d="M320 162 C370 150 420 116 544 116" stroke-width="9"/>
+    <path d="M300 380 Q320 366 340 380" stroke-width="16"/>
   </g>
+  <!-- leaves -->
   <g fill="#7aa35f">
-    <path d="M34 122 q-20 -14 -30 2 q18 14 30 -2z"/>
-    <path d="M44 126 q-4 -24 -22 -26 q-2 20 22 26z" fill="#9bb573"/>
-    <path d="M340 174 q16 14 30 2 q-14 -14 -30 -2z"/>
-    <path d="M618 122 q18 -16 20 4 q-12 10 -20 -4z"/>
-    <path d="M610 126 q2 -24 18 -30 q6 18 -18 30z" fill="#9bb573"/>
+    <path d="M86 262 q-22 -12 -32 4 q20 14 32 -4z"/>
+    <path d="M94 258 q-6 -24 -24 -24 q0 20 24 24z" fill="#9bb573"/>
+    <path d="M554 226 q22 -12 32 4 q-20 14 -32 -4z"/>
+    <path d="M546 222 q6 -24 24 -24 q0 20 -24 24z" fill="#9bb573"/>
+    <path d="M106 162 q-22 -12 -32 4 q20 14 32 -4z" fill="#9bb573"/>
+    <path d="M114 158 q-6 -24 -24 -24 q0 20 24 24z"/>
+    <path d="M544 116 q22 -12 32 4 q-20 14 -32 -4z" fill="#9bb573"/>
+    <path d="M536 112 q6 -24 24 -24 q0 20 -24 24z"/>
+    <path d="M240 54 q-22 -12 -32 4 q20 14 32 -4z"/>
+    <path d="M248 50 q-6 -24 -24 -24 q0 20 24 24z" fill="#9bb573"/>
   </g>
-  <!-- branch -->
-  <path d="M8 152 Q320 134 632 150" fill="none" stroke="#8a6a44" stroke-width="12" stroke-linecap="round"/>
 
-  <!-- frogs -->
-  <g id="frog1" transform="translate(65 58) scale(1.4)">
+  <!-- frogs: each sits with its feet at the group's origin -->
+  <g class="frog" transform="translate(140 258)"><g transform="scale(1.3) translate(-32 -62)">
     <ellipse cx="32" cy="40" rx="24" ry="17" fill="#6b9155"/>
     <circle cx="19" cy="22" r="9" fill="#6b9155"/><circle cx="45" cy="22" r="9" fill="#6b9155"/>
     <circle cx="19" cy="21" r="4" fill="#f4f1e6"/><circle cx="45" cy="21" r="4" fill="#f4f1e6"/>
     <circle cx="19" cy="21" r="2" fill="#22302a"/><circle cx="45" cy="21" r="2" fill="#22302a"/>
     <path d="M21 43 Q32 51 43 43" fill="none" stroke="#22302a" stroke-width="2" stroke-linecap="round"/>
     <ellipse cx="17" cy="58" rx="8" ry="4" fill="#5a7d47"/><ellipse cx="47" cy="58" rx="8" ry="4" fill="#5a7d47"/>
-  </g>
-  <g transform="translate(205 53) scale(1.4)">
+  </g></g>
+  <g class="frog" transform="translate(500 222)"><g transform="scale(1.3) translate(-32 -62)">
     <ellipse cx="32" cy="40" rx="24" ry="17" fill="#84a568"/>
     <circle cx="19" cy="22" r="9" fill="#84a568"/><circle cx="45" cy="22" r="9" fill="#84a568"/>
     <circle cx="19" cy="21" r="4" fill="#f4f1e6"/><circle cx="45" cy="21" r="4" fill="#f4f1e6"/>
     <circle cx="19" cy="21" r="2" fill="#22302a"/><circle cx="45" cy="21" r="2" fill="#22302a"/>
     <path d="M21 43 Q32 51 43 43" fill="none" stroke="#22302a" stroke-width="2" stroke-linecap="round"/>
     <ellipse cx="17" cy="58" rx="8" ry="4" fill="#6f9057"/><ellipse cx="47" cy="58" rx="8" ry="4" fill="#6f9057"/>
-  </g>
-  <g transform="translate(345 53) scale(1.4)">
+  </g></g>
+  <g class="frog" transform="translate(160 158)"><g transform="scale(1.3) translate(-32 -62)">
     <ellipse cx="32" cy="40" rx="24" ry="17" fill="#9bb573"/>
     <circle cx="19" cy="22" r="9" fill="#9bb573"/><circle cx="45" cy="22" r="9" fill="#9bb573"/>
     <circle cx="19" cy="21" r="4" fill="#f4f1e6"/><circle cx="45" cy="21" r="4" fill="#f4f1e6"/>
     <circle cx="19" cy="21" r="2" fill="#22302a"/><circle cx="45" cy="21" r="2" fill="#22302a"/>
     <path d="M21 43 Q32 51 43 43" fill="none" stroke="#22302a" stroke-width="2" stroke-linecap="round"/>
     <ellipse cx="17" cy="58" rx="8" ry="4" fill="#85a061"/><ellipse cx="47" cy="58" rx="8" ry="4" fill="#85a061"/>
-  </g>
-  <g transform="translate(485 57) scale(1.4)">
+  </g></g>
+  <g class="frog" transform="translate(490 112)"><g transform="scale(1.3) translate(-32 -62)">
     <ellipse cx="32" cy="40" rx="24" ry="17" fill="#bb9a42"/>
     <circle cx="19" cy="22" r="9" fill="#bb9a42"/><circle cx="45" cy="22" r="9" fill="#bb9a42"/>
     <circle cx="19" cy="21" r="4" fill="#f4f1e6"/><circle cx="45" cy="21" r="4" fill="#f4f1e6"/>
     <circle cx="19" cy="21" r="2" fill="#22302a"/><circle cx="45" cy="21" r="2" fill="#22302a"/>
     <path d="M21 43 Q32 51 43 43" fill="none" stroke="#22302a" stroke-width="2" stroke-linecap="round"/>
     <ellipse cx="17" cy="58" rx="8" ry="4" fill="#a38535"/><ellipse cx="47" cy="58" rx="8" ry="4" fill="#a38535"/>
-  </g>
+  </g></g>
 </svg>
 
 <h1>Rana Chura Žába Groda</h1>
+
+<script>
+(function () {
+  // Five perches, four frogs: one branch is always free, and the frog
+  // below it hops up into it. From the top branch a frog leaps back down.
+  var perches = [[140, 258], [500, 222], [160, 158], [490, 112], [268, 50]];
+  var frogs = Array.prototype.slice.call(document.querySelectorAll('.frog'));
+  var at = [0, 1, 2, 3];   // perch index for each frog
+  var free = 4;            // the empty perch
+  var HOP = 750, REST = 850;
+
+  function place(frog, x, y, sx, sy) {
+    frog.setAttribute('transform',
+      'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + sx.toFixed(3) + ' ' + sy.toFixed(3) + ')');
+  }
+
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  function hop() {
+    var from = (free + perches.length - 1) % perches.length;
+    var i = at.indexOf(from);
+    var frog = frogs[i], a = perches[from], b = perches[free];
+    var dist = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    var lift = 40 + dist * 0.22;
+    var start = null;
+    frog.parentNode.appendChild(frog); // the hopping frog passes in front
+
+    function frame(now) {
+      if (start === null) start = now;
+      var t = Math.min((now - start) / HOP, 1);
+      var crouch = 0.14;
+      if (t < crouch) {                       // squash before take-off
+        var c = Math.sin(t / crouch * Math.PI);
+        place(frog, a[0], a[1], 1 + 0.12 * c, 1 - 0.18 * c);
+      } else {                                // in the air
+        var u = (t - crouch) / (1 - crouch);
+        var x = a[0] + (b[0] - a[0]) * u;
+        var y = a[1] + (b[1] - a[1]) * u - lift * 4 * u * (1 - u);
+        var s = Math.sin(u * Math.PI);
+        place(frog, x, y, 1 - 0.06 * s, 1 + 0.10 * s);
+      }
+      if (t < 1) { requestAnimationFrame(frame); }
+      else {
+        place(frog, b[0], b[1], 1, 1);
+        at[i] = free; free = from;
+        setTimeout(hop, REST);
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  setTimeout(hop, 900);
+})();
+</script>
 
 </body>
 </html>
