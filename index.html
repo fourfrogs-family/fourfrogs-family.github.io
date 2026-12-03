@@ -30,6 +30,10 @@
     font-weight: 400;
     letter-spacing: 0.02em;
   }
+  a.frog { cursor: pointer; }
+  .frog .tag { fill: #f4f1e6; font: 20px Georgia, "Iowan Old Style", "Times New Roman", serif; letter-spacing: 0.02em; }
+  a.frog:hover .tag, a.frog:focus .tag { text-decoration: underline; }
+  a.frog:focus-visible { outline: 2px solid #f4f1e6; outline-offset: 6px; }
 </style>
 </head>
 <body>
@@ -59,22 +63,24 @@
   </g>
 
   <!-- frogs: each sits with its feet at the group's origin -->
-  <g class="frog" transform="translate(140 258)"><g transform="scale(1.3) translate(-32 -62)">
+  <a class="frog" href="/georgeson-hiam/" aria-label="Georgeson and Hiam family archive" transform="translate(140 258)"><g transform="scale(1.3) translate(-32 -62)">
     <ellipse cx="32" cy="40" rx="24" ry="17" fill="#6b9155"/>
     <circle cx="19" cy="22" r="9" fill="#6b9155"/><circle cx="45" cy="22" r="9" fill="#6b9155"/>
     <circle cx="19" cy="21" r="4" fill="#f4f1e6"/><circle cx="45" cy="21" r="4" fill="#f4f1e6"/>
     <circle cx="19" cy="21" r="2" fill="#22302a"/><circle cx="45" cy="21" r="2" fill="#22302a"/>
     <path d="M21 43 Q32 51 43 43" fill="none" stroke="#22302a" stroke-width="2" stroke-linecap="round"/>
     <ellipse cx="17" cy="58" rx="8" ry="4" fill="#5a7d47"/><ellipse cx="47" cy="58" rx="8" ry="4" fill="#5a7d47"/>
-  </g></g>
-  <g class="frog" transform="translate(500 222)"><g transform="scale(1.3) translate(-32 -62)">
+  </g>
+    <text class="tag" y="-72" text-anchor="middle">Georgeson &amp; Hiam</text></a>
+  <a class="frog" href="/harris-ledford-archive/" aria-label="Harris and Ledford family archive" transform="translate(500 222)"><g transform="scale(1.3) translate(-32 -62)">
     <ellipse cx="32" cy="40" rx="24" ry="17" fill="#84a568"/>
     <circle cx="19" cy="22" r="9" fill="#84a568"/><circle cx="45" cy="22" r="9" fill="#84a568"/>
     <circle cx="19" cy="21" r="4" fill="#f4f1e6"/><circle cx="45" cy="21" r="4" fill="#f4f1e6"/>
     <circle cx="19" cy="21" r="2" fill="#22302a"/><circle cx="45" cy="21" r="2" fill="#22302a"/>
     <path d="M21 43 Q32 51 43 43" fill="none" stroke="#22302a" stroke-width="2" stroke-linecap="round"/>
     <ellipse cx="17" cy="58" rx="8" ry="4" fill="#6f9057"/><ellipse cx="47" cy="58" rx="8" ry="4" fill="#6f9057"/>
-  </g></g>
+  </g>
+    <text class="tag" y="-72" text-anchor="middle">Harris &amp; Ledford</text></a>
   <g class="frog" transform="translate(160 158)"><g transform="scale(1.3) translate(-32 -62)">
     <ellipse cx="32" cy="40" rx="24" ry="17" fill="#9bb573"/>
     <circle cx="19" cy="22" r="9" fill="#9bb573"/><circle cx="45" cy="22" r="9" fill="#9bb573"/>
@@ -104,6 +110,13 @@
   var at = [0, 1, 2, 3];   // perch index for each frog
   var free = 4;            // the empty perch
   var HOP = 750, REST = 850;
+  var held = 0;            // a frog that is a link stays put while it is pointed at or focused
+  Array.prototype.forEach.call(document.querySelectorAll('a.frog'), function (f) {
+    f.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') held++; });
+    f.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && held > 0) held--; });
+    f.addEventListener('focus', function () { held++; });
+    f.addEventListener('blur', function () { if (held > 0) held--; });
+  });
 
   function place(frog, x, y, sx, sy) {
     frog.setAttribute('transform',
@@ -113,6 +126,7 @@
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   function hop() {
+    if (held > 0) { setTimeout(hop, 300); return; }
     var from = (free + perches.length - 1) % perches.length;
     var i = at.indexOf(from);
     var frog = frogs[i], a = perches[from], b = perches[free];
