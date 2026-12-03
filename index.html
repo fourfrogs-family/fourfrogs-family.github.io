@@ -18,6 +18,16 @@
 <meta property="og:image:alt" content="Four frogs sitting on the branches of a family tree">
 <meta name="twitter:card" content="summary_large_image">
 <style>
+  @font-face {
+    font-family: "Grandstander"; font-weight: 700; font-style: normal; font-display: swap;
+    src: url("/grandstander-latin-ext-700-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+  }
+  @font-face {
+    font-family: "Grandstander"; font-weight: 700; font-style: normal; font-display: swap;
+    src: url("/grandstander-latin-700-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  }
   html, body { min-height: 100%; }
   body {
     margin: 0;
@@ -35,13 +45,17 @@
   }
   .tree { width: min(560px, 92vw); height: auto; display: block; overflow: visible; }
   h1 {
-    margin: 20px 0 0;
-    font-size: clamp(1.9rem, 6.5vw, 3.4rem);
-    font-weight: 400;
+    margin: 24px 0 0;
+    font-family: "Grandstander", Georgia, "Iowan Old Style", "Times New Roman", serif;
+    font-size: clamp(1.8rem, 6.2vw, 3.3rem);
+    font-weight: 700;
+    line-height: 1.25;
     letter-spacing: 0.02em;
+    word-spacing: 0.28em;
+    text-wrap: balance;
   }
   a.frog { cursor: pointer; }
-  .frog .tag { fill: #f4f1e6; font: 20px Georgia, "Iowan Old Style", "Times New Roman", serif; letter-spacing: 0.02em; }
+  .frog .tag { fill: #f4f1e6; font: 700 19px "Grandstander", Georgia, "Iowan Old Style", "Times New Roman", serif; letter-spacing: 0.02em; }
   a.frog:hover .tag, a.frog:focus .tag { text-decoration: underline; }
   a.frog:focus-visible { outline: 2px solid #f4f1e6; outline-offset: 6px; }
 </style>
