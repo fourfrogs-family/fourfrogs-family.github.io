@@ -50,6 +50,13 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 
 .carCap{margin:0;text-align:center;font-size:17px}
 .carCap b{font-family:'Playfair Display',serif;font-size:20px;color:#351f38;display:block}
+.picbox{display:flex;flex-direction:column;align-items:center;gap:6px;align-self:center}
+.photo svg,.paper{width:220px;height:202px}
+.paper{box-sizing:border-box;background:#fbf8f0;border:1px solid #c9bfae;padding:12px 14px;font-family:Georgia,'Times New Roman',serif;color:#1f1a17;display:flex;flex-direction:column;gap:6px;background-image:repeating-linear-gradient(transparent 0 23px,#e6dcc2 23px 24px)}
+.paper .pt{margin:0 0 4px;font-size:17px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;border-bottom:2px solid #1f1a17}
+.paper .pr{margin:0;display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.paper .pr span:first-child{font-weight:700}
+.paper .ps{margin:auto 0 0;align-self:flex-end;font-size:15px;font-style:italic;color:#8c2f39;border:2px solid #8c2f39;padding:0 6px;transform:rotate(-6deg)}
 .card[hidden]{display:none}
 .yr{color:#2a1a2c;font-weight:600;text-decoration:none;background:linear-gradient(transparent 55%,#f5e27a 55%);padding:0 2px}
 .yr:hover,.yr:focus-visible{background:#f5e27a}
@@ -404,31 +411,38 @@ function frog(k){var lk=looks[k], fr={body:lk[0],bg:'#d8c8da',alt:'Family photo'
   ['o_gil','o_sweater','o_bf','o_ayo','o_dad','o_comp','glasses','hoops','cap','laptop','book','necklace'].forEach(function(a){fr[a]=lk[1].indexOf(a)>=0?1:0;});
   return FROG.replace(/\{\{fr\.(\w+)\}\}/g,function(m,n){return esc(fr[n]);});}
 var DOCSTYLE={patent:['#f8f5ee','#c9b28a'],slip:['#f5efd9','#8a6a8d'],papers:['#ffffff','#7d8aa3'],rap:['#f1e7cf','#8c2f39']};
+var PAPERS={
+  other:{t:'Employment agreement',rows:[['Position','Being gay'],['Reports to','Himself'],['Hours','Full time'],['Start date','____________']],sig:'Signed: himself'},
+  computer:{t:'Patent',rows:[['Patent no.','____________'],['Invention','Something to do with computers'],['Inventor','First name Last name']],sig:'Approved'},
+  boyfriend:{t:'Library checkout slip',rows:[['Date due','██ · ██ · ██'],['Date due','██ · ██ · ██'],['Date due','██ · ██ · ██']],sig:'OVERDUE'},
+  arrives:{t:'Rap sheet (her boyfriend’s)',rows:[['Charge','Jewelry, one way or another'],['Status','“A misunderstanding”']],sig:'On file'}
+};
+function paper(k){var d=PAPERS[k],h='<div class="paper"><p class="pt">'+esc(d.t)+'</p>';d.rows.forEach(function(r){h+='<p class="pr"><span>'+esc(r[0])+'</span><span>'+esc(r[1])+'</span></p>';});return h+'<p class="ps">'+esc(d.sig)+'</p></div>';}
 function drawCard(){
   var k=st.picked,p=P[k],ms=p.m,ci=Math.min(st.card,ms.length-1);
   var idx=function(t){for(var i=0;i<ms.length;i++) if(ms[i][0]===t) return i; return -1;};
+  var pics=['photo']; if(PAPERS[k]) pics.push('paper'); var pv=Math.min(st.pic||0,pics.length-1);
   var h='<div class="row"><div><h2>First name Last name</h2>'+(JOB[k]?'<p class="small" style="margin:0">'+esc(JOB[k])+'</p>':'')+'</div>'+(k!==st.centre?'<button type="button" class="btn" data-act="centre" style="margin-left:auto">Centre the wheel</button>':'')+'</div>';
-  h+='<div class="row" style="align-items:stretch;gap:14px"><figure class="photo">'+frog(k)+'</figure>';
-  if(p.doc){var ds=DOCSTYLE[p.doc[0]]; h+='<button type="button" class="doc" data-open="'+idx('doc')+'" style="background:'+ds[0]+';border:2px solid '+ds[1]+'"><span class="t">'+esc(p.doc[1])+'</span><span class="l">'+esc(p.doc[2])+'</span><span class="q">? '+esc(p.doc[3])+'</span></button>';}
+  h+='<div class="picbox"><figure class="photo">'+(pics[pv]==='photo'?frog(k):paper(k))+'</figure>';
+  if(pics.length>1) h+='<div class="row" style="justify-content:center"><button type="button" class="btn" data-act="picprev" aria-label="Previous picture">‹</button><span class="small">'+(pv+1)+' of '+pics.length+'</span><button type="button" class="btn" data-act="picnext" aria-label="Next picture">›</button></div>';
   h+='</div><div class="facts"><span class="k">Name</span><span>Not known yet<button type="button" class="chipq" data-open="'+idx('name')+'">? What'+N+'s the name?</button></span>';
+  h+='<span class="k">Born</span><span>Not known yet</span>';
   if(JOB[k]) h+='<span class="k">Work</span><span>'+esc(JOB[k])+'</span>';
   if(p.partner) h+='<span class="k">Partner</span><span>First name Last name</span>';
-  else {var ri=idx('rel'); h+='<span class="k">Related to</span><span>Not known yet'+(ri>=0?'<button type="button" class="chipq" data-open="'+ri+'">? How?</button>':'')+'</span>';}
-  h+='<span class="k">Remembered</span><span>'+esc(p.at)+'</span></div>';
-  
-  h+='<div class="deck"><p class="small" style="font-weight:600">Card '+(ci+1)+' of '+ms.length+'</p><p style="font-size:20px;font-weight:600">'+esc(ms[ci][1])+'</p><p class="small">'+esc(ms[ci][2])+'</p>';
-  h+='<div class="row"><button type="button" class="btn" data-act="next">Next card</button></div>';
-  h+='</div>';
+  else {var ri=idx('rel'); h+='<span class="k">Parents</span><span>Not known yet'+(ri>=0?'<button type="button" class="chipq" data-open="'+ri+'">? Who?</button>':'')+'</span>';}
+  h+='</div><div class="deck"><p class="small" style="font-weight:600">Card '+(ci+1)+' of '+ms.length+'</p><p style="font-size:20px;font-weight:600">'+esc(ms[ci][1])+'</p><p class="small">'+esc(ms[ci][2])+'</p>';
+  h+='<div class="row"><button type="button" class="btn" data-act="next">Next card</button></div></div>';
   document.getElementById('dossier').innerHTML=h;
 }
 function draw(){drawWheel();drawCard();}
-document.getElementById('wheel').addEventListener('click',function(e){var b=e.target.closest('[data-p]'); if(!b) return; st.picked=b.getAttribute('data-p'); st.card=0; st.back=false; draw();});
+document.getElementById('wheel').addEventListener('click',function(e){var b=e.target.closest('[data-p]'); if(!b) return; st.picked=b.getAttribute('data-p'); st.card=0; st.back=false; st.pic=0; draw();});
 document.getElementById('dossier').addEventListener('click',function(e){
   var o=e.target.closest('[data-open]'); if(o){var j=+o.getAttribute('data-open'); if(j>=0){st.card=j; st.back=false; drawCard();} return;}
   var a=e.target.closest('[data-act]'); if(!a) return; var act=a.getAttribute('data-act'), n=P[st.picked].m.length;
   if(act==='centre'){st.centre=st.picked; draw();}
   else if(act==='flip'){st.back=true; drawCard();}
   else if(act==='next'){st.card=(Math.min(st.card,n-1)+1)%n; st.back=false; drawCard();}
+  else if(act==='picnext'||act==='picprev'){var c=PAPERS[st.picked]?2:1; st.pic=((st.pic||0)+(act==='picnext'?1:-1)+c)%c; drawCard();}
 });
 draw(); fit();
 })();
