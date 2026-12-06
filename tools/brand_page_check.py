@@ -28,7 +28,7 @@ JS = r"""(() => {
     if (r.width <= 1 || r.height <= 1) continue;               // screen-reader-only text
     out.push({tag: e.tagName.toLowerCase(), cls: String(e.className.baseVal ?? e.className).slice(0, 40),
               size: parseFloat(cs.fontSize), fam: cs.fontFamily.split(',')[0].replace(/"/g, '').trim(),
-              drawing: !!e.closest('svg, .paper'), h1: e.tagName === 'H1', brand: !!e.closest('.brand, .band a'),
+              drawing: !!e.closest('svg, .paper'), h1: e.tagName === 'H1', brand: !!e.closest('.brand, .band a, .ffcf-brand a'),
               text: e.textContent.trim().slice(0, 40)});
   }
   return JSON.stringify({items: out, scroll: document.documentElement.scrollWidth, width: innerWidth});
