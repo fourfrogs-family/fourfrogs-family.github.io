@@ -89,9 +89,13 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 .dossier h2{margin:0;font-family:'Playfair Display',serif;font-size:24px;color:#351f38}
 .facts{display:grid;grid-template-columns:130px minmax(0,1fr);gap:6px 12px;background:#f8f5ee;border-radius:10px;padding:12px 14px}
 .facts .k{font-size:15px;font-weight:600;color:#4a2f4e}
+.unk{background:none;border:0;padding:6px 0;min-height:32px;font:inherit;color:#351f38;text-decoration:underline;text-decoration-color:#cad942;text-decoration-thickness:3px;text-underline-offset:4px;cursor:pointer}
+.unk:focus-visible{outline:3px solid #351f38;outline-offset:3px}
 .chipq{min-height:32px;padding:0 10px;border-radius:16px;border:0;background:#f5e27a;color:#2a1a2c;font:600 15px Inter,sans-serif;cursor:pointer;margin-left:6px}
 .deck{border:2px solid #351f38;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;box-shadow:6px 6px 0 #e6dcc2}
 .deck p{margin:0}
+.deck.flash{animation:ffflash 1s ease}
+@keyframes ffflash{0%{box-shadow:6px 6px 0 #cad942}100%{box-shadow:6px 6px 0 #e6dcc2}}
 .photo{margin:0;flex:none;background:#fff;border:1px solid #e6dcc2;box-shadow:3px 3px 0 #e6dcc2;padding:8px 8px 6px;transform:rotate(-2deg);display:flex;flex-direction:column;align-items:center;gap:4px}
 .photo figcaption{font-size:15px;color:#4a2f4e}
 .doc{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;text-align:left;cursor:pointer;border-radius:6px;padding:10px 12px;font:inherit;transform:rotate(1deg);box-shadow:3px 3px 0 #e6dcc2}
@@ -448,11 +452,11 @@ function drawCard(){
   var h='<div class="row"><div><h2>First name Last name</h2></div>'+(k!==st.centre?'<button type="button" class="btn" data-act="centre" style="margin-left:auto">Centre the wheel</button>':'')+'</div>';
   h+='<div class="picbox"><figure class="photo">'+(pics[pv]==='photo'?frog(k):paper(k))+'</figure>';
   if(pics.length>1) h+='<div class="row" style="justify-content:center"><button type="button" class="btn" data-act="picprev" aria-label="Previous picture">‹</button><span class="small">'+(pv+1)+' of '+pics.length+'</span><button type="button" class="btn" data-act="picnext" aria-label="Next picture">›</button></div>';
-  h+='</div><div class="facts"><span class="k">Name</span><span>Not known yet<button type="button" class="chipq" data-open="'+idx('name')+'">? What'+N+'s the name?</button></span>';
-  h+='<span class="k">Born</span><span>Not known yet</span>';
+  h+='</div><div class="facts"><span class="k">Name</span><span><button type="button" class="unk" data-open="'+idx('name')+'">Unknown</button></span>';
+  h+='<span class="k">Born</span><span>Unknown</span>';
   
   if(p.partner) h+='<span class="k">Partner</span><span>First name Last name</span>';
-  else {var ri=idx('rel'); h+='<span class="k">Parents</span><span>Not known yet'+(ri>=0?'<button type="button" class="chipq" data-open="'+ri+'">? Who?</button>':'')+'</span>';}
+  else {var ri=idx('rel'); h+='<span class="k">Parents</span><span>'+(ri>=0?'<button type="button" class="unk" data-open="'+ri+'">Unknown</button>':'Unknown')+'</span>';}
   h+='</div><div class="deck"><p class="small" style="font-weight:600">Card '+(ci+1)+' of '+ms.length+'</p><p style="font-size:20px;font-weight:600">'+esc(ms[ci][1])+'</p><p class="small">'+esc(ms[ci][2])+'</p>';
   h+='<div class="row"><button type="button" class="btn" data-act="next">Next card</button></div></div>';
   document.getElementById('dossier').innerHTML=h;
@@ -460,7 +464,7 @@ function drawCard(){
 function draw(){drawWheel();drawCard();}
 document.getElementById('wheel').addEventListener('click',function(e){var b=e.target.closest('[data-p]'); if(!b) return; st.picked=b.getAttribute('data-p'); st.card=0; st.back=false; st.pic=0; draw();});
 document.getElementById('dossier').addEventListener('click',function(e){
-  var o=e.target.closest('[data-open]'); if(o){var j=+o.getAttribute('data-open'); if(j>=0){st.card=j; st.back=false; drawCard();} return;}
+  var o=e.target.closest('[data-open]'); if(o){var j=+o.getAttribute('data-open'); if(j>=0){st.card=j; st.back=false; drawCard(); var d=document.querySelector('#dossier .deck'); if(d){d.classList.add('flash'); d.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});}} return;}
   var a=e.target.closest('[data-act]'); if(!a) return; var act=a.getAttribute('data-act'), n=P[st.picked].m.length;
   if(act==='centre'){st.centre=st.picked; draw();}
   else if(act==='flip'){st.back=true; drawCard();}
