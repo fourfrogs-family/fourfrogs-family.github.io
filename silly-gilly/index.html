@@ -14,7 +14,7 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:#f8f5ee;font-family:Inter,system-ui,sans-serif;color:#2a1a2c;font-size:17px;line-height:1.4}
 a{color:#4a2f4e}a:hover{color:#351f38}
 button,a{touch-action:manipulation}
-main{max-width:1248px;margin:0 auto;padding:16px 24px;display:flex;flex-direction:column;gap:12px}
+main{max-width:1248px;margin:0 auto;padding:8px 24px 16px;display:flex;flex-direction:column;gap:12px}
 .head{display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap}
 h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15;color:#351f38}
 .sub{margin:0;font-size:15px;color:#4a2f4e}
@@ -29,6 +29,11 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 .piece:focus-visible{outline-color:#cad942}
 @keyframes ffwig{0%,86%,100%{transform:rotate(0)}90%{transform:rotate(-1.6deg)}94%{transform:rotate(1.4deg)}97%{transform:rotate(-0.6deg)}}
 @keyframes ffdance{0%,100%{transform:rotate(0) translateY(0) scale(1.08)}25%{transform:rotate(-7deg) translateY(-4px) scale(1.1)}50%{transform:rotate(0) translateY(0) scale(1.08)}75%{transform:rotate(7deg) translateY(-4px) scale(1.1)}}
+#urnBtn.fallen{animation:none!important}
+@keyframes ffurn{0%{transform:translate(0,0) rotate(0)}60%{transform:translate(-40px,160px) rotate(-70deg)}80%{transform:translate(-58px,188px) rotate(-95deg)}100%{transform:translate(-62px,184px) rotate(-90deg)}}
+.flake{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.9;animation:fffall linear forwards}
+@keyframes fffall{to{transform:translateY(650px)}}
+.dust{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;opacity:.85}
 .tw{animation:fftw 3s ease-in-out infinite}
 @keyframes fftw{0%,100%{opacity:1}50%{opacity:.35}}
 .fl{animation:fffl 1.6s ease-in-out infinite;transform-origin:50% 100%;transform-box:fill-box}
@@ -73,10 +78,7 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 </head>
 <body>
 <main>
-<div class="head">
-<h1>Silly Gilly — An Improvised Holiday Family Dinner</h1>
-<p class="sub">Largo at the Coronet · December 5, 2026 · Tap anything that wiggles.</p>
-</div>
+<h1 class="ff-sr-only">Silly Gilly — An Improvised Holiday Family Dinner, Largo at the Coronet, December 5, 2026</h1>
 
 <div id="stageWrap" role="region" aria-label="The set, seen from the audience. Each wiggling object is a button.">
 <div id="stage" style="position:relative;width:1200px;height:640px;border-radius:12px;overflow:hidden;transform-origin:0 0">
@@ -134,7 +136,7 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 </div>
 
 <div class="deco" aria-hidden="true" style="left:758px;top:250px;width:160px;height:150px;">
-<svg viewBox="0 0 160 150" aria-hidden="true"><rect x="6" y="12" width="48" height="138" fill="#f1e7cf"></rect><rect x="56" y="6" width="48" height="144" fill="#e6dcc2"></rect><rect x="106" y="12" width="48" height="138" fill="#f1e7cf"></rect><g stroke="#9c6a45" stroke-width="2"><line x1="10" y1="56" x2="50" y2="56"></line><line x1="60" y1="70" x2="100" y2="70"></line><line x1="110" y1="70" x2="150" y2="70"></line></g><path d="M22 25 h12 v3 h-2 q8 6 7 16 q-1 10 -8 12 h-8 q-7 -2 -8 -12 q-1 -10 7 -16 h-2 z" fill="#2b2629"></path><rect x="24" y="21" width="8" height="4" rx="2" fill="#2b2629"></rect><rect x="24" y="36" width="8" height="2" fill="#9c6a45"></rect><rect x="70" y="40" width="20" height="28" fill="#8c2f39"></rect><rect x="120" y="50" width="22" height="18" fill="#9c6a45"></rect><circle cx="80" cy="100" r="11" fill="none" stroke="#4f7a5a" stroke-width="4"></circle><path d="M6 24 Q30 40 54 24 Q80 40 104 24 Q130 40 154 24" stroke="#cad942" stroke-width="2" fill="none"></path></svg>
+<svg viewBox="0 0 160 150" aria-hidden="true"><rect x="6" y="12" width="48" height="138" fill="#f1e7cf"></rect><rect x="56" y="6" width="48" height="144" fill="#e6dcc2"></rect><rect x="106" y="12" width="48" height="138" fill="#f1e7cf"></rect><g stroke="#9c6a45" stroke-width="2"><line x1="10" y1="56" x2="50" y2="56"></line><line x1="60" y1="70" x2="100" y2="70"></line><line x1="110" y1="70" x2="150" y2="70"></line></g><rect x="70" y="40" width="20" height="28" fill="#8c2f39"></rect><rect x="120" y="50" width="22" height="18" fill="#9c6a45"></rect><circle cx="80" cy="100" r="11" fill="none" stroke="#4f7a5a" stroke-width="4"></circle><path d="M6 24 Q30 40 54 24 Q80 40 104 24 Q130 40 154 24" stroke="#cad942" stroke-width="2" fill="none"></path></svg>
 </div>
 
 <div class="deco" aria-hidden="true" style="left:730px;top:365px;width:210px;height:96px;">
@@ -203,7 +205,19 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 <button class="piece star" aria-label="Crab ashtray" data-k="crab" aria-pressed="false" style="left:770px;top:436px;width:80px;height:52px;animation-duration:4.8s;animation-delay:-1.4s;">
 <svg viewBox="0 0 80 52" aria-hidden="true"><ellipse cx="40" cy="40" rx="30" ry="9" fill="#cad942" opacity="0.35"></ellipse><ellipse cx="40" cy="32" rx="22" ry="12" fill="#d0583c" stroke="#8c2f39" stroke-width="2"></ellipse><ellipse cx="40" cy="30" rx="13" ry="6" fill="#f1e7cf"></ellipse><path d="M18 26 Q6 18 10 8 Q16 14 18 10 Q20 18 18 26 Z" fill="#d0583c" stroke="#8c2f39" stroke-width="2"></path><path d="M62 26 Q74 18 70 8 Q64 14 62 10 Q60 18 62 26 Z" fill="#d0583c" stroke="#8c2f39" stroke-width="2"></path><g stroke="#8c2f39" stroke-width="2.5"><line x1="22" y1="38" x2="12" y2="46"></line><line x1="26" y1="41" x2="20" y2="50"></line><line x1="58" y1="38" x2="68" y2="46"></line><line x1="54" y1="41" x2="60" y2="50"></line></g><g fill="#2b2629"><circle cx="33" cy="21" r="2"></circle><circle cx="47" cy="21" r="2"></circle></g></svg>
 </button>
+<div id="ash" class="deco" aria-hidden="true" style="left:688px;top:462px;width:70px;height:26px;display:none"><svg viewBox="0 0 70 26"><ellipse cx="35" cy="20" rx="32" ry="6" fill="#9a9590"></ellipse><ellipse cx="30" cy="16" rx="18" ry="6" fill="#b5b0aa"></ellipse><ellipse cx="38" cy="13" rx="8" ry="4" fill="#c9c5bf"></ellipse></svg></div>
+<button class="piece" aria-label="Urn" data-k="urn" aria-pressed="false" id="urnBtn" style="left:768px;top:266px;width:44px;height:44px;animation-duration:5.9s;animation-delay:-2.3s">
+<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M16 8 h12 v3 h-2 q8 6 7 16 q-1 10 -8 12 h-8 q-7 -2 -8 -12 q-1 -10 7 -16 h-2 z" fill="#2b2629"></path><rect x="18" y="4" width="8" height="4" rx="2" fill="#2b2629"></rect><rect x="18" y="19" width="8" height="2" fill="#c9b28a"></rect></svg>
+</button>
+<button class="piece" aria-label="Wooden spoon" data-k="spoon" aria-pressed="false" style="left:420px;top:494px;width:48px;height:30px;animation-duration:7.1s;animation-delay:-4.8s">
+<svg viewBox="0 0 48 30" aria-hidden="true"><ellipse cx="11" cy="15" rx="9" ry="6" fill="#c08a5c" stroke="#6b4630" stroke-width="1.5" transform="rotate(-12 11 15)"></ellipse><rect x="18" y="12" width="28" height="4" rx="2" fill="#c08a5c" stroke="#6b4630" stroke-width="1" transform="rotate(-12 18 14)"></rect></svg>
+</button>
+<button class="piece" aria-label="Bag of fake snow" data-k="snow" aria-pressed="false" style="left:1060px;top:470px;width:44px;height:50px;animation-duration:6.4s;animation-delay:-1.1s">
+<svg viewBox="0 0 44 50" aria-hidden="true"><polygon points="8,12 36,12 40,48 4,48" fill="#c9a77a"></polygon><polygon points="8,12 36,12 33,6 11,6" fill="#b08f63"></polygon><g fill="#ffffff"><circle cx="14" cy="8" r="2.5"></circle><circle cx="22" cy="5" r="3"></circle><circle cx="30" cy="8" r="2.5"></circle><circle cx="18" cy="2" r="1.8"></circle><circle cx="27" cy="2" r="1.6"></circle></g><rect x="14" y="26" width="16" height="10" rx="2" fill="#f8f5ee"></rect></svg>
+</button>
+<div id="snow" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;overflow:hidden"></div>
 </div>
+
 </div>
 
 <div class="card" id="objCard" aria-live="polite"><p class="small">Start with the crab ashtray. It glows for a reason.</p></div>
@@ -235,6 +249,9 @@ function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp
 
 /* ---------- stage ---------- */
 var O = {
+      urn: ['From the dinner', 'Urn', 'In the show, it got thrown to the ground. Whose ashes were in it? That\u2019s a mystery.'],
+      spoon: ['From the dinner', 'Wooden spoon', 'There was a joke about this spoon. You had to be there.'],
+      snow: ['Behind the scenes', 'Fake snow', 'By the end of the night it was all over the floor.'],
       crab: ['From the gift exchange', 'Crab ashtray', 'In the show, the brother who works in computers unwrapped it during the family gift exchange, and he loved it. Off stage, the performer reportedly took it home after the show. (As the founder remembers it.)'],
       potatoes: ['Audience prompt', 'Mashed potatoes', 'Before the show, someone in the audience offered a relative who died in a plate of mashed potatoes. A performer asked how long they had been in there. Nobody knows. It stays an open mystery.'],
       mule: ['Audience prompt', 'Mule', 'Also from our founder’s family story before the show: an ancestral mule. An audience prompt, not part of the fictional family’s history.'],
@@ -250,7 +267,7 @@ var O = {
       boxes: ['Behind the scenes', 'Apple boxes', 'A little something from behind the scenes, from Anthony at Apple Tart Box.', 'Visit Apple Tart Box', 'https://linktr.ee/appletartbox', '_blank']
     };
 var stage=document.getElementById('stage'), wrap=document.getElementById('stageWrap');
-function fit(){var w=wrap.clientWidth, s=Math.min(1,w/1200); stage.style.transform='scale('+s+')'; wrap.style.height=Math.round(640*s)+'px';
+function fit(){var w=Math.min(wrap.parentNode.clientWidth,(window.innerHeight-16)*1200/640), s=Math.min(1,w/1200); wrap.style.width=Math.round(1200*s)+'px'; wrap.style.margin='0 auto'; stage.style.transform='scale('+s+')'; wrap.style.height=Math.round(640*s)+'px';
   var wh=document.getElementById('wheel'), ww=document.getElementById('wheelWrap'), s2=Math.min(1,ww.clientWidth/560); wh.style.transform='scale('+s2+')'; ww.style.height=Math.round(560*s2)+'px';}
 window.addEventListener('resize',fit);
 var cur=null, card=document.getElementById('objCard');
@@ -268,6 +285,18 @@ function showObj(k){
   document.getElementById('objClose').onclick=function(){cur=null;showObj(null);};
 }
 stage.addEventListener('click',function(e){var b=e.target.closest('[data-k]'); if(!b) return; var k=b.getAttribute('data-k'); cur=(cur===k)?null:k; showObj(cur);});
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var urn=document.getElementById('urnBtn'), ash=document.getElementById('ash'), urnDown=false;
+function landUrn(){urn.classList.add('fallen');urn.style.animation='none';urn.style.transform='translate(-62px,184px) rotate(-90deg)';ash.style.display='block';urnDown=true;}
+urn.addEventListener('click',function(){ if(urnDown) return; if(reduce){landUrn();return;} urn.classList.add('fallen'); urn.style.animation='ffurn .9s cubic-bezier(.5,0,.8,.6) forwards'; setTimeout(landUrn,900); });
+var snowEl=document.getElementById('snow'), snowing=false;
+stage.querySelector('[data-k="snow"]').addEventListener('click',function(){
+  if(snowing) return; snowing=true;
+  if(reduce){for(var i=0;i<60;i++){var d=document.createElement('span');d.className='dust';d.style.left=(Math.random()*1200)+'px';d.style.top=(470+Math.random()*165)+'px';snowEl.appendChild(d);} snowing=false; return;}
+  for(var j=0;j<90;j++){(function(j){var f=document.createElement('span');f.className='flake';f.style.left=(Math.random()*1200)+'px';var dur=3+Math.random()*3;f.style.animationDuration=dur+'s';f.style.animationDelay=(Math.random()*2.5)+'s';snowEl.appendChild(f);
+    setTimeout(function(){f.remove();var d=document.createElement('span');d.className='dust';d.style.left=f.style.left;d.style.top=(470+Math.random()*165)+'px';snowEl.appendChild(d);},(dur+parseFloat(f.style.animationDelay))*1000);})(j);}
+  setTimeout(function(){snowing=false;},6000);
+});
 
 /* ---------- family wheel ---------- */
 var N='’';
