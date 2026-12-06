@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Silly Gilly family wheel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=Playfair+Display:wght@700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f8f5ee}
+a{color:#4a2f4e}a:hover{color:#351f38}
+.who{position:absolute;min-height:48px;border:0;border-radius:24px;padding:4px 10px;font:600 15px/1.2 Inter,sans-serif;cursor:pointer;animation:ffwig 6.5s ease-in-out infinite}
+.who:hover,.who:focus-visible{animation-play-state:paused}
+.who:focus-visible{outline:3px solid #351f38;outline-offset:3px}
+@keyframes ffwig{0%,86%,100%{transform:rotate(0)}90%{transform:rotate(-2deg)}94%{transform:rotate(1.6deg)}97%{transform:rotate(-0.6deg)}}
+@media (prefers-reduced-motion: reduce){.who{animation:none}}
+</style>
+</helmet>
+<div style="width:1280px;box-sizing:border-box;padding:40px;display:flex;flex-direction:column;gap:24px;font-family:Inter,sans-serif;color:#2a1a2c">
+<div style="display:flex;flex-direction:column;gap:6px">
+<p style="margin:0;font-size:15px;font-weight:600;color:#4a2f4e">Four Frogs Family</p>
+<h1 style="margin:0;font-family:'Playfair Display',serif;font-size:40px;color:#351f38">The Silly Gilly family wheel</h1>
+<p style="margin:0;font-size:17px;color:#4a2f4e">Tap anyone to see what we know. The dashed lines are the mystery: nobody's sure yet how most of this family fits together.</p>
+</div>
+<div style="display:flex;gap:40px;align-items:flex-start">
+<div style="position:relative;width:640px;height:640px;flex:none">
+<svg viewBox="0 0 640 640" width="640" height="640" aria-hidden="true" style="position:absolute;left:0;top:0">
+<path d="M467.2 235.0 A170 170 0 1 1 172.8 235.0 L250.7 280.0 A80 80 0 1 0 389.3 280.0 Z" fill="#f8f5ee" stroke="#8a6a8d" stroke-width="2" stroke-dasharray="6 6"></path>
+<path d="M172.8 235.0 A170 170 0 0 1 467.2 235.0 L389.3 280.0 A80 80 0 0 0 250.7 280.0 Z" fill="#cad942" stroke="#f8f5ee" stroke-width="3"></path>
+<path d="M174.6 57.6 A300 300 0 0 1 465.4 57.6 L406.3 164.3 A178 178 0 0 0 233.7 164.3 Z" fill="#d8c8da" stroke="#8a6a8d" stroke-width="2" stroke-dasharray="6 6"></path>
+<path d="M474.5 62.8 A300 300 0 0 1 620.0 314.8 L498.0 316.9 A178 178 0 0 0 411.7 167.4 Z" fill="#e6dcc2" stroke="#8a6a8d" stroke-width="2" stroke-dasharray="6 6"></path>
+<path d="M620.0 325.2 A300 300 0 0 1 474.5 577.2 L411.7 472.6 A178 178 0 0 0 498.0 323.1 Z" fill="#d8c8da" stroke="#8a6a8d" stroke-width="2" stroke-dasharray="6 6"></path>
+<path d="M465.4 582.4 A300 300 0 0 1 174.6 582.4 L233.7 475.7 A178 178 0 0 0 406.3 475.7 Z" fill="#e6dcc2" stroke="#8a6a8d" stroke-width="2" stroke-dasharray="6 6"></path>
+<path d="M165.5 577.2 A300 300 0 0 1 20.0 325.2 L142.0 323.1 A178 178 0 0 0 228.3 472.6 Z" fill="#d8c8da" stroke="#8a6a8d" stroke-width="2" stroke-dasharray="6 6"></path>
+<path d="M20.0 314.8 A300 300 0 0 1 165.5 62.8 L228.3 167.4 A178 178 0 0 0 142.0 316.9 Z" fill="#e6dcc2" stroke="#8a6a8d" stroke-width="2" stroke-dasharray="6 6"></path>
+<circle cx="320" cy="320" r="78" fill="#351f38"></circle>
+</svg>
+<button class="who" aria-pressed="{{pressed.grandma}}" onClick="{{picks.grandma}}" style="left:255px;top:296px;width:130px;background:#351f38;color:#f8f5ee;animation-delay:-0.4s;outline:{{rings.grandma}};outline-offset:3px">Grandma</button>
+<button class="who" aria-pressed="{{pressed.boyfriend}}" onClick="{{picks.boyfriend}}" style="left:235px;top:171px;width:170px;background:#cad942;color:#351f38;animation-delay:-2.6s;outline:{{rings.boyfriend}};outline-offset:3px">Grandma's boyfriend</button>
+<button class="who" aria-pressed="{{pressed.dad}}" onClick="{{picks.dad}}" style="left:245px;top:57px;width:150px;background:transparent;color:#2a1a2c;animation-delay:-1.3s;outline:{{rings.dad}};outline-offset:3px">Dad</button>
+<button class="who" aria-pressed="{{pressed.computer}}" onClick="{{picks.computer}}" style="left:452px;top:176px;width:150px;background:transparent;color:#2a1a2c;animation-delay:-3.9s;outline:{{rings.computer}};outline-offset:3px">The computer brother</button>
+<button class="who" aria-pressed="{{pressed.librarian}}" onClick="{{picks.librarian}}" style="left:452px;top:416px;width:150px;background:transparent;color:#2a1a2c;animation-delay:-0.9s;outline:{{rings.librarian}};outline-offset:3px">The librarian</button>
+<button class="who" aria-pressed="{{pressed.sister}}" onClick="{{picks.sister}}" style="left:245px;top:535px;width:150px;background:transparent;color:#2a1a2c;animation-delay:-2.1s;outline:{{rings.sister}};outline-offset:3px">The sister</button>
+<button class="who" aria-pressed="{{pressed.other}}" onClick="{{picks.other}}" style="left:38px;top:416px;width:150px;background:transparent;color:#2a1a2c;animation-delay:-3.2s;outline:{{rings.other}};outline-offset:3px">The other brother</button>
+<button class="who" aria-pressed="{{pressed.arrives}}" onClick="{{picks.arrives}}" style="left:38px;top:176px;width:150px;background:transparent;color:#2a1a2c;animation-delay:-1.7s;outline:{{rings.arrives}};outline-offset:3px">The sister who arrives</button>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:20px;padding-top:24px">
+<div style="background:#ffffff;border:1px solid #e6dcc2;border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:10px" aria-live="polite">
+<p style="margin:0;font-size:15px;font-weight:600;color:#4a2f4e">{{who.tag}}</p>
+<h2 style="margin:0;font-family:'Playfair Display',serif;font-size:30px;color:#351f38">{{who.name}}</h2>
+<p style="margin:0;font-size:17px;color:#2a1a2c"><span style="font-weight:600">How they're related: </span>{{who.rel}}</p>
+<p style="margin:0;font-size:17px;color:#2a1a2c">{{who.note}}</p>
+<sc-for list="{{who.added}}" as="n" hint-placeholder-count="0">
+<div style="border-top:1px solid #e6dcc2;padding-top:10px;display:flex;flex-direction:column;gap:4px">
+<p style="margin:0;font-size:17px;color:#2a1a2c">{{n.text}}</p>
+<p style="margin:0;font-size:15px;color:#4a2f4e">{{n.by}} · {{n.how}} · Not checked yet</p>
+</div>
+</sc-for>
+<sc-if value="{{notAdding}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{startAdd}}" style="align-self:flex-start;margin-top:6px;min-height:48px;padding:0 22px;border-radius:24px;border:0;background:#cad942;color:#351f38;font:600 17px Inter,sans-serif;cursor:pointer">Add what you know about {{who.short}}</button>
+</sc-if>
+<sc-if value="{{adding}}" hint-placeholder-val="{{ false }}">
+<div style="border-top:1px solid #e6dcc2;padding-top:14px;display:flex;flex-direction:column;gap:14px">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:17px;font-weight:600;color:#351f38">What do you know about {{who.short}}?
+<textarea value="{{draftText}}" onChange="{{setText}}" rows="3" style="font:400 17px Inter,sans-serif;padding:10px 12px;border:2px solid #8a6a8d;border-radius:10px;resize:vertical;color:#2a1a2c"></textarea>
+</label>
+<div role="group" aria-label="How do you know?" style="display:flex;flex-direction:column;gap:8px">
+<p style="margin:0;font-size:17px;font-weight:600;color:#351f38">How do you know?</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{hows}}" as="h" hint-placeholder-count="3">
+<button aria-pressed="{{h.pressed}}" onClick="{{h.pick}}" style="min-height:44px;padding:0 16px;border-radius:22px;border:2px solid #351f38;background:{{h.bg}};color:{{h.fg}};font:600 15px Inter,sans-serif;cursor:pointer">{{h.label}}</button>
+</sc-for>
+</div>
+</div>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:17px;font-weight:600;color:#351f38">Your name (optional)
+<input value="{{draftBy}}" onChange="{{setBy}}" style="font:400 17px Inter,sans-serif;padding:10px 12px;border:2px solid #8a6a8d;border-radius:10px;color:#2a1a2c">
+</label>
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<button onClick="{{save}}" style="min-height:48px;padding:0 22px;border-radius:24px;border:0;background:#351f38;color:#f8f5ee;font:600 17px Inter,sans-serif;cursor:pointer">Add it</button>
+<button onClick="{{cancel}}" style="min-height:48px;padding:0 22px;border-radius:24px;border:2px solid #351f38;background:transparent;color:#351f38;font:600 17px Inter,sans-serif;cursor:pointer">Cancel</button>
+</div>
+<p style="margin:0;font-size:15px;color:#4a2f4e">Nothing shows on the archive until it has been checked. This preview doesn't send or save anything.</p>
+</div>
+</sc-if>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:12px"><span style="width:28px;height:18px;background:#cad942;border-radius:4px;flex:none"></span><span style="font-size:15px">Known from the show</span></div>
+<div style="display:flex;align-items:center;gap:12px"><span style="width:28px;height:18px;border:2px dashed #8a6a8d;border-radius:4px;flex:none;box-sizing:border-box"></span><span style="font-size:15px">Not known yet</span></div>
+</div>
+<p style="margin:0;font-size:15px;color:#4a2f4e">A made-up family from an improvised show. Everyone here is a character, not a real person.</p>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1040}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { picked: 'grandma', adding: false, text: '', by: '', how: '', added: {} }; }
+  renderVals() {
+    const unknown = 'Not known yet. That’s the mystery.';
+    const people = {
+      grandma: { name: 'Grandma', short: 'Grandma', tag: 'The middle of the wheel', rel: 'Everyone else is placed around her.', note: 'Has a much younger boyfriend, says things she really shouldn’t, and leaves partway through dinner.' },
+      boyfriend: { name: 'Grandma’s boyfriend', short: 'Grandma’s boyfriend', tag: 'Known from the show', rel: 'Grandma’s boyfriend.', note: 'Younger than Grandma.' },
+      dad: { name: 'Dad', short: 'Dad', tag: 'At the table', rel: unknown, note: 'One of the people around the table.' },
+      computer: { name: 'The computer brother', short: 'the computer brother', tag: 'At the table', rel: unknown, note: 'The one who knows computers. Brother to someone here, but whose?' },
+      librarian: { name: 'The librarian', short: 'the librarian', tag: 'At the table', rel: unknown, note: 'Might also be one of the brothers or sisters. Some roles may overlap.' },
+      sister: { name: 'The sister', short: 'the sister', tag: 'At the table', rel: unknown, note: 'One of the sisters at dinner.' },
+      other: { name: 'The other brother', short: 'the other brother', tag: 'At the table', rel: unknown, note: 'Not the computer brother. The other one.' },
+      arrives: { name: 'The sister who arrives', short: 'the sister who arrives', tag: 'At the table', rel: unknown, note: 'Turns up partway through, and is a little defensive about her boyfriend.' }
+    };
+    const st = this.state, cur = st.picked;
+    const picks = {}, rings = {}, pressed = {};
+    Object.keys(people).forEach((k) => {
+      picks[k] = () => this.setState({ picked: k, adding: false, text: '', by: '', how: '' });
+      rings[k] = cur === k ? '3px solid #351f38' : '0 solid transparent';
+      pressed[k] = cur === k ? 'true' : 'false';
+    });
+    const howLabels = ['I saw the show', 'Someone told me', 'It’s a guess'];
+    const hows = howLabels.map((l) => ({ label: l, pressed: st.how === l ? 'true' : 'false', bg: st.how === l ? '#351f38' : 'transparent', fg: st.how === l ? '#f8f5ee' : '#351f38', pick: () => this.setState({ how: l }) }));
+    const who = Object.assign({}, people[cur] || people.grandma, { added: st.added[cur] || [] });
+    return {
+      picks, rings, pressed, who, hows,
+      adding: st.adding, notAdding: !st.adding,
+      draftText: st.text, draftBy: st.by,
+      setText: (e) => this.setState({ text: e.target.value }),
+      setBy: (e) => this.setState({ by: e.target.value }),
+      startAdd: () => this.setState({ adding: true }),
+      cancel: () => this.setState({ adding: false, text: '', by: '', how: '' }),
+      save: () => {
+        const t = (st.text || '').trim();
+        if (!t) return;
+        const list = (st.added[cur] || []).concat([{ text: t, by: (st.by || '').trim() || 'Someone at the show', how: st.how || 'Not sure how' }]);
+        this.setState({ added: Object.assign({}, st.added, { [cur]: list }), adding: false, text: '', by: '', how: '' });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

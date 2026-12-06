@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Interactive stage</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=Playfair+Display:wght@700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f8f5ee}
+a{color:#4a2f4e}a:hover{color:#351f38}
+.piece{position:absolute;background:transparent;border:0;padding:0;cursor:pointer;border-radius:6px}
+.piece:hover{background:rgba(241,231,207,0.10)}
+.piece:focus-visible,.chip:focus-visible{outline:3px solid #cad942;outline-offset:3px}
+.piece svg,.deco svg{display:block;width:100%;height:100%}
+.deco{position:absolute;pointer-events:none}
+.star{filter:drop-shadow(0 0 6px rgba(202,217,66,.9))}
+.chip{min-height:44px;padding:0 18px;border-radius:22px;font:600 15px Inter,sans-serif;cursor:pointer}
+.piece{animation:ffwig 6s ease-in-out infinite;transform-origin:50% 100%}
+.piece:hover,.piece:focus-visible{animation-play-state:paused}
+@keyframes ffwig{0%,86%,100%{transform:rotate(0)}90%{transform:rotate(-1.6deg)}94%{transform:rotate(1.4deg)}97%{transform:rotate(-0.6deg)}}
+.tw{animation:fftw 3s ease-in-out infinite}
+@keyframes fftw{0%,100%{opacity:1}50%{opacity:.35}}
+.fl{animation:fffl 1.6s ease-in-out infinite;transform-origin:50% 100%;transform-box:fill-box}
+@keyframes fffl{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.86)}}
+@media (prefers-reduced-motion: reduce){.piece,.tw,.fl{animation:none}}
+</style>
+</helmet>
+<div style="width:1280px;box-sizing:border-box;padding:40px;display:flex;flex-direction:column;gap:24px;font-family:Inter,sans-serif;color:#2a1a2c">
+
+<div style="display:flex;flex-direction:column;gap:6px">
+<p style="margin:0;font-size:15px;font-weight:600;color:#4a2f4e">Largo at the Coronet · December 5, 2026</p>
+<h1 style="margin:0;font-family:'Playfair Display',serif;font-size:40px;color:#351f38">Silly Gilly — An Improvised Holiday Family Dinner</h1>
+<p style="margin:0;font-size:17px;color:#4a2f4e">Take your seat. Things that wiggle on the set have a story.</p>
+</div>
+
+<div style="position:relative;width:1200px;height:640px;border-radius:12px;overflow:hidden">
+<svg viewBox="0 0 1200 640" width="1200" height="640" aria-hidden="true" style="position:absolute;left:0;top:0">
+<rect width="1200" height="640" fill="#2b2629"></rect>
+<rect x="630" y="40" width="440" height="440" fill="{{curtain}}"></rect>
+<g fill="#000" opacity="0.15"><rect x="690" y="40" width="16" height="440"></rect><rect x="750" y="40" width="16" height="440"></rect><rect x="810" y="40" width="16" height="440"></rect><rect x="870" y="40" width="16" height="440"></rect><rect x="930" y="40" width="16" height="440"></rect><rect x="990" y="40" width="16" height="440"></rect><rect x="1040" y="40" width="16" height="440"></rect></g>
+<path d="M630 40 L672 40 Q650 260 664 480 L630 480 Z" fill="{{curtain}}"></path>
+<g fill="#000" opacity="0.22"><rect x="636" y="40" width="7" height="440"></rect><rect x="650" y="40" width="7" height="440"></rect></g>
+<rect x="0" y="470" width="1200" height="170" fill="#4a4246"></rect>
+<g stroke="#574e53" stroke-width="2"><line x1="0" y1="540" x2="1200" y2="540"></line><line x1="0" y1="600" x2="1200" y2="600"></line></g>
+<polygon points="80,470 480,470 520,615 40,615" fill="#a8543f"></polygon>
+<polygon points="98,478 464,478 498,605 62,605" fill="none" stroke="#f1e7cf" stroke-width="3" stroke-dasharray="10 6"></polygon>
+<polygon points="200,500 360,500 380,580 180,580" fill="none" stroke="#6b2f2a" stroke-width="4"></polygon>
+<polygon points="680,470 940,470 980,605 650,605" fill="#a8543f"></polygon>
+<polygon points="696,478 926,478 962,595 668,595" fill="none" stroke="#f1e7cf" stroke-width="3" stroke-dasharray="10 6"></polygon>
+<polygon points="760,512 860,512 876,572 744,572" fill="none" stroke="#6b2f2a" stroke-width="4"></polygon>
+<polygon points="1110,160 1200,135 1200,575 1110,525" fill="#f1e7cf"></polygon>
+<line x1="220" y1="50" x2="1065" y2="44" stroke="#f1e7cf" stroke-width="1.5" opacity="0.7"></line>
+<g stroke="#f1e7cf" stroke-width="1.2" opacity="0.75"><line x1="240" y1="50" x2="240" y2="66"></line><line x1="280" y1="50" x2="280" y2="60"></line><line x1="320" y1="50" x2="320" y2="70"></line><line x1="360" y1="49" x2="360" y2="59"></line><line x1="400" y1="49" x2="400" y2="68"></line><line x1="440" y1="49" x2="440" y2="60"></line><line x1="480" y1="48" x2="480" y2="70"></line><line x1="520" y1="48" x2="520" y2="58"></line><line x1="560" y1="48" x2="560" y2="66"></line><line x1="600" y1="47" x2="600" y2="62"></line><line x1="640" y1="47" x2="640" y2="70"></line><line x1="680" y1="47" x2="680" y2="58"></line><line x1="720" y1="47" x2="720" y2="68"></line><line x1="760" y1="46" x2="760" y2="60"></line><line x1="800" y1="46" x2="800" y2="70"></line><line x1="840" y1="46" x2="840" y2="58"></line><line x1="880" y1="46" x2="880" y2="66"></line><line x1="920" y1="45" x2="920" y2="60"></line><line x1="960" y1="45" x2="960" y2="70"></line><line x1="1000" y1="45" x2="1000" y2="58"></line><line x1="1040" y1="44" x2="1040" y2="66"></line></g>
+<g stroke="#f1e7cf" stroke-width="1" opacity="0.45"><line x1="700" y1="47" x2="700" y2="170"></line><line x1="800" y1="46" x2="800" y2="125"></line><line x1="890" y1="46" x2="890" y2="195"></line><line x1="975" y1="45" x2="975" y2="140"></line><line x1="1045" y1="44" x2="1045" y2="205"></line></g>
+<g fill="#cad942"><ellipse class="tw" style="animation-delay:-0.3s" cx="700" cy="178" rx="5" ry="9"></ellipse><ellipse class="tw" style="animation-delay:-1.1s" cx="800" cy="133" rx="5" ry="9"></ellipse><ellipse class="tw" style="animation-delay:-2.0s" cx="890" cy="203" rx="5" ry="9"></ellipse><ellipse class="tw" style="animation-delay:-0.7s" cx="975" cy="148" rx="5" ry="9"></ellipse><ellipse class="tw" style="animation-delay:-1.6s" cx="1045" cy="213" rx="5" ry="9"></ellipse></g>
+<line x1="745" y1="300" x2="745" y2="470" stroke="#cad942" stroke-width="3"></line>
+<polygon points="731,262 759,262 765,300 725,300" fill="#f1e7cf"></polygon>
+<ellipse cx="705" cy="602" rx="30" ry="22" fill="#d9b98a"></ellipse>
+<ellipse cx="705" cy="586" rx="30" ry="10" fill="#6b4630"></ellipse>
+</svg>
+
+<div class="deco" aria-hidden="true" style="left:6px;top:330px;width:80px;height:170px;">
+<svg viewBox="0 0 80 170" aria-hidden="true"><rect x="10" y="20" width="44" height="130" rx="3" fill="#6b4630"></rect><rect x="54" y="88" width="18" height="10" fill="#6b4630"></rect><rect x="54" y="84" width="18" height="4" fill="#f1e7cf"></rect><rect x="14" y="150" width="8" height="18" fill="#6b4630"></rect><rect x="42" y="150" width="8" height="18" fill="#6b4630"></rect><path d="M10 24 Q32 34 54 24" stroke="#cad942" stroke-width="2" fill="none"></path><g fill="#cad942"><circle cx="18" cy="28" r="3.5"></circle><circle cx="32" cy="31" r="3.5"></circle><circle cx="46" cy="28" r="3.5"></circle></g><polygon points="22,2 42,2 46,16 18,16" fill="#f1e7cf"></polygon><rect x="30" y="16" width="4" height="4" fill="#cad942"></rect></svg>
+</div>
+
+<div class="deco" aria-hidden="true" style="left:235px;top:300px;width:120px;height:170px;">
+<svg viewBox="0 0 150 190" aria-hidden="true"><polygon points="70,190 70,150 100,150 100,120 130,120 130,190" fill="#e6dcc2"></polygon><rect x="14" y="20" width="14" height="168" fill="#f1e7cf"></rect><circle cx="21" cy="16" r="9" fill="#f1e7cf"></circle><rect x="120" y="70" width="14" height="118" fill="#f1e7cf"></rect><circle cx="127" cy="66" r="9" fill="#f1e7cf"></circle><line x1="26" y1="34" x2="122" y2="80" stroke="#f1e7cf" stroke-width="8"></line><g stroke="#f1e7cf" stroke-width="5"><line x1="50" y1="46" x2="50" y2="188"></line><line x1="74" y1="57" x2="74" y2="150"></line><line x1="98" y1="69" x2="98" y2="120"></line></g><path d="M24 40 Q50 62 74 60 Q100 80 124 86" stroke="#cad942" stroke-width="6" fill="none"></path><g fill="#8c2f39"><polygon points="40,52 28,44 30,64"></polygon><polygon points="40,52 52,44 50,64"></polygon><rect x="37" y="52" width="6" height="22"></rect><polygon points="96,74 84,66 86,86"></polygon><polygon points="96,74 108,66 106,86"></polygon><rect x="93" y="74" width="6" height="22"></rect></g></svg>
+</div>
+
+<div class="deco" aria-hidden="true" style="left:205px;top:60px;width:160px;height:120px;">
+<svg viewBox="0 0 160 120" aria-hidden="true"><line x1="80" y1="0" x2="80" y2="56" stroke="#f1e7cf" stroke-width="2"></line><path d="M16 76 Q80 46 144 76" stroke="#cad942" stroke-width="3" fill="none"></path><g fill="#f1e7cf"><polygon points="8,76 32,76 37,102 3,102"></polygon><polygon points="42,64 66,64 71,90 37,90"></polygon><polygon points="68,58 92,58 97,84 63,84"></polygon><polygon points="94,64 118,64 123,90 89,90"></polygon><polygon points="128,76 152,76 157,102 123,102"></polygon></g></svg>
+</div>
+
+<div class="deco" aria-hidden="true" style="left:392px;top:100px;width:88px;height:128px;">
+<svg viewBox="0 0 90 130" aria-hidden="true"><line x1="14" y1="0" x2="14" y2="24" stroke="#f1e7cf" stroke-width="1"></line><line x1="76" y1="0" x2="76" y2="24" stroke="#f1e7cf" stroke-width="1"></line><rect x="4" y="24" width="82" height="6" fill="#f1e7cf"></rect><rect x="12" y="30" width="66" height="84" fill="#f1e7cf"></rect><g fill="#3d4a5c"><rect x="18" y="36" width="25" height="34"></rect><rect x="47" y="36" width="25" height="34"></rect><rect x="18" y="74" width="25" height="34"></rect><rect x="47" y="74" width="25" height="34"></rect></g><path d="M8 30 Q24 60 14 118 L6 118 Z" fill="#8a6a8d"></path><path d="M82 30 Q66 60 76 118 L84 118 Z" fill="#8a6a8d"></path><rect x="6" y="114" width="78" height="6" fill="#f1e7cf"></rect></svg>
+</div>
+
+<div class="deco" aria-hidden="true" style="left:110px;top:400px;width:360px;height:180px;">
+<svg viewBox="0 0 360 180" aria-hidden="true"><g fill="#9c6a45"><rect x="62" y="4" width="40" height="60" rx="5"></rect><rect x="128" y="0" width="40" height="64" rx="5"></rect><rect x="194" y="0" width="40" height="64" rx="5"></rect><rect x="260" y="4" width="40" height="60" rx="5"></rect></g><g fill="#6b4630"><rect x="72" y="14" width="6" height="40"></rect><rect x="86" y="14" width="6" height="40"></rect><rect x="138" y="10" width="6" height="44"></rect><rect x="152" y="10" width="6" height="44"></rect><rect x="204" y="10" width="6" height="44"></rect><rect x="218" y="10" width="6" height="44"></rect><rect x="270" y="14" width="6" height="40"></rect><rect x="284" y="14" width="6" height="40"></rect></g><g fill="#9c6a45"><rect x="2" y="62" width="8" height="66" rx="3"></rect><rect x="2" y="112" width="34" height="9" rx="3"></rect><rect x="4" y="121" width="6" height="55"></rect><rect x="28" y="121" width="6" height="55"></rect><rect x="350" y="62" width="8" height="66" rx="3"></rect><rect x="324" y="112" width="34" height="9" rx="3"></rect><rect x="350" y="121" width="6" height="55"></rect><rect x="326" y="121" width="6" height="55"></rect></g><polygon points="52,56 308,56 338,128 22,128" fill="#f1e7cf"></polygon><polygon points="22,128 338,128 334,156 26,156" fill="#e6dcc2"></polygon><g stroke="#8c2f39" stroke-width="5" opacity="0.75"><line x1="116" y1="56" x2="104" y2="156"></line><line x1="180" y1="56" x2="180" y2="156"></line><line x1="244" y1="56" x2="256" y2="156"></line><line x1="36" y1="94" x2="324" y2="94"></line><line x1="24" y1="142" x2="336" y2="142"></line></g><g stroke="#cad942" stroke-width="2"><line x1="148" y1="56" x2="142" y2="156"></line><line x1="212" y1="56" x2="218" y2="156"></line></g><ellipse cx="180" cy="86" rx="30" ry="10" fill="#d9b98a"></ellipse><g fill="#f8f5ee"><ellipse cx="96" cy="100" rx="14" ry="5"></ellipse><ellipse cx="264" cy="100" rx="14" ry="5"></ellipse><rect x="138" y="58" width="5" height="26"></rect><rect x="218" y="62" width="5" height="22"></rect></g><g fill="#cad942"><circle cx="140" cy="55" r="3"></circle><circle cx="220" cy="59" r="3"></circle></g><g fill="#6b4630"><rect x="40" y="156" width="7" height="22"></rect><rect x="313" y="156" width="7" height="22"></rect></g></svg>
+</div>
+
+<div class="deco" aria-hidden="true" style="left:470px;top:372px;width:72px;height:105px;">
+<svg viewBox="0 0 80 110" aria-hidden="true"><g fill="#6b4630"><rect x="12" y="8" width="8" height="42" rx="3"></rect><rect x="44" y="4" width="8" height="46" rx="3"></rect></g><g fill="#8c2f39"><rect x="26" y="16" width="8" height="34" rx="3"></rect><rect x="58" y="20" width="8" height="30" rx="3"></rect></g><g stroke="#cad942" stroke-width="3" fill="none"><line x1="4" y1="50" x2="76" y2="50"></line><line x1="4" y1="80" x2="76" y2="80"></line><line x1="6" y1="50" x2="6" y2="106"></line><line x1="74" y1="50" x2="74" y2="106"></line></g><g fill="#f1e7cf"><circle cx="22" cy="72" r="4"></circle><circle cx="36" cy="72" r="4"></circle><circle cx="50" cy="72" r="4"></circle></g></svg>
+</div>
+
+<div class="deco" aria-hidden="true" style="left:584px;top:430px;width:34px;height:48px;">
+<svg viewBox="0 0 76 108" aria-hidden="true"><rect x="4" y="66" width="68" height="40" fill="#c08a5c" stroke="#6b4630" stroke-width="3"></rect><rect x="26" y="78" width="24" height="8" rx="4" fill="#6b4630"></rect><rect x="8" y="34" width="60" height="32" fill="#d9a774" stroke="#6b4630" stroke-width="3"></rect><rect x="27" y="44" width="22" height="7" rx="3.5" fill="#6b4630"></rect><rect x="14" y="8" width="48" height="26" fill="#c08a5c" stroke="#6b4630" stroke-width="3"></rect><rect x="29" y="16" width="18" height="6" rx="3" fill="#6b4630"></rect></svg>
+</div>
+
+<div class="deco" aria-hidden="true" style="left:640px;top:285px;width:95px;height:190px;">
+<svg viewBox="0 0 100 190" aria-hidden="true"><polygon points="50,16 92,160 8,160" fill="#4f7a5a"></polygon><polygon points="50,4 54,14 64,14 56,20 59,30 50,24 41,30 44,20 36,14 46,14" fill="#cad942"></polygon><rect x="42" y="160" width="16" height="22" fill="#6b4630"></rect><g fill="#f1e7cf"><circle cx="46" cy="55" r="3"></circle><circle cx="60" cy="80" r="3"></circle><circle cx="38" cy="96" r="3"></circle><circle cx="66" cy="118" r="3"></circle><circle cx="28" cy="138" r="3"></circle><circle cx="54" cy="140" r="3"></circle></g><g fill="#cad942"><circle cx="54" cy="66" r="3"></circle><circle cx="44" cy="112" r="3"></circle><circle cx="74" cy="146" r="3"></circle></g><g fill="#f1e7cf"><rect x="4" y="166" width="30" height="20"></rect><rect x="66" y="170" width="26" height="16"></rect></g><g fill="#8c2f39"><rect x="17" y="166" width="4" height="20"></rect><rect x="77" y="170" width="4" height="16"></rect></g></svg>
+</div>
+
+<div class="deco" aria-hidden="true" style="left:758px;top:250px;width:160px;height:150px;">
+<svg viewBox="0 0 160 150" aria-hidden="true"><rect x="6" y="12" width="48" height="138" fill="#f1e7cf"></rect><rect x="56" y="6" width="48" height="144" fill="#e6dcc2"></rect><rect x="106" y="12" width="48" height="138" fill="#f1e7cf"></rect><g stroke="#9c6a45" stroke-width="2"><line x1="10" y1="70" x2="50" y2="70"></line><line x1="60" y1="70" x2="100" y2="70"></line><line x1="110" y1="70" x2="150" y2="70"></line></g><rect x="20" y="48" width="12" height="22" rx="5" fill="#2b2629"></rect><rect x="70" y="40" width="20" height="28" fill="#8c2f39"></rect><rect x="120" y="50" width="22" height="18" fill="#9c6a45"></rect><circle cx="80" cy="100" r="11" fill="none" stroke="#4f7a5a" stroke-width="4"></circle><path d="M6 24 Q30 40 54 24 Q80 40 104 24 Q130 40 154 24" stroke="#cad942" stroke-width="2" fill="none"></path></svg>
+</div>
+
+<div class="deco" aria-hidden="true" style="left:730px;top:365px;width:210px;height:96px;">
+<svg viewBox="0 0 230 105" aria-hidden="true"><path d="M20 50 Q20 8 115 8 Q210 8 210 50 Z" fill="#7d8aa3"></path><rect x="4" y="40" width="222" height="50" rx="12" fill="#7d8aa3"></rect><rect x="20" y="58" width="190" height="24" fill="#2b2629"></rect><g fill="#cad942" opacity="0.85"><rect x="30" y="62" width="10" height="10"></rect><rect x="82" y="62" width="10" height="10"></rect><rect x="134" y="62" width="10" height="10"></rect><rect x="186" y="62" width="10" height="10"></rect></g><g fill="#8c2f39"><rect x="56" y="62" width="10" height="10"></rect><rect x="108" y="62" width="10" height="10"></rect><rect x="160" y="62" width="10" height="10"></rect></g><rect x="4" y="30" width="44" height="66" rx="8" fill="#f1e7cf"></rect><g stroke="#4f7a5a" stroke-width="3"><line x1="4" y1="50" x2="48" y2="50"></line><line x1="4" y1="70" x2="48" y2="70"></line><line x1="26" y1="30" x2="26" y2="96"></line></g><rect x="182" y="30" width="44" height="66" rx="8" fill="#f1e7cf"></rect><g stroke="#8c2f39" stroke-width="4"><line x1="190" y1="30" x2="190" y2="96"></line><line x1="204" y1="30" x2="204" y2="96"></line><line x1="218" y1="30" x2="218" y2="96"></line></g><rect x="150" y="34" width="26" height="22" rx="4" fill="#8c2f39"></rect><rect x="70" y="30" width="40" height="22" fill="#f8f5ee"></rect></svg>
+</div>
+
+<div class="deco" aria-hidden="true" style="left:740px;top:468px;width:160px;height:62px;">
+<svg viewBox="0 0 170 62" aria-hidden="true"><rect x="6" y="10" width="158" height="16" rx="4" fill="#9c6a45"></rect><rect x="16" y="26" width="8" height="32" fill="#6b4630"></rect><rect x="146" y="26" width="8" height="32" fill="#6b4630"></rect><rect x="40" y="4" width="34" height="6" fill="#f1e7cf"></rect><circle cx="110" cy="6" r="6" fill="#2b2629"></circle></svg>
+</div>
+
+<div class="deco" aria-hidden="true" style="left:902px;top:470px;width:100px;height:125px;">
+<svg viewBox="0 0 110 130" aria-hidden="true"><rect x="16" y="4" width="78" height="62" rx="10" fill="#8c2f39" stroke="#6e2433" stroke-width="3"></rect><rect x="20" y="8" width="16" height="54" rx="6" fill="#f1e7cf"></rect><g fill="#6e2433"><rect x="50" y="40" width="34" height="3"></rect><rect x="50" y="46" width="34" height="3"></rect><rect x="50" y="52" width="34" height="3"></rect></g><g fill="#f1e7cf"><circle cx="58" cy="20" r="3"></circle><circle cx="70" cy="20" r="3"></circle></g><rect x="4" y="66" width="102" height="10" fill="#2b2629"></rect><rect x="10" y="76" width="8" height="52" fill="#2b2629"></rect><rect x="92" y="76" width="8" height="52" fill="#2b2629"></rect><rect x="10" y="104" width="90" height="5" fill="#2b2629"></rect><rect x="30" y="94" width="30" height="10" fill="#7d8aa3"></rect></svg>
+</div>
+
+<div class="deco" aria-hidden="true" style="left:934px;top:280px;width:50px;height:180px;">
+<svg viewBox="0 0 60 180" aria-hidden="true"><rect x="12" y="4" width="36" height="28" fill="#2b2629" stroke="#9c6a45" stroke-width="2"></rect><rect x="6" y="34" width="48" height="22" rx="3" fill="#2b2629" stroke="#9c6a45" stroke-width="2"></rect><circle cx="22" cy="45" r="6" fill="#9c6a45"></circle><circle cx="40" cy="45" r="3" fill="#cad942"></circle><g stroke="#6b4630" stroke-width="4"><line x1="8" y1="56" x2="8" y2="178"></line><line x1="52" y1="56" x2="52" y2="178"></line><line x1="8" y1="98" x2="52" y2="98"></line><line x1="8" y1="138" x2="52" y2="138"></line></g><g fill="#f1e7cf"><rect x="14" y="80" width="6" height="18"></rect><rect x="22" y="84" width="6" height="14"></rect><rect x="14" y="122" width="30" height="6"></rect><rect x="14" y="130" width="30" height="6"></rect></g></svg>
+</div>
+
+<div class="deco" aria-hidden="true" style="left:992px;top:165px;width:108px;height:84px;">
+<svg viewBox="0 0 110 85" aria-hidden="true"><rect x="4" y="4" width="102" height="72" fill="#6b4630"></rect><rect x="12" y="12" width="86" height="56" fill="#f1e7cf"></rect><polygon points="12,48 30,30 52,30 60,48" fill="#c08a5c"></polygon><rect x="12" y="48" width="86" height="20" fill="#d9b98a"></rect><polygon points="50,68 58,48 62,48 70,68" fill="#f8f5ee"></polygon><rect x="80" y="36" width="5" height="26" fill="#4f7a5a"></rect><rect x="75" y="42" width="5" height="4" fill="#4f7a5a"></rect><rect x="85" y="40" width="5" height="4" fill="#4f7a5a"></rect><line x1="55" y1="76" x2="55" y2="85" stroke="#2b2629" stroke-width="3"></line></svg>
+</div>
+
+<div class="deco" aria-hidden="true" style="left:988px;top:255px;width:120px;height:215px;">
+<svg viewBox="0 0 130 215" preserveAspectRatio="none" aria-hidden="true"><rect x="16" y="4" width="10" height="28" fill="#f1e7cf"></rect><circle cx="21" cy="6" r="6" fill="#8c2f39"></circle><rect x="40" y="14" width="14" height="18" fill="#f1e7cf"></rect><rect x="60" y="18" width="12" height="14" fill="#9c6a45"></rect><rect x="96" y="12" width="10" height="20" fill="#f8f5ee"></rect><g fill="#cad942"><circle cx="80" cy="28" r="4"></circle><circle cx="88" cy="28" r="4"></circle></g><rect x="0" y="32" width="130" height="14" fill="#2b2629"></rect><rect x="8" y="46" width="114" height="150" fill="#a8543f"></rect><g stroke="#6b2f2a" stroke-width="2" opacity="0.6"><line x1="8" y1="70" x2="122" y2="70"></line><line x1="8" y1="94" x2="122" y2="94"></line><line x1="8" y1="118" x2="122" y2="118"></line><line x1="8" y1="142" x2="122" y2="142"></line><line x1="8" y1="166" x2="122" y2="166"></line></g><rect x="30" y="100" width="70" height="96" fill="#2b2629" stroke="#cad942" stroke-width="3"></rect><path class="fl" d="M48 196 Q46 168 62 154 Q60 172 72 162 Q86 176 84 196 Z" fill="#cad942"></path><path class="fl" style="animation-delay:-0.5s" d="M58 196 Q58 180 66 172 Q72 184 74 196 Z" fill="#f1e7cf"></path><rect x="0" y="196" width="130" height="16" fill="#a8543f"></rect></svg>
+</div>
+
+<div class="deco" aria-hidden="true" style="left:1122px;top:172px;width:76px;height:338px;">
+<svg viewBox="0 0 100 340" preserveAspectRatio="none" aria-hidden="true"><polygon points="6,16 96,0 96,340 6,318" fill="#6b4630"></polygon><polygon points="14,22 88,10 88,330 14,312" fill="#9c6a45"></polygon><g fill="none" stroke="#6b4630" stroke-width="3"><polygon points="24,40 50,36 50,140 24,142"></polygon><polygon points="58,34 80,30 80,140 58,140"></polygon><polygon points="24,160 50,160 50,300 24,298"></polygon><polygon points="58,160 80,160 80,306 58,302"></polygon></g><rect x="30" y="54" width="46" height="26" fill="#f1e7cf"></rect><rect x="34" y="62" width="38" height="4" fill="#8c2f39"></rect><rect x="34" y="70" width="38" height="4" fill="#4f7a5a"></rect><circle cx="80" cy="158" r="5" fill="#cad942"></circle></svg>
+</div>
+<button class="piece" aria-label="Library book" aria-pressed="{{pressed.book}}" onClick="{{picks.book}}" style="left:150px;top:480px;width:44px;height:30px;animation-duration:6.3s;animation-delay:-1.0s;outline:{{rings.book}};outline-offset:4px">
+<svg viewBox="0 0 44 30" aria-hidden="true"><rect x="4" y="6" width="36" height="20" rx="2" fill="#4f7a5a"></rect><rect x="4" y="6" width="5" height="20" fill="#2f5a3c"></rect><rect x="14" y="12" width="18" height="3" fill="#f1e7cf"></rect></svg>
+</button>
+<button class="piece" aria-label="Mashed potatoes" aria-pressed="{{pressed.potatoes}}" onClick="{{picks.potatoes}}" style="left:204px;top:466px;width:58px;height:42px;animation-duration:5.8s;animation-delay:-2.4s;outline:{{rings.potatoes}};outline-offset:4px">
+<svg viewBox="0 0 58 42" aria-hidden="true"><ellipse cx="29" cy="32" rx="27" ry="8" fill="#f8f5ee" stroke="#8a6a8d" stroke-width="2"></ellipse><path d="M10 31 Q12 12 22 14 Q26 4 34 10 Q46 8 48 31 Z" fill="#f1e7cf" stroke="#d9b98a" stroke-width="2"></path><circle cx="30" cy="18" r="3" fill="#cad942"></circle></svg>
+</button>
+<button class="piece" aria-label="Pewter platter with four frogs" aria-pressed="{{pressed.platter}}" onClick="{{picks.platter}}" style="left:266px;top:472px;width:88px;height:34px;animation-duration:7.2s;animation-delay:-3.5s;outline:{{rings.platter}};outline-offset:4px">
+<svg viewBox="0 0 88 34" aria-hidden="true"><ellipse cx="44" cy="17" rx="42" ry="14" fill="#a7a9ad" stroke="#7c7f85" stroke-width="2"></ellipse><ellipse cx="44" cy="17" rx="30" ry="9" fill="#c4c6ca"></ellipse><g fill="#cad942"><circle cx="26" cy="15" r="4"></circle><circle cx="38" cy="20" r="4"></circle><circle cx="50" cy="14" r="4"></circle><circle cx="62" cy="19" r="4"></circle></g></svg>
+</button>
+<button class="piece" aria-label="LLC paperwork" aria-pressed="{{pressed.llc}}" onClick="{{picks.llc}}" style="left:362px;top:474px;width:52px;height:36px;animation-duration:6.7s;animation-delay:-0.6s;outline:{{rings.llc}};outline-offset:4px">
+<svg viewBox="0 0 52 36" aria-hidden="true"><rect x="6" y="8" width="34" height="26" fill="#f8f5ee" stroke="#8a6a8d" stroke-width="1.5" transform="rotate(-6 23 21)"></rect><rect x="12" y="4" width="34" height="26" fill="#ffffff" stroke="#8a6a8d" stroke-width="1.5"></rect><g fill="#8a6a8d"><rect x="17" y="10" width="20" height="3"></rect><rect x="17" y="16" width="24" height="2"></rect><rect x="17" y="21" width="16" height="2"></rect></g><circle cx="40" cy="25" r="4" fill="#8c2f39"></circle></svg>
+</button>
+<button class="piece" aria-label="Beans and hot dogs" aria-pressed="{{pressed.beans}}" onClick="{{picks.beans}}" style="left:474px;top:354px;width:62px;height:30px;animation-duration:6.1s;animation-delay:-4.1s;outline:{{rings.beans}};outline-offset:4px">
+<svg viewBox="0 0 62 30" aria-hidden="true"><ellipse cx="31" cy="22" rx="29" ry="7" fill="#f8f5ee" stroke="#8a6a8d" stroke-width="1.5"></ellipse><ellipse cx="22" cy="18" rx="12" ry="6" fill="#a8543f"></ellipse><g fill="#6b2f2a"><circle cx="17" cy="17" r="2"></circle><circle cx="24" cy="19" r="2"></circle><circle cx="27" cy="15" r="2"></circle></g><rect x="34" y="12" width="22" height="7" rx="3.5" fill="#c0614a"></rect><rect x="32" y="16" width="26" height="5" rx="2.5" fill="#e3c28a"></rect></svg>
+</button>
+<button class="piece" aria-label="Apple box behind the curtain" aria-pressed="{{pressed.boxes}}" onClick="{{picks.boxes}}" style="left:626px;top:434px;width:44px;height:44px;animation-duration:7.5s;animation-delay:-2.9s;outline:{{rings.boxes}};outline-offset:4px">
+<svg viewBox="0 0 44 44" aria-hidden="true"><g transform="translate(14 25) scale(0.45)"><rect x="2" y="6" width="42" height="34" fill="#c08a5c" stroke="#6b4630" stroke-width="3"></rect><rect x="12" y="16" width="16" height="6" rx="3" fill="#6b4630"></rect></g><g transform="translate(14 25) scale(0.45)"><path d="M30 0 L46 0 L46 42 L26 42 Q34 20 30 0 Z" fill="{{curtain}}"></path><path d="M36 0 L40 0 Q38 20 40 42 L36 42 Z" fill="#000" opacity="0.2"></path></g></svg>
+</button>
+<button class="piece" aria-label="Wrapped present" aria-pressed="{{pressed.present}}" onClick="{{picks.present}}" style="left:648px;top:438px;width:48px;height:40px;animation-duration:5.5s;animation-delay:-1.8s;outline:{{rings.present}};outline-offset:4px">
+<svg viewBox="0 0 48 40" aria-hidden="true"><rect x="4" y="12" width="40" height="26" fill="#cad942"></rect><rect x="21" y="12" width="6" height="26" fill="#8c2f39"></rect><rect x="2" y="8" width="44" height="7" fill="#d9e36a"></rect><path d="M24 8 Q14 -2 12 6 Q14 10 24 8 Q34 -2 36 6 Q34 10 24 8 Z" fill="#8c2f39"></path></svg>
+</button>
+<button class="piece" aria-label="Computer" aria-pressed="{{pressed.computer}}" onClick="{{picks.computer}}" style="left:768px;top:392px;width:52px;height:34px;animation-duration:6.9s;animation-delay:-3.0s;outline:{{rings.computer}};outline-offset:4px">
+<svg viewBox="0 0 52 34" aria-hidden="true"><rect x="10" y="2" width="32" height="22" rx="2" fill="#2b2629"></rect><rect x="13" y="5" width="26" height="16" fill="#7d8aa3"></rect><polygon points="4,26 48,26 52,32 0,32" fill="#4a4246"></polygon></svg>
+</button>
+<button class="piece" aria-label="Jewelry" aria-pressed="{{pressed.jewelry}}" onClick="{{picks.jewelry}}" style="left:862px;top:394px;width:44px;height:32px;animation-duration:7.7s;animation-delay:-5.2s;outline:{{rings.jewelry}};outline-offset:4px">
+<svg viewBox="0 0 44 32" aria-hidden="true"><path d="M6 6 Q22 32 38 6" stroke="#e8c96a" stroke-width="3" fill="none"></path><g fill="#e8c96a"><circle cx="10" cy="13" r="2.5"></circle><circle cx="15" cy="19" r="2.5"></circle><circle cx="29" cy="19" r="2.5"></circle><circle cx="34" cy="13" r="2.5"></circle></g><polygon points="22,22 27,28 22,32 17,28" fill="#8c2f39"></polygon></svg>
+</button>
+<button class="piece" aria-label="Family photograph" aria-pressed="{{pressed.photo}}" onClick="{{picks.photo}}" style="left:866px;top:292px;width:40px;height:38px;animation-duration:6.4s;animation-delay:-0.3s;outline:{{rings.photo}};outline-offset:4px">
+<svg viewBox="0 0 40 38" aria-hidden="true"><rect x="3" y="3" width="34" height="30" fill="#6b4630"></rect><rect x="8" y="8" width="24" height="20" fill="#f1e7cf"></rect><g fill="#8a6a8d"><circle cx="14" cy="16" r="3"></circle><circle cx="20" cy="15" r="3"></circle><circle cx="26" cy="16" r="3"></circle></g><rect x="10" y="20" width="20" height="8" fill="#8a6a8d"></rect><rect x="16" y="33" width="8" height="4" fill="#6b4630"></rect></svg>
+</button>
+<button class="piece" aria-label="Marshmallow" aria-pressed="{{pressed.marshmallow}}" onClick="{{picks.marshmallow}}" style="left:872px;top:452px;width:26px;height:26px;animation-duration:8.1s;animation-delay:-6.0s;outline:{{rings.marshmallow}};outline-offset:4px">
+<svg viewBox="0 0 26 26" aria-hidden="true"><rect x="5" y="7" width="16" height="14" rx="5" fill="#ffffff" stroke="#d9b98a" stroke-width="1.5"></rect><ellipse cx="13" cy="8" rx="8" ry="3" fill="#f8f5ee" stroke="#d9b98a" stroke-width="1.5"></ellipse></svg>
+</button>
+<button class="piece" aria-label="Mule" aria-pressed="{{pressed.mule}}" onClick="{{picks.mule}}" style="left:1036px;top:256px;width:46px;height:34px;animation-duration:6.6s;animation-delay:-2.2s;outline:{{rings.mule}};outline-offset:4px">
+<svg viewBox="0 0 46 34" aria-hidden="true"><g fill="#8a6a5c"><rect x="10" y="12" width="24" height="12" rx="5"></rect><rect x="30" y="6" width="9" height="12" rx="3"></rect><rect x="12" y="22" width="3" height="10"></rect><rect x="29" y="22" width="3" height="10"></rect></g><g fill="#6b4a3f"><rect x="31" y="0" width="2.5" height="8" rx="1"></rect><rect x="35" y="0" width="2.5" height="8" rx="1"></rect><rect x="6" y="13" width="5" height="3"></rect></g></svg>
+</button>
+<button class="piece star" aria-label="Crab ashtray" aria-pressed="{{pressed.crab}}" onClick="{{picks.crab}}" style="left:770px;top:436px;width:80px;height:52px;animation-duration:4.8s;animation-delay:-1.4s;outline:{{rings.crab}};outline-offset:4px">
+<svg viewBox="0 0 80 52" aria-hidden="true"><ellipse cx="40" cy="40" rx="30" ry="9" fill="#cad942" opacity="0.35"></ellipse><ellipse cx="40" cy="32" rx="22" ry="12" fill="#d0583c" stroke="#8c2f39" stroke-width="2"></ellipse><ellipse cx="40" cy="30" rx="13" ry="6" fill="#f1e7cf"></ellipse><path d="M18 26 Q6 18 10 8 Q16 14 18 10 Q20 18 18 26 Z" fill="#d0583c" stroke="#8c2f39" stroke-width="2"></path><path d="M62 26 Q74 18 70 8 Q64 14 62 10 Q60 18 62 26 Z" fill="#d0583c" stroke="#8c2f39" stroke-width="2"></path><g stroke="#8c2f39" stroke-width="2.5"><line x1="22" y1="38" x2="12" y2="46"></line><line x1="26" y1="41" x2="20" y2="50"></line><line x1="58" y1="38" x2="68" y2="46"></line><line x1="54" y1="41" x2="60" y2="50"></line></g><g fill="#2b2629"><circle cx="33" cy="21" r="2"></circle><circle cx="47" cy="21" r="2"></circle></g></svg>
+</button>
+</div>
+
+<div style="background:#ffffff;border:1px solid #e6dcc2;border-radius:12px;padding:24px 28px;display:flex;flex-direction:column;gap:8px;min-height:96px;box-sizing:border-box" aria-live="polite">
+<sc-if value="{{hasPick}}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;font-size:15px;font-weight:600;color:#4a2f4e">{{picked.tag}}</p>
+<h2 style="margin:0;font-family:'Playfair Display',serif;font-size:30px;color:#351f38">{{picked.name}}</h2>
+<p style="margin:0;font-size:17px;color:#2a1a2c">{{picked.text}}</p>
+<sc-if value="{{picked.hasQuote}}" hint-placeholder-val="{{ false }}">
+<p style="margin:4px 0 0;font-family:'Playfair Display',serif;font-size:24px;color:#351f38">{{picked.quote}}</p>
+</sc-if>
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px">
+<sc-if value="{{picked.hasLink}}" hint-placeholder-val="{{ false }}">
+<a href="{{picked.href}}" target="{{picked.target}}" style="display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:22px;background:#351f38;color:#f8f5ee;font-weight:600;font-size:15px;text-decoration:none">{{picked.linkText}}</a>
+</sc-if>
+<button class="chip" onClick="{{clear}}" style="background:transparent;color:#351f38;border:2px solid #351f38">Close</button>
+</div>
+</sc-if>
+<sc-if value="{{noPick}}" hint-placeholder-val="{{ true }}">
+<p style="margin:0;font-size:20px;font-weight:600;color:#351f38">Nothing chosen yet</p>
+<p style="margin:0;font-size:17px;color:#4a2f4e">Start with the crab ashtray. It glows for a reason.</p>
+</sc-if>
+</div>
+
+
+<div style="background:#f1e7cf;border-radius:12px;padding:28px 32px;display:flex;flex-direction:column;gap:10px;margin-top:16px">
+<h2 style="margin:0 0 4px;font-family:'Playfair Display',serif;font-size:24px;color:#351f38">How we work</h2>
+<p style="margin:0;font-size:17px;color:#2a1a2c">One clear price, with no hidden fees.</p>
+<p style="margin:0;font-size:17px;color:#2a1a2c">Your records are yours. You'll always be able to download everything and take it with you.</p>
+<p style="margin:0;font-size:17px;color:#2a1a2c">We're building partnerships with archives and historical societies to help preserve their records, and we'll give back to them.</p>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"curtain":{"editor":"color","default":"#8c2f39","options":["#8c2f39","#6e2433","#4a2f4e"]},"$preview":{"width":1280,"height":1260}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { picked: null }; }
+  renderVals() {
+    const O = {
+      crab: ['From the gift exchange', 'Crab ashtray', 'In the show, the brother who works in computers unwrapped it during the family gift exchange, and he loved it. Off stage, the performer reportedly took it home after the show. (As the founder remembers it.)'],
+      potatoes: ['Audience prompt', 'Mashed potatoes', 'Before the show, someone in the audience offered a relative who died in a plate of mashed potatoes. A performer asked how long they had been in there. Nobody knows. It stays an open mystery.'],
+      platter: ['Audience prompt', 'Pewter platter with four frogs', 'Our founder offered an ancestral pewter platter before the show. On stage, a performer mentioned ancestors with a pewter platter that had four frogs on it.'],
+      mule: ['Audience prompt', 'Mule', 'Also from our founder’s family story before the show: an ancestral mule. An audience prompt, not part of the fictional family’s history.'],
+      photo: ['The family', 'Family photograph', 'Who is related to whom? Nobody at dinner was quite sure, and we are not going to pretend we are.', 'Open the family wheel', 'Wheel.dc.html', '_self'],
+      present: ['From the gift exchange', 'Wrapped present', 'The family exchanged gifts at dinner. The crab ashtray came out of one of them. What else was given isn’t recorded yet.'],
+      jewelry: ['The family', 'Jewelry', 'One sister arrived late and was defensive about her boyfriend. He is a jewelry thief.'],
+      computer: ['The family', 'Computer', 'Belongs to the brother who works in computers.'],
+      book: ['The family', 'Library book', 'Belongs to the librarian. How the librarian fits into the family is still unclear.'],
+      llc: ['A callback', 'The LLC joke', 'Where did the sister go? The librarian had a guess: to start an LLC.', 'Join the waitlist', 'https://fourfrogs.family/your-family/#waitlist', '_blank', 'You don\u2019t need to create an LLC. You just need Four Frogs.'],
+      beans: ['Dinner', 'Beans and hot dogs', 'What was for dinner. There was a song about it.'],
+      marshmallow: ['Dinner', 'Marshmallow', 'A small Easter egg from dinner.'],
+      boxes: ['Behind the scenes', 'Apple boxes', 'A little something from behind the scenes, from Anthony at Apple Tart Box.', 'Visit Apple Tart Box', 'https://linktr.ee/appletartbox', '_blank']
+    };
+    const cur = this.state.picked;
+    const picks = {}, rings = {}, pressed = {};
+    Object.keys(O).forEach((k) => {
+      picks[k] = () => this.setState({ picked: cur === k ? null : k });
+      rings[k] = cur === k ? '3px solid #cad942' : '0 solid transparent';
+      pressed[k] = cur === k ? 'true' : 'false';
+    });
+    const f = O[cur];
+    const picked = f ? { tag: f[0], name: f[1], text: f[2], hasLink: !!f[3], linkText: f[3] || '', href: f[4] || '#', target: f[5] || '_self', hasQuote: !!f[6], quote: f[6] || '' } : { tag: '', name: '', text: '', hasLink: false, linkText: '', href: '#', target: '_self', hasQuote: false, quote: '' };
+    return {
+      curtain: this.props.curtain ?? '#8c2f39',
+      picks, rings, pressed, picked,
+      hasPick: !!f, noPick: !f,
+      clear: () => this.setState({ picked: null })
+    };
+  }
+}
+</script>
+</body>
+</html>
