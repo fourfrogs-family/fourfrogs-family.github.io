@@ -136,7 +136,8 @@ elif mode == 'live':
     assert ENDPOINT, 'set ENDPOINT before going live'
     src = open('your-family/index.html', encoding='utf-8').read()
     assert 'id="wl"' not in src, 'already live'
-    open('your-family/index.html', 'w', encoding='utf-8').write(build('your-family/index.html'))
+    out = build('your-family/index.html')   # build first, then write (opening for write first would empty the file)
+    open('your-family/index.html', 'w', encoding='utf-8').write(out)
     print('your-family/index.html: waitlist form live')
 else:
     sys.exit(__doc__)
