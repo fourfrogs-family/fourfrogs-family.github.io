@@ -29,7 +29,7 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 @keyframes ffwig{0%,86%,100%{transform:rotate(0)}90%{transform:rotate(-1.6deg)}94%{transform:rotate(1.4deg)}97%{transform:rotate(-0.6deg)}}
 @keyframes ffdance{0%,100%{transform:rotate(0) translateY(0) scale(1.08)}25%{transform:rotate(-7deg) translateY(-4px) scale(1.1)}50%{transform:rotate(0) translateY(0) scale(1.08)}75%{transform:rotate(7deg) translateY(-4px) scale(1.1)}}
 #urnBtn.fallen{animation:none!important}
-@keyframes ffurn{0%{transform:translate(0,0) rotate(0)}60%{transform:translate(-40px,160px) rotate(-70deg)}80%{transform:translate(-58px,188px) rotate(-95deg)}100%{transform:translate(-62px,184px) rotate(-90deg)}}
+@keyframes ffurn{0%{transform:translate(0,0) rotate(0)}60%{transform:translate(-70px,150px) rotate(-70deg)}80%{transform:translate(-96px,178px) rotate(-95deg)}100%{transform:translate(-100px,174px) rotate(-90deg)}}
 .flake{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.9;animation:fffall linear forwards}
 @keyframes fffall{to{transform:translateY(650px)}}
 .dust{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;opacity:.85}
@@ -132,6 +132,8 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 <line x1="745" y1="300" x2="745" y2="470" stroke="#cad942" stroke-width="3"></line>
 <polygon points="731,262 759,262 765,300 725,300" fill="#f1e7cf"></polygon>
 </svg>
+<div id="ashLayer" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none"><div id="ash" class="deco" aria-hidden="true" style="left:652px;top:452px;width:84px;height:28px;display:none"><svg viewBox="0 0 70 26"><ellipse cx="35" cy="20" rx="32" ry="6" fill="#9a9590"></ellipse><ellipse cx="30" cy="16" rx="18" ry="6" fill="#b5b0aa"></ellipse><ellipse cx="38" cy="13" rx="8" ry="4" fill="#c9c5bf"></ellipse></svg></div></div>
+
 
 <div class="deco" aria-hidden="true" style="left:4px;top:318px;width:96px;height:184px;">
 <svg viewBox="0 0 96 184" aria-hidden="true"><path d="M10 26 L44 26 L46 96 L58 96 L60 168 L10 168 Z" fill="#5a3826"></path><path d="M44 26 L46 96" stroke="#3f2719" stroke-width="2"></path><rect x="6" y="20" width="44" height="8" rx="2" fill="#3f2719"></rect><rect x="44" y="96" width="34" height="10" rx="1" fill="#3f2719"></rect><rect x="56" y="92" width="20" height="4" fill="#f1e7cf"></rect><path d="M46 70 L62 66 L62 92 L46 94 Z" fill="#6b4630"></path><rect x="8" y="164" width="56" height="8" fill="#3f2719"></rect><rect x="12" y="172" width="8" height="10" fill="#3f2719"></rect><rect x="52" y="172" width="8" height="10" fill="#3f2719"></rect><path d="M8 24 Q28 34 48 24" stroke="#cad942" stroke-width="2" fill="none"></path><g fill="#cad942"><circle cx="15" cy="28" r="3.5"></circle><circle cx="28" cy="31" r="3.5"></circle><circle cx="41" cy="28" r="3.5"></circle></g><polygon points="18,2 38,2 42,16 14,16" fill="#f1e7cf"></polygon><rect x="26" y="16" width="4" height="4" fill="#cad942"></rect></svg>
@@ -230,7 +232,7 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 <button class="piece star" aria-label="Crab ashtray" data-k="crab" aria-pressed="false" style="left:770px;top:436px;width:80px;height:52px;animation-duration:4.8s;animation-delay:-1.4s;">
 <svg viewBox="0 0 80 52" aria-hidden="true"><ellipse cx="40" cy="40" rx="30" ry="9" fill="#cad942" opacity="0.35"></ellipse><ellipse cx="40" cy="32" rx="22" ry="12" fill="#d0583c" stroke="#8c2f39" stroke-width="2"></ellipse><ellipse cx="40" cy="30" rx="13" ry="6" fill="#f1e7cf"></ellipse><path d="M18 26 Q6 18 10 8 Q16 14 18 10 Q20 18 18 26 Z" fill="#d0583c" stroke="#8c2f39" stroke-width="2"></path><path d="M62 26 Q74 18 70 8 Q64 14 62 10 Q60 18 62 26 Z" fill="#d0583c" stroke="#8c2f39" stroke-width="2"></path><g stroke="#8c2f39" stroke-width="2.5"><line x1="22" y1="38" x2="12" y2="46"></line><line x1="26" y1="41" x2="20" y2="50"></line><line x1="58" y1="38" x2="68" y2="46"></line><line x1="54" y1="41" x2="60" y2="50"></line></g><g fill="#2b2629"><circle cx="33" cy="21" r="2"></circle><circle cx="47" cy="21" r="2"></circle></g></svg>
 </button>
-<div id="ash" class="deco" aria-hidden="true" style="left:688px;top:462px;width:70px;height:26px;display:none"><svg viewBox="0 0 70 26"><ellipse cx="35" cy="20" rx="32" ry="6" fill="#9a9590"></ellipse><ellipse cx="30" cy="16" rx="18" ry="6" fill="#b5b0aa"></ellipse><ellipse cx="38" cy="13" rx="8" ry="4" fill="#c9c5bf"></ellipse></svg></div>
+
 <button class="piece" aria-label="Urn" data-k="urn" aria-pressed="false" id="urnBtn" style="left:768px;top:266px;width:44px;height:44px;animation-duration:5.9s;animation-delay:-2.3s">
 <svg viewBox="0 0 44 44" aria-hidden="true"><path d="M16 8 h12 v3 h-2 q8 6 7 16 q-1 10 -8 12 h-8 q-7 -2 -8 -12 q-1 -10 7 -16 h-2 z" fill="#2b2629"></path><rect x="18" y="4" width="8" height="4" rx="2" fill="#2b2629"></rect><rect x="18" y="19" width="8" height="2" fill="#c9b28a"></rect></svg>
 </button>
@@ -332,16 +334,17 @@ stage.addEventListener('click',function(e){var b=e.target.closest('[data-k]'); i
 var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 var snowEl=document.getElementById('snow');
 var urn=document.getElementById('urnBtn'), ash=document.getElementById('ash'), urnDown=false;
-function landUrn(){urn.classList.add('fallen');urn.style.animation='none';urn.style.transform='translate(-62px,184px) rotate(-90deg)';urn.setAttribute('aria-label','Urn, on the floor');urnDown=true;
+function landUrn(){urn.classList.add('fallen');urn.style.animation='none';urn.style.transform='translate(-100px,174px) rotate(-90deg)';urn.setAttribute('aria-label','Urn, on the floor');urnDown=true;
   ash.style.opacity='0';ash.style.display='block';ash.style.transition='opacity .8s ease .3s';requestAnimationFrame(function(){ash.style.opacity='1';});
   setTimeout(urnBack,reduce?2500:4200);
   if(reduce) return;
-  for(var i=0;i<38;i++){var p=document.createElement('span');var sz=2+Math.random()*4;p.className='ashp';p.style.cssText='position:absolute;left:728px;top:468px;width:'+sz+'px;height:'+sz+'px;border-radius:50%;background:'+(i%3?'#b5b0aa':'#8f8a85')+';opacity:.95;transition:transform '+(0.6+Math.random()*0.7)+'s cubic-bezier(.2,.7,.4,1), opacity 1.6s ease 1s;pointer-events:none';
-    snowEl.appendChild(p);(function(p){var dx=(Math.random()*2-1)*90, dy=-(10+Math.random()*50), fy=Math.random()*24;requestAnimationFrame(function(){requestAnimationFrame(function(){p.style.transform='translate('+dx+'px,'+(fy)+'px)';p.style.opacity='.55';});});})(p);}
+  var al=document.getElementById('ashLayer');
+  for(var i=0;i<110;i++){var p=document.createElement('span');var sz=1.5+Math.random()*4.5;p.className='ashp';p.style.cssText='position:absolute;left:690px;top:462px;width:'+sz+'px;height:'+sz+'px;border-radius:50%;background:'+(i%3?'#b5b0aa':'#8f8a85')+';opacity:.95;transition:transform '+(0.6+Math.random()*0.7)+'s cubic-bezier(.2,.7,.4,1), opacity 1.6s ease 1s;pointer-events:none';
+    al.appendChild(p);(function(p){var r=Math.random(), dx=(r<0.7?-1:1)*Math.pow(Math.random(),0.7)*(r<0.7?110:60), fy=-6+Math.random()*16;requestAnimationFrame(function(){requestAnimationFrame(function(){p.style.transform='translate('+dx+'px,'+(fy)+'px)';p.style.opacity='.55';});});})(p);}
 }
-function urnBack(){ var dust=snowEl.querySelectorAll('.ashp'); for(var i=0;i<dust.length;i++) dust[i].remove(); ash.style.opacity='0';
+function urnBack(){ var dust=document.querySelectorAll('.ashp'); for(var i=0;i<dust.length;i++) dust[i].remove(); ash.style.opacity='0';
   if(reduce||!urn.animate){urn.style.transform='';urn.classList.remove('fallen');urn.style.animation='';ash.style.display='none';urnDown=false;urn.setAttribute('aria-label','Urn');return;}
-  var up=urn.animate([{transform:'translate(-62px,184px) rotate(-90deg)'},{transform:'translate(-40px,60px) rotate(-30deg)'},{transform:'translate(0,0) rotate(0)'}],{duration:900,easing:'ease-in-out'});
+  var up=urn.animate([{transform:'translate(-100px,174px) rotate(-90deg)'},{transform:'translate(-60px,60px) rotate(-30deg)'},{transform:'translate(0,0) rotate(0)'}],{duration:900,easing:'ease-in-out'});
   urn.style.transform='';
   up.onfinish=function(){urn.classList.remove('fallen');urn.style.animation='';ash.style.display='none';urnDown=false;urn.setAttribute('aria-label','Urn');};}
 urn.addEventListener('click',function(){ if(urnDown) return; if(reduce){landUrn();return;} urn.classList.add('fallen'); urn.style.animation='ffurn .9s cubic-bezier(.5,0,.8,.6) forwards'; setTimeout(landUrn,900); });
