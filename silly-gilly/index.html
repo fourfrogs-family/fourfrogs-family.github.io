@@ -63,6 +63,14 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 .paper .pr{margin:0;display:flex;justify-content:space-between;gap:8px;font-size:15px}
 .paper .pr span:first-child{font-weight:700}
 .paper .ps{margin:auto 0 0;align-self:flex-end;font-size:15px;font-style:italic;color:#8c2f39;border:2px solid #8c2f39;padding:0 6px;transform:rotate(-6deg)}
+.paper .pr.key,.paper .cen tr.key td{position:relative}
+.paper.hl .pr.key,.paper.hl .cen tr.key td{background:rgba(245,226,122,.75)}
+.cen{border-collapse:collapse;width:100%;font-size:11px;table-layout:fixed}
+.cen th,.cen td{border:1px solid #9c8f78;padding:1px 2px;overflow-wrap:anywhere;text-align:left;vertical-align:top}
+.cen th{font-weight:700;background:#efe6d2}
+.tx{width:100%;max-width:300px;display:flex;flex-direction:column;gap:2px}
+.tx p{margin:0;font-size:15px}
+.tx p.key.on{background:rgba(245,226,122,.75)}
 .card[hidden]{display:none}
 .yr{color:#2a1a2c;font-weight:600;text-decoration:none;background:linear-gradient(transparent 55%,#f5e27a 55%);padding:0 2px}
 .yr:hover,.yr:focus-visible{background:#f5e27a}
@@ -439,19 +447,28 @@ function frog(k){var lk=looks[k], fr={body:lk[0],bg:'#d8c8da',alt:'Family photo'
   return FROG.replace(/\{\{fr\.(\w+)\}\}/g,function(m,n){return esc(fr[n]);});}
 var DOCSTYLE={patent:['#f8f5ee','#c9b28a'],slip:['#f5efd9','#8a6a8d'],papers:['#ffffff','#7d8aa3'],rap:['#f1e7cf','#8c2f39']};
 var PAPERS={
-  other:{t:'Employment agreement',rows:[['Position','Being gay'],['Reports to','Himself'],['Hours','Full time'],['Start date','____________']],sig:'Signed: himself'},
-  computer:{t:'Patent',rows:[['Patent no.','____________'],['Invention','Something to do with computers'],['Inventor','First name Last name']],sig:'Approved'},
-  boyfriend:{t:'Library checkout slip',rows:[['Date due','██ · ██ · ██'],['Date due','██ · ██ · ██'],['Date due','██ · ██ · ██']],sig:'OVERDUE'},
-  arrives:{t:'Rap sheet (her boyfriend’s)',rows:[['Charge','Jewelry, one way or another'],['Status','“A misunderstanding”']],sig:'On file'}
+  other:{t:'Employment agreement',rows:[['Position','Being gay',1],['Reports to','Himself'],['Hours','Full time'],['Start date','____________']],sig:'Signed: himself'},
+  computer:{t:'Patent',rows:[['Patent no.','____________'],['Invention','Something to do with computers',1],['Inventor','First name Last name']],sig:'Approved'},
+  boyfriend:{t:'Overdue notice',rows:[['Borrower','Staff card, name smudged'],['Title','Illegible'],['Due','Three weeks ago',1],['Fine','2¢ a day']],sig:'OVERDUE'},
+  arrives:{t:'Rap sheet',rows:[['Name','Unknown'],['Charge','Accomplice, jewel robbery',1],['Arrested with','Her boyfriend'],['Statement','“A misunderstanding”']],sig:'On file'},
+  grandma:{t:'Census, sheet 7',census:true,head:['Name','Relation','Age','Occupation'],rows:[['Unknown','Head','Declined to state','Says she is 39',1],['Smudged','Lodger','Young','Librarian'],['Illegible','Cat','9','None']],sig:'Enumerated'}
 };
-function paper(k){var d=PAPERS[k],h='<div class="paper"><p class="pt">'+esc(d.t)+'</p>';d.rows.forEach(function(r){h+='<p class="pr"><span>'+esc(r[0])+'</span><span>'+esc(r[1])+'</span></p>';});return h+'<p class="ps">'+esc(d.sig)+'</p></div>';}
+function paper(k,hl){var d=PAPERS[k],h='<div class="paper'+(hl?' hl':'')+'"><p class="pt">'+esc(d.t)+'</p>';
+  if(d.census){h+='<table class="cen"><tr>'+d.head.map(function(x){return '<th>'+esc(x)+'</th>';}).join('')+'</tr>';d.rows.forEach(function(r){h+='<tr'+(r[4]?' class="key"':'')+'>'+r.slice(0,4).map(function(x){return '<td>'+esc(x)+'</td>';}).join('')+'</tr>';});h+='</table>';}
+  else d.rows.forEach(function(r){h+='<p class="pr'+(r[2]?' key':'')+'"><span>'+esc(r[0])+'</span><span>'+esc(r[1])+'</span></p>';});
+  return h+'<p class="ps">'+esc(d.sig)+'</p></div>';}
+function transcript(k){var d=PAPERS[k],t='<div class="tx"><p class="small" style="font-weight:600">Transcription</p>';
+  if(d.census) d.rows.forEach(function(r){t+='<p'+(r[4]?' class="key"':'')+'>'+esc(r.slice(0,4).map(function(x,i){return d.head[i]+': '+x;}).join(' · '))+'</p>';});
+  else d.rows.forEach(function(r){t+='<p'+(r[2]?' class="key"':'')+'>'+esc(r[0]+': '+r[1])+'</p>';});
+  return t+'<p>'+esc(d.sig)+'</p></div>';}
 function drawCard(){
   var k=st.picked,p=P[k],ms=p.m,ci=Math.min(st.card,ms.length-1);
   var idx=function(t){for(var i=0;i<ms.length;i++) if(ms[i][0]===t) return i; return -1;};
   var pics=['photo']; if(PAPERS[k]) pics.push('paper'); var pv=Math.min(st.pic||0,pics.length-1);
   var h='<div class="row"><div><h2>First name Last name</h2></div>'+(k!==st.centre?'<button type="button" class="btn" data-act="centre" style="margin-left:auto">Centre the wheel</button>':'')+'</div>';
-  h+='<div class="picbox"><figure class="photo">'+(pics[pv]==='photo'?frog(k):paper(k))+'</figure>';
+  h+='<div class="picbox"><figure class="photo">'+(pics[pv]==='photo'?frog(k):paper(k,st.hl))+'</figure>';
   if(pics.length>1) h+='<div class="row" style="justify-content:center"><button type="button" class="btn" data-act="picprev" aria-label="Previous picture">‹</button><span class="small">'+(pv+1)+' of '+pics.length+'</span><button type="button" class="btn" data-act="picnext" aria-label="Next picture">›</button></div>';
+  if(pics[pv]==='paper') h+='<button type="button" class="btn" data-act="hl" aria-pressed="'+(st.hl?'true':'false')+'"'+(st.hl?' style="background:#f5e27a"':'')+'>Highlight</button>'+transcript(k).replace(/class="key"/g,st.hl?'class="key on"':'class="key"');
   h+='</div><div class="facts"><span class="k">Name</span><span><button type="button" class="unk" data-open="'+idx('name')+'">Unknown</button></span>';
   h+='<span class="k">Born</span><span>Unknown</span>';
   
@@ -462,13 +479,14 @@ function drawCard(){
   document.getElementById('dossier').innerHTML=h;
 }
 function draw(){drawWheel();drawCard();}
-document.getElementById('wheel').addEventListener('click',function(e){var b=e.target.closest('[data-p]'); if(!b) return; st.picked=b.getAttribute('data-p'); st.card=0; st.back=false; st.pic=0; draw();});
+document.getElementById('wheel').addEventListener('click',function(e){var b=e.target.closest('[data-p]'); if(!b) return; st.picked=b.getAttribute('data-p'); st.card=0; st.back=false; st.pic=0; st.hl=false; draw();});
 document.getElementById('dossier').addEventListener('click',function(e){
   var o=e.target.closest('[data-open]'); if(o){var j=+o.getAttribute('data-open'); if(j>=0){st.card=j; st.back=false; drawCard(); var d=document.querySelector('#dossier .deck'); if(d){d.classList.add('flash'); d.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});}} return;}
   var a=e.target.closest('[data-act]'); if(!a) return; var act=a.getAttribute('data-act'), n=P[st.picked].m.length;
   if(act==='centre'){st.centre=st.picked; draw();}
   else if(act==='flip'){st.back=true; drawCard();}
   else if(act==='next'){st.card=(Math.min(st.card,n-1)+1)%n; st.back=false; drawCard();}
+  else if(act==='hl'){st.hl=!st.hl; drawCard();}
   else if(act==='picnext'||act==='picprev'){var c=PAPERS[st.picked]?2:1; st.pic=((st.pic||0)+(act==='picnext'?1:-1)+c)%c; drawCard();}
 });
 draw(); fit();
