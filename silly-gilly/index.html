@@ -281,6 +281,7 @@ function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp
 
 /* ---------- stage ---------- */
 var O = {
+      urn: ['', '', 'We\u2019d never hurt your legacy.', 'How we protect it', '/how-i-built-this/', '_blank'],
       book: ['', '', 'Overdue.'],
       shelf: ['', '', '21 family stories, including \u201cTwo presents or none\u201d.', 'Bookshelf', '/mustermann-vandersample/discoveries.html?view=stories', '_blank'],
       tv: ['', '', 'Tonight: boats racing across the ocean.', 'Crossings', '/mustermann-vandersample/discoveries.html?view=crossings', '_blank'],
@@ -330,7 +331,7 @@ document.getElementById('carClose').onclick=closeCar;
 car.addEventListener('click',function(e){if(e.target===car) closeCar();});
 car.addEventListener('keydown',function(e){ if(e.key==='Escape') closeCar(); else if(e.key==='ArrowRight') document.getElementById('carNext').click(); else if(e.key==='ArrowLeft') document.getElementById('carPrev').click();
   else if(e.key==='Tab'){var f=car.querySelectorAll('button,a'); var a=f[0], z=f[f.length-1]; if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();} else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}});
-stage.addEventListener('click',function(e){var b=e.target.closest('[data-k]'); if(!b) return; var k=b.getAttribute('data-k'); if(k==='urn') return; if(k==='photo'){openCar('frogs');return;} if(k==='paper'){openCar('news');return;} cur=(cur===k)?null:k; showObj(cur);});
+stage.addEventListener('click',function(e){var b=e.target.closest('[data-k]'); if(!b) return; var k=b.getAttribute('data-k'); if(k==='photo'){openCar('frogs');return;} if(k==='paper'){openCar('news');return;} cur=(cur===k)?null:k; showObj(cur);});
 var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 var snowEl=document.getElementById('snow');
 var urn=document.getElementById('urnBtn'), ash=document.getElementById('ash'), urnDown=false;
