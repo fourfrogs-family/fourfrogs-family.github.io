@@ -38,6 +38,12 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 @keyframes fftw{0%,100%{opacity:1}50%{opacity:.35}}
 .fl{animation:fffl 1.6s ease-in-out infinite;transform-origin:50% 100%;transform-box:fill-box}
 @keyframes fffl{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.86)}}
+#car{position:fixed;inset:0;z-index:50;background:rgba(42,26,44,.82);display:flex;align-items:center;justify-content:center;padding:16px}
+#car[hidden]{display:none}
+.carIn{background:#f8f5ee;border-radius:16px;padding:16px;max-width:720px;width:100%;display:flex;flex-direction:column;gap:10px}
+#carImg{width:100%;max-height:62vh;object-fit:contain;background:#e6dcc2;border-radius:8px}
+.carCap{margin:0;text-align:center;font-size:17px}
+.carCap b{font-family:'Playfair Display',serif;font-size:20px;color:#351f38;display:block}
 .card[hidden]{display:none}
 .yr{color:#2a1a2c;font-weight:600;text-decoration:none;background:linear-gradient(transparent 55%,#f5e27a 55%);padding:0 2px}
 .yr:hover,.yr:focus-visible{background:#f5e27a}
@@ -125,7 +131,7 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 </div>
 
 <div class="deco" aria-hidden="true" style="left:466px;top:346px;width:80px;height:132px;">
-<svg viewBox="0 0 80 132" aria-hidden="true"><g><path d="M14 72 L14 40 Q14 32 18 30 L18 16 L22 16 L22 30 Q26 32 26 40 L26 72 Z" fill="#2f4a33"></path><rect x="17" y="12" width="6" height="6" fill="#8c2f39"></rect><rect x="15" y="48" width="10" height="12" fill="#f1e7cf"></rect><path d="M30 72 L30 38 Q30 30 34 28 L34 12 L38 12 L38 28 Q42 30 42 38 L42 72 Z" fill="#4a1f28"></path><rect x="33" y="8" width="6" height="6" fill="#e8c96a"></rect><rect x="31" y="46" width="10" height="13" fill="#e6dcc2"></rect><rect x="33" y="50" width="6" height="2" fill="#8c2f39"></rect><path d="M46 72 L46 44 Q46 38 49 36 L49 24 L52 24 L52 36 Q55 38 55 44 L55 72 Z" fill="#c9d6c4" opacity="0.9"></path><rect x="48" y="20" width="5" height="5" fill="#2b2629"></rect><g fill="none" stroke="#f1e7cf" stroke-width="1.5"><path d="M60 52 Q60 62 65 62 Q70 62 70 52 Z"></path><line x1="65" y1="62" x2="65" y2="70"></line><line x1="61" y1="71" x2="69" y2="71"></line></g><path d="M61 56 Q61 61 65 61 Q69 61 69 56 Z" fill="#8c2f39"></path></g><g stroke="#cad942" stroke-width="3" fill="none"><line x1="4" y1="72" x2="76" y2="72"></line><line x1="4" y1="108" x2="76" y2="108"></line><line x1="6" y1="60" x2="6" y2="128"></line><line x1="74" y1="60" x2="74" y2="128"></line></g><g><rect x="12" y="84" width="22" height="10" rx="5" fill="#2f4a33"></rect><rect x="34" y="87" width="6" height="4" fill="#2f4a33"></rect><rect x="40" y="84" width="22" height="10" rx="5" fill="#4a1f28"></rect><rect x="62" y="87" width="6" height="4" fill="#4a1f28"></rect><rect x="22" y="95" width="22" height="10" rx="5" fill="#4a1f28"></rect><rect x="44" y="98" width="6" height="4" fill="#4a1f28"></rect></g><circle cx="10" cy="128" r="3" fill="#2b2629"></circle><circle cx="70" cy="128" r="3" fill="#2b2629"></circle></svg>
+<svg viewBox="0 0 80 132" aria-hidden="true"><g><path d="M14 72 L14 40 Q14 32 18 30 L18 16 L22 16 L22 30 Q26 32 26 40 L26 72 Z" fill="#2f4a33"></path><rect x="17" y="12" width="6" height="6" fill="#8c2f39"></rect><rect x="15" y="48" width="10" height="12" fill="#f1e7cf"></rect><path d="M30 72 L30 38 Q30 30 34 28 L34 12 L38 12 L38 28 Q42 30 42 38 L42 72 Z" fill="#4a1f28"></path><rect x="33" y="8" width="6" height="6" fill="#e8c96a"></rect><rect x="31" y="46" width="10" height="13" fill="#e6dcc2"></rect><rect x="33" y="50" width="6" height="2" fill="#8c2f39"></rect><path d="M46 72 L46 44 Q46 38 49 36 L49 24 L52 24 L52 36 Q55 38 55 44 L55 72 Z" fill="#c9d6c4" opacity="0.9"></path><rect x="48" y="20" width="5" height="5" fill="#2b2629"></rect><g fill="none" stroke="#f1e7cf" stroke-width="1.5"><path d="M60 52 Q60 62 65 62 Q70 62 70 52 Z"></path><line x1="65" y1="62" x2="65" y2="70"></line><line x1="61" y1="71" x2="69" y2="71"></line></g><path d="M61 56 Q61 61 65 61 Q69 61 69 56 Z" fill="#8c2f39"></path></g><g stroke="#cad942" stroke-width="3" fill="none"><line x1="4" y1="72" x2="76" y2="72"></line><line x1="4" y1="108" x2="76" y2="108"></line><line x1="6" y1="60" x2="6" y2="128"></line><line x1="74" y1="60" x2="74" y2="128"></line></g><g><rect x="10" y="83" width="24" height="11" rx="5.5" fill="#4f7a5a"></rect><rect x="34" y="86" width="7" height="5" fill="#4f7a5a"></rect><rect x="41" y="85.5" width="3" height="6" fill="#e8c96a"></rect><rect x="16" y="85" width="9" height="7" fill="#f1e7cf"></rect><rect x="12" y="84.5" width="20" height="1.6" fill="#ffffff" opacity="0.5"></rect><rect x="40" y="83" width="24" height="11" rx="5.5" fill="#a8334a"></rect><rect x="64" y="86" width="7" height="5" fill="#a8334a"></rect><rect x="71" y="85.5" width="3" height="6" fill="#e8c96a"></rect><rect x="46" y="85" width="9" height="7" fill="#f1e7cf"></rect><rect x="42" y="84.5" width="20" height="1.6" fill="#ffffff" opacity="0.5"></rect><rect x="20" y="95" width="24" height="11" rx="5.5" fill="#c9d6c4"></rect><rect x="44" y="98" width="7" height="5" fill="#c9d6c4"></rect><rect x="51" y="97.5" width="3" height="6" fill="#2b2629"></rect><rect x="26" y="97" width="9" height="7" fill="#8c2f39"></rect><rect x="22" y="96.5" width="20" height="1.6" fill="#ffffff" opacity="0.6"></rect></g><circle cx="10" cy="128" r="3" fill="#2b2629"></circle><circle cx="70" cy="128" r="3" fill="#2b2629"></circle></svg>
 </div>
 
 <button class="piece" aria-label="Apple boxes" data-k="boxes" aria-pressed="false" style="left:584px;top:430px;width:34px;height:48px;min-width:44px;animation-duration:6.9s;animation-delay:-4.4s;">
@@ -137,7 +143,7 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 </div>
 
 <div class="deco" aria-hidden="true" style="left:758px;top:250px;width:160px;height:150px;">
-<svg viewBox="0 0 160 150" aria-hidden="true"><rect x="6" y="12" width="48" height="138" fill="#f1e7cf"></rect><rect x="56" y="6" width="48" height="144" fill="#e6dcc2"></rect><rect x="106" y="12" width="48" height="138" fill="#f1e7cf"></rect><g stroke="#9c6a45" stroke-width="2"><line x1="10" y1="56" x2="50" y2="56"></line><line x1="60" y1="70" x2="100" y2="70"></line><line x1="110" y1="70" x2="150" y2="70"></line></g><rect x="70" y="40" width="20" height="28" fill="#8c2f39"></rect><rect x="120" y="50" width="22" height="18" fill="#9c6a45"></rect><circle cx="80" cy="100" r="11" fill="none" stroke="#4f7a5a" stroke-width="4"></circle><path d="M6 24 Q30 40 54 24 Q80 40 104 24 Q130 40 154 24" stroke="#cad942" stroke-width="2" fill="none"></path></svg>
+<svg viewBox="0 0 160 150" aria-hidden="true"><rect x="6" y="12" width="48" height="138" fill="#f1e7cf"></rect><rect x="56" y="6" width="48" height="144" fill="#e6dcc2"></rect><rect x="106" y="12" width="48" height="138" fill="#f1e7cf"></rect><g stroke="#9c6a45" stroke-width="2"><line x1="10" y1="56" x2="50" y2="56"></line><line x1="60" y1="70" x2="100" y2="70"></line><line x1="110" y1="70" x2="150" y2="70"></line></g><rect x="120" y="50" width="22" height="18" fill="#9c6a45"></rect><circle cx="80" cy="100" r="11" fill="none" stroke="#4f7a5a" stroke-width="4"></circle><path d="M6 24 Q30 40 54 24 Q80 40 104 24 Q130 40 154 24" stroke="#cad942" stroke-width="2" fill="none"></path></svg>
 </div>
 
 <div class="deco" aria-hidden="true" style="left:730px;top:365px;width:210px;height:96px;">
@@ -148,13 +154,13 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 <svg viewBox="0 0 176 70" aria-hidden="true"><ellipse cx="88" cy="64" rx="80" ry="5" fill="#000" opacity="0.18"></ellipse><polygon points="10,14 166,14 172,26 4,26" fill="#5a3826"></polygon><rect x="4" y="26" width="168" height="8" fill="#3f2719"></rect><rect x="14" y="34" width="9" height="30" fill="#3f2719"></rect><rect x="153" y="34" width="9" height="30" fill="#3f2719"></rect><rect x="34" y="34" width="6" height="22" fill="#3f2719"></rect><rect x="136" y="34" width="6" height="22" fill="#3f2719"></rect></svg>
 </div>
 
-<div class="deco" aria-hidden="true" style="left:902px;top:470px;width:100px;height:125px;">
+<button class="piece" aria-label="Television" data-k="tv" aria-pressed="false" style="left:902px;top:470px;width:100px;height:125px;animation-duration:6.8s;animation-delay:-5.1s">
 <svg viewBox="0 0 110 130" aria-hidden="true"><path d="M30 6 Q55 0 80 6" stroke="#3f2719" stroke-width="3" fill="none"></path><rect x="40" y="2" width="30" height="5" rx="2" fill="#3f2719"></rect><path d="M14 14 Q14 8 22 8 L88 8 Q96 8 96 14 L98 58 Q98 66 90 66 L20 66 Q12 66 12 58 Z" fill="#7a2733"></path><path d="M14 14 Q14 8 22 8 L36 8 L36 66 L20 66 Q12 66 12 58 Z" fill="#efe6d2"></path><g fill="#d9c9a8"><rect x="18" y="20" width="12" height="2"></rect><rect x="18" y="26" width="12" height="2"></rect></g><circle cx="24" cy="44" r="4" fill="#5a3826"></circle><circle cx="24" cy="56" r="3" fill="#5a3826"></circle><g fill="#5c1d27"><rect x="44" y="20" width="44" height="3" rx="1.5"></rect><rect x="44" y="27" width="44" height="3" rx="1.5"></rect><rect x="44" y="34" width="44" height="3" rx="1.5"></rect><rect x="44" y="41" width="44" height="3" rx="1.5"></rect><rect x="44" y="48" width="44" height="3" rx="1.5"></rect></g><circle cx="80" cy="58" r="2.5" fill="#efe6d2"></circle><path d="M92 62 Q104 70 100 84" stroke="#2b2629" stroke-width="1.5" fill="none"></path><rect x="2" y="66" width="106" height="9" fill="#2b2629"></rect><rect x="8" y="75" width="8" height="53" fill="#2b2629"></rect><rect x="94" y="75" width="8" height="53" fill="#2b2629"></rect><rect x="8" y="104" width="94" height="5" fill="#2b2629"></rect><rect x="22" y="94" width="40" height="10" fill="#4f6f9c"></rect><rect x="26" y="86" width="34" height="8" fill="#f1e7cf"></rect><rect x="62" y="96" width="26" height="8" fill="#c9414f"></rect></svg>
-</div>
+</button>
 
-<div class="deco" aria-hidden="true" style="left:926px;top:272px;width:62px;height:198px;">
+<button class="piece" aria-label="Bookshelf" data-k="shelf" aria-pressed="false" style="left:926px;top:272px;width:62px;height:198px;animation-duration:7.3s;animation-delay:-2.7s">
 <svg viewBox="0 0 62 198" aria-hidden="true"><rect x="2" y="40" width="58" height="156" fill="#6b4630"></rect><rect x="6" y="44" width="50" height="148" fill="#3f2719"></rect><g fill="#6b4630"><rect x="6" y="88" width="50" height="5"></rect><rect x="6" y="136" width="50" height="5"></rect></g><g><rect x="9" y="58" width="6" height="30" fill="#8c2f39"></rect><rect x="16" y="62" width="5" height="26" fill="#f1e7cf"></rect><rect x="22" y="56" width="7" height="32" fill="#4f7a5a"></rect><rect x="30" y="64" width="5" height="24" fill="#cad942"></rect><rect x="36" y="60" width="6" height="28" fill="#7d8aa3"></rect><rect x="9" y="108" width="7" height="28" fill="#cad942"></rect><rect x="17" y="104" width="5" height="32" fill="#8a6a8d"></rect><rect x="23" y="110" width="6" height="26" fill="#f1e7cf"></rect><rect x="30" y="106" width="7" height="30" fill="#8c2f39"></rect><rect x="38" y="112" width="12" height="24" fill="#4f7a5a" transform="rotate(14 44 124)"></rect><rect x="9" y="160" width="40" height="7" fill="#7d8aa3"></rect><rect x="12" y="167" width="36" height="7" fill="#f1e7cf"></rect><rect x="9" y="174" width="42" height="7" fill="#8c2f39"></rect></g><rect x="4" y="22" width="54" height="18" rx="2" fill="#2b2629"></rect><rect x="8" y="26" width="46" height="3" fill="#4a4246"></rect><rect x="40" y="32" width="10" height="4" rx="1" fill="#cad942"></rect><polygon points="6,22 56,22 52,6 10,6" fill="#4a4246" opacity="0.6"></polygon></svg>
-</div>
+</button>
 
 <div class="deco" aria-hidden="true" style="left:992px;top:165px;width:108px;height:84px;">
 <svg viewBox="0 0 110 85" aria-hidden="true"><rect x="4" y="4" width="102" height="72" fill="#6b4630"></rect><rect x="12" y="12" width="86" height="56" fill="#f1e7cf"></rect><polygon points="12,48 30,30 52,30 60,48" fill="#c08a5c"></polygon><rect x="12" y="48" width="86" height="20" fill="#d9b98a"></rect><polygon points="50,68 58,48 62,48 70,68" fill="#f8f5ee"></polygon><rect x="80" y="36" width="5" height="26" fill="#4f7a5a"></rect><rect x="75" y="42" width="5" height="4" fill="#4f7a5a"></rect><rect x="85" y="40" width="5" height="4" fill="#4f7a5a"></rect><line x1="55" y1="76" x2="55" y2="85" stroke="#2b2629" stroke-width="3"></line></svg>
@@ -167,6 +173,9 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 <div class="deco" aria-hidden="true" style="left:1122px;top:172px;width:76px;height:338px;">
 <svg viewBox="0 0 100 340" preserveAspectRatio="none" aria-hidden="true"><polygon points="6,16 96,0 96,340 6,318" fill="#6b4630"></polygon><polygon points="14,22 88,10 88,330 14,312" fill="#9c6a45"></polygon><g fill="none" stroke="#6b4630" stroke-width="3"><polygon points="24,40 50,36 50,140 24,142"></polygon><polygon points="58,34 80,30 80,140 58,140"></polygon><polygon points="24,160 50,160 50,300 24,298"></polygon><polygon points="58,160 80,160 80,306 58,302"></polygon></g><rect x="30" y="54" width="46" height="26" fill="#f1e7cf"></rect><rect x="34" y="62" width="38" height="4" fill="#8c2f39"></rect><rect x="34" y="70" width="38" height="4" fill="#4f7a5a"></rect><circle cx="80" cy="158" r="5" fill="#cad942"></circle></svg>
 </div>
+<button class="piece" aria-label="Library book" data-k="book" aria-pressed="false" style="left:150px;top:480px;width:44px;height:30px;animation-duration:6.3s;animation-delay:-1.0s;">
+<svg viewBox="0 0 44 30" aria-hidden="true"><rect x="4" y="6" width="36" height="20" rx="2" fill="#4f7a5a"></rect><rect x="4" y="6" width="5" height="20" fill="#2f5a3c"></rect><rect x="14" y="12" width="18" height="3" fill="#f1e7cf"></rect></svg>
+</button>
 <button class="piece" aria-label="Mashed potatoes" data-k="potatoes" aria-pressed="false" style="left:204px;top:466px;width:58px;height:42px;animation-duration:5.8s;animation-delay:-2.4s;">
 <svg viewBox="0 0 58 42" aria-hidden="true"><ellipse cx="29" cy="32" rx="27" ry="8" fill="#f8f5ee" stroke="#8a6a8d" stroke-width="2"></ellipse><path d="M10 31 Q12 12 22 14 Q26 4 34 10 Q46 8 48 31 Z" fill="#f1e7cf" stroke="#d9b98a" stroke-width="2"></path><circle cx="30" cy="18" r="3" fill="#cad942"></circle></svg>
 </button>
@@ -181,6 +190,9 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 </button>
 <button class="piece" aria-label="Wrapped present" data-k="present" aria-pressed="false" style="left:624px;top:428px;width:68px;height:50px;animation-duration:5.5s;animation-delay:-1.8s;">
 <svg viewBox="0 0 68 50" aria-hidden="true"><path d="M6 22 Q4 12 14 11 Q34 7 54 11 Q64 12 62 22 Q66 34 60 42 Q36 48 10 43 Q2 34 6 22 Z" fill="#c9414f"></path><path d="M14 20 Q20 26 18 34 M48 16 Q44 24 50 36 M28 38 Q36 34 44 40" stroke="#8c2f39" stroke-width="2" fill="none" stroke-linecap="round"></path><path d="M32 9 Q30 26 33 46" stroke="#f1e7cf" stroke-width="6" fill="none"></path><path d="M5 26 Q34 22 63 27" stroke="#f1e7cf" stroke-width="5" fill="none"></path><path d="M32 18 C20 4 12 12 18 18 C22 22 28 20 32 18 Z" fill="#f1e7cf"></path><path d="M32 18 C44 4 52 12 46 18 C42 22 36 20 32 18 Z" fill="#f1e7cf"></path><circle cx="32" cy="18" r="3.5" fill="#e6dcc2"></circle><rect x="50" y="30" width="10" height="7" rx="1" fill="#f8f5ee" transform="rotate(-10 55 33)"></rect></svg>
+</button>
+<button class="piece" aria-label="Calendar" data-k="cal" aria-pressed="false" style="left:812px;top:278px;width:52px;height:52px;animation-duration:6.1s;animation-delay:-0.7s">
+<svg viewBox="0 0 52 52" aria-hidden="true"><rect x="8" y="8" width="36" height="40" rx="2" fill="#ffffff" stroke="#c9b28a" stroke-width="1.5"></rect><rect x="8" y="8" width="36" height="11" fill="#8c2f39"></rect><g fill="#2b2629"><rect x="15" y="4" width="3" height="8" rx="1.5"></rect><rect x="34" y="4" width="3" height="8" rx="1.5"></rect></g><text x="26" y="17" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" font-weight="600" fill="#f8f5ee">DEC</text><text x="26" y="40" text-anchor="middle" font-family="Playfair Display,serif" font-size="19" font-weight="700" fill="#2a1a2c">25</text></svg>
 </button>
 <button class="piece" aria-label="Family photograph" data-k="photo" aria-pressed="false" style="left:866px;top:292px;width:40px;height:38px;animation-duration:6.4s;animation-delay:-0.3s;">
 <svg viewBox="0 0 40 38" aria-hidden="true"><rect x="3" y="3" width="34" height="30" fill="#6b4630"></rect><rect x="8" y="8" width="24" height="20" fill="#f1e7cf"></rect><g fill="#8a6a8d"><circle cx="14" cy="16" r="3"></circle><circle cx="20" cy="15" r="3"></circle><circle cx="26" cy="16" r="3"></circle></g><rect x="10" y="20" width="20" height="8" fill="#8a6a8d"></rect><rect x="16" y="33" width="8" height="4" fill="#6b4630"></rect></svg>
@@ -225,6 +237,21 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 <p>We're building partnerships with archives and historical societies to help preserve their records, and we'll give back to them.</p>
 </div>
 </main>
+<div id="car" role="dialog" aria-modal="true" aria-label="Family photos" hidden>
+<div class="carIn">
+<img id="carImg" alt="">
+<p id="carCap" class="carCap"></p>
+<div class="row" style="justify-content:center">
+<button type="button" class="btn" id="carPrev" aria-label="Previous photo">‹</button>
+<span id="carN" class="small"></span>
+<button type="button" class="btn" id="carNext" aria-label="Next photo">›</button>
+</div>
+<div class="row" style="justify-content:center">
+<a class="btn dark" id="carWheel" href="#" target="_blank" rel="noopener">See them on the Wheel</a>
+<button type="button" class="btn" id="carClose">Close</button>
+</div>
+</div>
+</div>
 <script src="/ff-footer.js?v=776a4871" defer></script>
 <script>
 (function(){
@@ -233,17 +260,20 @@ function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp
 
 /* ---------- stage ---------- */
 var O = {
+      book: ['', '', 'Overdue.'],
+      shelf: ['', '', '21 family stories, including \u201cTwo presents or none\u201d.', 'Bookshelf', '/mustermann-vandersample/discoveries.html?view=stories', '_blank'],
+      tv: ['', '', 'Tonight: boats racing across the ocean.', 'Crossings', '/mustermann-vandersample/discoveries.html?view=crossings', '_blank'],
+      cal: ['', '', 'Isabella Maes was baptised on Christmas Day {1795}. Grace Tresample was born on Christmas Day {1896}.', 'December 25', '/mustermann-vandersample/calendar.html?d=12-25', '_blank'],
       crab: ['', '', 'In {1963} someone was gifted a crab ashtray. It was regifted by Grandma\u2019s boyfriend in {1971}.', 'See an example family archive', '/mustermann-vandersample/', '_blank'],
       potatoes: ['', '', 'Don\u2019t fall into the mashed potatoes!', 'Discoveries', '/mustermann-vandersample/discoveries.html', '_blank'],
       mule: ['', '', 'The family mule.', 'A family\u2019s journeys', '/mustermann-vandersample/storymap.html', '_blank'],
-      photo: ['', '', 'Who is related to whom?', 'Open the family wheel', 'Wheel.dc.html', '_self'],
       present: ['', '', 'A soft one.', 'Make one for your family', '/your-family/', '_blank'],
       llc: ['', '', '', 'Join the waitlist', 'https://fourfrogs.family/your-family/#waitlist', '_blank', 'You don\u2019t need to create an LLC. You just need Four Frogs.'],
       music: ['', '', 'The dinner song.', 'Family stories', '/family-stories/', '_blank'],
       marshmallow: ['', '', 'Just one.', 'Four Frogs Family', '/', '_blank'],
       boxes: ['', '', 'From Anthony at Apple Tart Box.', 'Visit Apple Tart Box', 'https://linktr.ee/appletartbox', '_blank'],
             spoon: ['', '', 'You had to be there.', 'How it was made', '/how-i-built-this/', '_blank'],
-      snow: ['', '', 'It got everywhere.', 'A family calendar', '/mustermann-vandersample/calendar.html', '_blank']
+      snow: ['', '', 'It got everywhere.']
     };
 var stage=document.getElementById('stage'), wrap=document.getElementById('stageWrap');
 function fit(){var w=Math.min(wrap.parentNode.clientWidth,(window.innerHeight-16)*1200/640), s=Math.min(1,w/1200); wrap.style.width=Math.round(1200*s)+'px'; wrap.style.margin='0 auto'; stage.style.transform='scale('+s+')'; wrap.style.height=Math.round(640*s)+'px';
@@ -263,7 +293,20 @@ function showObj(k){
   card.innerHTML=h;
   document.getElementById('objClose').onclick=function(){cur=null;showObj(null);};
 }
-stage.addEventListener('click',function(e){var b=e.target.closest('[data-k]'); if(!b) return; var k=b.getAttribute('data-k'); if(k==='urn') return; cur=(cur===k)?null:k; showObj(cur);});
+
+var PH=[["P100-P200_Mustermann_wedding_1947.jpg", "Walt Mustermann and June Lefaux", "Their wedding, 1947", "P100"], ["P100_Mustermann_army-medic_1944.jpg", "Walt Mustermann", "Army medic, 1944", "P100"], ["P206_Weydert_101st-birthday_1966.jpg", "Catherine Weydert", "Her 101st birthday, 1966", "P206"], ["P400_Tresample_switchboard_1943.jpg", "Rose Tresample", "At the switchboard, 1943", "P400"], ["P401_Tresample_miner_1915.jpg", "Thomas Tresample", "Miner, 1915", "P401"], ["P203_Lefaux_cooper_1895.jpg", "Louis Lefaux", "The cooper, 1895", "P203"], ["P101_Mustermann_orchard_1924.jpg", "Otto Mustermann", "In the orchard, 1924", "P101"], ["P302_Desmet_lace-pillow_1915.jpg", "Elodie Desmet", "Lace pillow, 1915", "P302"], ["P107-P108_Mustermann_ship-list_1846.jpg", "Johann Mustermann and Anna Maria Ruppert", "On the ship list, 1846", "P107"]], pi=0, car=document.getElementById('car'), lastFocus=null;
+function showPh(){var p=PH[pi]; var img=document.getElementById('carImg'); img.src='/mustermann-vandersample/'+p[0]; img.alt=p[1]+'. '+p[2]+'.';
+  var cap=document.getElementById('carCap'); cap.innerHTML='<b>'+esc(p[1])+'</b>'+esc(p[2]); document.getElementById('carN').textContent=(pi+1)+' of '+PH.length;
+  document.getElementById('carWheel').href='/mustermann-vandersample/wheel.html?person='+p[3];}
+function openCar(){lastFocus=document.activeElement; pi=0; showPh(); car.hidden=false; document.getElementById('carNext').focus();}
+function closeCar(){car.hidden=true; if(lastFocus) lastFocus.focus();}
+document.getElementById('carPrev').onclick=function(){pi=(pi+PH.length-1)%PH.length;showPh();};
+document.getElementById('carNext').onclick=function(){pi=(pi+1)%PH.length;showPh();};
+document.getElementById('carClose').onclick=closeCar;
+car.addEventListener('click',function(e){if(e.target===car) closeCar();});
+car.addEventListener('keydown',function(e){ if(e.key==='Escape') closeCar(); else if(e.key==='ArrowRight') document.getElementById('carNext').click(); else if(e.key==='ArrowLeft') document.getElementById('carPrev').click();
+  else if(e.key==='Tab'){var f=car.querySelectorAll('button,a'); var a=f[0], z=f[f.length-1]; if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();} else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}});
+stage.addEventListener('click',function(e){var b=e.target.closest('[data-k]'); if(!b) return; var k=b.getAttribute('data-k'); if(k==='urn') return; if(k==='photo'){openCar();return;} cur=(cur===k)?null:k; showObj(cur);});
 var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 var snowEl=document.getElementById('snow');
 var urn=document.getElementById('urnBtn'), ash=document.getElementById('ash'), urnDown=false;
