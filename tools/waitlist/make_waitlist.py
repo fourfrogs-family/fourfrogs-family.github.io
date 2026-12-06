@@ -9,7 +9,7 @@ empty until the founder deploys that script; with no endpoint the form says it i
 """
 import sys
 
-ENDPOINT = ''   # the Apps Script /exec address, set once the founder has deployed tools/waitlist/Code.gs
+ENDPOINT = 'https://script.google.com/macros/s/AKfycbzZMsbOmNNnSDtCRjtGsRC_6VGvuwDC8QGVgD0_32XD6--EgqiXxLul9mFoLI2vjpjt/exec'   # deployed by the founder, 6 Dec 2026, 2:01 pm
 
 MAILTO = ('mailto:ribbit@fourfrogs.family?subject=Waitlist%3A%20a%20family%20archive&amp;body=Hi!%20Please%20add%20me%20'
           'to%20the%20waitlist.%0A%0AMy%20name%3A%20%0AWhat%20I%27d%20like%20to%20bring%20to%20life%3A%20')
