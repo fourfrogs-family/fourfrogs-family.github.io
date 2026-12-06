@@ -38,6 +38,7 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 @keyframes fftw{0%,100%{opacity:1}50%{opacity:.35}}
 .fl{animation:fffl 1.6s ease-in-out infinite;transform-origin:50% 100%;transform-box:fill-box}
 @keyframes fffl{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.86)}}
+.card[hidden]{display:none}
 .card{background:#fff;border:1px solid #e6dcc2;border-radius:12px;padding:12px 18px;display:flex;flex-direction:column;gap:6px}
 .tag{margin:0;font-size:15px;font-weight:600;color:#4a2f4e}
 .card h2{margin:0;font-family:'Playfair Display',serif;font-size:24px;color:#351f38}
@@ -220,14 +221,10 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 
 </div>
 
-<div class="card" id="objCard" aria-live="polite"><p class="small">Start with the crab ashtray. It glows for a reason.</p></div>
+<div class="card" id="objCard" aria-live="polite" hidden></div>
 
-<section aria-labelledby="famHead" style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
-<div class="head">
-<h2 id="famHead" style="margin:0;font-family:'Playfair Display',serif;font-size:30px;color:#351f38">The Silly Gilly family</h2>
+<section aria-label="The family" style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
 <p style="margin:0;font-size:17px;font-weight:600;color:#351f38">Find out how long your family has been the best.</p>
-</div>
-<p class="sub">Tap anyone. Yellow question marks are mysteries.</p>
 <div class="fam">
 <div id="wheelWrap"><div id="wheel"></div></div>
 <div class="dossier" id="dossier" aria-live="polite"></div>
@@ -235,7 +232,6 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 </section>
 
 <div class="band">
-<h2>How we work</h2>
 <p>One clear price, with no hidden fees.</p>
 <p>Your records are yours. You'll always be able to download everything and take it with you.</p>
 <p>We're building partnerships with archives and historical societies to help preserve their records, and we'll give back to them.</p>
@@ -249,22 +245,22 @@ function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp
 
 /* ---------- stage ---------- */
 var O = {
-      urn: ['From the dinner', 'Urn', 'In the show, it got thrown to the ground. Whose ashes were in it? That\u2019s a mystery.'],
-      spoon: ['From the dinner', 'Wooden spoon', 'There was a joke about this spoon. You had to be there.'],
-      snow: ['Behind the scenes', 'Fake snow', 'By the end of the night it was all over the floor.'],
-      crab: ['From the gift exchange', 'Crab ashtray', 'In the show, the brother who works in computers unwrapped it during the family gift exchange, and he loved it. Off stage, the performer reportedly took it home after the show. (As the founder remembers it.)'],
-      potatoes: ['Audience prompt', 'Mashed potatoes', 'Before the show, someone in the audience offered a relative who died in a plate of mashed potatoes. A performer asked how long they had been in there. Nobody knows. It stays an open mystery.'],
-      mule: ['Audience prompt', 'Mule', 'Also from our founder’s family story before the show: an ancestral mule. An audience prompt, not part of the fictional family’s history.'],
-      photo: ['The family', 'Family photograph', 'Who is related to whom? Nobody at dinner was quite sure, and we are not going to pretend we are.', 'Open the family wheel', 'Wheel.dc.html', '_self'],
-      present: ['From the gift exchange', 'Wrapped present', 'The family exchanged gifts at dinner. The crab ashtray came out of one of them. What else was given isn’t recorded yet.'],
-      jewelry: ['The family', 'Jewelry', 'One sister arrived late and was defensive about her boyfriend. He is a jewelry thief.'],
-      computer: ['The family', 'Computer', 'Belongs to the brother who works in computers.'],
-      book: ['The family', 'Library book', 'Belongs to the librarian, who turns out to be Grandma\u2019s boyfriend. Which book it is, nobody knows.'],
+      crab: ['', '', 'Unwrapped at the gift exchange. He loved it. Rumor has it he took it home.'],
+      potatoes: ['', '', 'Died in a plate of mashed potatoes. How long were they in there?'],
+      mule: ['', '', 'The family mule.'],
+      photo: ['', '', 'Who is related to whom?', 'Open the family wheel', 'Wheel.dc.html', '_self'],
+      present: ['', '', 'A soft one.'],
+      jewelry: ['', '', 'Her boyfriend is a jewelry thief. Or a smuggler.'],
+      computer: ['', '', 'He works in computers.'],
+      book: ['', '', 'Overdue.'],
       llc: ['', '', '', 'Join the waitlist', 'https://fourfrogs.family/your-family/#waitlist', '_blank', 'You don\u2019t need to create an LLC. You just need Four Frogs.'],
-      music: ['Dinner', 'Sheet music: the dinner song', 'Propped on the piano: the family\u2019s dinner song, about beans, hot dogs and a marshmallow. The words stay off this page until the performers say we can share them.'],
-      beans: ['Dinner', 'Beans and hot dogs', 'What was for dinner. There was a song about it.'],
-      marshmallow: ['Dinner', 'Marshmallow', 'A small Easter egg from dinner.'],
-      boxes: ['Behind the scenes', 'Apple boxes', 'A little something from behind the scenes, from Anthony at Apple Tart Box.', 'Visit Apple Tart Box', 'https://linktr.ee/appletartbox', '_blank']
+      music: ['', '', 'The dinner song.'],
+      beans: ['', '', 'What was for dinner.'],
+      marshmallow: ['', '', 'Just one.'],
+      boxes: ['', '', 'From Anthony at Apple Tart Box.', 'Visit Apple Tart Box', 'https://linktr.ee/appletartbox', '_blank'],
+      urn: ['', '', 'Whose ashes?'],
+      spoon: ['', '', 'You had to be there.'],
+      snow: ['', '', 'It got everywhere.']
     };
 var stage=document.getElementById('stage'), wrap=document.getElementById('stageWrap');
 function fit(){var w=Math.min(wrap.parentNode.clientWidth,(window.innerHeight-16)*1200/640), s=Math.min(1,w/1200); wrap.style.width=Math.round(1200*s)+'px'; wrap.style.margin='0 auto'; stage.style.transform='scale('+s+')'; wrap.style.height=Math.round(640*s)+'px';
@@ -274,11 +270,11 @@ var cur=null, card=document.getElementById('objCard');
 function showObj(k){
   var btns=stage.querySelectorAll('[data-k]');
   for(var i=0;i<btns.length;i++) btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-k')===k?'true':'false');
-  if(!k){card.innerHTML='<p class="small">Start with the crab ashtray. It glows for a reason.</p>';return;}
+  if(!k){card.hidden=true;card.innerHTML='';return;} card.hidden=false;
   var f=O[k], h=(f[0]?'<p class="tag">'+esc(f[0])+'</p>':'')+(f[1]?'<h2>'+esc(f[1])+'</h2>':'')+(f[2]?'<p>'+esc(f[2])+'</p>':'');
   if(f[6]) h+='<p class="quote">'+esc(f[6])+'</p>';
   h+='<div class="row" style="margin-top:6px">';
-  if(f[3]){ if(f[4]==='Wheel.dc.html') h+='<a class="btn dark" href="#famHead">Open the family wheel</a>';
+  if(f[3]){ if(f[4]==='Wheel.dc.html') h+='<a class="btn dark" href="#wheelWrap">Open the family wheel</a>';
     else h+='<a class="btn dark" href="'+esc(f[4])+'"'+(f[5]==='_blank'?' target="_blank" rel="noopener"':'')+'>'+esc(f[3])+'</a>'; }
   h+='<button class="btn" type="button" id="objClose">Close</button></div>';
   card.innerHTML=h;
@@ -342,25 +338,24 @@ var DOCSTYLE={patent:['#f8f5ee','#c9b28a'],slip:['#f5efd9','#8a6a8d'],papers:['#
 function drawCard(){
   var k=st.picked,p=P[k],ms=p.m,ci=Math.min(st.card,ms.length-1);
   var idx=function(t){for(var i=0;i<ms.length;i++) if(ms[i][0]===t) return i; return -1;};
-  var h='<div class="row"><div><h2>First name Last name</h2><p class="small" style="margin:0">'+esc(p.role)+' · name not known yet</p></div>'+(k!==st.centre?'<button type="button" class="btn" data-act="centre" style="margin-left:auto">Centre the wheel</button>':'')+'</div>';
-  h+='<div class="row" style="align-items:stretch;gap:14px"><figure class="photo">'+frog(k)+'<figcaption>Family photo</figcaption></figure>';
-  if(p.doc){var ds=DOCSTYLE[p.doc[0]]; h+='<button type="button" class="doc" data-open="'+idx('doc')+'" style="background:'+ds[0]+';border:2px solid '+ds[1]+'"><span class="small" style="font-weight:600">In the family records</span><span class="t">'+esc(p.doc[1])+'</span><span class="l">'+esc(p.doc[2])+'</span><span class="q">? '+esc(p.doc[3])+'</span></button>';}
+  var h='<div class="row"><div><h2>First name Last name</h2><p class="small" style="margin:0">'+esc(p.role)+'</p></div>'+(k!==st.centre?'<button type="button" class="btn" data-act="centre" style="margin-left:auto">Centre the wheel</button>':'')+'</div>';
+  h+='<div class="row" style="align-items:stretch;gap:14px"><figure class="photo">'+frog(k)+'</figure>';
+  if(p.doc){var ds=DOCSTYLE[p.doc[0]]; h+='<button type="button" class="doc" data-open="'+idx('doc')+'" style="background:'+ds[0]+';border:2px solid '+ds[1]+'"><span class="t">'+esc(p.doc[1])+'</span><span class="l">'+esc(p.doc[2])+'</span><span class="q">? '+esc(p.doc[3])+'</span></button>';}
   h+='</div><div class="facts"><span class="k">Name</span><span>Not known yet<button type="button" class="chipq" data-open="'+idx('name')+'">? What'+N+'s the name?</button></span>';
   h+='<span class="k">At dinner</span><span>'+esc(p.role)+'</span>';
   if(p.partner) h+='<span class="k">Partner</span><span>'+esc(P[p.partner].role)+'</span>';
   else {var ri=idx('rel'); h+='<span class="k">Related to</span><span>Not known yet'+(ri>=0?'<button type="button" class="chipq" data-open="'+ri+'">? How?</button>':'')+'</span>';}
   h+='<span class="k">Remembered</span><span>'+esc(p.at)+'</span></div>';
-  h+='<div class="row" style="align-items:baseline"><h3 style="margin:0;font-size:17px;color:#351f38">Family mysteries ('+ms.length+')</h3><span class="small">Can you help?</span></div>';
-  h+='<div class="deck"><p class="small" style="font-weight:600">Card '+(ci+1)+' of '+ms.length+'</p><p style="font-size:20px;font-weight:600">'+esc(ms[ci][1])+'</p><p class="small">What we know: '+esc(ms[ci][2])+'</p>';
-  if(!st.back) h+='<div class="row"><button type="button" class="btn go" data-act="flip">I know this</button><button type="button" class="btn" data-act="next">Next card</button></div>';
-  else h+='<p>Thank you! Sharing answers opens soon. Until then, hold that thought.</p><div class="row"><button type="button" class="btn" data-act="next">Next card</button></div>';
-  h+='</div><p class="small">A made-up family from an improvised show. Everyone here is a character.</p>';
+  
+  h+='<div class="deck"><p class="small" style="font-weight:600">Card '+(ci+1)+' of '+ms.length+'</p><p style="font-size:20px;font-weight:600">'+esc(ms[ci][1])+'</p><p class="small">'+esc(ms[ci][2])+'</p>';
+  h+='<div class="row"><button type="button" class="btn" data-act="next">Next card</button></div>';
+  h+='</div>';
   document.getElementById('dossier').innerHTML=h;
 }
 function draw(){drawWheel();drawCard();}
 document.getElementById('wheel').addEventListener('click',function(e){var b=e.target.closest('[data-p]'); if(!b) return; st.picked=b.getAttribute('data-p'); st.card=0; st.back=false; draw();});
 document.getElementById('dossier').addEventListener('click',function(e){
-  var o=e.target.closest('[data-open]'); if(o){var j=+o.getAttribute('data-open'); if(j>=0){st.card=j; st.back=true; drawCard();} return;}
+  var o=e.target.closest('[data-open]'); if(o){var j=+o.getAttribute('data-open'); if(j>=0){st.card=j; st.back=false; drawCard();} return;}
   var a=e.target.closest('[data-act]'); if(!a) return; var act=a.getAttribute('data-act'), n=P[st.picked].m.length;
   if(act==='centre'){st.centre=st.picked; draw();}
   else if(act==='flip'){st.back=true; drawCard();}
