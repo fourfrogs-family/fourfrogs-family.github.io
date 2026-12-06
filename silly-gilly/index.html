@@ -1,101 +1,85 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="robots" content="noindex" />
-<title>The Silly Gilly Family Archive | Four Frogs Family</title>
-<link rel="icon" href="/favicon.ico" sizes="48x48" />
-<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-<meta name="description" content="A family archive for an improvised holiday family dinner. Every person in it was made up on stage." />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Silly Gilly — An Improvised Holiday Family Dinner · Four Frogs Family</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <style>
-@font-face{font-family:"Grandstander";font-weight:700;font-display:swap;src:url("/grandstander-latin-700-normal.woff2") format("woff2")}
-:root{--purple:#351f38;--deep:#4a2f4e;--lav:#8a6a8d;--lime:#cad942;--cream:#f8f5ee;--ink:#2a1a2c;--line:#e6dcc2}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--cream);color:var(--ink);font:400 17px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-a{color:var(--deep)}a:hover{color:var(--purple)}
-a,button{touch-action:manipulation}
-a:focus-visible,button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
-h1,h2{margin:0;font-family:"Playfair Display",Georgia,serif;color:var(--purple);line-height:1.15;text-wrap:balance}
-h1{font-size:40px}h2{font-size:30px}
-.wrap{max-width:1280px;margin:0 auto;padding:32px max(3vw,16px) 40px;display:flex;flex-direction:column;gap:24px}
-.eyebrow{margin:0;font-size:15px;font-weight:600;color:var(--deep)}
-.lede{margin:0;font-size:17px;color:var(--deep)}
-.fiction{margin:0;font-size:15px;color:var(--deep)}
-/* the stage keeps its 1200 x 640 drawing; it scales to the screen, and on a phone it pans sideways at a size you can tap */
-.stagebox{width:100%;overflow-x:auto;overflow-y:hidden;border-radius:12px;-webkit-overflow-scrolling:touch}
-.stagesize{position:relative;width:100%;aspect-ratio:1200/640}
-.stage{position:absolute;left:0;top:0;width:1200px;height:640px;transform-origin:0 0;border-radius:12px;overflow:hidden}
-.pan{display:none;margin:0;font-size:15px;color:var(--deep)}
-@media (max-width:760px){.stagesize{width:1000px}.pan{display:block}}
-.piece{position:absolute;background:transparent;border:0;padding:0;cursor:pointer;border-radius:6px}
-.piece::before{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
-.piece:hover{background:rgba(241,231,207,0.10)}
-.piece[data-k="boxes"]{z-index:2}   /* the boxes sit partly behind the wrapped present in the drawing; keep both tappable */
-.piece[aria-pressed="true"]{outline:3px solid var(--lime);outline-offset:4px}
+body{margin:0;background:#f8f5ee;font-family:Inter,system-ui,sans-serif;color:#2a1a2c;font-size:17px;line-height:1.4}
+a{color:#4a2f4e}a:hover{color:#351f38}
+button,a{touch-action:manipulation}
+main{max-width:1248px;margin:0 auto;padding:16px 24px;display:flex;flex-direction:column;gap:12px}
+.head{display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap}
+h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15;color:#351f38}
+.sub{margin:0;font-size:15px;color:#4a2f4e}
+#stageWrap{position:relative;width:100%;overflow:hidden;border-radius:12px}
+.piece{position:absolute;background:transparent;border:0;padding:0;cursor:pointer;border-radius:6px;animation:ffwig 6s ease-in-out infinite;transform-origin:50% 100%}
 .piece svg,.deco svg{display:block;width:100%;height:100%}
 .deco{position:absolute;pointer-events:none}
 .star{filter:drop-shadow(0 0 6px rgba(202,217,66,.9))}
-.piece{animation:ffwig 6s ease-in-out infinite;transform-origin:50% 100%}
-.piece:hover,.piece:focus-visible{animation-play-state:paused}
+.piece[aria-pressed="true"]{outline:3px solid #cad942;outline-offset:4px}
+.piece:hover,.piece:focus-visible{animation:ffdance .55s ease-in-out infinite!important}
+.piece:focus-visible,.btn:focus-visible,.who:focus-visible,.chipq:focus-visible,.doc:focus-visible{outline:3px solid #351f38;outline-offset:3px}
+.piece:focus-visible{outline-color:#cad942}
 @keyframes ffwig{0%,86%,100%{transform:rotate(0)}90%{transform:rotate(-1.6deg)}94%{transform:rotate(1.4deg)}97%{transform:rotate(-0.6deg)}}
+@keyframes ffdance{0%,100%{transform:rotate(0) translateY(0) scale(1.08)}25%{transform:rotate(-7deg) translateY(-4px) scale(1.1)}50%{transform:rotate(0) translateY(0) scale(1.08)}75%{transform:rotate(7deg) translateY(-4px) scale(1.1)}}
 .tw{animation:fftw 3s ease-in-out infinite}
 @keyframes fftw{0%,100%{opacity:1}50%{opacity:.35}}
 .fl{animation:fffl 1.6s ease-in-out infinite;transform-origin:50% 100%;transform-box:fill-box}
 @keyframes fffl{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.86)}}
-.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px 28px;display:flex;flex-direction:column;gap:8px;min-height:96px}
-.card .tag{margin:0;font-size:15px;font-weight:600;color:var(--deep)}
+.card{background:#fff;border:1px solid #e6dcc2;border-radius:12px;padding:12px 18px;display:flex;flex-direction:column;gap:6px}
+.tag{margin:0;font-size:15px;font-weight:600;color:#4a2f4e}
+.card h2{margin:0;font-family:'Playfair Display',serif;font-size:24px;color:#351f38}
 .card p{margin:0}
-.quote{font-family:"Playfair Display",Georgia,serif;font-size:24px;color:var(--purple)}
-.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:24px;background:var(--purple);color:var(--cream);font:600 17px Inter,sans-serif;text-decoration:none;border:0;cursor:pointer}
-.btn:hover{color:#fff;background:var(--deep)}
-.btn.line{background:transparent;color:var(--purple);border:2px solid var(--purple)}
-.btn.lime{background:var(--lime);color:var(--purple)}
-.how{background:#f1e7cf;border-radius:12px;padding:28px 32px;display:flex;flex-direction:column;gap:10px}
-.how h2{font-size:24px;margin-bottom:4px}.how p{margin:0}
-.real{background:var(--purple);color:var(--cream);border-radius:12px;padding:28px 32px;display:flex;flex-direction:column;gap:12px}
-.real h2{color:var(--cream);font-size:24px}.real p{margin:0}
-.real .btn{background:var(--lime);color:var(--purple)}.real .btn.line{background:transparent;color:var(--cream);border-color:var(--cream)}
-/* the wheel */
-.wheelrow{display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap}
-.wheelsize{position:relative;width:min(640px,100%);aspect-ratio:1}
-.wheel{position:absolute;left:0;top:0;width:640px;height:640px;transform-origin:0 0}
-.who{position:absolute;min-height:48px;border:0;border-radius:24px;padding:4px 10px;font:600 15px/1.2 Inter,sans-serif;cursor:pointer;animation:ffwig2 6.5s ease-in-out infinite}
+.quote{font-family:'Playfair Display',serif;font-size:24px;color:#351f38}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:22px;font:600 15px Inter,sans-serif;cursor:pointer;text-decoration:none;border:2px solid #351f38;background:transparent;color:#351f38}
+.btn.dark{background:#351f38;color:#f8f5ee}
+.btn.go{background:#2e7d32;border-color:#2e7d32;color:#fff}
+.band{background:#f1e7cf;border-radius:12px;padding:14px 18px;display:flex;flex-direction:column;gap:4px}
+.band h2{margin:0;font-family:'Playfair Display',serif;font-size:20px;color:#351f38}
+.band p{margin:0}
+.fam{display:flex;gap:24px;align-items:flex-start}
+#wheelWrap{flex:none;width:560px;max-width:100%}
+#wheel{position:relative;width:560px;height:560px;transform-origin:0 0}
+.who{position:absolute;min-height:44px;border:0;border-radius:22px;padding:2px 8px;font:600 15px/1.15 Inter,sans-serif;cursor:pointer;animation:ffwig 6.5s ease-in-out infinite;transition:left .5s ease,top .5s ease}
 .who:hover,.who:focus-visible{animation-play-state:paused}
-.who[aria-pressed="true"]{outline:3px solid var(--purple);outline-offset:3px}
-@keyframes ffwig2{0%,86%,100%{transform:rotate(0)}90%{transform:rotate(-2deg)}94%{transform:rotate(1.6deg)}97%{transform:rotate(-0.6deg)}}
-.side{flex:1 1 320px;display:flex;flex-direction:column;gap:20px}
-.added{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:4px}
-.added .by{font-size:15px;color:var(--deep)}
-.addform{border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:14px}
-.addform label{display:flex;flex-direction:column;gap:6px;font-weight:600;color:var(--purple)}
-.addform textarea,.addform input{font:400 17px Inter,sans-serif;padding:10px 12px;border:2px solid var(--lav);border-radius:10px;color:var(--ink);background:#fff}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--purple);background:transparent;color:var(--purple);font:600 15px Inter,sans-serif;cursor:pointer}
-.chip[aria-pressed="true"]{background:var(--purple);color:var(--cream)}
-.small{margin:0;font-size:15px;color:var(--deep)}
-@media (max-width:560px){h1{font-size:32px}h2{font-size:26px}.card,.how,.real{padding:20px}}
-@media (prefers-reduced-motion: reduce){.piece,.tw,.fl,.who{animation:none}}
+.who span{display:block;font-weight:400;opacity:.85}
+.dossier{flex:1;min-width:0;background:#fff;border:1px solid #e6dcc2;border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.dossier h2{margin:0;font-family:'Playfair Display',serif;font-size:24px;color:#351f38}
+.facts{display:grid;grid-template-columns:130px minmax(0,1fr);gap:6px 12px;background:#f8f5ee;border-radius:10px;padding:12px 14px}
+.facts .k{font-size:15px;font-weight:600;color:#4a2f4e}
+.chipq{min-height:32px;padding:0 10px;border-radius:16px;border:0;background:#f5e27a;color:#2a1a2c;font:600 15px Inter,sans-serif;cursor:pointer;margin-left:6px}
+.deck{border:2px solid #351f38;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;box-shadow:6px 6px 0 #e6dcc2}
+.deck p{margin:0}
+.photo{margin:0;flex:none;background:#fff;border:1px solid #e6dcc2;box-shadow:3px 3px 0 #e6dcc2;padding:8px 8px 6px;transform:rotate(-2deg);display:flex;flex-direction:column;align-items:center;gap:4px}
+.photo figcaption{font-size:15px;color:#4a2f4e}
+.doc{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;text-align:left;cursor:pointer;border-radius:6px;padding:10px 12px;font:inherit;transform:rotate(1deg);box-shadow:3px 3px 0 #e6dcc2}
+.doc .t{font-family:'Playfair Display',serif;font-size:20px;color:#2a1a2c}
+.doc .l{font-size:15px;white-space:pre-line}
+.doc .q{align-self:flex-start;font-size:15px;font-weight:600;background:#f5e27a;border-radius:16px;padding:4px 10px}
+.small{font-size:15px;color:#4a2f4e}
+.ff-sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+@media (max-width:900px){.fam{flex-direction:column}#wheelWrap{width:100%}}
+@media (max-width:600px){main{padding:12px 14px}h1{font-size:26px}.facts{grid-template-columns:100px minmax(0,1fr)}}
+@media (prefers-reduced-motion: reduce){.piece,.tw,.fl,.who{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<main class="wrap">
-<header style="display:flex;flex-direction:column;gap:6px">
-<p class="eyebrow">Largo at the Coronet · December 5, 2026</p>
+<main>
+<div class="head">
 <h1>Silly Gilly — An Improvised Holiday Family Dinner</h1>
-<p class="lede">Take your seat. Things that wiggle on the set have a story.</p>
-<p class="fiction">A made-up family from an improvised show. Nobody here is a real person.</p>
-</header>
+<p class="sub">Largo at the Coronet · December 5, 2026 · Tap anything that wiggles.</p>
+</div>
 
-<p class="pan" id="pan">Drag the stage sideways to look around the set.</p>
-<div class="stagebox"><div class="stagesize" id="stagesize">
-<div class="stage" id="stage">
+<div id="stageWrap" role="region" aria-label="The set, seen from the audience. Each wiggling object is a button.">
+<div id="stage" style="position:relative;width:1200px;height:640px;border-radius:12px;overflow:hidden;transform-origin:0 0">
 <svg viewBox="0 0 1200 640" width="1200" height="640" aria-hidden="true" style="position:absolute;left:0;top:0">
 <rect width="1200" height="640" fill="#2b2629"></rect>
 <rect x="630" y="40" width="440" height="440" fill="#8c2f39"></rect>
@@ -133,10 +117,6 @@ h1{font-size:40px}h2{font-size:30px}
 <svg viewBox="0 0 160 120" aria-hidden="true"><line x1="80" y1="0" x2="80" y2="56" stroke="#f1e7cf" stroke-width="2"></line><path d="M16 76 Q80 46 144 76" stroke="#cad942" stroke-width="3" fill="none"></path><g fill="#f1e7cf"><polygon points="8,76 32,76 37,102 3,102"></polygon><polygon points="42,64 66,64 71,90 37,90"></polygon><polygon points="68,58 92,58 97,84 63,84"></polygon><polygon points="94,64 118,64 123,90 89,90"></polygon><polygon points="128,76 152,76 157,102 123,102"></polygon></g></svg>
 </div>
 
-<div class="deco" aria-hidden="true" style="left:392px;top:100px;width:88px;height:128px;">
-<svg viewBox="0 0 90 130" aria-hidden="true"><line x1="14" y1="0" x2="14" y2="24" stroke="#f1e7cf" stroke-width="1"></line><line x1="76" y1="0" x2="76" y2="24" stroke="#f1e7cf" stroke-width="1"></line><rect x="4" y="24" width="82" height="6" fill="#f1e7cf"></rect><rect x="12" y="30" width="66" height="84" fill="#f1e7cf"></rect><g fill="#3d4a5c"><rect x="18" y="36" width="25" height="34"></rect><rect x="47" y="36" width="25" height="34"></rect><rect x="18" y="74" width="25" height="34"></rect><rect x="47" y="74" width="25" height="34"></rect></g><path d="M8 30 Q24 60 14 118 L6 118 Z" fill="#8a6a8d"></path><path d="M82 30 Q66 60 76 118 L84 118 Z" fill="#8a6a8d"></path><rect x="6" y="114" width="78" height="6" fill="#f1e7cf"></rect></svg>
-</div>
-
 <div class="deco" aria-hidden="true" style="left:110px;top:400px;width:360px;height:180px;">
 <svg viewBox="0 0 360 180" aria-hidden="true"><g fill="#9c6a45"><rect x="62" y="4" width="40" height="60" rx="5"></rect><rect x="128" y="0" width="40" height="64" rx="5"></rect><rect x="194" y="0" width="40" height="64" rx="5"></rect><rect x="260" y="4" width="40" height="60" rx="5"></rect></g><g fill="#6b4630"><rect x="72" y="14" width="6" height="40"></rect><rect x="86" y="14" width="6" height="40"></rect><rect x="138" y="10" width="6" height="44"></rect><rect x="152" y="10" width="6" height="44"></rect><rect x="204" y="10" width="6" height="44"></rect><rect x="218" y="10" width="6" height="44"></rect><rect x="270" y="14" width="6" height="40"></rect><rect x="284" y="14" width="6" height="40"></rect></g><g fill="#9c6a45"><rect x="2" y="62" width="8" height="66" rx="3"></rect><rect x="2" y="112" width="34" height="9" rx="3"></rect><rect x="4" y="121" width="6" height="55"></rect><rect x="28" y="121" width="6" height="55"></rect><rect x="350" y="62" width="8" height="66" rx="3"></rect><rect x="324" y="112" width="34" height="9" rx="3"></rect><rect x="350" y="121" width="6" height="55"></rect><rect x="326" y="121" width="6" height="55"></rect></g><polygon points="52,56 308,56 338,128 22,128" fill="#f1e7cf"></polygon><polygon points="22,128 338,128 334,156 26,156" fill="#e6dcc2"></polygon><g stroke="#8c2f39" stroke-width="5" opacity="0.75"><line x1="116" y1="56" x2="104" y2="156"></line><line x1="180" y1="56" x2="180" y2="156"></line><line x1="244" y1="56" x2="256" y2="156"></line><line x1="36" y1="94" x2="324" y2="94"></line><line x1="24" y1="142" x2="336" y2="142"></line></g><g stroke="#cad942" stroke-width="2"><line x1="148" y1="56" x2="142" y2="156"></line><line x1="212" y1="56" x2="218" y2="156"></line></g><ellipse cx="180" cy="86" rx="30" ry="10" fill="#d9b98a"></ellipse><g fill="#f8f5ee"><ellipse cx="96" cy="100" rx="14" ry="5"></ellipse><ellipse cx="264" cy="100" rx="14" ry="5"></ellipse><rect x="138" y="58" width="5" height="26"></rect><rect x="218" y="62" width="5" height="22"></rect></g><g fill="#cad942"><circle cx="140" cy="55" r="3"></circle><circle cx="220" cy="59" r="3"></circle></g><g fill="#6b4630"><rect x="40" y="156" width="7" height="22"></rect><rect x="313" y="156" width="7" height="22"></rect></g></svg>
 </div>
@@ -145,32 +125,32 @@ h1{font-size:40px}h2{font-size:30px}
 <svg viewBox="0 0 80 110" aria-hidden="true"><g fill="#6b4630"><rect x="12" y="8" width="8" height="42" rx="3"></rect><rect x="44" y="4" width="8" height="46" rx="3"></rect></g><g fill="#8c2f39"><rect x="26" y="16" width="8" height="34" rx="3"></rect><rect x="58" y="20" width="8" height="30" rx="3"></rect></g><g stroke="#cad942" stroke-width="3" fill="none"><line x1="4" y1="50" x2="76" y2="50"></line><line x1="4" y1="80" x2="76" y2="80"></line><line x1="6" y1="50" x2="6" y2="106"></line><line x1="74" y1="50" x2="74" y2="106"></line></g><g fill="#f1e7cf"><circle cx="22" cy="72" r="4"></circle><circle cx="36" cy="72" r="4"></circle><circle cx="50" cy="72" r="4"></circle></g></svg>
 </div>
 
-<div class="deco" aria-hidden="true" style="left:584px;top:430px;width:34px;height:48px;">
+<button class="piece" aria-label="Apple boxes" data-k="boxes" aria-pressed="false" style="left:584px;top:430px;width:34px;height:48px;min-width:44px;animation-duration:6.9s;animation-delay:-4.4s;">
 <svg viewBox="0 0 76 108" aria-hidden="true"><rect x="4" y="66" width="68" height="40" fill="#c08a5c" stroke="#6b4630" stroke-width="3"></rect><rect x="26" y="78" width="24" height="8" rx="4" fill="#6b4630"></rect><rect x="8" y="34" width="60" height="32" fill="#d9a774" stroke="#6b4630" stroke-width="3"></rect><rect x="27" y="44" width="22" height="7" rx="3.5" fill="#6b4630"></rect><rect x="14" y="8" width="48" height="26" fill="#c08a5c" stroke="#6b4630" stroke-width="3"></rect><rect x="29" y="16" width="18" height="6" rx="3" fill="#6b4630"></rect></svg>
-</div>
+</button>
 
 <div class="deco" aria-hidden="true" style="left:640px;top:285px;width:95px;height:190px;">
 <svg viewBox="0 0 100 190" aria-hidden="true"><polygon points="50,16 92,160 8,160" fill="#4f7a5a"></polygon><polygon points="50,4 54,14 64,14 56,20 59,30 50,24 41,30 44,20 36,14 46,14" fill="#cad942"></polygon><rect x="42" y="160" width="16" height="22" fill="#6b4630"></rect><g fill="#f1e7cf"><circle cx="46" cy="55" r="3"></circle><circle cx="60" cy="80" r="3"></circle><circle cx="38" cy="96" r="3"></circle><circle cx="66" cy="118" r="3"></circle><circle cx="28" cy="138" r="3"></circle><circle cx="54" cy="140" r="3"></circle></g><g fill="#cad942"><circle cx="54" cy="66" r="3"></circle><circle cx="44" cy="112" r="3"></circle><circle cx="74" cy="146" r="3"></circle></g><g fill="#f1e7cf"><rect x="4" y="166" width="30" height="20"></rect><rect x="66" y="170" width="26" height="16"></rect></g><g fill="#8c2f39"><rect x="17" y="166" width="4" height="20"></rect><rect x="77" y="170" width="4" height="16"></rect></g></svg>
 </div>
 
 <div class="deco" aria-hidden="true" style="left:758px;top:250px;width:160px;height:150px;">
-<svg viewBox="0 0 160 150" aria-hidden="true"><rect x="6" y="12" width="48" height="138" fill="#f1e7cf"></rect><rect x="56" y="6" width="48" height="144" fill="#e6dcc2"></rect><rect x="106" y="12" width="48" height="138" fill="#f1e7cf"></rect><g stroke="#9c6a45" stroke-width="2"><line x1="10" y1="70" x2="50" y2="70"></line><line x1="60" y1="70" x2="100" y2="70"></line><line x1="110" y1="70" x2="150" y2="70"></line></g><rect x="20" y="48" width="12" height="22" rx="5" fill="#2b2629"></rect><rect x="70" y="40" width="20" height="28" fill="#8c2f39"></rect><rect x="120" y="50" width="22" height="18" fill="#9c6a45"></rect><circle cx="80" cy="100" r="11" fill="none" stroke="#4f7a5a" stroke-width="4"></circle><path d="M6 24 Q30 40 54 24 Q80 40 104 24 Q130 40 154 24" stroke="#cad942" stroke-width="2" fill="none"></path></svg>
+<svg viewBox="0 0 160 150" aria-hidden="true"><rect x="6" y="12" width="48" height="138" fill="#f1e7cf"></rect><rect x="56" y="6" width="48" height="144" fill="#e6dcc2"></rect><rect x="106" y="12" width="48" height="138" fill="#f1e7cf"></rect><g stroke="#9c6a45" stroke-width="2"><line x1="10" y1="56" x2="50" y2="56"></line><line x1="60" y1="70" x2="100" y2="70"></line><line x1="110" y1="70" x2="150" y2="70"></line></g><path d="M22 25 h12 v3 h-2 q8 6 7 16 q-1 10 -8 12 h-8 q-7 -2 -8 -12 q-1 -10 7 -16 h-2 z" fill="#2b2629"></path><rect x="24" y="21" width="8" height="4" rx="2" fill="#2b2629"></rect><rect x="24" y="36" width="8" height="2" fill="#9c6a45"></rect><rect x="70" y="40" width="20" height="28" fill="#8c2f39"></rect><rect x="120" y="50" width="22" height="18" fill="#9c6a45"></rect><circle cx="80" cy="100" r="11" fill="none" stroke="#4f7a5a" stroke-width="4"></circle><path d="M6 24 Q30 40 54 24 Q80 40 104 24 Q130 40 154 24" stroke="#cad942" stroke-width="2" fill="none"></path></svg>
 </div>
 
 <div class="deco" aria-hidden="true" style="left:730px;top:365px;width:210px;height:96px;">
-<svg viewBox="0 0 230 105" aria-hidden="true"><path d="M20 50 Q20 8 115 8 Q210 8 210 50 Z" fill="#7d8aa3"></path><rect x="4" y="40" width="222" height="50" rx="12" fill="#7d8aa3"></rect><rect x="20" y="58" width="190" height="24" fill="#2b2629"></rect><g fill="#cad942" opacity="0.85"><rect x="30" y="62" width="10" height="10"></rect><rect x="82" y="62" width="10" height="10"></rect><rect x="134" y="62" width="10" height="10"></rect><rect x="186" y="62" width="10" height="10"></rect></g><g fill="#8c2f39"><rect x="56" y="62" width="10" height="10"></rect><rect x="108" y="62" width="10" height="10"></rect><rect x="160" y="62" width="10" height="10"></rect></g><rect x="4" y="30" width="44" height="66" rx="8" fill="#f1e7cf"></rect><g stroke="#4f7a5a" stroke-width="3"><line x1="4" y1="50" x2="48" y2="50"></line><line x1="4" y1="70" x2="48" y2="70"></line><line x1="26" y1="30" x2="26" y2="96"></line></g><rect x="182" y="30" width="44" height="66" rx="8" fill="#f1e7cf"></rect><g stroke="#8c2f39" stroke-width="4"><line x1="190" y1="30" x2="190" y2="96"></line><line x1="204" y1="30" x2="204" y2="96"></line><line x1="218" y1="30" x2="218" y2="96"></line></g><rect x="150" y="34" width="26" height="22" rx="4" fill="#8c2f39"></rect><rect x="70" y="30" width="40" height="22" fill="#f8f5ee"></rect></svg>
+<svg viewBox="0 0 230 105" aria-hidden="true"><path d="M20 50 Q20 8 115 8 Q210 8 210 50 Z" fill="#7d8aa3"></path><rect x="4" y="40" width="222" height="50" rx="12" fill="#7d8aa3"></rect><rect x="22" y="56" width="92" height="26" rx="6" fill="#6c7891"></rect><rect x="116" y="56" width="92" height="26" rx="6" fill="#6c7891"></rect><rect x="4" y="34" width="26" height="60" rx="10" fill="#6c7891"></rect><rect x="200" y="34" width="26" height="60" rx="10" fill="#6c7891"></rect><rect x="160" y="36" width="30" height="24" rx="5" fill="#8c2f39"></rect><rect x="20" y="90" width="8" height="12" fill="#6b4630"></rect><rect x="202" y="90" width="8" height="12" fill="#6b4630"></rect></svg>
 </div>
 
-<div class="deco" aria-hidden="true" style="left:740px;top:468px;width:160px;height:62px;">
-<svg viewBox="0 0 170 62" aria-hidden="true"><rect x="6" y="10" width="158" height="16" rx="4" fill="#9c6a45"></rect><rect x="16" y="26" width="8" height="32" fill="#6b4630"></rect><rect x="146" y="26" width="8" height="32" fill="#6b4630"></rect><rect x="40" y="4" width="34" height="6" fill="#f1e7cf"></rect><circle cx="110" cy="6" r="6" fill="#2b2629"></circle></svg>
+<div class="deco" aria-hidden="true" style="left:732px;top:470px;width:176px;height:70px;">
+<svg viewBox="0 0 176 70" aria-hidden="true"><ellipse cx="88" cy="64" rx="80" ry="5" fill="#000" opacity="0.18"></ellipse><polygon points="10,14 166,14 172,26 4,26" fill="#5a3826"></polygon><rect x="4" y="26" width="168" height="8" fill="#3f2719"></rect><rect x="14" y="34" width="9" height="30" fill="#3f2719"></rect><rect x="153" y="34" width="9" height="30" fill="#3f2719"></rect><rect x="34" y="34" width="6" height="22" fill="#3f2719"></rect><rect x="136" y="34" width="6" height="22" fill="#3f2719"></rect></svg>
 </div>
 
 <div class="deco" aria-hidden="true" style="left:902px;top:470px;width:100px;height:125px;">
 <svg viewBox="0 0 110 130" aria-hidden="true"><rect x="16" y="4" width="78" height="62" rx="10" fill="#8c2f39" stroke="#6e2433" stroke-width="3"></rect><rect x="20" y="8" width="16" height="54" rx="6" fill="#f1e7cf"></rect><g fill="#6e2433"><rect x="50" y="40" width="34" height="3"></rect><rect x="50" y="46" width="34" height="3"></rect><rect x="50" y="52" width="34" height="3"></rect></g><g fill="#f1e7cf"><circle cx="58" cy="20" r="3"></circle><circle cx="70" cy="20" r="3"></circle></g><rect x="4" y="66" width="102" height="10" fill="#2b2629"></rect><rect x="10" y="76" width="8" height="52" fill="#2b2629"></rect><rect x="92" y="76" width="8" height="52" fill="#2b2629"></rect><rect x="10" y="104" width="90" height="5" fill="#2b2629"></rect><rect x="30" y="94" width="30" height="10" fill="#7d8aa3"></rect></svg>
 </div>
 
-<div class="deco" aria-hidden="true" style="left:934px;top:280px;width:50px;height:180px;">
-<svg viewBox="0 0 60 180" aria-hidden="true"><rect x="12" y="4" width="36" height="28" fill="#2b2629" stroke="#9c6a45" stroke-width="2"></rect><rect x="6" y="34" width="48" height="22" rx="3" fill="#2b2629" stroke="#9c6a45" stroke-width="2"></rect><circle cx="22" cy="45" r="6" fill="#9c6a45"></circle><circle cx="40" cy="45" r="3" fill="#cad942"></circle><g stroke="#6b4630" stroke-width="4"><line x1="8" y1="56" x2="8" y2="178"></line><line x1="52" y1="56" x2="52" y2="178"></line><line x1="8" y1="98" x2="52" y2="98"></line><line x1="8" y1="138" x2="52" y2="138"></line></g><g fill="#f1e7cf"><rect x="14" y="80" width="6" height="18"></rect><rect x="22" y="84" width="6" height="14"></rect><rect x="14" y="122" width="30" height="6"></rect><rect x="14" y="130" width="30" height="6"></rect></g></svg>
+<div class="deco" aria-hidden="true" style="left:926px;top:272px;width:62px;height:198px;">
+<svg viewBox="0 0 62 198" aria-hidden="true"><rect x="2" y="40" width="58" height="156" fill="#6b4630"></rect><rect x="6" y="44" width="50" height="148" fill="#3f2719"></rect><g fill="#6b4630"><rect x="6" y="88" width="50" height="5"></rect><rect x="6" y="136" width="50" height="5"></rect></g><g><rect x="9" y="58" width="6" height="30" fill="#8c2f39"></rect><rect x="16" y="62" width="5" height="26" fill="#f1e7cf"></rect><rect x="22" y="56" width="7" height="32" fill="#4f7a5a"></rect><rect x="30" y="64" width="5" height="24" fill="#cad942"></rect><rect x="36" y="60" width="6" height="28" fill="#7d8aa3"></rect><rect x="9" y="108" width="7" height="28" fill="#cad942"></rect><rect x="17" y="104" width="5" height="32" fill="#8a6a8d"></rect><rect x="23" y="110" width="6" height="26" fill="#f1e7cf"></rect><rect x="30" y="106" width="7" height="30" fill="#8c2f39"></rect><rect x="38" y="112" width="12" height="24" fill="#4f7a5a" transform="rotate(14 44 124)"></rect><rect x="9" y="160" width="40" height="7" fill="#7d8aa3"></rect><rect x="12" y="167" width="36" height="7" fill="#f1e7cf"></rect><rect x="9" y="174" width="42" height="7" fill="#8c2f39"></rect></g><rect x="4" y="22" width="54" height="18" rx="2" fill="#2b2629"></rect><rect x="8" y="26" width="46" height="3" fill="#4a4246"></rect><rect x="40" y="32" width="10" height="4" rx="1" fill="#cad942"></rect><polygon points="6,22 56,22 52,6 10,6" fill="#4a4246" opacity="0.6"></polygon></svg>
 </div>
 
 <div class="deco" aria-hidden="true" style="left:992px;top:165px;width:108px;height:84px;">
@@ -184,204 +164,183 @@ h1{font-size:40px}h2{font-size:30px}
 <div class="deco" aria-hidden="true" style="left:1122px;top:172px;width:76px;height:338px;">
 <svg viewBox="0 0 100 340" preserveAspectRatio="none" aria-hidden="true"><polygon points="6,16 96,0 96,340 6,318" fill="#6b4630"></polygon><polygon points="14,22 88,10 88,330 14,312" fill="#9c6a45"></polygon><g fill="none" stroke="#6b4630" stroke-width="3"><polygon points="24,40 50,36 50,140 24,142"></polygon><polygon points="58,34 80,30 80,140 58,140"></polygon><polygon points="24,160 50,160 50,300 24,298"></polygon><polygon points="58,160 80,160 80,306 58,302"></polygon></g><rect x="30" y="54" width="46" height="26" fill="#f1e7cf"></rect><rect x="34" y="62" width="38" height="4" fill="#8c2f39"></rect><rect x="34" y="70" width="38" height="4" fill="#4f7a5a"></rect><circle cx="80" cy="158" r="5" fill="#cad942"></circle></svg>
 </div>
-<button class="piece" aria-label="Library book" type="button" aria-pressed="false" data-k="book" style="left:150px;top:480px;width:44px;height:30px;animation-duration:6.3s;animation-delay:-1.0s">
+<button class="piece" aria-label="Library book" data-k="book" aria-pressed="false" style="left:150px;top:480px;width:44px;height:30px;animation-duration:6.3s;animation-delay:-1.0s;">
 <svg viewBox="0 0 44 30" aria-hidden="true"><rect x="4" y="6" width="36" height="20" rx="2" fill="#4f7a5a"></rect><rect x="4" y="6" width="5" height="20" fill="#2f5a3c"></rect><rect x="14" y="12" width="18" height="3" fill="#f1e7cf"></rect></svg>
 </button>
-<button class="piece" aria-label="Mashed potatoes" type="button" aria-pressed="false" data-k="potatoes" style="left:204px;top:466px;width:58px;height:42px;animation-duration:5.8s;animation-delay:-2.4s">
+<button class="piece" aria-label="Mashed potatoes" data-k="potatoes" aria-pressed="false" style="left:204px;top:466px;width:58px;height:42px;animation-duration:5.8s;animation-delay:-2.4s;">
 <svg viewBox="0 0 58 42" aria-hidden="true"><ellipse cx="29" cy="32" rx="27" ry="8" fill="#f8f5ee" stroke="#8a6a8d" stroke-width="2"></ellipse><path d="M10 31 Q12 12 22 14 Q26 4 34 10 Q46 8 48 31 Z" fill="#f1e7cf" stroke="#d9b98a" stroke-width="2"></path><circle cx="30" cy="18" r="3" fill="#cad942"></circle></svg>
 </button>
-<button class="piece" aria-label="Pewter platter with four frogs" type="button" aria-pressed="false" data-k="platter" style="left:266px;top:472px;width:88px;height:34px;animation-duration:7.2s;animation-delay:-3.5s">
-<svg viewBox="0 0 88 34" aria-hidden="true"><ellipse cx="44" cy="17" rx="42" ry="14" fill="#a7a9ad" stroke="#7c7f85" stroke-width="2"></ellipse><ellipse cx="44" cy="17" rx="30" ry="9" fill="#c4c6ca"></ellipse><g fill="#cad942"><circle cx="26" cy="15" r="4"></circle><circle cx="38" cy="20" r="4"></circle><circle cx="50" cy="14" r="4"></circle><circle cx="62" cy="19" r="4"></circle></g></svg>
-</button>
-<button class="piece" aria-label="LLC paperwork" type="button" aria-pressed="false" data-k="llc" style="left:362px;top:474px;width:52px;height:36px;animation-duration:6.7s;animation-delay:-0.6s">
+<button class="piece" aria-label="LLC paperwork" data-k="llc" aria-pressed="false" style="left:362px;top:474px;width:52px;height:36px;animation-duration:6.7s;animation-delay:-0.6s;">
 <svg viewBox="0 0 52 36" aria-hidden="true"><rect x="6" y="8" width="34" height="26" fill="#f8f5ee" stroke="#8a6a8d" stroke-width="1.5" transform="rotate(-6 23 21)"></rect><rect x="12" y="4" width="34" height="26" fill="#ffffff" stroke="#8a6a8d" stroke-width="1.5"></rect><g fill="#8a6a8d"><rect x="17" y="10" width="20" height="3"></rect><rect x="17" y="16" width="24" height="2"></rect><rect x="17" y="21" width="16" height="2"></rect></g><circle cx="40" cy="25" r="4" fill="#8c2f39"></circle></svg>
 </button>
-<button class="piece" aria-label="Beans and hot dogs" type="button" aria-pressed="false" data-k="beans" style="left:474px;top:354px;width:62px;height:30px;animation-duration:6.1s;animation-delay:-4.1s">
+<button class="piece" aria-label="Sheet music" data-k="music" aria-pressed="false" style="left:52px;top:336px;width:44px;height:48px;animation-duration:6.2s;animation-delay:-3.6s;">
+<svg viewBox="0 0 44 48" aria-hidden="true"><rect x="7" y="4" width="30" height="38" fill="#f8f5ee" stroke="#c9b28a" stroke-width="1.5" transform="rotate(-4 22 23)"></rect><g transform="rotate(-4 22 23)" stroke="#6b4630" stroke-width="1"><line x1="11" y1="14" x2="33" y2="14"></line><line x1="11" y1="17" x2="33" y2="17"></line><line x1="11" y1="20" x2="33" y2="20"></line><line x1="11" y1="26" x2="33" y2="26"></line><line x1="11" y1="29" x2="33" y2="29"></line><line x1="11" y1="32" x2="33" y2="32"></line></g><rect x="12" y="7" width="18" height="3" fill="#8c2f39" transform="rotate(-4 22 23)"></rect><rect x="4" y="42" width="36" height="4" rx="1" fill="#6b4630"></rect></svg>
+</button>
+<button class="piece" aria-label="Beans and hot dogs" data-k="beans" aria-pressed="false" style="left:474px;top:354px;width:62px;height:30px;animation-duration:6.1s;animation-delay:-4.1s;">
 <svg viewBox="0 0 62 30" aria-hidden="true"><ellipse cx="31" cy="22" rx="29" ry="7" fill="#f8f5ee" stroke="#8a6a8d" stroke-width="1.5"></ellipse><ellipse cx="22" cy="18" rx="12" ry="6" fill="#a8543f"></ellipse><g fill="#6b2f2a"><circle cx="17" cy="17" r="2"></circle><circle cx="24" cy="19" r="2"></circle><circle cx="27" cy="15" r="2"></circle></g><rect x="34" y="12" width="22" height="7" rx="3.5" fill="#c0614a"></rect><rect x="32" y="16" width="26" height="5" rx="2.5" fill="#e3c28a"></rect></svg>
 </button>
-<button class="piece" aria-label="Apple box behind the curtain" type="button" aria-pressed="false" data-k="boxes" style="left:626px;top:434px;width:44px;height:44px;animation-duration:7.5s;animation-delay:-2.9s">
+<button class="piece" aria-label="Apple box behind the curtain" data-k="boxes" aria-pressed="false" style="left:626px;top:434px;width:44px;height:44px;animation-duration:7.5s;animation-delay:-2.9s;">
 <svg viewBox="0 0 44 44" aria-hidden="true"><g transform="translate(14 25) scale(0.45)"><rect x="2" y="6" width="42" height="34" fill="#c08a5c" stroke="#6b4630" stroke-width="3"></rect><rect x="12" y="16" width="16" height="6" rx="3" fill="#6b4630"></rect></g><g transform="translate(14 25) scale(0.45)"><path d="M30 0 L46 0 L46 42 L26 42 Q34 20 30 0 Z" fill="#8c2f39"></path><path d="M36 0 L40 0 Q38 20 40 42 L36 42 Z" fill="#000" opacity="0.2"></path></g></svg>
 </button>
-<button class="piece" aria-label="Wrapped present" type="button" aria-pressed="false" data-k="present" style="left:672px;top:438px;width:48px;height:40px;animation-duration:5.5s;animation-delay:-1.8s">
-<svg viewBox="0 0 48 40" aria-hidden="true"><rect x="4" y="12" width="40" height="26" fill="#cad942"></rect><rect x="21" y="12" width="6" height="26" fill="#8c2f39"></rect><rect x="2" y="8" width="44" height="7" fill="#d9e36a"></rect><path d="M24 8 Q14 -2 12 6 Q14 10 24 8 Q34 -2 36 6 Q34 10 24 8 Z" fill="#8c2f39"></path></svg>
+<button class="piece" aria-label="Wrapped present" data-k="present" aria-pressed="false" style="left:624px;top:428px;width:68px;height:50px;animation-duration:5.5s;animation-delay:-1.8s;">
+<svg viewBox="0 0 68 50" aria-hidden="true"><path d="M6 22 Q4 12 14 11 Q34 7 54 11 Q64 12 62 22 Q66 34 60 42 Q36 48 10 43 Q2 34 6 22 Z" fill="#c9414f"></path><path d="M14 20 Q20 26 18 34 M48 16 Q44 24 50 36 M28 38 Q36 34 44 40" stroke="#8c2f39" stroke-width="2" fill="none" stroke-linecap="round"></path><path d="M32 9 Q30 26 33 46" stroke="#f1e7cf" stroke-width="6" fill="none"></path><path d="M5 26 Q34 22 63 27" stroke="#f1e7cf" stroke-width="5" fill="none"></path><path d="M32 18 C20 4 12 12 18 18 C22 22 28 20 32 18 Z" fill="#f1e7cf"></path><path d="M32 18 C44 4 52 12 46 18 C42 22 36 20 32 18 Z" fill="#f1e7cf"></path><circle cx="32" cy="18" r="3.5" fill="#e6dcc2"></circle><rect x="50" y="30" width="10" height="7" rx="1" fill="#f8f5ee" transform="rotate(-10 55 33)"></rect></svg>
 </button>
-<button class="piece" aria-label="Computer" type="button" aria-pressed="false" data-k="computer" style="left:768px;top:392px;width:52px;height:34px;animation-duration:6.9s;animation-delay:-3.0s">
+<button class="piece" aria-label="Computer" data-k="computer" aria-pressed="false" style="left:922px;top:544px;width:52px;height:34px;animation-duration:6.9s;animation-delay:-3.0s;">
 <svg viewBox="0 0 52 34" aria-hidden="true"><rect x="10" y="2" width="32" height="22" rx="2" fill="#2b2629"></rect><rect x="13" y="5" width="26" height="16" fill="#7d8aa3"></rect><polygon points="4,26 48,26 52,32 0,32" fill="#4a4246"></polygon></svg>
 </button>
-<button class="piece" aria-label="Jewelry" type="button" aria-pressed="false" data-k="jewelry" style="left:862px;top:394px;width:44px;height:32px;animation-duration:7.7s;animation-delay:-5.2s">
+<button class="piece" aria-label="Jewelry" data-k="jewelry" aria-pressed="false" style="left:22px;top:300px;width:44px;height:32px;animation-duration:7.7s;animation-delay:-5.2s;">
 <svg viewBox="0 0 44 32" aria-hidden="true"><path d="M6 6 Q22 32 38 6" stroke="#e8c96a" stroke-width="3" fill="none"></path><g fill="#e8c96a"><circle cx="10" cy="13" r="2.5"></circle><circle cx="15" cy="19" r="2.5"></circle><circle cx="29" cy="19" r="2.5"></circle><circle cx="34" cy="13" r="2.5"></circle></g><polygon points="22,22 27,28 22,32 17,28" fill="#8c2f39"></polygon></svg>
 </button>
-<button class="piece" aria-label="Family photograph" type="button" aria-pressed="false" data-k="photo" style="left:866px;top:292px;width:40px;height:38px;animation-duration:6.4s;animation-delay:-0.3s">
+<button class="piece" aria-label="Family photograph" data-k="photo" aria-pressed="false" style="left:866px;top:292px;width:40px;height:38px;animation-duration:6.4s;animation-delay:-0.3s;">
 <svg viewBox="0 0 40 38" aria-hidden="true"><rect x="3" y="3" width="34" height="30" fill="#6b4630"></rect><rect x="8" y="8" width="24" height="20" fill="#f1e7cf"></rect><g fill="#8a6a8d"><circle cx="14" cy="16" r="3"></circle><circle cx="20" cy="15" r="3"></circle><circle cx="26" cy="16" r="3"></circle></g><rect x="10" y="20" width="20" height="8" fill="#8a6a8d"></rect><rect x="16" y="33" width="8" height="4" fill="#6b4630"></rect></svg>
 </button>
-<button class="piece" aria-label="Marshmallow" type="button" aria-pressed="false" data-k="marshmallow" style="left:872px;top:452px;width:26px;height:26px;animation-duration:8.1s;animation-delay:-6.0s">
+<button class="piece" aria-label="Marshmallow" data-k="marshmallow" aria-pressed="false" style="left:872px;top:452px;width:26px;height:26px;animation-duration:8.1s;animation-delay:-6.0s;">
 <svg viewBox="0 0 26 26" aria-hidden="true"><rect x="5" y="7" width="16" height="14" rx="5" fill="#ffffff" stroke="#d9b98a" stroke-width="1.5"></rect><ellipse cx="13" cy="8" rx="8" ry="3" fill="#f8f5ee" stroke="#d9b98a" stroke-width="1.5"></ellipse></svg>
 </button>
-<button class="piece" aria-label="Mule" type="button" aria-pressed="false" data-k="mule" style="left:1036px;top:256px;width:46px;height:34px;animation-duration:6.6s;animation-delay:-2.2s">
+<button class="piece" aria-label="Mule" data-k="mule" aria-pressed="false" style="left:1036px;top:256px;width:46px;height:34px;animation-duration:6.6s;animation-delay:-2.2s;">
 <svg viewBox="0 0 46 34" aria-hidden="true"><g fill="#8a6a5c"><rect x="10" y="12" width="24" height="12" rx="5"></rect><rect x="30" y="6" width="9" height="12" rx="3"></rect><rect x="12" y="22" width="3" height="10"></rect><rect x="29" y="22" width="3" height="10"></rect></g><g fill="#6b4a3f"><rect x="31" y="0" width="2.5" height="8" rx="1"></rect><rect x="35" y="0" width="2.5" height="8" rx="1"></rect><rect x="6" y="13" width="5" height="3"></rect></g></svg>
 </button>
-<button class="piece star" aria-label="Crab ashtray" type="button" aria-pressed="false" data-k="crab" style="left:770px;top:436px;width:80px;height:52px;animation-duration:4.8s;animation-delay:-1.4s">
+<button class="piece star" aria-label="Crab ashtray" data-k="crab" aria-pressed="false" style="left:770px;top:436px;width:80px;height:52px;animation-duration:4.8s;animation-delay:-1.4s;">
 <svg viewBox="0 0 80 52" aria-hidden="true"><ellipse cx="40" cy="40" rx="30" ry="9" fill="#cad942" opacity="0.35"></ellipse><ellipse cx="40" cy="32" rx="22" ry="12" fill="#d0583c" stroke="#8c2f39" stroke-width="2"></ellipse><ellipse cx="40" cy="30" rx="13" ry="6" fill="#f1e7cf"></ellipse><path d="M18 26 Q6 18 10 8 Q16 14 18 10 Q20 18 18 26 Z" fill="#d0583c" stroke="#8c2f39" stroke-width="2"></path><path d="M62 26 Q74 18 70 8 Q64 14 62 10 Q60 18 62 26 Z" fill="#d0583c" stroke="#8c2f39" stroke-width="2"></path><g stroke="#8c2f39" stroke-width="2.5"><line x1="22" y1="38" x2="12" y2="46"></line><line x1="26" y1="41" x2="20" y2="50"></line><line x1="58" y1="38" x2="68" y2="46"></line><line x1="54" y1="41" x2="60" y2="50"></line></g><g fill="#2b2629"><circle cx="33" cy="21" r="2"></circle><circle cx="47" cy="21" r="2"></circle></g></svg>
 </button>
 </div>
-</div></div>
+</div>
 
-<section class="card" id="card" aria-live="polite">
-<h2 class="sr" style="position:absolute;left:-9999px">What you picked</h2>
-<p style="font-size:20px;font-weight:600;color:var(--purple)">Nothing chosen yet</p>
-<p style="color:var(--deep)">Start with the crab ashtray. It glows for a reason.</p>
-</section>
+<div class="card" id="objCard" aria-live="polite"><p class="small">Start with the crab ashtray. It glows for a reason.</p></div>
 
-<section id="wheel" style="display:flex;flex-direction:column;gap:24px;margin-top:16px;scroll-margin-top:16px">
-<div style="display:flex;flex-direction:column;gap:6px">
-<h2>The Silly Gilly family wheel</h2>
-<p class="lede">Tap anyone to see what we know. The dashed lines are the mystery: nobody's sure yet how most of this family fits together.</p>
+<section aria-labelledby="famHead" style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
+<div class="head">
+<h2 id="famHead" style="margin:0;font-family:'Playfair Display',serif;font-size:30px;color:#351f38">The Silly Gilly family</h2>
+<p style="margin:0;font-size:17px;font-weight:600;color:#351f38">Find out how long your family has been the best.</p>
 </div>
-<div class="wheelrow">
-<div class="wheelsize" id="wheelsize">
-<div class="wheel" id="wheelpic">
-<svg viewBox="0 0 640 640" width="640" height="640" aria-hidden="true" style="position:absolute;left:0;top:0">
-<path d="M467.2 235.0 A170 170 0 1 1 172.8 235.0 L250.7 280.0 A80 80 0 1 0 389.3 280.0 Z" fill="#f8f5ee" stroke="#8a6a8d" stroke-width="2" stroke-dasharray="6 6"></path>
-<path d="M172.8 235.0 A170 170 0 0 1 467.2 235.0 L389.3 280.0 A80 80 0 0 0 250.7 280.0 Z" fill="#cad942" stroke="#f8f5ee" stroke-width="3"></path>
-<path d="M174.6 57.6 A300 300 0 0 1 465.4 57.6 L406.3 164.3 A178 178 0 0 0 233.7 164.3 Z" fill="#d8c8da" stroke="#8a6a8d" stroke-width="2" stroke-dasharray="6 6"></path>
-<path d="M474.5 62.8 A300 300 0 0 1 620.0 314.8 L498.0 316.9 A178 178 0 0 0 411.7 167.4 Z" fill="#e6dcc2" stroke="#8a6a8d" stroke-width="2" stroke-dasharray="6 6"></path>
-<path d="M620.0 325.2 A300 300 0 0 1 474.5 577.2 L411.7 472.6 A178 178 0 0 0 498.0 323.1 Z" fill="#d8c8da" stroke="#8a6a8d" stroke-width="2" stroke-dasharray="6 6"></path>
-<path d="M465.4 582.4 A300 300 0 0 1 174.6 582.4 L233.7 475.7 A178 178 0 0 0 406.3 475.7 Z" fill="#e6dcc2" stroke="#8a6a8d" stroke-width="2" stroke-dasharray="6 6"></path>
-<path d="M165.5 577.2 A300 300 0 0 1 20.0 325.2 L142.0 323.1 A178 178 0 0 0 228.3 472.6 Z" fill="#d8c8da" stroke="#8a6a8d" stroke-width="2" stroke-dasharray="6 6"></path>
-<path d="M20.0 314.8 A300 300 0 0 1 165.5 62.8 L228.3 167.4 A178 178 0 0 0 142.0 316.9 Z" fill="#e6dcc2" stroke="#8a6a8d" stroke-width="2" stroke-dasharray="6 6"></path>
-<circle cx="320" cy="320" r="78" fill="#351f38"></circle>
-</svg>
-<button class="who" type="button" aria-pressed="false" data-k="grandma" style="left:255px;top:296px;width:130px;background:#351f38;color:#f8f5ee;animation-delay:-0.4s">Grandma</button>
-<button class="who" type="button" aria-pressed="false" data-k="boyfriend" style="left:235px;top:171px;width:170px;background:#cad942;color:#351f38;animation-delay:-2.6s">Grandma's boyfriend</button>
-<button class="who" type="button" aria-pressed="false" data-k="dad" style="left:245px;top:57px;width:150px;background:transparent;color:#2a1a2c;animation-delay:-1.3s">Dad</button>
-<button class="who" type="button" aria-pressed="false" data-k="computer" style="left:452px;top:176px;width:150px;background:transparent;color:#2a1a2c;animation-delay:-3.9s">The computer brother</button>
-<button class="who" type="button" aria-pressed="false" data-k="librarian" style="left:452px;top:416px;width:150px;background:transparent;color:#2a1a2c;animation-delay:-0.9s">The librarian</button>
-<button class="who" type="button" aria-pressed="false" data-k="sister" style="left:245px;top:535px;width:150px;background:transparent;color:#2a1a2c;animation-delay:-2.1s">The sister</button>
-<button class="who" type="button" aria-pressed="false" data-k="other" style="left:38px;top:416px;width:150px;background:transparent;color:#2a1a2c;animation-delay:-3.2s">The other brother</button>
-<button class="who" type="button" aria-pressed="false" data-k="arrives" style="left:38px;top:176px;width:150px;background:transparent;color:#2a1a2c;animation-delay:-1.7s">The sister who arrives</button>
-</div>
-</div>
-<div class="side"><div class="card" id="whocard" aria-live="polite"></div></div>
+<p class="sub">Tap anyone. Yellow question marks are mysteries.</p>
+<div class="fam">
+<div id="wheelWrap"><div id="wheel"></div></div>
+<div class="dossier" id="dossier" aria-live="polite"></div>
 </div>
 </section>
 
-<div style="background:#f1e7cf;border-radius:12px;padding:28px 32px;display:flex;flex-direction:column;gap:10px;margin-top:16px">
-<h2 style="margin:0 0 4px;font-family:'Playfair Display',serif;font-size:24px;color:#351f38">How we work</h2>
-<p style="margin:0;font-size:17px;color:#2a1a2c">One clear price, with no hidden fees.</p>
-<p style="margin:0;font-size:17px;color:#2a1a2c">Your records are yours. You'll always be able to download everything and take it with you.</p>
-<p style="margin:0;font-size:17px;color:#2a1a2c">We're building partnerships with archives and historical societies to help preserve their records, and we'll give back to them.</p>
+<div class="band">
+<h2>How we work</h2>
+<p>One clear price, with no hidden fees.</p>
+<p>Your records are yours. You'll always be able to download everything and take it with you.</p>
+<p>We're building partnerships with archives and historical societies to help preserve their records, and we'll give back to them.</p>
 </div>
-
-<section class="real">
-<h2>Every family has a story</h2>
-<p>Some are just a little better documented than others.</p>
-<div class="row">
-<a class="btn" href="/mustermann-vandersample/">Explore an example archive</a>
-<a class="btn line" href="/your-family/#waitlist">Join the waitlist</a>
-</div>
-</section>
 </main>
-
+<script src="/ff-footer.js?v=776a4871" defer></script>
 <script>
-{
-  // ---- the stage: card text from the design board, word for word ----
-    const O = {
+(function(){
+var FROG = "<svg viewBox=\"0 0 120 110\" width=\"132\" height=\"121\" role=\"img\" aria-label=\"{{fr.alt}}\">\n<rect width=\"120\" height=\"110\" fill=\"{{fr.bg}}\"></rect>\n<ellipse cx=\"60\" cy=\"78\" rx=\"34\" ry=\"26\" fill=\"{{fr.body}}\"></ellipse>\n<circle cx=\"42\" cy=\"48\" r=\"13\" fill=\"{{fr.body}}\"></circle><circle cx=\"78\" cy=\"48\" r=\"13\" fill=\"{{fr.body}}\"></circle>\n<circle cx=\"42\" cy=\"47\" r=\"6\" fill=\"#f8f5ee\"></circle><circle cx=\"78\" cy=\"47\" r=\"6\" fill=\"#f8f5ee\"></circle>\n<circle cx=\"42\" cy=\"47\" r=\"3\" fill=\"#2a1a2c\"></circle><circle cx=\"78\" cy=\"47\" r=\"3\" fill=\"#2a1a2c\"></circle>\n<defs><clipPath id=\"belly\"><ellipse cx=\"60\" cy=\"78\" rx=\"34\" ry=\"26\"></ellipse></clipPath></defs>\n<g clip-path=\"url(#belly)\">\n<g opacity=\"{{fr.sweater}}\"><rect x=\"20\" y=\"60\" width=\"80\" height=\"50\" fill=\"#efe6d2\"></rect><g stroke=\"#d9c9a8\" stroke-width=\"2\"><line x1=\"36\" y1=\"66\" x2=\"36\" y2=\"110\"></line><line x1=\"48\" y1=\"66\" x2=\"48\" y2=\"110\"></line><line x1=\"72\" y1=\"66\" x2=\"72\" y2=\"110\"></line><line x1=\"84\" y1=\"66\" x2=\"84\" y2=\"110\"></line></g></g>\n<g opacity=\"{{fr.cardigan}}\"><rect x=\"46\" y=\"64\" width=\"28\" height=\"46\" fill=\"#f8f5ee\"></rect><polygon points=\"20,60 52,64 50,110 20,110\" fill=\"#2f6b4f\"></polygon><polygon points=\"100,60 68,64 70,110 100,110\" fill=\"#2f6b4f\"></polygon><g fill=\"#f1e7cf\"><circle cx=\"51\" cy=\"84\" r=\"1.8\"></circle><circle cx=\"51\" cy=\"94\" r=\"1.8\"></circle></g></g>\n<g opacity=\"{{fr.pinkshirt}}\"><rect x=\"20\" y=\"60\" width=\"80\" height=\"50\" fill=\"#e7a0a8\"></rect><polygon points=\"50,64 60,74 52,78\" fill=\"#f2c4c9\"></polygon><polygon points=\"70,64 60,74 68,78\" fill=\"#f2c4c9\"></polygon><line x1=\"60\" y1=\"74\" x2=\"60\" y2=\"110\" stroke=\"#c9818a\" stroke-width=\"1.5\"></line></g>\n<g opacity=\"{{fr.oat}}\"><rect x=\"20\" y=\"60\" width=\"80\" height=\"50\" fill=\"#b9ad98\"></rect><polygon points=\"48,62 60,72 52,76\" fill=\"#f1e7cf\"></polygon><polygon points=\"72,62 60,72 68,76\" fill=\"#f1e7cf\"></polygon><path d=\"M46 62 Q60 82 74 62\" fill=\"none\" stroke=\"#9c8f78\" stroke-width=\"3\"></path></g>\n<g opacity=\"{{fr.browncard}}\"><polygon points=\"20,60 50,64 48,110 20,110\" fill=\"#5a3826\"></polygon><polygon points=\"100,60 70,64 72,110 100,110\" fill=\"#5a3826\"></polygon></g>\n<g opacity=\"{{fr.suit}}\"><rect x=\"46\" y=\"64\" width=\"28\" height=\"46\" fill=\"#f8f5ee\"></rect><polygon points=\"20,60 52,64 48,110 20,110\" fill=\"#2b2629\"></polygon><polygon points=\"100,60 68,64 72,110 100,110\" fill=\"#2b2629\"></polygon></g>\n</g>\n<path d=\"M46 80 Q60 92 74 80\" fill=\"none\" stroke=\"#2a1a2c\" stroke-width=\"2.5\" stroke-linecap=\"round\"></path>\n<g opacity=\"{{fr.hoops}}\" fill=\"none\" stroke=\"#e8c96a\" stroke-width=\"2.5\"><circle cx=\"27\" cy=\"62\" r=\"5\"></circle><circle cx=\"93\" cy=\"62\" r=\"5\"></circle></g>\n<g opacity=\"{{fr.glasses}}\" fill=\"none\" stroke=\"#2a1a2c\" stroke-width=\"2.5\"><circle cx=\"42\" cy=\"47\" r=\"9\"></circle><circle cx=\"78\" cy=\"47\" r=\"9\"></circle><line x1=\"51\" y1=\"47\" x2=\"69\" y2=\"47\"></line></g>\n<g opacity=\"{{fr.shades}}\"><rect x=\"30\" y=\"41\" width=\"24\" height=\"12\" rx=\"4\" fill=\"#2a1a2c\"></rect><rect x=\"66\" y=\"41\" width=\"24\" height=\"12\" rx=\"4\" fill=\"#2a1a2c\"></rect><rect x=\"54\" y=\"45\" width=\"12\" height=\"3\" fill=\"#2a1a2c\"></rect></g>\n<g opacity=\"{{fr.pearls}}\" fill=\"#f8f5ee\" stroke=\"#c9b28a\" stroke-width=\"1\"><circle cx=\"40\" cy=\"96\" r=\"4\"></circle><circle cx=\"50\" cy=\"99\" r=\"4\"></circle><circle cx=\"60\" cy=\"100\" r=\"4\"></circle><circle cx=\"70\" cy=\"99\" r=\"4\"></circle><circle cx=\"80\" cy=\"96\" r=\"4\"></circle></g>\n<g opacity=\"{{fr.ptie}}\"><polygon points=\"56,94 64,94 66,110 54,110\" fill=\"#e6dcc2\"></polygon><g fill=\"#6b4630\"><rect x=\"56\" y=\"98\" width=\"8\" height=\"2\"></rect><rect x=\"55\" y=\"104\" width=\"10\" height=\"2\"></rect></g><polygon points=\"55,90 65,90 62,96 58,96\" fill=\"#c9b28a\"></polygon></g>\n<g opacity=\"{{fr.stie}}\"><polygon points=\"56,80 64,80 66,104 54,104\" fill=\"#6b4630\"></polygon><g fill=\"#d9b98a\"><rect x=\"55\" y=\"85\" width=\"10\" height=\"2\" transform=\"rotate(-20 60 86)\"></rect><rect x=\"55\" y=\"92\" width=\"11\" height=\"2\" transform=\"rotate(-20 60 93)\"></rect><rect x=\"55\" y=\"99\" width=\"11\" height=\"2\" transform=\"rotate(-20 60 100)\"></rect></g></g>\n<g opacity=\"{{fr.tie}}\"><polygon points=\"56,94 64,94 66,110 54,110\" fill=\"#8c2f39\"></polygon><polygon points=\"55,90 65,90 62,96 58,96\" fill=\"#6e2433\"></polygon></g>\n<g opacity=\"{{fr.bowtie}}\"><polygon points=\"60,96 46,90 46,102\" fill=\"#4a2f4e\"></polygon><polygon points=\"60,96 74,90 74,102\" fill=\"#4a2f4e\"></polygon><circle cx=\"60\" cy=\"96\" r=\"3\" fill=\"#351f38\"></circle></g>\n<g opacity=\"{{fr.bow}}\"><polygon points=\"60,36 46,28 46,44\" fill=\"#c9414f\"></polygon><polygon points=\"60,36 74,28 74,44\" fill=\"#c9414f\"></polygon><circle cx=\"60\" cy=\"36\" r=\"4\" fill=\"#8c2f39\"></circle></g>\n<g opacity=\"{{fr.cap}}\"><path d=\"M30 38 Q60 14 90 38 Z\" fill=\"#7d8aa3\"></path><rect x=\"84\" y=\"34\" width=\"22\" height=\"6\" rx=\"3\" fill=\"#6c7891\"></rect></g>\n<g opacity=\"{{fr.badge}}\"><line x1=\"48\" y1=\"70\" x2=\"58\" y2=\"92\" stroke=\"#7d8aa3\" stroke-width=\"3\"></line><line x1=\"72\" y1=\"70\" x2=\"62\" y2=\"92\" stroke=\"#7d8aa3\" stroke-width=\"3\"></line><rect x=\"52\" y=\"90\" width=\"16\" height=\"12\" rx=\"2\" fill=\"#f8f5ee\" stroke=\"#4a2f4e\" stroke-width=\"1.5\"></rect></g>\n<g opacity=\"{{fr.hat}}\"><ellipse cx=\"60\" cy=\"36\" rx=\"38\" ry=\"7\" fill=\"#351f38\"></ellipse><rect x=\"40\" y=\"16\" width=\"40\" height=\"22\" rx=\"6\" fill=\"#351f38\"></rect><rect x=\"40\" y=\"30\" width=\"40\" height=\"5\" fill=\"#c9414f\"></rect><circle cx=\"30\" cy=\"62\" r=\"3\" fill=\"#e8c96a\"></circle><circle cx=\"90\" cy=\"62\" r=\"3\" fill=\"#e8c96a\"></circle></g>\n<g opacity=\"{{fr.jacket}}\"><g clip-path=\"url(#belly)\"><rect x=\"44\" y=\"66\" width=\"32\" height=\"44\" fill=\"#f8f5ee\"></rect><g fill=\"#2a1a2c\"><rect x=\"44\" y=\"70\" width=\"32\" height=\"3\"></rect><rect x=\"44\" y=\"77\" width=\"32\" height=\"3\"></rect><rect x=\"44\" y=\"84\" width=\"32\" height=\"3\"></rect><rect x=\"44\" y=\"91\" width=\"32\" height=\"3\"></rect><rect x=\"44\" y=\"98\" width=\"32\" height=\"3\"></rect></g><polygon points=\"20,60 50,64 46,110 20,110\" fill=\"#2b2629\"></polygon><polygon points=\"100,60 70,64 74,110 100,110\" fill=\"#2b2629\"></polygon><polygon points=\"50,64 54,74 46,80\" fill=\"#4a4246\"></polygon><polygon points=\"70,64 66,74 74,80\" fill=\"#4a4246\"></polygon></g></g>\n<g opacity=\"{{fr.laptop}}\"><rect x=\"72\" y=\"84\" width=\"34\" height=\"20\" rx=\"2\" fill=\"#4a4246\"></rect><rect x=\"75\" y=\"87\" width=\"28\" height=\"14\" fill=\"#7d8aa3\"></rect></g>\n<g opacity=\"{{fr.book}}\"><rect x=\"12\" y=\"84\" width=\"26\" height=\"20\" rx=\"2\" fill=\"#4f7a5a\"></rect><rect x=\"12\" y=\"84\" width=\"5\" height=\"20\" fill=\"#2f5a3c\"></rect></g>\n</svg>";
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+/* ---------- stage ---------- */
+var O = {
       crab: ['From the gift exchange', 'Crab ashtray', 'In the show, the brother who works in computers unwrapped it during the family gift exchange, and he loved it. Off stage, the performer reportedly took it home after the show. (As the founder remembers it.)'],
       potatoes: ['Audience prompt', 'Mashed potatoes', 'Before the show, someone in the audience offered a relative who died in a plate of mashed potatoes. A performer asked how long they had been in there. Nobody knows. It stays an open mystery.'],
-      platter: ['Audience prompt', 'Pewter platter with four frogs', 'Our founder offered an ancestral pewter platter before the show. On stage, a performer mentioned ancestors with a pewter platter that had four frogs on it.'],
       mule: ['Audience prompt', 'Mule', 'Also from our founder’s family story before the show: an ancestral mule. An audience prompt, not part of the fictional family’s history.'],
-      photo: ['The family', 'Family photograph', 'Who is related to whom? Nobody at dinner was quite sure, and we are not going to pretend we are.', 'Open the family wheel', '#wheel', '_self'],
+      photo: ['The family', 'Family photograph', 'Who is related to whom? Nobody at dinner was quite sure, and we are not going to pretend we are.', 'Open the family wheel', 'Wheel.dc.html', '_self'],
       present: ['From the gift exchange', 'Wrapped present', 'The family exchanged gifts at dinner. The crab ashtray came out of one of them. What else was given isn’t recorded yet.'],
       jewelry: ['The family', 'Jewelry', 'One sister arrived late and was defensive about her boyfriend. He is a jewelry thief.'],
       computer: ['The family', 'Computer', 'Belongs to the brother who works in computers.'],
-      book: ['The family', 'Library book', 'Belongs to the librarian. How the librarian fits into the family is still unclear.'],
+      book: ['The family', 'Library book', 'Belongs to the librarian, who turns out to be Grandma\u2019s boyfriend. Which book it is, nobody knows.'],
       llc: ['A callback', 'The LLC joke', 'Where did the sister go? The librarian had a guess: to start an LLC.', 'Join the waitlist', 'https://fourfrogs.family/your-family/#waitlist', '_blank', 'You don\u2019t need to create an LLC. You just need Four Frogs.'],
+      music: ['Dinner', 'Sheet music: the dinner song', 'Propped on the piano: the family\u2019s dinner song, about beans, hot dogs and a marshmallow. The words stay off this page until the performers say we can share them.'],
       beans: ['Dinner', 'Beans and hot dogs', 'What was for dinner. There was a song about it.'],
       marshmallow: ['Dinner', 'Marshmallow', 'A small Easter egg from dinner.'],
       boxes: ['Behind the scenes', 'Apple boxes', 'A little something from behind the scenes, from Anthony at Apple Tart Box.', 'Visit Apple Tart Box', 'https://linktr.ee/appletartbox', '_blank']
     };
-  const card = document.getElementById('card');
-  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const pieces = [...document.querySelectorAll('.piece[data-k]')];
-  let cur = null;
-  function show(k) {
-    cur = (cur === k) ? null : k;
-    pieces.forEach((b) => b.setAttribute('aria-pressed', b.dataset.k === cur ? 'true' : 'false'));
-    const f = O[cur];
-    if (!f) { card.innerHTML = '<p style="font-size:20px;font-weight:600;color:var(--purple)">Nothing chosen yet</p><p style="color:var(--deep)">Start with the crab ashtray. It glows for a reason.</p>'; return; }
-    let h = '<p class="tag">' + esc(f[0]) + '</p><h2>' + esc(f[1]) + '</h2><p>' + esc(f[2]) + '</p>';
-    if (f[6]) h += '<p class="quote">' + esc(f[6]) + '</p>';
-    h += '<div class="row">';
-    if (f[3]) h += '<a class="btn" href="' + esc(f[4]) + '"' + (f[5] === '_blank' ? ' target="_blank" rel="noopener"' : '') + '>' + esc(f[3]) + '</a>';
-    h += '<button class="btn line" type="button" id="cardclose">Close</button></div>';
-    card.innerHTML = h;
-    document.getElementById('cardclose').addEventListener('click', () => { const was = cur; show(was); const b = pieces.find((p) => p.dataset.k === was); if (b) b.focus(); });
-  }
-  pieces.forEach((b) => b.addEventListener('click', () => { show(b.dataset.k); if (cur && window.matchMedia('(max-width:760px)').matches) card.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }));
-
-  // ---- scale the 1200 x 640 stage and the 640 x 640 wheel to their boxes ----
-  const fit = (box, el, w) => { const s = box.clientWidth / w; el.style.transform = 'scale(' + s + ')'; };
-  const stageBox = document.getElementById('stagesize'), stageEl = document.getElementById('stage');
-  const wheelBox = document.getElementById('wheelsize'), wheelEl = document.getElementById('wheelpic');
-  const refit = () => { fit(stageBox, stageEl, 1200); fit(wheelBox, wheelEl, 640); };
-  new ResizeObserver(refit).observe(document.body); refit();
-  // on a phone the stage pans; open it centred on the crab ashtray, the one that glows
-  const box = document.querySelector('.stagebox');
-  if (box.scrollWidth > box.clientWidth) { const c = document.querySelector('.piece[data-k=crab]').getBoundingClientRect(), bb = box.getBoundingClientRect(); box.scrollLeft = c.left - bb.left + c.width / 2 - box.clientWidth / 2; }
-
-  // ---- the family wheel: people's notes from the design board, word for word ----
-    const unknown = 'Not known yet. That’s the mystery.';
-    const people = {
-      grandma: { name: 'Grandma', short: 'Grandma', tag: 'The middle of the wheel', rel: 'Everyone else is placed around her.', note: 'Has a much younger boyfriend, says things she really shouldn’t, and leaves partway through dinner.' },
-      boyfriend: { name: 'Grandma’s boyfriend', short: 'Grandma’s boyfriend', tag: 'Known from the show', rel: 'Grandma’s boyfriend.', note: 'Younger than Grandma.' },
-      dad: { name: 'Dad', short: 'Dad', tag: 'At the table', rel: unknown, note: 'One of the people around the table.' },
-      computer: { name: 'The computer brother', short: 'the computer brother', tag: 'At the table', rel: unknown, note: 'The one who knows computers. Brother to someone here, but whose?' },
-      librarian: { name: 'The librarian', short: 'the librarian', tag: 'At the table', rel: unknown, note: 'Might also be one of the brothers or sisters. Some roles may overlap.' },
-      sister: { name: 'The sister', short: 'the sister', tag: 'At the table', rel: unknown, note: 'One of the sisters at dinner.' },
-      other: { name: 'The other brother', short: 'the other brother', tag: 'At the table', rel: unknown, note: 'Not the computer brother. The other one.' },
-      arrives: { name: 'The sister who arrives', short: 'the sister who arrives', tag: 'At the table', rel: unknown, note: 'Turns up partway through, and is a little defensive about her boyfriend.' }
-    };
-  const howLabels = ['I saw the show', 'Someone told me', 'It\u2019s a guess'];
-  const whoBtns = [...document.querySelectorAll('.who[data-k]')];
-  const whocard = document.getElementById('whocard');
-  const st = { picked: 'grandma', adding: false, how: '', added: {} };
-  function drawWho() {
-    whoBtns.forEach((b) => b.setAttribute('aria-pressed', b.dataset.k === st.picked ? 'true' : 'false'));
-    const w = people[st.picked];
-    let h = '<p class="tag">' + esc(w.tag) + '</p><h2>' + esc(w.name) + '</h2>' +
-            '<p><span style="font-weight:600">How they\u2019re related: </span>' + esc(w.rel) + '</p><p>' + esc(w.note) + '</p>';
-    (st.added[st.picked] || []).forEach((n) => { h += '<div class="added"><p>' + esc(n.text) + '</p><p class="by">' + esc(n.by) + ' \u00b7 ' + esc(n.how) + ' \u00b7 Not checked yet</p></div>'; });
-    if (!st.adding) {
-      h += '<button class="btn lime" type="button" id="startadd" style="align-self:flex-start;margin-top:6px">Add what you know about ' + esc(w.short) + '</button>';
-    } else {
-      h += '<div class="addform"><label>What do you know about ' + esc(w.short) + '?<textarea id="addtext" rows="3"></textarea></label>' +
-           '<div role="group" aria-labelledby="howq"><p id="howq" style="margin:0 0 8px;font-weight:600;color:var(--purple)">How do you know?</p><div class="chips">' +
-           howLabels.map((l) => '<button class="chip" type="button" aria-pressed="' + (st.how === l) + '" data-how="' + esc(l) + '">' + esc(l) + '</button>').join('') +
-           '</div></div><label>Your name (optional)<input id="addby" type="text" autocomplete="name" /></label>' +
-           '<div class="row" style="margin-top:0"><button class="btn" type="button" id="addsave">Add it</button><button class="btn line" type="button" id="addcancel">Cancel</button></div>' +
-           '<p class="small">This preview keeps what you add on your screen only. Nothing is sent or saved.</p></div>';
-    }
-    whocard.innerHTML = h;
-    const sa = document.getElementById('startadd');
-    if (sa) sa.addEventListener('click', () => { st.adding = true; drawWho(); document.getElementById('addtext').focus(); });
-    whocard.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => {
-      st.how = c.dataset.how; whocard.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', x === c ? 'true' : 'false'));
-    }));
-    const save = document.getElementById('addsave');
-    if (save) save.addEventListener('click', () => {
-      const t = document.getElementById('addtext').value.trim();
-      if (!t) { document.getElementById('addtext').focus(); return; }
-      const by = document.getElementById('addby').value.trim() || 'Someone at the show';
-      (st.added[st.picked] = st.added[st.picked] || []).push({ text: t, by: by, how: st.how || 'Not sure how' });
-      st.adding = false; st.how = ''; drawWho(); document.getElementById('startadd').focus();
-    });
-    const cancel = document.getElementById('addcancel');
-    if (cancel) cancel.addEventListener('click', () => { st.adding = false; st.how = ''; drawWho(); document.getElementById('startadd').focus(); });
-  }
-  whoBtns.forEach((b) => b.addEventListener('click', () => { st.picked = b.dataset.k; st.adding = false; st.how = ''; drawWho(); }));
-  drawWho();
+var stage=document.getElementById('stage'), wrap=document.getElementById('stageWrap');
+function fit(){var w=wrap.clientWidth, s=Math.min(1,w/1200); stage.style.transform='scale('+s+')'; wrap.style.height=Math.round(640*s)+'px';
+  var wh=document.getElementById('wheel'), ww=document.getElementById('wheelWrap'), s2=Math.min(1,ww.clientWidth/560); wh.style.transform='scale('+s2+')'; ww.style.height=Math.round(560*s2)+'px';}
+window.addEventListener('resize',fit);
+var cur=null, card=document.getElementById('objCard');
+function showObj(k){
+  var btns=stage.querySelectorAll('[data-k]');
+  for(var i=0;i<btns.length;i++) btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-k')===k?'true':'false');
+  if(!k){card.innerHTML='<p class="small">Start with the crab ashtray. It glows for a reason.</p>';return;}
+  var f=O[k], h='<p class="tag">'+esc(f[0])+'</p><h2>'+esc(f[1])+'</h2><p>'+esc(f[2])+'</p>';
+  if(f[6]) h+='<p class="quote">'+esc(f[6])+'</p>';
+  h+='<div class="row" style="margin-top:6px">';
+  if(f[3]){ if(f[4]==='Wheel.dc.html') h+='<a class="btn dark" href="#famHead">Open the family wheel</a>';
+    else h+='<a class="btn dark" href="'+esc(f[4])+'"'+(f[5]==='_blank'?' target="_blank" rel="noopener"':'')+'>'+esc(f[3])+'</a>'; }
+  h+='<button class="btn" type="button" id="objClose">Close</button></div>';
+  card.innerHTML=h;
+  document.getElementById('objClose').onclick=function(){cur=null;showObj(null);};
 }
+stage.addEventListener('click',function(e){var b=e.target.closest('[data-k]'); if(!b) return; var k=b.getAttribute('data-k'); cur=(cur===k)?null:k; showObj(cur);});
+
+/* ---------- family wheel ---------- */
+var N='’';
+var P = {
+      grandma: { role: 'Grandma', partner: 'boyfriend', at: 'Says wildly inappropriate things. Leaves partway through dinner.',
+        m: [['name', 'What' + N + 's Grandma' + N + 's name?', 'Nobody said it, or nobody remembers.'], ['left', 'Where did Grandma go when she left?', 'She left partway through dinner.']] },
+      boyfriend: { role: 'Grandma' + N + 's boyfriend', partner: 'grandma', at: 'Much younger than Grandma. Works as a librarian. Guessed the sister had gone to start an LLC.', doc: ['slip', 'Library checkout slip', 'Date due: stamped, smudged, stamped again.\nTitle: illegible', 'Which book?'],
+        m: [['name', 'What' + N + 's his name?', 'Known only as Grandma' + N + 's boyfriend, the librarian.'], ['age', 'How much younger than Grandma is he?', 'Inappropriately younger. That' + N + 's all we have.'], ['doc', 'Which book is on his checkout slip?', 'The stamps are there. The title isn' + N + 't.']] },
+      dad: { role: 'Dad', at: 'One of the people around the table.',
+        m: [['name', 'What' + N + 's Dad' + N + 's name?', 'Everyone just called him Dad.'], ['rel', 'Whose dad is he?', 'Nobody at dinner was sure who was related to whom.']] },
+      computer: { role: 'The computer brother', at: 'Works in computers. Loved the crab ashtray.', doc: ['patent', 'Computer patent', 'Patent no. [unknown]\nInvention: something to do with computers', 'What did he invent?'],
+        m: [['doc', 'What did he patent?', 'There' + N + 's a patent. What it' + N + 's for is anyone' + N + 's guess.'], ['name', 'What' + N + 's his name?', 'Known as the brother who works in computers.'], ['rel', 'Whose brother is he?', 'A brother, but whose?']] },
+      sister: { role: 'The sister', at: 'One of the sisters at dinner.',
+        m: [['name', 'What' + N + 's her name?', 'Known only as the sister.'], ['rel', 'How is she related to everyone else?', 'Nobody was quite sure.']] },
+      other: { role: 'The brother who' + N + 's gay for a living', at: 'Being gay is his job. He takes it seriously.', doc: ['papers', 'Work sign-up papers', 'Position: Gay\nHours: Full time\nStart date: [unknown]', 'Who hired him?'],
+        m: [['name', 'What' + N + 's his name?', 'Known only by his line of work.'], ['rel', 'Whose brother is he?', 'A brother, but whose?'], ['doc', 'Who signed his work papers?', 'The papers are here. The employer isn' + N + 't named.']] },
+      arrives: { role: 'The sister who arrives', at: 'Arrives partway through. Defensive about her boyfriend and his jewelry business.', doc: ['rap', 'Rap sheet (her boyfriend' + N + 's)', 'Charge: jewelry, one way or another\nStatus: she says it' + N + 's a misunderstanding', 'Thief or smuggler?'],
+        m: [['doc', 'Was her boyfriend a jewelry thief or a jewelry smuggler?', 'Remembered both ways. His rap sheet doesn' + N + 't settle it.'], ['name', 'What' + N + 's her name?', 'Known only as the sister who arrives.'], ['rel', 'Whose sister is she?', 'She arrived late, so nobody introduced her.']] }
+    };
+var looks = { grandma: ['#cad942', ['glasses', 'hoops', 'sweater']], boyfriend: ['#d9982b', ['pinkshirt', 'browncard', 'book']], dad: ['#cad942', ['suit', 'tie']], computer: ['#d9982b', ['oat', 'stie', 'laptop']], sister: ['#d9982b', ['jacket', 'cap']], other: ['#cad942', ['cardigan', 'ptie', 'glasses']], arrives: ['#cad942', ['hoops', 'sweater']] };
+var order=['grandma','boyfriend','dad','computer','sister','other','arrives'];
+var st={centre:'grandma',picked:'grandma',card:0,back:false};
+var R=280;
+function pt(r,a){return [R+r*Math.cos(a*Math.PI/180),R+r*Math.sin(a*Math.PI/180)];}
+function arc(r0,r1,a0,a1){var p0=pt(r1,a0),p1=pt(r1,a1),p2=pt(r0,a1),p3=pt(r0,a0),lg=(a1-a0)>180?1:0,f=function(v){return v.toFixed(1);};
+  return 'M'+f(p0[0])+' '+f(p0[1])+' A'+r1+' '+r1+' 0 '+lg+' 1 '+f(p1[0])+' '+f(p1[1])+' L'+f(p2[0])+' '+f(p2[1])+' A'+r0+' '+r0+' 0 '+lg+' 0 '+f(p3[0])+' '+f(p3[1])+' Z';}
+var delays=['-0.4s','-2.6s','-1.3s','-3.9s','-0.9s','-2.1s','-3.2s'];
+function drawWheel(){
+  var c=st.centre, ring1=P[c].partner?[P[c].partner]:[], ring2=order.filter(function(k){return k!==c&&ring1.indexOf(k)<0;});
+  var segs='', pos={};
+  if(ring1.length){segs+='<path d="'+arc(78,150,-150,-30)+'" fill="#cad942" stroke="#f8f5ee" stroke-width="2"></path><path d="'+arc(78,150,-30,210)+'" fill="#f8f5ee" stroke="#8a6a8d" stroke-width="2" stroke-dasharray="6 6"></path>';pos[ring1[0]]=pt(114,-90);}
+  else segs+='<path d="'+arc(78,150,-90,269.9)+'" fill="#f8f5ee" stroke="#8a6a8d" stroke-width="2" stroke-dasharray="6 6"></path>';
+  var step=360/ring2.length;
+  ring2.forEach(function(k,i){var a0=-90-step/2+i*step; segs+='<path d="'+arc(156,272,a0+1,a0+step-1)+'" fill="'+(i%2?'#e6dcc2':'#d8c8da')+'" stroke="#8a6a8d" stroke-width="2" stroke-dasharray="6 6"></path>'; pos[k]=pt(214,a0+step/2);});
+  pos[c]=[R,R];
+  var h='<svg viewBox="0 0 560 560" width="560" height="560" aria-hidden="true" style="position:absolute;left:0;top:0">'+segs+'<circle cx="280" cy="280" r="72" fill="#351f38"></circle></svg>';
+  order.forEach(function(k,i){var w=132,isC=k===c,isP=ring1.indexOf(k)>=0,sel=st.picked===k;
+    h+='<button type="button" class="who" data-p="'+k+'" aria-pressed="'+sel+'" style="left:'+Math.round(pos[k][0]-w/2)+'px;top:'+Math.round(pos[k][1]-26)+'px;width:'+w+'px;background:'+(isC?'#351f38':(isP?'#cad942':'transparent'))+';color:'+(isC?'#f8f5ee':'#2a1a2c')+';animation-delay:'+delays[i]+';'+(sel?'outline:3px solid '+(isC?'#cad942':'#351f38')+';outline-offset:3px':'')+'">'+esc(P[k].role)+'<span>Name: ?</span></button>';});
+  document.getElementById('wheel').innerHTML=h;
+}
+function frog(k){var lk=looks[k], fr={body:lk[0],bg:'#f1e7cf',alt:'Cartoon frog standing in for '+P[k].role.toLowerCase()};
+  ['glasses','shades','pearls','tie','ptie','stie','bowtie','bow','cap','badge','hat','laptop','book','jacket','sweater','cardigan','pinkshirt','suit','hoops','oat','browncard'].forEach(function(a){fr[a]=lk[1].indexOf(a)>=0?1:0;});
+  return FROG.replace(/\{\{fr\.(\w+)\}\}/g,function(m,n){return esc(fr[n]);});}
+var DOCSTYLE={patent:['#f8f5ee','#c9b28a'],slip:['#f5efd9','#8a6a8d'],papers:['#ffffff','#7d8aa3'],rap:['#f1e7cf','#8c2f39']};
+function drawCard(){
+  var k=st.picked,p=P[k],ms=p.m,ci=Math.min(st.card,ms.length-1);
+  var idx=function(t){for(var i=0;i<ms.length;i++) if(ms[i][0]===t) return i; return -1;};
+  var h='<div class="row"><h2>'+esc(p.role)+'</h2>'+(k!==st.centre?'<button type="button" class="btn" data-act="centre" style="margin-left:auto">Centre the wheel</button>':'')+'</div>';
+  h+='<div class="row" style="align-items:stretch;gap:14px"><figure class="photo">'+frog(k)+'<figcaption>Family photo</figcaption></figure>';
+  if(p.doc){var ds=DOCSTYLE[p.doc[0]]; h+='<button type="button" class="doc" data-open="'+idx('doc')+'" style="background:'+ds[0]+';border:2px solid '+ds[1]+'"><span class="small" style="font-weight:600">In the family records</span><span class="t">'+esc(p.doc[1])+'</span><span class="l">'+esc(p.doc[2])+'</span><span class="q">? '+esc(p.doc[3])+'</span></button>';}
+  h+='</div><div class="facts"><span class="k">Name</span><span>Not known yet<button type="button" class="chipq" data-open="'+idx('name')+'">? What'+N+'s the name?</button></span>';
+  h+='<span class="k">At dinner</span><span>'+esc(p.role)+'</span>';
+  if(p.partner) h+='<span class="k">Partner</span><span>'+esc(P[p.partner].role)+'</span>';
+  else {var ri=idx('rel'); h+='<span class="k">Related to</span><span>Not known yet'+(ri>=0?'<button type="button" class="chipq" data-open="'+ri+'">? How?</button>':'')+'</span>';}
+  h+='<span class="k">Remembered</span><span>'+esc(p.at)+'</span></div>';
+  h+='<div class="row" style="align-items:baseline"><h3 style="margin:0;font-size:17px;color:#351f38">Family mysteries ('+ms.length+')</h3><span class="small">Can you help?</span></div>';
+  h+='<div class="deck"><p class="small" style="font-weight:600">Card '+(ci+1)+' of '+ms.length+'</p><p style="font-size:20px;font-weight:600">'+esc(ms[ci][1])+'</p><p class="small">What we know: '+esc(ms[ci][2])+'</p>';
+  if(!st.back) h+='<div class="row"><button type="button" class="btn go" data-act="flip">I know this</button><button type="button" class="btn" data-act="next">Next card</button></div>';
+  else h+='<p>Thank you! Sharing answers opens soon. Until then, hold that thought.</p><div class="row"><button type="button" class="btn" data-act="next">Next card</button></div>';
+  h+='</div><p class="small">A made-up family from an improvised show. Everyone here is a character.</p>';
+  document.getElementById('dossier').innerHTML=h;
+}
+function draw(){drawWheel();drawCard();}
+document.getElementById('wheel').addEventListener('click',function(e){var b=e.target.closest('[data-p]'); if(!b) return; st.picked=b.getAttribute('data-p'); st.card=0; st.back=false; draw();});
+document.getElementById('dossier').addEventListener('click',function(e){
+  var o=e.target.closest('[data-open]'); if(o){var j=+o.getAttribute('data-open'); if(j>=0){st.card=j; st.back=true; drawCard();} return;}
+  var a=e.target.closest('[data-act]'); if(!a) return; var act=a.getAttribute('data-act'), n=P[st.picked].m.length;
+  if(act==='centre'){st.centre=st.picked; draw();}
+  else if(act==='flip'){st.back=true; drawCard();}
+  else if(act==='next'){st.card=(Math.min(st.card,n-1)+1)%n; st.back=false; drawCard();}
+});
+draw(); fit();
+})();
 </script>
-<script src="/ff-footer.js?v=776a4871" defer></script>
 </body>
 </html>
