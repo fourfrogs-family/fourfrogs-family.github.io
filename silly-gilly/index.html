@@ -39,6 +39,8 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 .fl{animation:fffl 1.6s ease-in-out infinite;transform-origin:50% 100%;transform-box:fill-box}
 @keyframes fffl{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.86)}}
 .card[hidden]{display:none}
+.yr{color:#2a1a2c;font-weight:600;text-decoration:none;background:linear-gradient(transparent 55%,#f5e27a 55%);padding:0 2px}
+.yr:hover,.yr:focus-visible{background:#f5e27a}
 .card{background:#fff;border:1px solid #e6dcc2;border-radius:12px;padding:12px 18px;display:flex;flex-direction:column;gap:6px}
 .tag{margin:0;font-size:15px;font-weight:600;color:#4a2f4e}
 .card h2{margin:0;font-family:'Playfair Display',serif;font-size:24px;color:#351f38}
@@ -231,7 +233,7 @@ function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp
 
 /* ---------- stage ---------- */
 var O = {
-      crab: ['', '', 'Unwrapped at the gift exchange. He loved it. Rumor has it he took it home.', 'See an example family archive', '/mustermann-vandersample/', '_blank'],
+      crab: ['', '', 'In {1963} someone was gifted a crab ashtray. It was regifted by Grandma\u2019s boyfriend in {1971}.', 'See an example family archive', '/mustermann-vandersample/', '_blank'],
       potatoes: ['', '', 'Don\u2019t fall into the mashed potatoes!', 'Discoveries', '/mustermann-vandersample/discoveries.html', '_blank'],
       mule: ['', '', 'The family mule.', 'A family\u2019s journeys', '/mustermann-vandersample/storymap.html', '_blank'],
       photo: ['', '', 'Who is related to whom?', 'Open the family wheel', 'Wheel.dc.html', '_self'],
@@ -252,7 +254,7 @@ function showObj(k){
   var btns=stage.querySelectorAll('[data-k]');
   for(var i=0;i<btns.length;i++) btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-k')===k?'true':'false');
   if(!k){card.hidden=true;card.innerHTML='';return;} card.hidden=false;
-  var f=O[k], h=(f[0]?'<p class="tag">'+esc(f[0])+'</p>':'')+(f[1]?'<h2>'+esc(f[1])+'</h2>':'')+(f[2]?'<p>'+esc(f[2])+'</p>':'');
+  var f=O[k], h=(f[0]?'<p class="tag">'+esc(f[0])+'</p>':'')+(f[1]?'<h2>'+esc(f[1])+'</h2>':'')+(f[2]?'<p>'+esc(f[2]).replace(/\{(\d{4})\}/g,'<a class="yr" href="/mustermann-vandersample/storymap.html?view=timeline" target="_blank" rel="noopener">$1</a>')+'</p>':'');
   if(f[6]) h+='<p class="quote">'+esc(f[6])+'</p>';
   h+='<div class="row" style="margin-top:6px">';
   if(f[3]){ if(f[4]==='Wheel.dc.html') h+='<a class="btn dark" href="#wheelWrap">Open the family wheel</a>';
