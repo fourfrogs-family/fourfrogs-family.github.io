@@ -40,7 +40,14 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 #car{position:fixed;inset:0;z-index:50;background:rgba(42,26,44,.82);display:flex;align-items:center;justify-content:center;padding:16px}
 #car[hidden]{display:none}
 .carIn{background:#f8f5ee;border-radius:16px;padding:16px;max-width:720px;width:100%;display:flex;flex-direction:column;gap:10px}
-#carImg{width:100%;max-height:62vh;object-fit:contain;background:#e6dcc2;border-radius:8px}
+#carBody{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:300px;justify-content:center}
+#carBody .bigfrog svg{width:300px;height:auto;max-width:70vw;border-radius:8px}
+.clip{background:#efe7d6;color:#1f1a17;max-width:520px;width:100%;padding:18px 22px;box-shadow:3px 4px 0 #c9b28a;font-family:Georgia,'Times New Roman',serif;transform:rotate(-.6deg)}
+.clip .mast{font-family:'Playfair Display',serif;font-size:24px;text-align:center;border-bottom:3px double #1f1a17;padding-bottom:4px;margin:0}
+.clip .dl{font-size:15px;text-align:center;margin:4px 0 10px;letter-spacing:.04em}
+.clip h3{font-family:'Playfair Display',serif;font-size:26px;line-height:1.1;margin:0 0 8px;text-transform:uppercase}
+.clip p{margin:0;font-size:17px;line-height:1.45;column-count:1}
+
 .carCap{margin:0;text-align:center;font-size:17px}
 .carCap b{font-family:'Playfair Display',serif;font-size:20px;color:#351f38;display:block}
 .card[hidden]{display:none}
@@ -180,6 +187,9 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 <button class="piece" aria-label="Mashed potatoes" data-k="potatoes" aria-pressed="false" style="left:204px;top:466px;width:58px;height:42px;animation-duration:5.8s;animation-delay:-2.4s;">
 <svg viewBox="0 0 58 42" aria-hidden="true"><ellipse cx="29" cy="32" rx="27" ry="8" fill="#f8f5ee" stroke="#8a6a8d" stroke-width="2"></ellipse><path d="M10 31 Q12 12 22 14 Q26 4 34 10 Q46 8 48 31 Z" fill="#f1e7cf" stroke="#d9b98a" stroke-width="2"></path><circle cx="30" cy="18" r="3" fill="#cad942"></circle></svg>
 </button>
+<button class="piece" aria-label="Newspaper" data-k="paper" aria-pressed="false" style="left:284px;top:470px;width:64px;height:40px;animation-duration:6.3s;animation-delay:-2.9s">
+<svg viewBox="0 0 64 40" aria-hidden="true"><polygon points="4,10 56,4 60,32 8,38" fill="#efe7d6" stroke="#9c8f78" stroke-width="1"></polygon><polygon points="8,12 54,7 55,12 9,17" fill="#2a1a2c"></polygon><g fill="#9c8f78"><polygon points="10,20 30,18 30,20 10,22"></polygon><polygon points="10,24 30,22 30,24 10,26"></polygon><polygon points="10,28 30,26 30,28 10,30"></polygon><polygon points="34,17 54,15 56,30 36,32" fill="#c9bfae"></polygon></g></svg>
+</button>
 <button class="piece" aria-label="LLC paperwork" data-k="llc" aria-pressed="false" style="left:362px;top:474px;width:52px;height:36px;animation-duration:6.7s;animation-delay:-0.6s;">
 <svg viewBox="0 0 52 36" aria-hidden="true"><rect x="6" y="8" width="34" height="26" fill="#f8f5ee" stroke="#8a6a8d" stroke-width="1.5" transform="rotate(-6 23 21)"></rect><rect x="12" y="4" width="34" height="26" fill="#ffffff" stroke="#8a6a8d" stroke-width="1.5"></rect><g fill="#8a6a8d"><rect x="17" y="10" width="20" height="3"></rect><rect x="17" y="16" width="24" height="2"></rect><rect x="17" y="21" width="16" height="2"></rect></g><circle cx="40" cy="25" r="4" fill="#8c2f39"></circle></svg>
 </button>
@@ -236,15 +246,14 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 </main>
 <div id="car" role="dialog" aria-modal="true" aria-label="Family photos" hidden>
 <div class="carIn">
-<img id="carImg" alt="">
-<p id="carCap" class="carCap"></p>
+<div id="carBody"></div>
 <div class="row" style="justify-content:center">
 <button type="button" class="btn" id="carPrev" aria-label="Previous photo">‹</button>
 <span id="carN" class="small"></span>
 <button type="button" class="btn" id="carNext" aria-label="Next photo">›</button>
 </div>
 <div class="row" style="justify-content:center">
-<a class="btn dark" id="carWheel" href="#" target="_blank" rel="noopener">See them on the Wheel</a>
+<button type="button" class="btn dark" id="carWheel">Open on the wheel</button>
 <button type="button" class="btn" id="carClose">Close</button>
 </div>
 </div>
@@ -291,19 +300,22 @@ function showObj(k){
   document.getElementById('objClose').onclick=function(){cur=null;showObj(null);};
 }
 
-var PH=[["P100-P200_Mustermann_wedding_1947.jpg", "Walt Mustermann and June Lefaux", "Their wedding, 1947", "P100"], ["P100_Mustermann_army-medic_1944.jpg", "Walt Mustermann", "Army medic, 1944", "P100"], ["P206_Weydert_101st-birthday_1966.jpg", "Catherine Weydert", "Her 101st birthday, 1966", "P206"], ["P400_Tresample_switchboard_1943.jpg", "Rose Tresample", "At the switchboard, 1943", "P400"], ["P401_Tresample_miner_1915.jpg", "Thomas Tresample", "Miner, 1915", "P401"], ["P203_Lefaux_cooper_1895.jpg", "Louis Lefaux", "The cooper, 1895", "P203"], ["P101_Mustermann_orchard_1924.jpg", "Otto Mustermann", "In the orchard, 1924", "P101"], ["P302_Desmet_lace-pillow_1915.jpg", "Elodie Desmet", "Lace pillow, 1915", "P302"], ["P107-P108_Mustermann_ship-list_1846.jpg", "Johann Mustermann and Anna Maria Ruppert", "On the ship list, 1846", "P107"]], pi=0, car=document.getElementById('car'), lastFocus=null;
-function showPh(){var p=PH[pi]; var img=document.getElementById('carImg'); img.src='/mustermann-vandersample/'+p[0]; img.alt=p[1]+'. '+p[2]+'.';
-  var cap=document.getElementById('carCap'); cap.innerHTML='<b>'+esc(p[1])+'</b>'+esc(p[2]); document.getElementById('carN').textContent=(pi+1)+' of '+PH.length;
-  document.getElementById('carWheel').href='/mustermann-vandersample/wheel.html?person='+p[3];}
-function openCar(){lastFocus=document.activeElement; pi=0; showPh(); car.hidden=false; document.getElementById('carNext').focus();}
+var NEWS=[["Gilly Gazette", "Spring 1903", "Four frogs on the family platter", "The pewter platter has been handed down for five generations. Nobody knows who put the four frogs on it. Everybody knows who gets it next."], ["Gilly Gazette", "Moving day, 1911", "Mule refuses to move; family moves around it", "The family mule stopped in the middle of the road on moving day and would not budge. Three days later, the family built the house right there."], ["Gilly Gazette", "Sunday edition, 1958", "Died in the mashed potatoes", "Relatives say they first noticed something was wrong \u201caround dessert.\u201d How long he had been in there is still under investigation. The gravy was served anyway."], ["Gilly Gazette", "Tuesday, 1971", "Jewels taken at gunpoint", "A downtown jeweler was held up by a well-dressed man who said please and thank you. His girlfriend says the whole thing is a misunderstanding."], ["Gilly Gazette", "Late edition", "Grandmother brings home \u201cfriend from the library\u201d", "Family members describe the visitor as polite, well-read and suspiciously young. Grandma describes him as none of their business."]], mode='frogs', pi=0, car=document.getElementById('car'), lastFocus=null;
+function slides(){return mode==='news'?NEWS:order;}
+function showPh(){var body=document.getElementById('carBody'), wb=document.getElementById('carWheel'), list=slides(); pi=(pi+list.length)%list.length;
+  if(mode==='news'){var n=NEWS[pi]; body.innerHTML='<article class="clip"><p class="mast">'+esc(n[0])+'</p><p class="dl">'+esc(n[1])+'</p><h3>'+esc(n[2])+'</h3><p>'+esc(n[3])+'</p></article>'; wb.hidden=true; car.setAttribute('aria-label','Newspaper clippings');}
+  else {var k=order[pi]; body.innerHTML='<div class="bigfrog">'+frog(k).replace('width="132" height="121"','width="300" height="275"')+'</div><p class="carCap"><b>First name Last name</b>'+(JOB[k]?esc(JOB[k]):'')+'</p>'; wb.hidden=false; car.setAttribute('aria-label','Family photos');}
+  document.getElementById('carN').textContent=(pi+1)+' of '+list.length;}
+document.getElementById('carWheel').onclick=function(){var k=order[pi]; st.picked=k; st.card=0; st.back=false; draw(); closeCar(); var w=document.getElementById('wheelWrap'); w.scrollIntoView({behavior:reduce?'auto':'smooth'});};
+function openCar(m){mode=m||'frogs'; lastFocus=document.activeElement; pi=0; showPh(); car.hidden=false; document.getElementById('carNext').focus();}
 function closeCar(){car.hidden=true; if(lastFocus) lastFocus.focus();}
-document.getElementById('carPrev').onclick=function(){pi=(pi+PH.length-1)%PH.length;showPh();};
-document.getElementById('carNext').onclick=function(){pi=(pi+1)%PH.length;showPh();};
+document.getElementById('carPrev').onclick=function(){pi--;showPh();};
+document.getElementById('carNext').onclick=function(){pi++;showPh();};
 document.getElementById('carClose').onclick=closeCar;
 car.addEventListener('click',function(e){if(e.target===car) closeCar();});
 car.addEventListener('keydown',function(e){ if(e.key==='Escape') closeCar(); else if(e.key==='ArrowRight') document.getElementById('carNext').click(); else if(e.key==='ArrowLeft') document.getElementById('carPrev').click();
   else if(e.key==='Tab'){var f=car.querySelectorAll('button,a'); var a=f[0], z=f[f.length-1]; if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();} else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}});
-stage.addEventListener('click',function(e){var b=e.target.closest('[data-k]'); if(!b) return; var k=b.getAttribute('data-k'); if(k==='urn') return; if(k==='photo'){openCar();return;} cur=(cur===k)?null:k; showObj(cur);});
+stage.addEventListener('click',function(e){var b=e.target.closest('[data-k]'); if(!b) return; var k=b.getAttribute('data-k'); if(k==='urn') return; if(k==='photo'){openCar('frogs');return;} if(k==='paper'){openCar('news');return;} cur=(cur===k)?null:k; showObj(cur);});
 var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 var snowEl=document.getElementById('snow');
 var urn=document.getElementById('urnBtn'), ash=document.getElementById('ash'), urnDown=false;
@@ -368,6 +380,7 @@ var P = {
     };
 var looks = { grandma: ['#cad942', ['o_sweater', 'glasses', 'hoops']], boyfriend: ['#d9982b', ['o_bf', 'book']], dad: ['#cad942', ['o_dad']], computer: ['#d9982b', ['o_comp', 'laptop']], sister: ['#d9982b', ['o_ayo']], other: ['#cad942', ['o_gil', 'glasses']], arrives: ['#cad942', ['o_sweater', 'hoops', 'necklace']] };
 var order=['grandma','boyfriend','dad','computer','sister','other','arrives'];
+var JOB={"boyfriend": "Librarian", "computer": "Works in computers", "other": "Gay, full time"};
 var st={centre:'grandma',picked:'grandma',card:0,back:false};
 var R=280;
 function pt(r,a){return [R+r*Math.cos(a*Math.PI/180),R+r*Math.sin(a*Math.PI/180)];}
@@ -384,22 +397,22 @@ function drawWheel(){
   pos[c]=[R,R];
   var h='<svg viewBox="0 0 560 560" width="560" height="560" aria-hidden="true" style="position:absolute;left:0;top:0">'+segs+'<circle cx="280" cy="280" r="72" fill="#351f38"></circle></svg>';
   order.forEach(function(k,i){var w=132,isC=k===c,isP=ring1.indexOf(k)>=0,sel=st.picked===k;
-    h+='<button type="button" class="who" data-p="'+k+'" aria-pressed="'+sel+'" style="left:'+Math.round(pos[k][0]-w/2)+'px;top:'+Math.round(pos[k][1]-26)+'px;width:'+w+'px;background:'+(isC?'#351f38':(isP?'#cad942':'transparent'))+';color:'+(isC?'#f8f5ee':'#2a1a2c')+';animation-delay:'+delays[i]+';'+(sel?'outline:3px solid '+(isC?'#cad942':'#351f38')+';outline-offset:3px':'')+'">'+'First name Last name'+'<span>'+esc(P[k].role)+'</span></button>';});
+    h+='<button type="button" class="who" data-p="'+k+'" aria-pressed="'+sel+'" style="left:'+Math.round(pos[k][0]-w/2)+'px;top:'+Math.round(pos[k][1]-26)+'px;width:'+w+'px;background:'+(isC?'#351f38':(isP?'#cad942':'transparent'))+';color:'+(isC?'#f8f5ee':'#2a1a2c')+';animation-delay:'+delays[i]+';'+(sel?'outline:3px solid '+(isC?'#cad942':'#351f38')+';outline-offset:3px':'')+'">'+'First name Last name'+(JOB[k]?'<span>'+esc(JOB[k])+'</span>':'')+'</button>';});
   document.getElementById('wheel').innerHTML=h;
 }
-function frog(k){var lk=looks[k], fr={body:lk[0],bg:'#d8c8da',alt:'Cartoon frog standing in for '+P[k].role.toLowerCase()};
+function frog(k){var lk=looks[k], fr={body:lk[0],bg:'#d8c8da',alt:'Family photo'+(JOB[k]?', '+JOB[k].toLowerCase():'')};
   ['o_gil','o_sweater','o_bf','o_ayo','o_dad','o_comp','glasses','hoops','cap','laptop','book','necklace'].forEach(function(a){fr[a]=lk[1].indexOf(a)>=0?1:0;});
   return FROG.replace(/\{\{fr\.(\w+)\}\}/g,function(m,n){return esc(fr[n]);});}
 var DOCSTYLE={patent:['#f8f5ee','#c9b28a'],slip:['#f5efd9','#8a6a8d'],papers:['#ffffff','#7d8aa3'],rap:['#f1e7cf','#8c2f39']};
 function drawCard(){
   var k=st.picked,p=P[k],ms=p.m,ci=Math.min(st.card,ms.length-1);
   var idx=function(t){for(var i=0;i<ms.length;i++) if(ms[i][0]===t) return i; return -1;};
-  var h='<div class="row"><div><h2>First name Last name</h2><p class="small" style="margin:0">'+esc(p.role)+'</p></div>'+(k!==st.centre?'<button type="button" class="btn" data-act="centre" style="margin-left:auto">Centre the wheel</button>':'')+'</div>';
+  var h='<div class="row"><div><h2>First name Last name</h2>'+(JOB[k]?'<p class="small" style="margin:0">'+esc(JOB[k])+'</p>':'')+'</div>'+(k!==st.centre?'<button type="button" class="btn" data-act="centre" style="margin-left:auto">Centre the wheel</button>':'')+'</div>';
   h+='<div class="row" style="align-items:stretch;gap:14px"><figure class="photo">'+frog(k)+'</figure>';
   if(p.doc){var ds=DOCSTYLE[p.doc[0]]; h+='<button type="button" class="doc" data-open="'+idx('doc')+'" style="background:'+ds[0]+';border:2px solid '+ds[1]+'"><span class="t">'+esc(p.doc[1])+'</span><span class="l">'+esc(p.doc[2])+'</span><span class="q">? '+esc(p.doc[3])+'</span></button>';}
   h+='</div><div class="facts"><span class="k">Name</span><span>Not known yet<button type="button" class="chipq" data-open="'+idx('name')+'">? What'+N+'s the name?</button></span>';
-  h+='<span class="k">At dinner</span><span>'+esc(p.role)+'</span>';
-  if(p.partner) h+='<span class="k">Partner</span><span>'+esc(P[p.partner].role)+'</span>';
+  if(JOB[k]) h+='<span class="k">Work</span><span>'+esc(JOB[k])+'</span>';
+  if(p.partner) h+='<span class="k">Partner</span><span>First name Last name</span>';
   else {var ri=idx('rel'); h+='<span class="k">Related to</span><span>Not known yet'+(ri>=0?'<button type="button" class="chipq" data-open="'+ri+'">? How?</button>':'')+'</span>';}
   h+='<span class="k">Remembered</span><span>'+esc(p.at)+'</span></div>';
   
