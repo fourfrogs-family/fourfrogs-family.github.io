@@ -27,6 +27,21 @@
     text-align: center; padding: 24px; box-sizing: border-box;
   }
   svg { width: min(220px, 60vw); height: auto; display: block; }
+  svg { overflow: visible; }
+  /* The frog hops on its branch: a crouch, a jump, a landing, then a rest (same hop as the family sites' 404 pages) */
+  .frog { transform-box: fill-box; transform-origin: 50% 100%; animation: hop 2.6s ease-in-out infinite; }
+  .shadow { transform-box: fill-box; transform-origin: 50% 50%; animation: shadow 2.6s ease-in-out infinite; }
+  .branch { transform-box: fill-box; transform-origin: 50% 50%; animation: bounce 2.6s ease-in-out infinite; }
+  @keyframes hop {
+    0%, 52%, 100% { transform: translateY(0) scale(1, 1); }
+    8%  { transform: translateY(0) scale(1.08, .9); }
+    22% { transform: translateY(-34px) scale(.96, 1.06); }
+    36% { transform: translateY(0) scale(1.1, .88); }
+    44% { transform: translateY(0) scale(1, 1); }
+  }
+  @keyframes shadow { 0%, 8%, 36%, 100% { transform: scale(1); opacity: .35; } 22% { transform: scale(.6); opacity: .15; } }
+  @keyframes bounce { 0%, 34%, 52%, 100% { transform: translateY(0); } 38% { transform: translateY(3px); } 44% { transform: translateY(-1px); } }
+  @media (prefers-reduced-motion: reduce) { .frog, .shadow, .branch { animation: none; } }
   h1 { margin: 18px 0 0; font-family: "Grandstander", Georgia, "Iowan Old Style", "Times New Roman", serif; font-size: clamp(1.6rem, 5.2vw, 2.5rem); font-weight: 700; line-height: 1.25; letter-spacing: 0.02em; text-wrap: balance; }
   a.home {
     display: inline-block; margin-top: 26px; padding: 13px 26px; border-radius: 999px;
@@ -37,10 +52,13 @@
 </head>
 <body>
 
-<svg viewBox="0 0 200 130" role="img" aria-label="A frog sitting on a branch">
-  <path d="M10 112 C60 100 130 104 190 112" fill="none" stroke="#8a6a8d" stroke-opacity="1" stroke-width="10" stroke-linecap="round"/>
-  <path d="M190 112 q22 -12 32 4 q-20 14 -32 -4z" fill="#cad942" transform="translate(-26 -4)"/>
-  <g transform="translate(100 106)"><g transform="scale(1.3) translate(-32 -62)">
+<svg viewBox="0 0 200 150" role="img" aria-label="A frog hopping on a branch">
+  <ellipse class="shadow" cx="100" cy="117" rx="26" ry="4" fill="#1a0f1c" opacity=".35"/>
+  <g class="branch">
+    <path d="M10 122 C60 110 130 114 190 122" fill="none" stroke="#8a6a8d" stroke-width="10" stroke-linecap="round"/>
+    <path d="M190 122 q22 -12 32 4 q-20 14 -32 -4z" fill="#cad942" transform="translate(-26 -4)"/>
+  </g>
+  <g class="frog"><g transform="translate(100 116) scale(1.3) translate(-32 -62)">
     <ellipse cx="32" cy="40" rx="24" ry="17" fill="#d9982b"/>
     <circle cx="19" cy="22" r="9" fill="#d9982b"/><circle cx="45" cy="22" r="9" fill="#d9982b"/>
     <circle cx="19" cy="21" r="4" fill="#f1e7cf"/><circle cx="45" cy="21" r="4" fill="#f1e7cf"/>
