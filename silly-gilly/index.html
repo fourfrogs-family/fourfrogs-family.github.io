@@ -43,11 +43,16 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 #carBody{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:300px;justify-content:center}
 .snap{background:#fff;padding:10px 10px 26px;box-shadow:3px 4px 0 #c9b28a;transform:rotate(-1.5deg)}
 .snap svg{display:block;width:420px;max-width:72vw;height:auto}
-.clip{background:#efe7d6;color:#1f1a17;max-width:520px;width:100%;padding:18px 22px;box-shadow:3px 4px 0 #c9b28a;font-family:Georgia,'Times New Roman',serif;transform:rotate(-.6deg)}
-.clip .mast{font-family:'Playfair Display',serif;font-size:24px;text-align:center;border-bottom:3px double #1f1a17;padding-bottom:4px;margin:0}
-.clip .dl{font-size:15px;text-align:center;margin:4px 0 10px;letter-spacing:.04em}
-.clip h3{font-family:'Playfair Display',serif;font-size:26px;line-height:1.1;margin:0 0 8px;text-transform:uppercase}
-.clip p{margin:0;font-size:17px;line-height:1.45;column-count:1}
+.clip{position:relative;background:#e8dcbf;color:#2b2218;max-width:540px;width:100%;padding:22px 26px 26px;font-family:Georgia,'Times New Roman',serif;transform:rotate(-.8deg);filter:drop-shadow(3px 5px 0 rgba(90,56,38,.35));
+ clip-path:polygon(0 2%,4% 0,9% 1.5%,15% .3%,22% 1.8%,30% .2%,38% 1.4%,46% 0,55% 1.6%,63% .4%,71% 1.7%,80% .1%,88% 1.5%,95% .3%,100% 1.8%,99.2% 20%,100% 42%,99% 63%,100% 85%,99.4% 100%,92% 98.6%,84% 100%,75% 98.4%,66% 99.8%,57% 98.5%,48% 100%,39% 98.3%,30% 99.7%,21% 98.4%,12% 99.9%,5% 98.5%,0 100%,.8% 78%,0 55%,.9% 33%);
+ background-image:radial-gradient(circle at 12% 18%,rgba(156,106,69,.18) 0 18px,transparent 19px),radial-gradient(circle at 86% 74%,rgba(156,106,69,.14) 0 26px,transparent 27px),radial-gradient(circle at 70% 12%,rgba(156,106,69,.10) 0 10px,transparent 11px);box-shadow:inset 0 0 40px rgba(120,85,50,.35)}
+.clip .mast{font-family:'Playfair Display',serif;font-size:30px;font-weight:700;letter-spacing:.06em;text-align:center;text-transform:uppercase;margin:0;line-height:1}
+.clip .meta{display:flex;justify-content:space-between;font-size:15px;font-style:italic;border-top:1px solid #2b2218;border-bottom:3px double #2b2218;padding:3px 0;margin:6px 0 12px}
+.clip h3{font-family:'Playfair Display',serif;font-size:28px;line-height:1.05;margin:0 0 4px;text-transform:uppercase;text-align:center;letter-spacing:.02em}
+.clip .deck2{text-align:center;font-style:italic;font-size:15px;margin:0 0 10px;border-bottom:1px solid #2b2218;padding-bottom:8px}
+.clip .body{column-count:2;column-gap:18px;column-rule:1px solid rgba(43,34,24,.4);text-align:left;hyphens:auto;font-size:17px;line-height:1.45;margin:0}
+.clip .body::first-letter{font-family:'Playfair Display',serif;font-size:46px;float:left;line-height:.85;padding:4px 6px 0 0}
+@media (max-width:520px){.clip .body{column-count:1}}
 
 .carCap{margin:0;text-align:center;font-size:17px}
 .carCap b{font-family:'Playfair Display',serif;font-size:20px;color:#351f38;display:block}
@@ -311,7 +316,7 @@ function showObj(k){
 var NEWS=[["Gilly Gazette", "Spring 1903", "Four frogs on the family platter", "The pewter platter has been handed down for five generations. Nobody knows who put the four frogs on it. Everybody knows who gets it next."], ["Gilly Gazette", "Moving day, 1911", "Mule refuses to move; family moves around it", "The family mule stopped in the middle of the road on moving day and would not budge. Three days later, the family built the house right there."], ["Gilly Gazette", "Sunday edition, 1958", "Died in the mashed potatoes", "Relatives say they first noticed something was wrong \u201caround dessert.\u201d How long he had been in there is still under investigation. The gravy was served anyway."], ["Gilly Gazette", "Tuesday, 1971", "Jewels taken at gunpoint", "A downtown jeweler was held up by a well-dressed man who said please and thank you. His girlfriend says the whole thing is a misunderstanding."], ["Gilly Gazette", "Late edition", "Grandmother brings home \u201cfriend from the library\u201d", "Family members describe the visitor as polite, well-read and suspiciously young. Grandma describes him as none of their business."]], mode='frogs', pi=0, car=document.getElementById('car'), lastFocus=null;
 function slides(){return mode==='news'?NEWS:order;}
 function showPh(){var body=document.getElementById('carBody'), wb=document.getElementById('carWheel'), list=slides(); pi=(pi+list.length)%list.length;
-  if(mode==='news'){var n=NEWS[pi]; body.innerHTML='<article class="clip"><p class="mast">'+esc(n[0])+'</p><p class="dl">'+esc(n[1])+'</p><h3>'+esc(n[2])+'</h3><p>'+esc(n[3])+'</p></article>'; wb.hidden=true; car.setAttribute('aria-label','Newspaper clippings');}
+  if(mode==='news'){var n=NEWS[pi]; body.innerHTML='<article class="clip"><p class="mast">The '+esc(n[0])+'</p><p class="meta"><span>Vol. '+['XII','XXI','LVIII','LXXI','XC'][pi]+'</span><span>'+esc(n[1])+'</span><span>Price 2\u00a2</span></p><h3>'+esc(n[2])+'</h3><p class="deck2">'+['Five generations, four frogs, one platter','Movers baffled; mule unmoved','Gravy served as scheduled','Suspect described as \u201cvery polite\u201d','Family says nothing; Grandma says less'][pi]+'</p><p class="body">'+esc(n[3])+'</p></article>'; wb.hidden=true; car.setAttribute('aria-label','Newspaper clippings');}
   else {var k=order[pi]; body.innerHTML='<div class="snap">'+lifePhoto(k)+'</div><p class="carCap"><b>'+esc(LIFE[k][0])+'</b>First name Last name</p>'; wb.hidden=false; car.setAttribute('aria-label','Family photos');}
   document.getElementById('carN').textContent=(pi+1)+' of '+list.length;}
 document.getElementById('carWheel').onclick=function(){var k=order[pi]; st.picked=k; st.card=0; st.back=false; draw(); closeCar(); var w=document.getElementById('wheelWrap'); w.scrollIntoView({behavior:reduce?'auto':'smooth'});};
