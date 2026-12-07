@@ -99,6 +99,23 @@ window.addEventListener('load', function () {
   if (q.get('stop') || q.get('view') === 'timeline') return;
   setTimeout(function () { try { if (typeof selectEra === 'function') selectEra(0, 'mf'); } catch (e) {} }, 1200);
 });
+/* The South Pole stop: the engine frames the trip down from Minnesota and the pin lands just below the map's edge on a
+   phone. After stepping there, pan just enough to bring the pin into view (tried live at 390x844, 6 Dec, 9:20 pm). */
+window.addEventListener('load', function () {
+  if (typeof selectEra !== 'function') return;
+  var orig = selectEra;
+  window.selectEra = selectEra = function (idx) {
+    var out = orig.apply(this, arguments);
+    try {
+      var era = eraMarkers[idx] && eraMarkers[idx]._data;
+      if (era && /^South Pole/.test(era.loc)) {
+        var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        setTimeout(function () { if (state.activeEraIndex === idx) map.panInside([era.lat, era.lng], { padding: [48, 48], animate: !still }); }, 1700);
+      }
+    } catch (e) {}
+    return out;
+  };
+});
 
 </script>
 </body>''', 1)
