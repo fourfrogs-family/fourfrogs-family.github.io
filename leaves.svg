@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<!-- Shared leaves (rules-proposed-leaf-placement.md). Place each group with its origin exactly on a branch tip:
+     <use href="/leaves.svg#leaf-tip-right" x="TIP_X" y="TIP_Y"/> at a branch's right end, #leaf-tip-left at its left end.
+     The pair is the homepage tree's leaf pair: a green leaf along the branch and a lime leaf leaning up and outward.
+     Leaves always point away from the branch, never back over it, so a frog sitting on the branch never covers them.
+     Checked by tools/leaf_check.py. -->
+<g id="leaf-tip-right"><path d="M0 0 q22 -12 32 4 q-20 14 -32 -4z" fill="#688243"/><path d="M-8 -4 q6 -24 24 -24 q0 20 -24 24z" fill="#cad942"/></g>
+<g id="leaf-tip-left"><path d="M0 0 q-22 -12 -32 4 q20 14 32 -4z" fill="#688243"/><path d="M8 -4 q-6 -24 -24 -24 q0 20 24 24z" fill="#cad942"/></g>
+</svg>
