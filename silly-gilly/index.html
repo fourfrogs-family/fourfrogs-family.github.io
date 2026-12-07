@@ -158,7 +158,7 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 @media (prefers-reduced-motion: reduce){.dossier.popin{animation:none}}
 .picbox .photo{height:236px;box-sizing:border-box;justify-content:center}
 .picbox .photo svg.arch{width:220px}
-.facts{min-height:168px;align-content:start}
+.facts{min-height:206px;align-content:start}
 </style>
 </head>
 <body>
@@ -503,7 +503,9 @@ var P = {
         m: [['name', 'What' + N + 's Grandma' + N + 's name?', 'Nobody said it, or nobody remembers.'], ['left', 'Where did Grandma go when she left?', 'She left partway through dinner.']] },
       boyfriend: { role: 'Grandma' + N + 's boyfriend', partner: 'grandma', at: 'Much younger than Grandma. Works as a librarian. Guessed the sister had gone to start an LLC.', doc: ['slip', 'Library checkout slip', 'Date due: stamped, smudged, stamped again.\nTitle: illegible', 'Which book?'],
         m: [['name', 'What' + N + 's his name?', 'Known only as Grandma' + N + 's boyfriend, the librarian.'], ['age', 'How much younger than Grandma is he?', 'Inappropriately younger. That' + N + 's all we have.'], ['doc', 'Which book is on his checkout slip?', 'The stamps are there. The title isn' + N + 't.']] },
-      dad: { role: 'Dad', at: 'One of the people around the table.',
+      mom: { role: 'Mom', partner: 'dad', m: [['name', 'What' + N + 's Mom' + N + 's name?', '']] },
+      grandpa: { role: 'Grandpa', partner: 'grandma', m: [['name', 'What' + N + 's Grandpa' + N + 's name?', '']] },
+      dad: { role: 'Dad', partner: 'mom', at: 'One of the people around the table.',
         m: [['name', 'What' + N + 's Dad' + N + 's name?', 'Everyone just called him Dad.']] },
       computer: { role: 'The computer brother', at: 'Works in computers. Loved the crab ashtray.', doc: ['patent', 'Computer patent', 'Patent no. [unknown]\nInvention: something to do with computers', 'What did he invent?'],
         m: [['name', 'What' + N + 's his name?', 'Everyone just calls him Brother.']] },
@@ -515,10 +517,12 @@ var P = {
         m: [['doc', 'Was her boyfriend a jewelry thief or a jewelry smuggler?', 'Remembered both ways. His rap sheet doesn' + N + 't settle it.'], ['name', 'What' + N + 's her name?', 'Nobody said it.']] },
     };
 var looks = { grandma: ['#cad942', ['o_sweater', 'glasses', 'hoops']], boyfriend: ['#d9982b', ['o_bf', 'book']], dad: ['#cad942', ['o_dad']], computer: ['#d9982b', ['o_comp']], sister: ['#d9982b', ['o_ayo']], other: ['#cad942', ['o_gil', 'glasses']], arrives: ['#cad942', ['o_sweater', 'hoops', 'necklace']] };
-var order=['grandma','boyfriend','dad','sister','arrives','computer','other'];
-var LABEL={grandma:'Grandma',boyfriend:'Grandma’s Boyfriend',dad:'Dad',sister:'Sister',arrives:'Sister',computer:'Brother',other:'Brother'};
-var PARENT={dad:'grandma',sister:'dad',arrives:'dad',computer:'dad',other:'dad'};
-var BR={grandma:['#5e4590','#ffffff'],boyfriend:['#c9a24a','#2a1a2c'],dad:['#3f7f7a','#ffffff'],computer:['#a8543f','#ffffff'],sister:['#4f6f9c','#ffffff'],other:['#9bb24a','#2a1a2c'],arrives:['#8a4a7a','#ffffff']};
+var order=['grandma','boyfriend','grandpa','dad','mom','sister','arrives','computer','other'];
+var LABEL={grandpa:'Grandpa',mom:'Mom',grandma:'Grandma',boyfriend:'Grandma’s Boyfriend',dad:'Dad',sister:'Sister',arrives:'Sister',computer:'Brother',other:'Brother'};
+var PARENTS={dad:['grandma','grandpa'],sister:['dad','mom'],arrives:['dad','mom'],computer:['dad','mom'],other:['dad','mom']};
+var PARTNERS={grandma:['boyfriend','grandpa'],boyfriend:['grandma'],grandpa:['grandma'],dad:['mom'],mom:['dad']};
+var UNK={mom:1,grandpa:1};
+var BR={mom:['#f8f5ee','#4a2f4e'],grandpa:['#f8f5ee','#4a2f4e'],grandma:['#5e4590','#ffffff'],boyfriend:['#c9a24a','#2a1a2c'],dad:['#3f7f7a','#ffffff'],computer:['#a8543f','#ffffff'],sister:['#4f6f9c','#ffffff'],other:['#9bb24a','#2a1a2c'],arrives:['#8a4a7a','#ffffff']};
 var JOB={"boyfriend": "Librarian", "computer": "Works in computers", "other": "Gay, full time"};
 var st={centre:'grandma',picked:'grandma',card:0,back:false};
 var R=280;
@@ -528,24 +532,26 @@ function arc(r0,r1,a0,a1){var p0=pt(r1,a0),p1=pt(r1,a1),p2=pt(r0,a1),p3=pt(r0,a0
 var delays=['-0.4s','-2.6s','-1.3s','-3.9s','-0.9s','-2.1s','-3.2s','-1.7s'];
 function ringPath(a,b){return 'M'+(280-b)+' 280 a'+b+' '+b+' 0 1 0 '+(2*b)+' 0 a'+b+' '+b+' 0 1 0 '+(-2*b)+' 0 Z M'+(280-a)+' 280 a'+a+' '+a+' 0 1 0 '+(2*a)+' 0 a'+a+' '+a+' 0 1 0 '+(-2*a)+' 0 Z';}
 function drawWheel(){
-  var c=st.centre, kidsOf=function(x){return order.filter(function(y){return PARENT[y]===x;});};
-  var ring1=P[c].partner?[P[c].partner]:[], r2=kidsOf(c), r3=[];
-  r2.forEach(function(x){r3=r3.concat(kidsOf(x));});
-  if(!r2.length&&PARENT[c]){r2=[PARENT[c]]; if(PARENT[PARENT[c]]) r3=[PARENT[PARENT[c]]];}
-  var segs='', pos={}, DS=' stroke="#5a3d5e" stroke-width="2" stroke-dasharray="6 6"', EMPTY=' fill="#f8f5ee" stroke="#8a6a8d" stroke-width="2" stroke-dasharray="6 6"';
+  var c=st.centre, kidsOf=function(x){return order.filter(function(y){return (PARENTS[y]||[]).indexOf(x)>=0;});};
+  var withPartners=function(ks){var a=[];ks.forEach(function(k){if(a.indexOf(k)<0)a.push(k);(PARTNERS[k]||[]).forEach(function(q){if(a.indexOf(q)<0&&(PARENTS[q]||[]).join()!==(PARENTS[k]||[]).join()&&!(PARENTS[k]||[]).length===false&&false)a.push(q);});});return a;};
+  var ring1=(PARTNERS[c]||[]).slice(), r2=kidsOf(c), r3=[];
+  if(r2.length){var r2p=[]; r2.forEach(function(k){r2p.push(k); (PARTNERS[k]||[]).forEach(function(q){if(r2p.indexOf(q)<0&&q!==c&&ring1.indexOf(q)<0)r2p.push(q);});}); r2.forEach(function(x){kidsOf(x).forEach(function(y){if(r3.indexOf(y)<0)r3.push(y);});}); r2=r2p;}
+  else if(PARENTS[c]){r2=PARENTS[c].slice(); r2.forEach(function(x){(PARENTS[x]||[]).forEach(function(y){if(r3.indexOf(y)<0)r3.push(y);});});}
+  var segs='', pos={}, DS=function(k){return UNK[k]?' stroke="#8a6a8d" stroke-width="2" stroke-dasharray="6 6"':' stroke="#5a3d5e" stroke-width="2" stroke-dasharray="6 6"';}, EMPTY=' fill="#f8f5ee" stroke="#8a6a8d" stroke-width="2" stroke-dasharray="6 6"';
   var cls=function(k){return st.picked===k?' class="on"':'';};
   var rings=function(r0,r1,col){return '<circle cx="280" cy="280" r="'+r0+'" fill="none" stroke="'+col+'" stroke-width="2" stroke-dasharray="6 6" pointer-events="none"></circle><circle cx="280" cy="280" r="'+r1+'" fill="none" stroke="'+col+'" stroke-width="2" stroke-dasharray="6 6" pointer-events="none"></circle>';};
-  if(ring1.length){segs+='<path data-p="'+ring1[0]+'"'+cls(ring1[0])+' style="cursor:pointer" d="'+arc(70,128,-149,-31)+'" fill="'+BR[ring1[0]][0]+'"'+DS+'></path><path d="'+arc(70,128,-29,209)+'"'+EMPTY+'></path>';pos[ring1[0]]=pt(99,-90);}
+  var seg=function(k,r0,r1,a0,a1){segs+='<path data-p="'+k+'"'+cls(k)+' style="cursor:pointer" d="'+arc(r0,r1,a0,a1)+'" fill="'+BR[k][0]+'"'+DS(k)+'></path>'; pos[k]=pt((r0+r1)/2,(a0+a1)/2);};
+  if(ring1.length===1){seg(ring1[0],70,128,-149,-31); segs+='<path d="'+arc(70,128,-29,209)+'"'+EMPTY+'></path>';}
+  else if(ring1.length){var s1=360/ring1.length; ring1.forEach(function(k,i){var a0=-90-s1/2+i*s1; seg(k,70,128,a0+1,a0+s1-1);});}
   else segs+='<path fill-rule="evenodd" d="'+ringPath(70,128)+'" fill="#f8f5ee"></path>'+rings(70,128,'#8a6a8d');
   [[r2,134,196],[r3,202,272]].forEach(function(R){var ks=R[0],r0=R[1],r1=R[2];
     if(!ks.length){if(r0<200) segs+='<path fill-rule="evenodd" d="'+ringPath(r0,r1)+'" fill="#f8f5ee"></path>'+rings(r0,r1,'#8a6a8d');return;}
-    var step=360/ks.length;
-    ks.forEach(function(k,i){var a0=-90-step/2+i*step, full=ks.length===1, d=full?ringPath(r0,r1):arc(r0,r1,a0+1,a0+step-1);
-      segs+=full?'<path fill-rule="evenodd" data-p="'+k+'"'+(st.picked===k?' class="onf"':'')+' style="cursor:pointer" d="'+d+'" fill="'+BR[k][0]+'"></path>'+rings(r0,r1,st.picked===k?'#f8f5ee':'#5a3d5e'):'<path data-p="'+k+'"'+cls(k)+' style="cursor:pointer" d="'+d+'" fill="'+BR[k][0]+'"'+DS+'></path>'; pos[k]=pt((r0+r1)/2,full?-90:a0+step/2);});});
+    if(ks.length===1){var k=ks[0]; segs+='<path fill-rule="evenodd" data-p="'+k+'"'+(st.picked===k?' class="onf"':'')+' style="cursor:pointer" d="'+ringPath(r0,r1)+'" fill="'+BR[k][0]+'"></path>'+rings(r0,r1,st.picked===k?'#f8f5ee':'#5a3d5e'); pos[k]=pt((r0+r1)/2,-90); return;}
+    var step=360/ks.length; ks.forEach(function(k,i){var a0=-90-step/2+i*step; seg(k,r0,r1,a0+1,a0+step-1);});});
   pos[c]=[R,R];
-  var h='<svg viewBox="0 0 560 560" width="560" height="560" aria-hidden="true" style="position:absolute;left:0;top:0">'+segs+'<circle data-p="'+c+'"'+cls(c)+' style="cursor:pointer" cx="280" cy="280" r="64" fill="'+BR[c][0]+'"'+DS+'></circle></svg>';
+  var h='<svg viewBox="0 0 560 560" width="560" height="560" aria-hidden="true" style="position:absolute;left:0;top:0">'+segs+'<circle data-p="'+c+'"'+cls(c)+' style="cursor:pointer" cx="280" cy="280" r="64" fill="'+BR[c][0]+'"'+DS(c)+'></circle></svg>';
   order.forEach(function(k,i){if(!pos[k]) return; var w=k===c?112:124;
-    h+='<button type="button" class="who" data-p="'+k+'" aria-pressed="'+(st.picked===k)+'" style="left:'+Math.round(pos[k][0]-w/2)+'px;top:'+Math.round(pos[k][1]-24)+'px;width:'+w+'px;background:transparent;color:'+BR[k][1]+';font-size:17px;animation-delay:'+delays[i]+'">'+esc(LABEL[k])+'</button>';});
+    h+='<button type="button" class="who" data-p="'+k+'" aria-pressed="'+(st.picked===k)+'" style="left:'+Math.round(pos[k][0]-w/2)+'px;top:'+Math.round(pos[k][1]-24)+'px;width:'+w+'px;background:transparent;color:'+BR[k][1]+';font-size:17px;animation-delay:'+delays[i%delays.length]+'">'+esc(LABEL[k])+'</button>';});
   document.getElementById('wheel').innerHTML=h;
 }
 
@@ -582,7 +588,7 @@ GROUP.push(
  {y:'1970',st:'70s',t:'Gil and his phones',who:['other'],one:'other',d:function(){var ph='',cols=['#2b2629','#e9e1cf','#c9414f','#4f7a5a','#e8c84a','#7d8aa3','#d9982b'];for(var i=0;i<22;i++)ph+=phone(6+(i*53)%268,150+((i*19)%48),(i*37)%50-25,cols[i%7]);return '<rect width="300" height="225" fill="#efe6d2"></rect><rect x="200" y="20" width="76" height="56" fill="#bfe0ef" stroke="#f8f5ee" stroke-width="5"></rect>'+frogAt('other',86,40,128)+'<rect x="0" y="150" width="300" height="75" fill="#6b4630"></rect>'+ph+phone(92,118,-20)+phone(186,116,18,'#c9414f')+phone(60,40,-30,'#d8d4cc')+phone(224,88,24,'#4f6f9c')+phone(40,96,12,'#cad942');}},
  {y:'1973',st:'70s',t:'Grandma’s dogs, out back',who:['grandma','computer'],d:function(){return '<rect width="300" height="225" fill="#cfe3ec"></rect><g fill="#e9eef5"><circle cx="40" cy="30" r="2"></circle><circle cx="120" cy="20" r="2"></circle><circle cx="220" cy="36" r="2"></circle></g><rect x="0" y="120" width="300" height="105" fill="#f4f6f8"></rect><rect x="236" y="30" width="60" height="140" fill="#a8543f"></rect><rect x="246" y="44" width="42" height="120" fill="#6b4630"></rect>'+frogAt('grandma',236,40,58)+'<g stroke="#9c8f78" stroke-width="3"><line x1="0" y1="110" x2="230" y2="110"></line><line x1="0" y1="96" x2="230" y2="96"></line></g>'+frogAt('computer',150,82,92)+dog(70,176,1.1,'#8a5a35')+dog(30,150,.9,'#2b2629')+dog(112,196,.95,'#d9b98a')+dog(18,200,.8,'#f8f5ee')+'<g stroke="#2a1a2c" stroke-width="2" fill="none" opacity=".6"><path d="M246 130 q10 -4 18 0"></path></g>';}}
 );
-var PHOTOS=GROUP.concat(order.map(function(k){return {y:YEAR[k][0],st:YEAR[k][1],t:LIFE[k][0],who:[k],d:LIFE[k][1],one:k};})).sort(function(a,b){return a.y-b.y;});
+var PHOTOS=GROUP.concat(order.filter(function(k){return LIFE[k];}).map(function(k){return {y:YEAR[k][0],st:YEAR[k][1],t:LIFE[k][0],who:[k],d:LIFE[k][1],one:k};})).sort(function(a,b){return a.y-b.y;});
 var gid=0;
 function photoSVG(ph,cls){var n=++gid, old=/bw|sepia|70s|pol|kc/.test(ph.st), x='';
   if(old) x+='<defs><filter id="gr'+n+'"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"></feTurbulence><feColorMatrix type="saturate" values="0"></feColorMatrix></filter><radialGradient id="vg'+n+'"><stop offset=".6" stop-color="#3a2a1a" stop-opacity="0"></stop><stop offset="1" stop-color="#3a2a1a" stop-opacity=".4"></stop></radialGradient></defs>';
@@ -611,24 +617,26 @@ function transcript(k){var d=PAPERS[k],t='<div class="tx"><p class="small" style
   if(d.census){d.rows.forEach(function(r){var v=[r[0],r[1],r[5]||r[2],r[6]||r[3]]; t+='<p'+(r[4]?' class="key"':'')+'><b>'+esc(v[0])+'</b>, '+esc(v[1].toLowerCase())+'. Age: '+esc(v[2].toLowerCase())+'. Occupation: '+esc(v[3].charAt(0).toLowerCase()+v[3].slice(1))+'.</p>';});}
   else d.rows.forEach(function(r){t+='<p'+(r[2]?' class="key"':'')+'>'+esc(r[0]+': '+r[1])+'</p>';});
   return t+'<p>'+esc(d.sig)+'</p></div>';}
-var PRON={grandma:'she',boyfriend:'he',dad:'he',computer:'he',sister:'she',other:'he',arrives:'she'};
+var PRON={mom:'she',grandpa:'he',grandma:'she',boyfriend:'he',dad:'he',computer:'he',sister:'she',other:'he',arrives:'she'};
 var PARTNERM={grandma:['What’s her boyfriend’s name?','Younger than she is. That’s all anyone knows.'],boyfriend:['What’s his girlfriend’s name?','Everyone just calls her Grandma.'],dad:['Who is his partner?','Nobody brought it up.'],computer:['Is he seeing anyone?','He brought a punch card.'],sister:['Is she seeing anyone?','She didn’t say.'],other:['Is he seeing anyone?','He’s always working.'],arrives:['What’s her boyfriend’s name?','Jewel thief. Or smuggler.']};
-function allM(k){var m=P[k].m.filter(function(x){return x[0]==='name'||x[0]==='where'||x[0]==='llc'||(x[0]==='doc'&&k!=='arrives');}), he=PRON[k]; m.push(['born','When was '+he+' born?','']); if(!P[k].partner) m.push(['partner',PARTNERM[k][0],'']); return m;}
+function allM(k){var m=P[k].m.filter(function(x){return x[0]==='name'||x[0]==='where'||x[0]==='llc'||(x[0]==='doc'&&k!=='arrives');}), he=PRON[k]; m.push(['born','When was '+he+' born?','']); if(!PARTNERS[k]) m.push(['partner',PARTNERM[k][0],'']); return m;}
 function drawCard(){
   var k=st.picked,p=P[k],ms=allM(k),ci=Math.min(st.card,ms.length-1);
   var idx=function(t){for(var i=0;i<ms.length;i++) if(ms[i][0]===t) return i; return -1;};
   var pics=picsFor(k); var pv=Math.min(st.pic||0,pics.length-1);
   var h='<div class="row" style="min-height:48px"><div><h2>'+esc(LABEL[k])+'</h2></div>'+(k!==st.centre?'<button type="button" class="btn" data-act="centre" style="margin-left:auto">Centre the wheel</button>':'')+'</div>';
   var pq=pics[pv], ph=typeof pq==='number'?PHOTOS[pq]:null;
-  h+='<div class="picbox"><figure class="photo'+(ph?' ph-'+ph.st:'')+'">'+(pq==='photo'?frog(k):ph?photoSVG(ph,'arch')+'<figcaption>'+esc(ph.t)+', '+esc(ph.y)+'</figcaption>':paper(k,st.hl))+'</figure>';
+  h+='<div class="picbox"><figure class="photo'+(ph?' ph-'+ph.st:'')+'">'+(pq==='photo'?(UNK[k]?'<svg viewBox="0 0 120 110" width="132" height="121" role="img" aria-label="No photo yet"><rect width="120" height="110" fill="#efe7f1"></rect><ellipse cx="60" cy="104" rx="38" ry="22" fill="#d8c8da"></ellipse><ellipse cx="60" cy="58" rx="26" ry="22" fill="#d8c8da"></ellipse><circle cx="46" cy="38" r="9" fill="#d8c8da"></circle><circle cx="74" cy="38" r="9" fill="#d8c8da"></circle><text x="60" y="70" text-anchor="middle" font-family="Inter,sans-serif" font-size="30" font-weight="700" fill="#8a6a8d">?</text></svg>':frog(k)):ph?photoSVG(ph,'arch')+'<figcaption>'+esc(ph.t)+', '+esc(ph.y)+'</figcaption>':paper(k,st.hl))+'</figure>';
   if(pics.length>1) h+='<div class="row" style="justify-content:center"><button type="button" class="btn" data-act="picprev" aria-label="Previous picture">‹</button><span class="small">'+(pv+1)+' of '+pics.length+'</span><button type="button" class="btn" data-act="picnext" aria-label="Next picture">›</button></div>';
+  else h+='<div style="height:46px"></div>';
   if(pics[pv]==='paper') h+='<button type="button" class="btn" data-act="hl" aria-pressed="'+(st.hl?'true':'false')+'"'+(st.hl?' style="background:#f5e27a"':'')+'>Highlight</button>'+transcript(k).replace(/class="key"/g,st.hl?'class="key on"':'class="key"');
   h+='</div><div class="facts"><span class="k">Name</span><span><button type="button" class="unk" data-open="'+idx('name')+'">Unknown</button></span>';
   h+='<span class="k">Born</span><span><button type="button" class="unk" data-open="'+idx('born')+'">Unknown</button></span>';
   
-  if(!p.partner) h+='<span class="k">Partner</span><span><button type="button" class="unk" data-open="'+idx('partner')+'">Unknown</button></span>';
-  var kids=order.filter(function(x){return PARENT[x]===k;});
-  if(PARENT[k]) h+='<span class="k">Parent</span><span><button type="button" class="lnk" data-go="'+PARENT[k]+'">'+esc(LABEL[PARENT[k]])+'</button></span>';
+  var lk=function(x){return '<button type="button" class="lnk" data-go="'+x+'">'+esc(LABEL[x])+'</button>';};
+  h+='<span class="k">Partner</span><span>'+(PARTNERS[k]?PARTNERS[k].map(lk).join(', '):'<button type="button" class="unk" data-open="'+idx('partner')+'">Unknown</button>')+'</span>';
+  var kids=order.filter(function(x){return (PARENTS[x]||[]).indexOf(k)>=0;});
+  if(PARENTS[k]) h+='<span class="k">Parents</span><span>'+PARENTS[k].map(lk).join(', ')+'</span>';
   if(kids.length) h+='<span class="k">Children</span><span>'+kids.map(function(x){return '<button type="button" class="lnk" data-go="'+x+'">'+esc(LABEL[x])+'</button>';}).join(', ')+'</span>';
   h+='</div><div class="deck"><p class="small" style="font-weight:600">Card '+(ci+1)+' of '+ms.length+'</p><p style="font-size:20px;font-weight:600">'+esc(ms[ci][1])+'</p>';
   h+='<div class="row"><button type="button" class="btn" data-act="next">Next card</button></div></div>';

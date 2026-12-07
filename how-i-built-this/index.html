@@ -371,6 +371,14 @@ h1,.hx h1{font-family:var(--f-display);font-weight:700;font-size:var(--t-h1);lin
 .lanes .n{width:38px;height:38px}
 @media (max-width:760px){.lanes li,.lanes li.me,.lanes li.ai{grid-template-columns:32px 92px 1fr auto}.lanes .n{width:30px;height:30px}.work h2,.cols h2{font-size:26px}}
 @media (max-width:420px){.lanes li,.lanes li.me,.lanes li.ai{grid-template-columns:30px 1fr auto}}
+.pond{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:10px 14px;align-content:center;background:radial-gradient(ellipse at 50% 60%,#e8efe0 0,#f6f2e8 70%)}
+.pf{position:relative;background:none;border:0;padding:6px 4px 10px;cursor:pointer;min-width:44px;min-height:44px;line-height:0}
+.pf .pad{position:absolute;left:0;right:0;bottom:2px;height:14px;border-radius:50%;background:#7fa36a;opacity:.55}
+.pf svg{position:relative;transform-origin:50% 100%;animation:bob 2.8s ease-in-out infinite;animation-delay:var(--d,0s)}
+.pf:hover svg,.pf:focus-visible svg{animation:dance 1.3s ease-in-out infinite}
+.pf.hop svg{animation:dance 1.3s ease-in-out 1}
+.pf:focus-visible{outline:3px solid var(--mustard);outline-offset:2px;border-radius:8px}
+@media (prefers-reduced-motion:reduce){.pf svg,.pf:hover svg,.pf.hop svg{animation:none}}
 </style>
 </head>
 <body>
@@ -462,16 +470,7 @@ h1,.hx h1{font-family:var(--f-display);font-weight:700;font-size:var(--t-h1);lin
     <li>Backups once a month, kept off GitHub</li>
    </ul>
   </section>
-  <section>
-   <h2>From concept to reality</h2>
-   <ul>
-    <li><b>4 years</b> of family history research</li>
-    <li><b>4 days</b> from the first site repository (30 Nov) to two live family archives (3 Dec)</li>
-    <li><b>8</b> family lines, each researched in its own session</li>
-    <li><b>51</b> rule proposals from across the sessions, each one routed to a single keeper</li>
-    <li><b>1</b> session allowed to publish</li>
-   </ul>
-  </section>
+  <section class="pond" aria-label="Frogs"><button type="button" class="pf" aria-label="Frog" style="--d:0.00s"><span class="pad"></span><svg class="frog" width="56" height="54" viewBox="0 0 64 62" style="--c:#cad942;--f:#a9b636" aria-hidden="true"><use href="#frog"/></svg></button><button type="button" class="pf" aria-label="Frog" style="--d:2.43s"><span class="pad"></span><svg class="frog" width="72" height="70" viewBox="0 0 64 62" style="--c:#e6c14a;--f:#c49f2c" aria-hidden="true"><use href="#frog"/></svg></button><button type="button" class="pf" aria-label="Frog" style="--d:2.06s"><span class="pad"></span><svg class="frog" width="48" height="46" viewBox="0 0 64 62" style="--c:#3f7f7a;--f:#2f625e" aria-hidden="true"><use href="#frog"/></svg></button><button type="button" class="pf" aria-label="Frog" style="--d:1.69s"><span class="pad"></span><svg class="frog" width="64" height="62" viewBox="0 0 64 62" style="--c:#8a6a8d;--f:#6d516f" aria-hidden="true"><use href="#frog"/></svg></button><button type="button" class="pf" aria-label="Frog" style="--d:1.32s"><span class="pad"></span><svg class="frog" width="80" height="78" viewBox="0 0 64 62" style="--c:#c65c44;--f:#a3472f" aria-hidden="true"><use href="#frog"/></svg></button><button type="button" class="pf" aria-label="Frog" style="--d:0.95s"><span class="pad"></span><svg class="frog" width="56" height="54" viewBox="0 0 64 62" style="--c:#d9982b;--f:#b67a1c" aria-hidden="true"><use href="#frog"/></svg></button><button type="button" class="pf" aria-label="Frog" style="--d:0.58s"><span class="pad"></span><svg class="frog" width="72" height="70" viewBox="0 0 64 62" style="--c:#cad942;--f:#a9b636" aria-hidden="true"><use href="#frog"/></svg></button><button type="button" class="pf" aria-label="Frog" style="--d:0.21s"><span class="pad"></span><svg class="frog" width="48" height="46" viewBox="0 0 64 62" style="--c:#e6c14a;--f:#c49f2c" aria-hidden="true"><use href="#frog"/></svg></button><button type="button" class="pf" aria-label="Frog" style="--d:2.64s"><span class="pad"></span><svg class="frog" width="64" height="62" viewBox="0 0 64 62" style="--c:#3f7f7a;--f:#2f625e" aria-hidden="true"><use href="#frog"/></svg></button><button type="button" class="pf" aria-label="Frog" style="--d:2.27s"><span class="pad"></span><svg class="frog" width="80" height="78" viewBox="0 0 64 62" style="--c:#8a6a8d;--f:#6d516f" aria-hidden="true"><use href="#frog"/></svg></button><button type="button" class="pf" aria-label="Frog" style="--d:1.90s"><span class="pad"></span><svg class="frog" width="56" height="54" viewBox="0 0 64 62" style="--c:#c65c44;--f:#a3472f" aria-hidden="true"><use href="#frog"/></svg></button><button type="button" class="pf" aria-label="Frog" style="--d:1.53s"><span class="pad"></span><svg class="frog" width="72" height="70" viewBox="0 0 64 62" style="--c:#d9982b;--f:#b67a1c" aria-hidden="true"><use href="#frog"/></svg></button><button type="button" class="pf" aria-label="Frog" style="--d:1.16s"><span class="pad"></span><svg class="frog" width="48" height="46" viewBox="0 0 64 62" style="--c:#cad942;--f:#a9b636" aria-hidden="true"><use href="#frog"/></svg></button><button type="button" class="pf" aria-label="Frog" style="--d:0.79s"><span class="pad"></span><svg class="frog" width="64" height="62" viewBox="0 0 64 62" style="--c:#e6c14a;--f:#c49f2c" aria-hidden="true"><use href="#frog"/></svg></button><button type="button" class="pf" aria-label="Frog" style="--d:0.42s"><span class="pad"></span><svg class="frog" width="80" height="78" viewBox="0 0 64 62" style="--c:#3f7f7a;--f:#2f625e" aria-hidden="true"><use href="#frog"/></svg></button></section>
  </div>
 
 </main>
@@ -505,5 +504,6 @@ h1,.hx h1{font-family:var(--f-display);font-weight:700;font-size:var(--t-h1);lin
 }
 </script>
 <script src="/ff-footer.js?v=0749e64b" defer></script>
+<script>document.querySelectorAll('.pf').forEach(function(b){b.addEventListener('click',function(){b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');});});</script>
 </body>
 </html>
