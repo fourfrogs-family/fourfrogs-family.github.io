@@ -87,13 +87,13 @@ h1{font-size:clamp(34px,5vw,46px);margin-bottom:22px}
     <label for="msg">Leave a testimonial</label>
     <textarea id="msg" rows="5" aria-describedby="msg-talk"></textarea>
     <p class="small" id="msg-talk">Rather talk? Tap the microphone on your keyboard and say it.</p>
-    <a class="btn main" id="send" href="mailto:ribbit@fourfrogs.family?subject=Testimonial%3A%20Family%20Stories">Send to Halley</a>
+    <a data-btn="stories-send" class="btn main" id="send" href="mailto:ribbit@fourfrogs.family?subject=Testimonial%3A%20Family%20Stories">Send to Halley</a>
     <p class="small">(We'll ask you before we share anything you write.)</p>
   </section>
 
   <div class="paths">
-    <a class="btn main" href="https://fourfrogs.family/mustermann-vandersample/">See an example family archive</a>
-    <a class="btn alt" href="mailto:ribbit@fourfrogs.family?subject=Waitlist%3A%20a%20family%20archive&amp;body=Hi!%20Please%20add%20me%20to%20the%20waitlist.%0A%0AMy%20name%3A%20">Join the waitlist</a>
+    <a data-btn="stories-archive" class="btn main" href="https://fourfrogs.family/mustermann-vandersample/">See an example family archive</a>
+    <a data-btn="stories-waitlist" class="btn alt" href="mailto:ribbit@fourfrogs.family?subject=Waitlist%3A%20a%20family%20archive&amp;body=Hi!%20Please%20add%20me%20to%20the%20waitlist.%0A%0AMy%20name%3A%20">Join the waitlist</a>
     <div class="addr"><span id="addr">ribbit@fourfrogs.family</span><button class="copy" id="copy" type="button">Copy the address</button></div>
     <p class="small">Your email is only used to write back to you. It's never shared or added to anything else.</p>
   </div>
@@ -178,5 +178,6 @@ const KINDS = [
 }
 </script>
 <script src="/ff-footer.js?v=0749e64b" defer></script>
+<script src="/ff-buttons.js" data-endpoint=""></script>
 </body>
 </html>

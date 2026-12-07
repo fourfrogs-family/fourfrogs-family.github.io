@@ -372,7 +372,8 @@ function showObj(k){
   var btns=stage.querySelectorAll('[data-k]');
   for(var i=0;i<btns.length;i++) btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-k')===k?'true':'false');
   if(!k){card.hidden=true;card.innerHTML='';return;} card.hidden=false;
-  var f=O[k], h=(f[0]?'<p class="tag">'+esc(f[0])+'</p>':'')+(f[1]?'<h2>'+esc(f[1])+'</h2>':'')+(f[2]?'<p>'+esc(f[2]).replace(/\{(\d{4})\}/g,'<a class="yr" href="/mustermann-vandersample/storymap.html?view=timeline" target="_blank" rel="noopener">$1</a>')+'</p>':'');
+  var f=O[k].slice(); var fb=window.FFButtons&&FFButtons['gilly-waitlist']; if(k==='llc'&&fb){ if(fb.on===false){f[3]='';} else { if(fb.t) f[3]=fb.t; if(fb.u&&/^(https:\/\/|\/(?!\/))/.test(fb.u)) f[4]=fb.u; } }
+  var h=(f[0]?'<p class="tag">'+esc(f[0])+'</p>':'')+(f[1]?'<h2>'+esc(f[1])+'</h2>':'')+(f[2]?'<p>'+esc(f[2]).replace(/\{(\d{4})\}/g,'<a class="yr" href="/mustermann-vandersample/storymap.html?view=timeline" target="_blank" rel="noopener">$1</a>')+'</p>':'');
   if(f[6]) h+='<p class="quote">'+esc(f[6])+'</p>';
   h+='<div class="row" style="margin-top:6px">';
   if(f[3]){ if(f[4]==='Wheel.dc.html') h+='<a class="btn dark" href="#wheelWrap">Open the family wheel</a>';
@@ -709,5 +710,6 @@ document.getElementById('dossier').addEventListener('submit',function(e){
 draw(); fit();
 })();
 </script>
+<script src="/ff-buttons.js" data-endpoint=""></script>
 </body>
 </html>
