@@ -86,6 +86,30 @@ section{padding:48px 0}
   .four{grid-template-columns:repeat(2,1fr)}.commit{grid-template-columns:1fr}.middle{grid-template-columns:1fr;text-align:left}section{padding:36px 0}.lede{font-size:17px}.everyone p{font-size:17px}}
 @media (max-width:480px){.pillars{grid-template-columns:1fr}.cta .btn{width:100%}}
 @media (prefers-reduced-motion: reduce){.frog{animation:none}}
+
+/* Short statements, no visible section headings (founder, 6 Dec 2026, 4:22 pm: "shorter blocks, not with headers, just broken up into small mission statements") */
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.hero{grid-template-columns:1.1fr .9fr;padding:56px 0 32px}
+.say{display:grid;gap:16px;margin-top:16px}
+.say.two{grid-template-columns:1.15fr 1fr}
+.say.grid4{grid-template-columns:repeat(2,1fr)}
+.st{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px 28px;font:600 24px/1.4 "Playfair Display",Georgia,serif;color:var(--purple);text-wrap:pretty}
+.st.big{font-size:30px;line-height:1.3;padding:34px 32px}
+.st p{margin:0}
+.st.dark{background:var(--purple);border-color:var(--purple);color:#f4eee2;display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+.st.dark svg{width:72px;height:70px}
+.st.lime{background:var(--lime);border-color:var(--lime);color:var(--purple);text-align:center}
+.frogrow{display:grid;gap:14px;align-content:center}
+.fr4{display:flex;gap:10px}
+.fr4 svg{width:52px;height:50px}
+.pil{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.pil li{background:#fff;border:1px solid var(--line);border-top:6px solid var(--c);border-radius:20px;padding:20px 20px 22px;font-size:17px;line-height:1.45;color:var(--soft)}
+.pil b{display:block;font:700 24px "Playfair Display",Georgia,serif;color:var(--purple);margin-bottom:4px}
+.cta{margin-top:40px}
+.signoff{text-align:center;margin:20px 0 56px}
+@media (max-width:900px){.pil{grid-template-columns:repeat(2,1fr)}.pil li:last-child{grid-column:1/-1}}
+@media (max-width:760px){.say.two,.say.grid4{grid-template-columns:1fr}.st{font-size:20px;padding:22px}.st.big{font-size:24px;padding:26px 22px}.hero{grid-template-columns:1fr;padding:36px 0 20px}}
+@media (max-width:480px){.pil{grid-template-columns:1fr}.st.dark{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -105,11 +129,7 @@ section{padding:48px 0}
 <div class="wrap">
 
 <section class="hero" aria-labelledby="h-top">
-  <div>
-    <p class="eyebrow">About us</p>
-    <h1 id="h-top">Made with every generation in mind.</h1>
-    <p class="lede">Four Frogs Family helps families keep their history together. The photos, papers and stories that usually live in shoeboxes, on phones and in one relative's memory become a family archive that every generation can open, understand and add to.</p>
-  </div>
+  <h1 id="h-top">Made with every generation in mind.</h1>
   <div class="frogs">
     <svg viewBox="0 0 420 220" role="img" aria-label="Four frogs sitting together on a lavender branch">
       <path d="M8 178 C110 160 300 162 412 176" fill="none" stroke="#8a6a8d" stroke-width="14" stroke-linecap="round"/>
@@ -123,69 +143,52 @@ section{padding:48px 0}
   </div>
 </section>
 
-<section class="split" aria-labelledby="h-why">
-  <h2 id="h-why">Why we exist</h2>
-  <div>
-    <p>Family history should be something a whole family shares, not a project one person carries alone. Too often the research is real and the stories are wonderful, but nobody else can find their way into them.</p>
-    <p>So we build tools that help people discover their roots, preserve their memories, experience their history, connect with one another and leave something meaningful behind. Our purpose is simple: to make family history a meaningful, accessible and shared human experience.</p>
-    <p><a href="/how-i-built-this/">Read how the first family archive was built</a></p>
-  </div>
-</section>
-
+<h2 class="sr">Why we exist</h2>
+<div class="say">
+  <p class="st big">Family history should be something the whole family shares, not a project one person carries alone.</p>
+  <p class="st">We turn the photos, papers and stories in shoeboxes, on phones and in one relative&rsquo;s memory into an archive every generation can open, understand and add to.</p>
 </div>
 
-<div class="band2"><div class="wrap">
-<section aria-labelledby="h-frogs">
-  <h2 id="h-frogs">Why four frogs</h2>
-  <p class="lede" style="margin-top:12px">The four frogs mean two things to us. They're the generations of a family, and they're the members of our team.</p>
-  <ul class="four">
-    <li><svg viewBox="0 0 64 62" style="--c:#688243;--f:#556b36" aria-hidden="true"><use href="#frogsym"/></svg><strong>Grandparents</strong><span>The ones who remember</span></li>
-    <li><svg viewBox="0 0 64 62" style="--c:#d9982b;--f:#b07b20" aria-hidden="true"><use href="#frogsym"/></svg><strong>Parents</strong><span>The ones who connect</span></li>
-    <li><svg viewBox="0 0 64 62" style="--c:#cad942;--f:#a9b636" aria-hidden="true"><use href="#frogsym"/></svg><strong>Children</strong><span>The ones who ask</span></li>
-    <li><svg viewBox="0 0 64 62" style="--c:#c65c44;--f:#a64a36" aria-hidden="true"><use href="#frogsym"/></svg><strong>Grandchildren</strong><span>The ones still to come</span></li>
-  </ul>
-  <div class="middle">
+<h2 class="sr">Why four frogs</h2>
+<div class="say two">
+  <div class="st frogrow">
+    <div class="fr4" aria-hidden="true"><svg viewBox="0 0 64 62" style="--c:#688243;--f:#556b36" aria-hidden="true"><use href="#frogsym"/></svg><svg viewBox="0 0 64 62" style="--c:#d9982b;--f:#b07b20" aria-hidden="true"><use href="#frogsym"/></svg><svg viewBox="0 0 64 62" style="--c:#cad942;--f:#a9b636" aria-hidden="true"><use href="#frogsym"/></svg><svg viewBox="0 0 64 62" style="--c:#c65c44;--f:#a64a36" aria-hidden="true"><use href="#frogsym"/></svg></div>
+    <p>Four frogs: the generations of a family, and the people on our team.</p>
+  </div>
+  <div class="st dark">
     <svg viewBox="0 0 64 62" style="--c:#d9982b;--f:#b07b20" aria-hidden="true"><use href="#frogsym"/></svg>
-    <div>
-      <h3>We're the frog in the middle</h3>
-      <p>In most families it's someone in the middle generation who gathers the stories from the people who came before and passes them on to the people who come after. That's the place we want to have with the families we serve: the link between generations, so no one has to hold the whole story alone.</p>
-    </div>
+    <p>We&rsquo;re the frog in the middle. The link between generations, so no one has to hold the whole story alone.</p>
   </div>
-</section>
-</div></div>
+</div>
 
-<div class="wrap">
-<section aria-labelledby="h-pillars">
-  <h2 id="h-pillars">Our five pillars</h2>
-  <ul class="pillars">
-    <li style="--c:#688243"><h3>Preserve</h3><p>Protect your memories.</p></li>
-    <li style="--c:#d9982b"><h3>Discover</h3><p>Find your roots.</p></li>
-    <li style="--c:#cad942"><h3>Experience</h3><p>Bring your history to life.</p></li>
-    <li style="--c:#c65c44"><h3>Connect</h3><p>Bring generations together.</p></li>
-    <li style="--c:#8a6a8d"><h3>Legacy</h3><p>Leave something meaningful behind.</p></li>
-  </ul>
-</section>
+<h2 class="sr">Our five pillars</h2>
+<ul class="pil">
+  <li style="--c:#688243"><b>Preserve.</b> Protect your memories.</li>
+  <li style="--c:#d9982b"><b>Discover.</b> Find your roots.</li>
+  <li style="--c:#cad942"><b>Experience.</b> Bring your history to life.</li>
+  <li style="--c:#c65c44"><b>Connect.</b> Bring generations together.</li>
+  <li style="--c:#8a6a8d"><b>Legacy.</b> Leave something meaningful behind.</li>
+</ul>
 
-<section aria-labelledby="h-commit">
-  <h2 id="h-commit">What we hold ourselves to</h2>
-  <p class="lede" style="margin-top:12px">These are where we start, not features we add later.</p>
-  <div class="commit">
-    <div><h3>Accessibility</h3><p>We design for different ages, abilities, languages and levels of comfort with technology from the very first sketch: big readable text, buttons that are easy to tap, and the same controls in the same place on every page.</p></div>
-    <div><h3>Privacy</h3><p>We collect only what's needed, and we take particular care with living people, children and sensitive family information. Being related to someone doesn't automatically give anyone access to their information.</p></div>
-    <div><h3>Dignity</h3><p>Every family, every person and every story deserves respect, whatever their family looks like. We work to earn your trust, never to trap you.</p></div>
-    <div><h3>Historical integrity</h3><p>We keep facts, evidence, family stories and theories clearly apart, we keep the original records, and we never quietly invent, merge or overwrite history.</p></div>
-  </div>
-</section>
+<h2 class="sr">What we hold ourselves to</h2>
+<div class="say grid4">
+  <p class="st">Built for every age, ability and comfort with technology, from the very first sketch.</p>
+  <p class="st">We collect only what&rsquo;s needed. Being related to someone doesn&rsquo;t give anyone access to their information.</p>
+  <p class="st">Every family, every person and every story deserves respect, whatever the family looks like.</p>
+  <p class="st">Facts, family stories and theories stay clearly apart. We never quietly rewrite history.</p>
+</div>
 
-<section class="everyone" aria-labelledby="h-everyone">
-  <h2 id="h-everyone">Made with every person in mind</h2>
-  <p>Powerful shouldn't mean complicated. Before anything ships, we ask whether the least confident person in the family could use it on their own. If they can't, it isn't finished yet.</p>
-  <div class="cta">
-    <a class="btn" href="/mustermann-vandersample/">Explore an example archive</a>
-    <a class="btn line" href="/your-family/#waitlist">Join the waitlist</a>
-  </div>
-  <p class="signoff">Halley Georgeson, Four Frogs Family</p>
-</section>
+<h2 class="sr">Made with every person in mind</h2>
+<div class="say">
+  <p class="st big lime">If the least confident person in the family can&rsquo;t use it on their own, it isn&rsquo;t finished.</p>
+</div>
+
+<div class="cta">
+  <a class="btn" href="/mustermann-vandersample/">Explore an example archive</a>
+  <a class="btn line" href="/your-family/#waitlist">Join the waitlist</a>
+</div>
+<p class="signoff">Halley Georgeson, Four Frogs Family</p>
+
 </div>
 </main>
 
