@@ -391,9 +391,9 @@ var spoon=document.getElementById('spoonBtn'), lch=document.getElementById('rcha
 spoon.addEventListener('click',function(){
   if(reduce||spanking||!spoon.animate) return; spanking=true;
   var cs=lch.querySelector('.cs'), cf=lch.querySelector('.cf');
-  var out=lch.animate([{transform:'translate(0,0)'},{transform:'translate(130px,60px)'}],{duration:650,easing:'ease-out',fill:'forwards'});
+  var out=lch.animate([{transform:'translate(0,0)'},{transform:'translate(130px,32px)'}],{duration:650,easing:'ease-out',fill:'forwards'});
   setTimeout(function(){cs.style.display='none';cf.style.display='block';lch.style.width='62px';lch.style.marginLeft='-11px';},600);
-  var dx=-(420+24)+(430+130+20)-14, dy=-(494+15)+(460+60+52)-16;
+  var dx=-(420+24)+(430+130+20)-14, dy=-(494+15)+(460+32+52)-16;
   var sp=spoon.animate([
     {transform:'translate(0,0) rotate(0)',offset:0},
     {transform:'translate('+dx+'px,'+(dy-40)+'px) rotate(-48deg)',offset:.25},
@@ -403,7 +403,7 @@ spoon.addEventListener('click',function(){
     {transform:'translate('+dx+'px,'+(dy-36)+'px) rotate(-48deg)',offset:.65},
     {transform:'translate('+dx+'px,'+dy+'px) rotate(18deg)',offset:.75},
     {transform:'translate(0,0) rotate(0)',offset:1}],{duration:2600,easing:'ease-in-out'});
-  sp.onfinish=function(){ cf.style.display='none'; cs.style.display='block'; lch.style.width='40px'; lch.style.marginLeft='0'; var back=lch.animate([{transform:'translate(130px,60px)'},{transform:'translate(0,0)'}],{duration:650,easing:'ease-in',fill:'forwards'}); back.onfinish=function(){out.cancel();back.cancel();spanking=false;}; };
+  sp.onfinish=function(){ cf.style.display='none'; cs.style.display='block'; lch.style.width='40px'; lch.style.marginLeft='0'; var back=lch.animate([{transform:'translate(130px,32px)'},{transform:'translate(0,0)'}],{duration:650,easing:'ease-in',fill:'forwards'}); back.onfinish=function(){out.cancel();back.cancel();spanking=false;}; };
 });
 
 stage.querySelector('[data-k="snow"]').addEventListener('click',function(){
