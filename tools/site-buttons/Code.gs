@@ -16,7 +16,7 @@ function okLink_(u) {
 function doGet() {
   var cache = CacheService.getScriptCache(), hit = cache.get('buttons');
   if (hit) return out_(hit);
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = SpreadsheetApp.openById('1lsKkPibjVvsMmorHdBespOLavyXGfIU6p377CyG_2hA');
   if (!ss.getSheetByName('History')) {
     ss.insertSheet('History').appendRow(['When', 'Key', 'Old text', 'Old link', 'Old show', 'New text', 'New link', 'New show']);
   }
