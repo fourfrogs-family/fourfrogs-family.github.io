@@ -88,10 +88,10 @@
    "lines": "Life",
    "s": 2008,
    "e": 2009,
-   "lat": -84.9,
+   "lat": -75,
    "lng": -100,
    "bridge": "Four months at the South Pole.",
-   "hook": "I lived in Antarctica for four months. (The map can't draw the Pole itself, so the pin sits at its bottom edge.)"
+   "hook": "I lived in Antarctica for four months. (Flat maps can't draw the Pole itself, so the pin sits on Antarctica, short of it.)"
   },
   {
    "branch": "halley",
@@ -177,7 +177,7 @@
    "fLat": 45.0327,
    "fLng": -93.3602,
    "to": "South Pole, Antarctica",
-   "tLat": -84.9,
+   "tLat": -75,
    "tLng": -100,
    "yL": 2008,
    "yA": 2008,
@@ -191,7 +191,7 @@
    "who": "Halley",
    "lines": "Life",
    "from": "South Pole, Antarctica",
-   "fLat": -84.9,
+   "fLat": -75,
    "fLng": -100,
    "to": "San Francisco, California",
    "tLat": 37.7749,

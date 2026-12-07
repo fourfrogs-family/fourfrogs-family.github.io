@@ -60,6 +60,7 @@ s = s[:nav0] + ('<nav class="site-nav" aria-label="Sections">\n'
                 '      <button type="button" id="tab-storymap" class="site-tab is-current">Map</button>\n'
                 '      <button type="button" id="tab-timeline" class="site-tab">Timeline</button>\n'
                 '      <a href="https://fourfrogs.family/georgeson-hiam/" class="site-tab">Roots</a>\n'
+                '      <a href="under-the-hood.html" class="site-tab">The tech</a>\n'
                 '    </nav>') + s[nav1:]
 s = re.sub(r'<a class="site-home" href="index.html"', '<a class="site-home" href="https://fourfrogs.family/"', s, count=1)
 
@@ -98,9 +99,15 @@ window.addEventListener('load', function () {
   if (q.get('stop') || q.get('view') === 'timeline') return;
   setTimeout(function () { try { if (typeof selectEra === 'function') selectEra(0, 'mf'); } catch (e) {} }, 1200);
 });
+
 </script>
 </body>''', 1)
 
+
+# fonts from the site itself, never Google Fonts (site layout §24; founder decision X2, 4 Dec)
+s, n = re.subn(r'\s*<link rel="preconnect" href="https://fonts\.(googleapis|gstatic)\.com"[^>]*>', '', s); assert n == 2, n
+s, n = re.subn(r'<link href="https://fonts\.googleapis\.com/css2\?[^"]*" rel="stylesheet" />', '<link rel="stylesheet" href="/fonts/fonts.css" />', s); assert n == 1, n
+assert 'fonts.googleapis' not in s and 'fonts.gstatic' not in s
 
 open('out/stage2.html', 'w', encoding='utf-8').write(s)
 
@@ -132,6 +139,7 @@ open('out/halley/index.html', 'w', encoding='utf-8').write('''<!DOCTYPE html>
 </head><body><p><a href="storymap.html">Kind of… · Halley Georgeson</a></p></body></html>
 ''')
 src_dir = os.path.dirname(os.path.abspath(ENGINE))
+shutil.copyfile('under-the-hood.html', 'out/halley/under-the-hood.html')
 for f in ('brand.css', 'brand.js', 'pictures.js', 'pictures-web.js'):
     shutil.copyfile(os.path.join(src_dir, f), os.path.join('out/halley', f))
 css = open('out/halley/brand.css', encoding='utf-8').read()
