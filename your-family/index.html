@@ -52,7 +52,8 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .btn:hover{text-decoration:underline;text-underline-offset:3px}
 .btn:disabled{cursor:progress}
 .wl-msg{margin:0;font-weight:600;color:var(--purple)}
-.wl-msg:empty{display:none}
+.wl-msg:empty{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}   /* keeps the status region in the accessibility tree (06 QA) */
+.wl-msg.bad{border-left:4px solid var(--purple);padding-left:12px}
 .small{margin:0;font-size:var(--t-small);line-height:1.4;color:var(--muted)}
 .wl-trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .wl-done{margin:0;font-size:var(--t-lead);font-weight:600;color:var(--purple)}
