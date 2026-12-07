@@ -30,7 +30,7 @@ a:focus-visible,button:focus-visible,svg:focus-visible{outline:3px solid var(--m
 .topnav a{color:#f4eee2;text-decoration:none;font:600 15px Inter,system-ui,sans-serif;min-height:44px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px}
 .topnav a:hover{background:var(--deep)}
 main{max-width:1080px;margin:0 auto;padding:16px max(3vw,16px) 24px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:24px;align-items:start}
-.stage{position:sticky;top:12px}
+.stage{position:sticky;top:12px;max-width:520px;width:100%;margin:0 auto}
 #globe{display:block;width:100%;max-width:520px;margin:0 auto;aspect-ratio:1;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;border-radius:50%}
 #globe:active{cursor:grabbing}
 .g-sea{fill:var(--purple)}
@@ -42,6 +42,12 @@ main{max-width:1080px;margin:0 auto;padding:16px max(3vw,16px) 24px;display:grid
 .g-dot{fill:var(--mustard);stroke:var(--ribbon);stroke-width:1.6;pointer-events:none}
 .g-pin.on .g-dot{fill:var(--lime);stroke:var(--purple)}
 .g-pin.here .g-dot{fill:var(--orange);stroke:var(--ribbon);r:7.5}
+#pause{position:absolute;right:4px;bottom:4px;z-index:2;width:44px;height:44px;border-radius:50%;border:2px solid var(--purple);background:var(--cream);color:var(--purple);display:grid;place-items:center;cursor:pointer;padding:0}
+#pause:hover{background:#fff}
+#pause svg{width:18px;height:18px;fill:currentColor}
+#pause .ic-play,#pause[aria-pressed="true"] .ic-pause{display:none}
+#pause[aria-pressed="true"] .ic-play{display:block}
+#pause[hidden]{display:none}
 .side{display:grid;gap:14px}
 #card{background:#fff;border:1px solid var(--line);border-top:6px solid var(--lime);border-radius:18px;padding:16px 18px;display:grid;gap:14px}
 #card .place{font:700 15px Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--deep);margin:0}
@@ -51,7 +57,7 @@ main{max-width:1080px;margin:0 auto;padding:16px max(3vw,16px) 24px;display:grid
 .mig .yr{font-weight:600;color:var(--deep);font-size:15px}
 .mig .ft{color:var(--soft);font-size:15px}
 .mig .tx{margin-top:8px}
-.mig .src{font-size:15px;margin-top:8px}
+.mig .src{font-size:15px;margin-top:8px;display:flex;flex-wrap:wrap;align-items:center;column-gap:4px}
 .mig .src a{display:inline-flex;align-items:center;min-height:44px}
 #mlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #mlist button{width:100%;min-height:52px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:0;padding:6px 12px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--purple);font:600 15px/1.3 Inter,system-ui,sans-serif;cursor:pointer}
@@ -65,7 +71,7 @@ main{max-width:1080px;margin:0 auto;padding:16px max(3vw,16px) 24px;display:grid
 .band a{color:#f4eee2;text-decoration:none;font:700 19px "Grandstander",system-ui,sans-serif;word-spacing:.22em}
 @media (max-width:760px){
   main{grid-template-columns:1fr;gap:14px;padding-top:10px}
-  .stage{position:static}
+  .stage{position:relative;max-width:min(100%,62vh)}
   #globe{max-width:min(100%,62vh)}
 }
 @media (max-width:380px){#mlist{grid-template-columns:1fr}}
@@ -87,6 +93,7 @@ main{max-width:1080px;margin:0 auto;padding:16px max(3vw,16px) 24px;display:grid
 <main>
   <h1 class="sr">Where families moved</h1>
   <div class="stage">
+    <button id="pause" type="button" aria-pressed="false" aria-label="Pause the globe"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path class="ic-pause" d="M5 3h3.5v14H5zM11.5 3H15v14h-3.5z"/><path class="ic-play" d="M6 3l11 7-11 7z"/></svg></button>
     <svg id="globe" viewBox="0 0 400 400" tabindex="0" role="img" aria-roledescription="globe" aria-label="Globe of historical migrations. Arrow keys turn it. Every migration on it is also in the list."></svg>
   </div>
   <div class="side">

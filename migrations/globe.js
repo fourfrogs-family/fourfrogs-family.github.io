@@ -37,7 +37,7 @@
   var pinEls = {};
   Object.keys(P).forEach(function (id) {
     var g = el('g', {class: 'g-pin', 'data-place': id}, pinsG);
-    el('circle', {r: 16, class: 'g-hit'}, g);
+    el('circle', {r: 26, class: 'g-hit'}, g);
     el('circle', {r: 5.5, class: 'g-dot'}, g);
     var t = el('title', {}, g); t.textContent = P[id].name;
     pinEls[id] = g;
@@ -79,8 +79,21 @@
     requestAnimationFrame(frame);
   }
   function clampLat(v) { return Math.max(-70, Math.min(70, v)); }
-  function stopSpin() { spin = false; }
-  still.addEventListener && still.addEventListener('change', function () { if (still.matches) { spin = false; vel = [0, 0]; } });
+  var pauseBtn = document.getElementById('pause');
+  function stopSpin() { spin = false; syncPause(); }
+  function syncPause() {
+    if (!pauseBtn) return;
+    pauseBtn.hidden = still.matches;
+    pauseBtn.setAttribute('aria-pressed', spin ? 'false' : 'true');
+    pauseBtn.setAttribute('aria-label', spin ? 'Pause the globe' : 'Spin the globe');
+  }
+  if (pauseBtn) pauseBtn.addEventListener('click', function () {
+    spin = !spin && !still.matches; target = null; vel = [0, 0]; syncPause();
+  });
+  // Moving content stops as soon as someone reaches for the page (WCAG 2.2.2)
+  document.addEventListener('focusin', function (e) { if (e.target !== pauseBtn) stopSpin(); });
+  svg.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') stopSpin(); });
+  still.addEventListener && still.addEventListener('change', function () { if (still.matches) { spin = false; vel = [0, 0]; } syncPause(); });
 
   function goTo(lonlat) {
     var r = [-lonlat[0], clampLat(-lonlat[1])];
@@ -141,15 +154,21 @@
   function block(m) {
     var a = document.createElement('article');
     a.className = 'mig';
-    a.innerHTML = '<h2></h2><p class="yr"></p><p class="ft"></p><p class="tx"></p><p class="src"><a rel="noopener" target="_blank"></a></p>';
+    a.innerHTML = '<h2></h2><p class="yr"></p><p class="ft"></p><p class="tx"></p><p class="src"></p>';
     a.querySelector('h2').textContent = m.title;
     a.querySelector('.yr').textContent = m.years;
-    a.querySelector('.ft').innerHTML = '<span></span> <span aria-label="to">→</span> <span></span>';
+    a.querySelector('.ft').innerHTML = '<span></span> <span aria-hidden="true">→</span><span class="sr"> to </span> <span></span>';
     var sp = a.querySelectorAll('.ft span');
-    sp[0].textContent = m.from; sp[2].textContent = m.to;
+    sp[0].textContent = m.from; sp[3].textContent = m.to;
     a.querySelector('.tx').textContent = m.text;
-    var link = a.querySelector('.src a');
-    link.href = m.source.url; link.textContent = 'Source: ' + m.source.label;
+    var src = a.querySelector('.src');
+    src.textContent = m.sources.length > 1 ? 'Sources: ' : 'Source: ';
+    m.sources.forEach(function (s, i) {
+      if (i) src.appendChild(document.createTextNode(', '));
+      var link = document.createElement('a');
+      link.href = s.url; link.textContent = s.label;
+      src.appendChild(link);
+    });
     return a;
   }
   function highlight(ids, placeId) {
@@ -196,6 +215,7 @@
     return d3.geoInterpolate(leg[0], leg[leg.length - 1])(0.5);
   }
 
+  syncPause();
   draw();
   requestAnimationFrame(frame);
   fetch(new URL('land-110m.json', BASE)).then(function (r) { return r.json(); }).then(function (g) { landGeo = g; draw(); });
