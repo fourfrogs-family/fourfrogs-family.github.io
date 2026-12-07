@@ -24,7 +24,7 @@ css = """.ans{display:flex;flex-direction:column;gap:8px;margin-top:6px}
 rep('</style>\n</head>', css)
 if mode == 'trial':
     rep('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">')
-js_top = "var ANSWERS_URL=%r, APPROVED={};\nif(ANSWERS_URL&&window.fetch) fetch(ANSWERS_URL+'?list=1').then(function(r){return r.json();}).then(function(d){(d.answers||[]).forEach(function(x){(APPROVED[x.c]=APPROVED[x.c]||[]).push(x.a);}); drawCard();}).catch(function(){});\n" % url
+js_top = "var ANSWERS_URL=%r, APPROVED={};\nif(ANSWERS_URL&&window.fetch) fetch(ANSWERS_URL+'?list=1').then(function(r){return r.json();}).then(function(d){(d.answers||[]).forEach(function(x){(APPROVED[x.c]=APPROVED[x.c]||[]).push(x.a);}); draw();}).catch(function(){});\n" % url
 rep("function draw(){drawWheel();drawCard();}", js_top + "function draw(){drawWheel();drawCard();}")
 deck = """  var cid=k+':'+ms[ci][0], got=APPROVED[cid]||[];
   h+='<div class="ans">'+(got.length?'<ul>'+got.slice(0,st.more?50:5).map(function(a){return '<li>'+esc(a)+'</li>';}).join('')+'</ul>'+(got.length>5&&!st.more?'<div class="row"><button type="button" class="btn" data-act="more">More answers</button></div>':''):'')

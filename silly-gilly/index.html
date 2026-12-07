@@ -23,7 +23,6 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 .deco{position:absolute;pointer-events:none}
 .star{filter:drop-shadow(0 0 6px rgba(202,217,66,.9))}
 .piece[aria-pressed="true"]{outline:3px solid #cad942;outline-offset:4px}
-.piece[aria-pressed="true"],.piece:focus-visible{z-index:6}  /* the outline sits above the neighbouring piece (founder, 6 Dec 2026, 4:29 pm: bookshelf outline hidden behind the fireplace) */
 .piece:hover,.piece:focus-visible{animation:ffdance .55s ease-in-out infinite!important}
 .piece:focus-visible,.btn:focus-visible,.who:focus-visible,.chipq:focus-visible,.doc:focus-visible{outline:3px solid #351f38;outline-offset:3px}
 .piece:focus-visible{outline-color:#cad942}
@@ -160,6 +159,8 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 .picbox .photo{height:236px;box-sizing:border-box;justify-content:center}
 .picbox .photo svg.arch{width:220px}
 .facts{min-height:206px;align-content:start}
+.bark{position:absolute;font:800 22px/1 'Inter',sans-serif;color:#2a1a2c;background:#fff;border:3px solid #2a1a2c;border-radius:18px;padding:6px 12px;pointer-events:none;white-space:nowrap;box-shadow:3px 3px 0 #2a1a2c;z-index:5}
+.bark::after{content:"";position:absolute;right:-12px;top:50%;border:8px solid transparent;border-left:12px solid #2a1a2c;transform:translateY(-50%)}
 </style>
 </head>
 <body>
@@ -336,10 +337,10 @@ function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp
 /* ---------- stage ---------- */
 var O = {
       urn: ['', '', 'We\u2019d never hurt your legacy.', 'About us', '/about/', '_blank'],
-      shelf: ['', '', '', 'Bookshelf', '/mustermann-vandersample/discoveries.html?view=stories', '_blank'],
+      shelf: ['', '', '21 family stories, including \u201cTwo presents or none\u201d.', 'Bookshelf', '/mustermann-vandersample/discoveries.html?view=stories', '_blank'],
       tv: ['', '', 'Tonight: boats racing across the ocean.', 'Crossings', '/mustermann-vandersample/discoveries.html?view=crossings', '_blank'],
       cal: ['', '', 'Isabella Maes was baptised on Christmas Day {1795}. Grace Tresample was born on Christmas Day {1896}.', 'Calendar', '/mustermann-vandersample/calendar.html', '_blank'],
-      crab: ['', '', 'In {1963} someone was gifted a crab ashtray. It was regifted by Grandma\u2019s boyfriend in {1971}.', 'See an example family archive', '/mustermann-vandersample/storymap.html?view=timeline&layout=waterfall', '_blank'],
+      crab: ['', '', 'In {1963} someone was gifted a crab ashtray. It was regifted by Grandma\u2019s boyfriend in {1971}.', 'See an example family archive', '/mustermann-vandersample/', '_blank'],
       potatoes: ['', '', 'Don\u2019t fall into the mashed potatoes!', 'Discoveries', '/mustermann-vandersample/discoveries.html', '_blank'],
       mule: ['', '', 'The family mule.', 'A family\u2019s journeys', '/mustermann-vandersample/storymap.html', '_blank'],
       present: ['', '', 'A soft one.', 'Make one for your family', '/your-family/', '_blank'],
@@ -410,18 +411,30 @@ var doorBtn=document.getElementById('doorBtn'), leaf=doorBtn.querySelector('.dle
 doorBtn.addEventListener('click',function(){
   if(gusting) return; gusting=true; doorBtn.setAttribute('aria-label','Front door, open');
   var shut=function(){doorBtn.setAttribute('aria-label','Front door'); gusting=false;};
-  if(reduce||!leaf.animate){leaf.style.transform='perspective(500px) rotateY(72deg)'; for(var i=0;i<60;i++){var d=document.createElement('span');d.className='dust';d.style.left=(760+Math.random()*420)+'px';d.style.top=(480+Math.random()*150)+'px';snowEl.appendChild(d);} setTimeout(function(){leaf.style.transform='';shut();},2500); return;}
-  leaf.animate([{transform:'perspective(500px) rotateY(0)'},{transform:'perspective(500px) rotateY(80deg)',offset:.12},{transform:'perspective(500px) rotateY(66deg)',offset:.2},{transform:'perspective(500px) rotateY(76deg)',offset:.32},{transform:'perspective(500px) rotateY(70deg)',offset:.8},{transform:'perspective(500px) rotateY(0)'}],{duration:4800,easing:'ease-out'}).onfinish=shut;
+  if(reduce||!leaf.animate){barks(); leaf.style.opacity='0'; for(var i=0;i<60;i++){var d=document.createElement('span');d.className='dust';d.style.left=(760+Math.random()*420)+'px';d.style.top=(480+Math.random()*150)+'px';snowEl.appendChild(d);} setTimeout(function(){leaf.style.opacity='';shut();},2500); return;}
+  leaf.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:'translate(-60px,-30px) rotate(-12deg)',opacity:1,offset:.06},{transform:'translate(-420px,40px) rotate(-70deg)',opacity:1,offset:.2},{transform:'translate(-760px,190px) rotate(-96deg)',opacity:1,offset:.32},{transform:'translate(-760px,190px) rotate(-96deg)',opacity:0,offset:.36},{transform:'translate(0,0) rotate(0)',opacity:0,offset:.82},{transform:'translate(0,-12px) rotate(0)',opacity:1,offset:.9},{transform:'translate(0,0) rotate(0)',opacity:1}],{duration:6200,easing:'ease-out'}).onfinish=shut;
+  barks();
   for(var j=0;j<140;j++){(function(j){
     var f=document.createElement('span'), sz=3+Math.random()*5, x0=1150+Math.random()*40, y0=190+Math.random()*290, dx=-(160+Math.pow(Math.random(),.7)*980), fy=470+Math.random()*165;
     f.style.cssText='position:absolute;left:'+x0+'px;top:'+y0+'px;width:'+sz+'px;height:'+sz+'px;border-radius:50%;background:#fff;opacity:.95;pointer-events:none';
     snowEl.appendChild(f);
     var wob=(Math.random()*60-30);
     var a=f.animate([{transform:'translate(0,0)',opacity:0},{transform:'translate('+(dx*0.35)+'px,'+(wob-30)+'px)',opacity:1,offset:.3},{transform:'translate('+(dx*0.75)+'px,'+(wob+(fy-y0)*0.4)+'px)',offset:.7},{transform:'translate('+dx+'px,'+(fy-y0)+'px)',opacity:.9}],{duration:1400+Math.random()*1600,delay:300+j*14,easing:'ease-out',fill:'forwards'});
-    a.onfinish=function(){f.remove(); if(Math.random()<.7){var d=document.createElement('span');d.className='dust';d.style.left=(x0+dx)+'px';d.style.top=fy+'px';snowEl.appendChild(d);}};
+    a.onfinish=function(){f.remove(); if(Math.random()<.7){var d=document.createElement('span');d.className='dust';d.style.left=(x0+dx)+'px';d.style.top=fy+'px';snowEl.appendChild(d); setTimeout(function(){var m=d.animate([{opacity:.85},{opacity:0}],{duration:2500,fill:'forwards'}); m.onfinish=function(){d.remove();};},5000+Math.random()*2500);}};
   })(j);}
 });
 
+
+function barkSound(t0){var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return; try{actx=actx||new AC(); if(actx.state==='suspended') actx.resume();}catch(e){return;}
+  var t=actx.currentTime+t0, o=actx.createOscillator(), f=actx.createBiquadFilter(), g=actx.createGain();
+  o.type='sawtooth'; o.frequency.setValueAtTime(520,t); o.frequency.exponentialRampToValueAtTime(230,t+0.14);
+  f.type='bandpass'; f.frequency.value=1000; f.Q.value=1.2;
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.6,t+0.012); g.gain.exponentialRampToValueAtTime(0.0001,t+0.17);
+  o.connect(f); f.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+0.2);}
+function barks(){var words=['BARK!','BARK BARK!','WOOF!','BARK!','ARF ARF!'], times=[0.25,0.6,0.85,1.4,1.75,2.3,2.55,3.1];
+  times.forEach(function(t){barkSound(t);});
+  words.forEach(function(w,i){setTimeout(function(){var b=document.createElement('span'); b.className='bark'; b.textContent=w; b.style.left=(880+Math.random()*70)+'px'; b.style.top=(190+i*52+Math.random()*20)+'px'; b.style.transform='rotate('+(Math.random()*16-8)+'deg)'; snowEl.appendChild(b);
+    var a=b.animate(reduce?[{opacity:1},{opacity:1}]:[{opacity:0,transform:b.style.transform+' scale(.4)'},{opacity:1,transform:b.style.transform+' scale(1.1)',offset:.15},{opacity:1,transform:b.style.transform+' scale(1)',offset:.8},{opacity:0,transform:b.style.transform+' scale(1)'}],{duration:1700}); a.onfinish=function(){b.remove();};},250+i*600);});}
 /* fire crackles and pops; a stick of marshmallows roasts */
 var fireBtn=document.getElementById('fireBtn'), mallows=document.getElementById('mallows'), roasting=false, actx=null;
 function crackle(){var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return [];
@@ -523,6 +536,7 @@ var LABEL={grandpa:'Grandpa',mom:'Mom',grandma:'Grandma',boyfriend:'Grandma’s 
 var PARENTS={dad:['grandma','grandpa'],sister:['dad','mom'],arrives:['dad','mom'],computer:['dad','mom'],other:['dad','mom']};
 var PARTNERS={grandma:['boyfriend','grandpa'],boyfriend:['grandma'],grandpa:['grandma'],dad:['mom'],mom:['dad']};
 var UNK={mom:1,grandpa:1};
+function nameOf(k){var a=(typeof APPROVED!=='undefined'&&APPROVED[k+':name'])||[]; return a[0]||'';}
 var BR={mom:['#f8f5ee','#4a2f4e'],grandpa:['#f8f5ee','#4a2f4e'],grandma:['#5e4590','#ffffff'],boyfriend:['#c9a24a','#2a1a2c'],dad:['#3f7f7a','#ffffff'],computer:['#a8543f','#ffffff'],sister:['#4f6f9c','#ffffff'],other:['#9bb24a','#2a1a2c'],arrives:['#8a4a7a','#ffffff']};
 var JOB={"boyfriend": "Librarian", "computer": "Works in computers", "other": "Gay, full time"};
 var st={centre:'grandma',picked:'grandma',card:0,back:false};
@@ -552,7 +566,7 @@ function drawWheel(){
   pos[c]=[R,R];
   var h='<svg viewBox="0 0 560 560" width="560" height="560" aria-hidden="true" style="position:absolute;left:0;top:0">'+segs+'<circle data-p="'+c+'"'+cls(c)+' style="cursor:pointer" cx="280" cy="280" r="64" fill="'+BR[c][0]+'"'+DS(c)+'></circle></svg>';
   order.forEach(function(k,i){if(!pos[k]) return; var w=k===c?112:124;
-    h+='<button type="button" class="who" data-p="'+k+'" aria-pressed="'+(st.picked===k)+'" style="left:'+Math.round(pos[k][0]-w/2)+'px;top:'+Math.round(pos[k][1]-24)+'px;width:'+w+'px;background:transparent;color:'+BR[k][1]+';font-size:17px;animation-delay:'+delays[i%delays.length]+'">'+esc(LABEL[k])+'</button>';});
+    h+='<button type="button" class="who" data-p="'+k+'" aria-pressed="'+(st.picked===k)+'" style="left:'+Math.round(pos[k][0]-w/2)+'px;top:'+Math.round(pos[k][1]-24)+'px;width:'+w+'px;background:transparent;color:'+BR[k][1]+';font-size:17px;animation-delay:'+delays[i%delays.length]+'">'+esc(nameOf(k)||LABEL[k])+'</button>';});
   document.getElementById('wheel').innerHTML=h;
 }
 
@@ -625,13 +639,13 @@ function drawCard(){
   var k=st.picked,p=P[k],ms=allM(k),ci=Math.min(st.card,ms.length-1);
   var idx=function(t){for(var i=0;i<ms.length;i++) if(ms[i][0]===t) return i; return -1;};
   var pics=picsFor(k); var pv=Math.min(st.pic||0,pics.length-1);
-  var h='<div class="row" style="min-height:48px"><div><h2>'+esc(LABEL[k])+'</h2></div>'+(k!==st.centre?'<button type="button" class="btn" data-act="centre" style="margin-left:auto">Centre the wheel</button>':'')+'</div>';
+  var h='<div class="row" style="min-height:48px"><div><h2>'+esc(nameOf(k)||LABEL[k])+'</h2>'+(nameOf(k)?'<p class="small" style="margin:0">'+esc(LABEL[k])+'</p>':'')+'</div>'+(k!==st.centre?'<button type="button" class="btn" data-act="centre" style="margin-left:auto">Centre the wheel</button>':'')+'</div>';
   var pq=pics[pv], ph=typeof pq==='number'?PHOTOS[pq]:null;
   h+='<div class="picbox"><figure class="photo'+(ph?' ph-'+ph.st:'')+'">'+(pq==='photo'?(UNK[k]?'<svg viewBox="0 0 120 110" width="132" height="121" role="img" aria-label="No photo yet"><rect width="120" height="110" fill="#efe7f1"></rect><ellipse cx="60" cy="104" rx="38" ry="22" fill="#d8c8da"></ellipse><ellipse cx="60" cy="58" rx="26" ry="22" fill="#d8c8da"></ellipse><circle cx="46" cy="38" r="9" fill="#d8c8da"></circle><circle cx="74" cy="38" r="9" fill="#d8c8da"></circle><text x="60" y="70" text-anchor="middle" font-family="Inter,sans-serif" font-size="30" font-weight="700" fill="#8a6a8d">?</text></svg>':frog(k)):ph?photoSVG(ph,'arch')+'<figcaption>'+esc(ph.t)+', '+esc(ph.y)+'</figcaption>':paper(k,st.hl))+'</figure>';
   if(pics.length>1) h+='<div class="row" style="justify-content:center"><button type="button" class="btn" data-act="picprev" aria-label="Previous picture">‹</button><span class="small">'+(pv+1)+' of '+pics.length+'</span><button type="button" class="btn" data-act="picnext" aria-label="Next picture">›</button></div>';
   else h+='<div style="height:46px"></div>';
   if(pics[pv]==='paper') h+='<button type="button" class="btn" data-act="hl" aria-pressed="'+(st.hl?'true':'false')+'"'+(st.hl?' style="background:#f5e27a"':'')+'>Highlight</button>'+transcript(k).replace(/class="key"/g,st.hl?'class="key on"':'class="key"');
-  h+='</div><div class="facts"><span class="k">Name</span><span><button type="button" class="unk" data-open="'+idx('name')+'">Unknown</button></span>';
+  h+='</div><div class="facts"><span class="k">Name</span><span>'+(nameOf(k)?esc(nameOf(k)):'<button type="button" class="unk" data-open="'+idx('name')+'">Unknown</button>')+'</span>';
   h+='<span class="k">Born</span><span><button type="button" class="unk" data-open="'+idx('born')+'">Unknown</button></span>';
   
   var lk=function(x){return '<button type="button" class="lnk" data-go="'+x+'">'+esc(LABEL[x])+'</button>';};
