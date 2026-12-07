@@ -335,7 +335,7 @@ var NEWS=[["Gilly Gazette", "Spring 1903", "Four frogs on the family platter", "
 function slides(){return mode==='news'?NEWS:order;}
 function showPh(){var body=document.getElementById('carBody'), wb=document.getElementById('carWheel'), list=slides(); pi=(pi+list.length)%list.length;
   if(mode==='news'){var n=NEWS[pi]; body.innerHTML='<article class="clip"><p class="mast">The '+esc(n[0])+'</p><p class="meta"><span>Vol. '+['XII','XXI','LVIII','LXXI','XC'][pi]+'</span><span>'+esc(n[1])+'</span><span>Price 2\u00a2</span></p><h3>'+esc(n[2])+'</h3><p class="deck2">'+['Five generations, four frogs, one platter','Movers baffled; mule unmoved','Gravy served as scheduled','Suspect described as \u201cvery polite\u201d','Family says nothing; Grandma says less'][pi]+'</p><p class="body">'+esc(n[3])+'</p></article>'; wb.hidden=true; car.setAttribute('aria-label','Newspaper clippings');}
-  else {var k=order[pi]; body.innerHTML='<div class="snap">'+lifePhoto(k)+'</div><p class="carCap"><b>'+esc(LIFE[k][0])+'</b>First name Last name</p>'; wb.hidden=false; car.setAttribute('aria-label','Family photos');}
+  else {var k=order[pi]; body.innerHTML='<div class="snap">'+lifePhoto(k)+'</div><p class="carCap"><b>'+esc(LIFE[k][0])+'</b></p>'; wb.hidden=false; car.setAttribute('aria-label','Family photos');}
   document.getElementById('carN').textContent=(pi+1)+' of '+list.length;}
 document.getElementById('carWheel').onclick=function(){var k=order[pi]; st.picked=k; st.card=0; st.back=false; draw(); closeCar(); var w=document.getElementById('wheelWrap'); w.scrollIntoView({behavior:reduce?'auto':'smooth'});};
 function openCar(m){mode=m||'frogs'; lastFocus=document.activeElement; pi=0; showPh(); car.hidden=false; document.getElementById('carNext').focus();}
@@ -434,6 +434,7 @@ var P = {
     };
 var looks = { grandma: ['#cad942', ['o_sweater', 'glasses', 'hoops']], boyfriend: ['#d9982b', ['o_bf', 'book']], dad: ['#cad942', ['o_dad']], computer: ['#d9982b', ['o_comp', 'laptop']], sister: ['#d9982b', ['o_ayo']], other: ['#cad942', ['o_gil', 'glasses']], arrives: ['#cad942', ['o_sweater', 'hoops', 'necklace']] };
 var order=['grandma','boyfriend','dad','computer','sister','other','arrives'];
+var BR={grandma:['#5e4590','#ffffff'],boyfriend:['#c9a24a','#2a1a2c'],dad:['#3f7f7a','#ffffff'],computer:['#a8543f','#ffffff'],sister:['#4f6f9c','#ffffff'],other:['#9bb24a','#2a1a2c'],arrives:['#8a4a7a','#ffffff']};
 var JOB={"boyfriend": "Librarian", "computer": "Works in computers", "other": "Gay, full time"};
 var st={centre:'grandma',picked:'grandma',card:0,back:false};
 var R=280;
@@ -444,14 +445,14 @@ var delays=['-0.4s','-2.6s','-1.3s','-3.9s','-0.9s','-2.1s','-3.2s','-1.7s'];
 function drawWheel(){
   var c=st.centre, ring1=P[c].partner?[P[c].partner]:[], ring2=order.filter(function(k){return k!==c&&ring1.indexOf(k)<0;});
   var segs='', pos={};
-  if(ring1.length){segs+='<path data-p="'+ring1[0]+'" style="cursor:pointer" d="'+arc(78,150,-150,-30)+'" fill="#cad942" stroke="#f8f5ee" stroke-width="2"></path><path d="'+arc(78,150,-30,210)+'" fill="#f8f5ee" stroke="#8a6a8d" stroke-width="2" stroke-dasharray="6 6"></path>';pos[ring1[0]]=pt(114,-90);}
+  if(ring1.length){segs+='<path data-p="'+ring1[0]+'" style="cursor:pointer" d="'+arc(78,150,-150,-30)+'" fill="'+BR[ring1[0]][0]+'" stroke="#f8f5ee" stroke-width="3"></path><path d="'+arc(78,150,-30,210)+'" fill="#f8f5ee" stroke="#8a6a8d" stroke-width="2" stroke-dasharray="6 6"></path>';pos[ring1[0]]=pt(114,-90);}
   else segs+='<path d="'+arc(78,150,-90,269.9)+'" fill="#f8f5ee" stroke="#8a6a8d" stroke-width="2" stroke-dasharray="6 6"></path>';
   var step=360/ring2.length;
-  ring2.forEach(function(k,i){var a0=-90-step/2+i*step; segs+='<path data-p="'+k+'" style="cursor:pointer" d="'+arc(156,272,a0+1,a0+step-1)+'" fill="'+(i%2?'#e6dcc2':'#d8c8da')+'" stroke="#8a6a8d" stroke-width="2" stroke-dasharray="6 6"></path>'; pos[k]=pt(214,a0+step/2);});
+  ring2.forEach(function(k,i){var a0=-90-step/2+i*step; segs+='<path data-p="'+k+'" style="cursor:pointer" d="'+arc(156,272,a0,a0+step)+'" fill="'+BR[k][0]+'" stroke="#f8f5ee" stroke-width="3"></path>'; pos[k]=pt(214,a0+step/2);});
   pos[c]=[R,R];
-  var h='<svg viewBox="0 0 560 560" width="560" height="560" aria-hidden="true" style="position:absolute;left:0;top:0">'+segs+'<circle data-p="'+c+'" style="cursor:pointer" cx="280" cy="280" r="72" fill="#351f38"></circle></svg>';
+  var h='<svg viewBox="0 0 560 560" width="560" height="560" aria-hidden="true" style="position:absolute;left:0;top:0">'+segs+'<circle data-p="'+c+'" style="cursor:pointer" cx="280" cy="280" r="72" fill="'+BR[c][0]+'" stroke="#f8f5ee" stroke-width="3"></circle></svg>';
   order.forEach(function(k,i){var w=132,isC=k===c,isP=ring1.indexOf(k)>=0,sel=st.picked===k;
-    h+='<button type="button" class="who" data-p="'+k+'" aria-pressed="'+sel+'" style="left:'+Math.round(pos[k][0]-w/2)+'px;top:'+Math.round(pos[k][1]-26)+'px;width:'+w+'px;background:'+(isC?'#351f38':(isP?'#cad942':'transparent'))+';color:'+(isC?'#f8f5ee':'#2a1a2c')+';animation-delay:'+delays[i]+';'+(sel?'outline:3px solid '+(isC?'#cad942':'#351f38')+';outline-offset:3px':'')+'">'+'First name Last name'+'</button>';});
+    h+='<button type="button" class="who" aria-label="Unknown family member" data-p="'+k+'" aria-pressed="'+sel+'" style="left:'+Math.round(pos[k][0]-w/2)+'px;top:'+Math.round(pos[k][1]-26)+'px;width:'+w+'px;background:transparent;color:'+BR[k][1]+';font-size:22px;animation-delay:'+delays[i]+';'+(sel?'outline:3px solid #f8f5ee;outline-offset:2px':'')+'">?</button>';});
   document.getElementById('wheel').innerHTML=h;
 }
 
@@ -492,7 +493,7 @@ function drawCard(){
   var k=st.picked,p=P[k],ms=allM(k),ci=Math.min(st.card,ms.length-1);
   var idx=function(t){for(var i=0;i<ms.length;i++) if(ms[i][0]===t) return i; return -1;};
   var pics=['photo']; if(PAPERS[k]) pics.push('paper'); var pv=Math.min(st.pic||0,pics.length-1);
-  var h='<div class="row"><div><h2>First name Last name</h2></div>'+(k!==st.centre?'<button type="button" class="btn" data-act="centre" style="margin-left:auto">Centre the wheel</button>':'')+'</div>';
+  var h='<div class="row"><div><h2>?</h2></div>'+(k!==st.centre?'<button type="button" class="btn" data-act="centre" style="margin-left:auto">Centre the wheel</button>':'')+'</div>';
   h+='<div class="picbox"><figure class="photo">'+(pics[pv]==='photo'?frog(k):paper(k,st.hl))+'</figure>';
   if(pics.length>1) h+='<div class="row" style="justify-content:center"><button type="button" class="btn" data-act="picprev" aria-label="Previous picture">‹</button><span class="small">'+(pv+1)+' of '+pics.length+'</span><button type="button" class="btn" data-act="picnext" aria-label="Next picture">›</button></div>';
   if(pics[pv]==='paper') h+='<button type="button" class="btn" data-act="hl" aria-pressed="'+(st.hl?'true':'false')+'"'+(st.hl?' style="background:#f5e27a"':'')+'>Highlight</button>'+transcript(k).replace(/class="key"/g,st.hl?'class="key on"':'class="key"');
