@@ -3,508 +3,179 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Designed with Everyone in Mind: a Family Archive Case Study | Halley Georgeson</title>
+<title>How I Built This | Four Frogs Family</title>
 <link rel="icon" href="/favicon.ico" sizes="48x48" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-<meta name="description" content="A design case study by Halley Georgeson: a family history archive built so every generation can explore it, from the Dad test to tap targets, privacy rules and an AI-assisted build process." />
+<meta name="description" content="How a family trip inspired Halley Georgeson to start building Four Frogs Family, and what Halley is learning along the way." />
 <meta name="author" content="Halley Georgeson" />
 <link rel="canonical" href="https://fourfrogs.family/how-i-built-this/" />
 <meta property="og:type" content="article" />
-<meta property="og:title" content="Designed with everyone in mind. A family archive case study | Halley Georgeson" />
-<meta property="og:description" content="How a family trip turned into a design problem: one family history, many ways in, built for my dad and everyone else. I directed the design; AI coding sessions wrote the code." />
+<meta property="og:title" content="How I built this | Four Frogs Family" />
+<meta property="og:description" content="How a family trip inspired Halley Georgeson to start building Four Frogs Family, and what Halley is learning along the way." />
 <meta property="og:url" content="https://fourfrogs.family/how-i-built-this/" />
-<meta property="og:image" content="https://fourfrogs.family/how-i-built-this/preview.png" />
+<meta property="og:image" content="https://fourfrogs.family/site-preview.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="627" />
-<meta property="og:image:alt" content="Designed with everyone in mind: the How I built this page, a family history archive case study by Halley Georgeson" />
+<meta property="og:image:alt" content="Four Frogs Family: four frogs on a lavender family tree" />
 <meta name="twitter:card" content="summary_large_image" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Designed with everyone in mind.","description":"A design case study: a family history archive built so every generation can explore it, with an AI-assisted build process I directed.","keywords":"inclusive design, accessibility, product design, UX case study, AI-assisted product development, family history archive, genealogy website","author":{"@type":"Person","name":"Halley Georgeson","url":"https://www.linkedin.com/in/mrshalleyg","sameAs":["https://www.linkedin.com/in/mrshalleyg"]},"publisher":{"@type":"Organization","name":"Four Frogs Family","url":"https://fourfrogs.family/"},"datePublished":"2026-12-04","url":"https://fourfrogs.family/how-i-built-this/","image":"https://fourfrogs.family/how-i-built-this/preview.png"}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/fonts/fonts.css" />
 <style>
-/* Reader: a recruiter or hiring manager arriving from LinkedIn. Everything that matters sits in the first screen on a computer; detail opens on demand. */
-@font-face{font-family:"Grandstander";font-weight:700;font-display:swap;src:url("../grandstander-latin-ext-700-normal.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Grandstander";font-weight:700;font-display:swap;src:url("../grandstander-latin-700-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-:root{--purple:#351f38;--deep:#4a2f4e;--lav:#8a6a8d;--lime:#cad942;--mustard:#d9982b;--cream:#f8f5ee;--ink:#1e1a1f;--soft:#4a4250;--line:#e4dccf}
+/* Reader: a family historian deciding whether to trust us, or a relative they sent the link to. Plain words, big type. */
+@font-face{font-family:"Grandstander";font-weight:700;font-display:swap;src:url("/grandstander-latin-ext-700-normal.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Grandstander";font-weight:700;font-display:swap;src:url("/grandstander-latin-700-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--purple:#351f38;--deep:#4a2f4e;--lav:#8a6a8d;--lime:#cad942;--green:#688243;--mustard:#d9982b;--orange:#c65c44;--cream:#f8f5ee;--ribbon:#f1e7cf;--ink:#1a161b;--soft:#3e3744;--line:#e2d9cb}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--cream);color:var(--ink);font:400 16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-a{color:var(--purple);text-decoration-thickness:2px;text-underline-offset:3px}
-a,button,summary{touch-action:manipulation}
-a:focus-visible,summary:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}
-h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
-h1,h2{font-family:"Playfair Display",Georgia,serif;font-weight:700}
-.wrap{max-width:1240px;margin:0 auto;padding:0 max(3vw,16px)}
-.top{background:var(--purple);color:#f4eee2;border-top:4px solid var(--purple)}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0}
-.brand{color:#f4eee2;text-decoration:none;font:700 17px "Grandstander",system-ui,sans-serif;word-spacing:.22em;display:flex;align-items:center;gap:8px;min-height:44px}
-.by{font-size:15px;color:#e9dfee}
-.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:26px;padding:0 0 14px;align-items:start}
-.hero h1{font-size:clamp(28px,2.8vw,38px)}
-.lede{margin:8px 0 0;font-size:17px;color:#e9dfee}
-.credit{margin:10px 0 0;background:var(--deep);border-left:5px solid var(--lime);padding:10px 14px;border-radius:10px;font-size:15px}
-.glance{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.glance div{background:var(--deep);border-radius:10px;padding:9px 12px;font-size:15px}
-.glance b{display:block;font-size:15px;color:var(--lime);font-weight:600}
-.team{background:var(--deep);border-radius:12px;padding:10px 14px}
-.team h2{font:600 15px Inter,system-ui,sans-serif;color:var(--lime);margin:0 0 6px}
-.team ul{margin:0;padding-left:18px;font-size:15px}.team li{margin-bottom:3px}
-.wow{margin:8px 0 0;font-size:17px;color:#fff}.wow q{font-family:"Playfair Display",Georgia,serif;font-weight:700;font-size:20px}
-.tools{margin:6px 0 0;font-size:15px;color:#e9dfee;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.chip{background:#f4eee2;color:var(--purple);border-radius:999px;padding:3px 10px;font-weight:600;font-size:15px}
-.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 18px;border-radius:999px;font:600 16px Inter,system-ui,sans-serif;text-decoration:none}
-.btn.main{background:var(--lime);color:var(--purple)}
-.btn.alt{background:transparent;color:#f4eee2;border:2px solid #f4eee2}
-.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 5px;margin:12px 0 0;font-size:15px}
-.flow .k{font:600 15px Inter,system-ui,sans-serif;color:var(--lime);margin:0 4px 0 0;flex-basis:100%}
-.flow span.s{background:#f4eee2;color:var(--purple);border-radius:999px;padding:4px 10px}
-.flow span.me{background:var(--lime);color:var(--purple);font-weight:600}
-.flow i{font-style:normal;color:#e9dfee;margin-left:5px}
-.flow .st{display:inline-flex;align-items:center;white-space:nowrap}
-.flow .brk{flex-basis:100%;height:0}
-
-.calls h2{font-size:22px;margin:10px 0 2px}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.call{background:#fff;border:1px solid var(--line);border-top:4px solid var(--purple);border-radius:12px;padding:10px 14px 8px}
-.call h3{font:700 18px/1.2 "Playfair Display",Georgia,serif;margin:0}
-.ch{display:flex;align-items:center;gap:8px;margin-bottom:4px}
-.ch .frog{flex:none}
-.hop{display:inline-flex;gap:3px;margin-right:12px;vertical-align:middle}
-.by{display:inline-flex;align-items:center}
-.call p{margin:0;font-size:15px}
-.call .why{font-style:italic;color:var(--soft);margin-top:4px}
-details{margin-top:2px}
-summary{cursor:pointer;color:var(--purple);font-weight:600;font-size:15px;min-height:32px;display:inline-flex;align-items:center}
-details p{margin-top:6px!important}
-.calls .hint{margin:-4px 0 6px;font-size:15px;color:var(--soft)}
-.orchard{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
-.treebox{position:relative;aspect-ratio:1000/560;min-height:340px}
-.tree{position:absolute;inset:0;width:100%;height:100%}
-.guy{position:absolute;background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;font:inherit;z-index:2}
-.guy.hang{transform:translateX(-50%);transform-origin:50% 0}
-.guy.sit{transform:translate(-50%,calc(-1 * var(--h,70px)))}
-.guy.sit .ribc{margin-top:-14px}
-.guy.hang>svg:not(.ribc),.guy.sit>svg:not(.ribc){display:block;width:var(--w);height:auto;filter:drop-shadow(0 2px 2px rgba(53,31,56,.18))}
-.rib{display:block;margin-top:2px;padding:3px 16px 4px;background:#f1e7cf;color:#2a1a2c;font:700 14px/1.2 "Grandstander",Georgia,serif;letter-spacing:.02em;text-align:center;width:max-content;max-width:200px;border-radius:7px;-webkit-mask:radial-gradient(circle at 0 50%,transparent 7px,#000 7.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 7px,#000 7.5px) right/51% 100% no-repeat;mask:radial-gradient(circle at 0 50%,transparent 7px,#000 7.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 7px,#000 7.5px) right/51% 100% no-repeat;filter:drop-shadow(0 1px 0 rgba(0,0,0,.1))}
-.guy:hover .rib,.guy:focus-visible .rib,.guy.on .rib{background:#351f38;color:#fff}
-.guy:hover,.guy:focus-visible,.guy.on{z-index:5}
-.guy:focus-visible{outline:3px solid var(--mustard);outline-offset:4px;border-radius:10px}
-.guy.shake>svg:not(.ribc){animation:shake .7s ease-in-out;transform-origin:50% 0}
-@keyframes shake{0%,100%{transform:rotate(0)}15%{transform:rotate(12deg)}35%{transform:rotate(-10deg)}55%{transform:rotate(7deg)}75%{transform:rotate(-4deg)}}
-
-.reader .swing{display:block;width:100%;line-height:0;transform-origin:50% 4%;animation:swing 3.2s ease-in-out infinite}
-.reader .swing svg{width:100%;height:auto;display:block}
-@keyframes swing{0%,100%{transform:rotate(3deg)}50%{transform:rotate(-3deg)}}
-.reader{width:27%}
-.reader .paper{container-type:inline-size;border-radius:9px;position:absolute;left:46%;top:22%;width:60%;background:#f4f0e6;border:1px solid #cfc6b2;box-shadow:2px 3px 0 #e2d9c6,2px 4px 8px rgba(53,31,56,.25);padding:6px 8px 8px;transform:rotate(5deg);text-align:center;color:#1d1a17;animation:swing 3.2s ease-in-out infinite;transform-origin:50% 120%}
-.reader .paper small{display:block;white-space:nowrap;overflow:hidden;font:700 10.5cqw/1.05 "UnifrakturMaguntia","Old English Text MT",Georgia,serif;letter-spacing:-.02em;border-top:1px solid #1d1a17;border-bottom:3px double #1d1a17;padding:2px 0}
-.reader .paper em{display:flex;justify-content:space-between;font:italic 5.2cqw/1.6 Georgia,serif;border-bottom:1px solid #1d1a17;margin-bottom:3px;color:#4a4238}
-.reader .paper b{display:block;font:800 11.5cqw/1.02 Georgia,"Times New Roman",serif;letter-spacing:-.02em}
-.reader .paper .npdeck{display:block;font:italic 5.6cqw/1.3 Georgia,serif;color:#4a4238;margin-top:2px;padding-bottom:3px;border-bottom:1px solid #b9b09c}
-.reader .paper .npbody{display:flex;gap:4%;margin-top:4px;align-items:stretch;text-align:left}
-.reader .paper .nppic{flex:0 0 32%;background:#e4dccb;border:1px solid #b9b09c;border-radius:4px;display:flex;align-items:center;justify-content:center;padding:1px}
-.reader .paper .nppic svg{width:86%;height:auto;filter:grayscale(.4)}
-.reader .paper .nplines{flex:1;display:block;min-height:15cqw;background:repeating-linear-gradient(#a59d8c 0 1px,transparent 1px 3.2px)}
-.reader .paper .npfold{position:absolute;left:0;right:0;top:52%;height:6px;background:linear-gradient(rgba(0,0,0,.06),transparent);pointer-events:none}
-.reader .paper::before,.reader .paper::after{content:"";position:absolute;top:46%;width:10px;height:13px;border-radius:50%;background:#688243;box-shadow:0 1px 0 #556b36}
-.reader .paper::before{left:-6px}.reader .paper::after{right:-6px}
-.reader:hover .paper,.reader:focus-visible .paper,.reader.on .paper{box-shadow:0 0 0 3px #351f38,1px 2px 4px rgba(53,31,56,.22)}
-.basefrog{position:absolute;right:73.5%;bottom:0;background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:row;align-items:flex-end;gap:4px;z-index:3}
-.basefrog{flex-direction:column!important;align-items:center!important}
-.basefrog>svg{margin-top:-38px;position:relative}
-.basefrog .sign{position:relative;display:block;margin-bottom:2px}
-.basefrog .rib{min-width:112px}
-.frogguy{cursor:pointer}
-.lounge{pointer-events:auto!important;z-index:2!important}
-.guy.grow{transform:translate(-50%,calc(-1 * var(--h)))}
-.guy.grow>svg:not(.ribc){display:block;width:var(--w);height:auto;transform-origin:50% 100%;animation:idle 3.6s ease-in-out infinite;animation-delay:var(--d,0s);filter:drop-shadow(0 2px 2px rgba(53,31,56,.18))}
-.guy.grow .rib{margin-top:7px}
-.guy.grow.shake>svg:not(.ribc){animation:shake .7s ease-in-out;transform-origin:50% 100%}
-.guy.deco{pointer-events:none}
-.frogguy>svg{animation:bob 2.8s ease-in-out infinite;transform-origin:50% 100%;animation-delay:var(--d,0s)}
-#hopper.frogguy>svg{animation:none}
-@keyframes idle{0%,100%{transform:rotate(0)}20%{transform:rotate(5deg)}40%{transform:rotate(-4deg)}55%{transform:rotate(0)}}
-@keyframes bob{0%,60%,100%{transform:translateY(0) rotate(0)}70%{transform:translateY(-3px) rotate(-3deg)}80%{transform:translateY(0) rotate(3deg)}90%{transform:translateY(-2px) rotate(0)}}
-.frogguy:hover>svg,.frogguy.on>svg{filter:drop-shadow(0 0 5px #cad942)}
-.treebox::after{content:"";position:absolute;left:5%;right:22%;bottom:0;height:3px;border-radius:2px;background:#d9cdb4;z-index:0}
-.basefrog .rib{background:#351f38;color:#f1e7cf}
-.basefrog:hover .rib,.basefrog:focus-visible .rib{background:#c65c44;color:#fff}
-.basefrog{transform-origin:50% 100%;animation:dance 2.6s ease-in-out infinite}
-@keyframes dance{0%,30%,100%{transform:translateY(0) scale(1,1)}36%{transform:translateY(0) scale(1.08,.9)}48%{transform:translateY(-34px) scale(.95,1.06) rotate(-6deg)}58%{transform:translateY(0) scale(1.06,.92)}64%{transform:translateY(-12px) rotate(5deg)}72%{transform:translateY(0) scale(1,1)}}
-.basefrog:focus-visible{outline:3px solid var(--mustard);outline-offset:4px;border-radius:8px}
-.lounge{position:absolute;left:19.5%;top:13%;line-height:0;pointer-events:none;z-index:1;transform:rotate(17deg)}
-#hopper{position:absolute;left:0;top:0;z-index:6;will-change:transform}
-#hopper .poses{display:block;line-height:0}
-#hopper .poses svg{display:none}#hopper .poses svg.on{display:block}
-#hopper .rib{position:absolute;top:100%;left:50%;transform:translateX(-50%);opacity:0;pointer-events:none}
-#hopper:hover .rib,#hopper:focus-visible .rib,#hopper.on:not(.flying) .rib{opacity:1}
-#hopper .rib{transition:opacity .2s}
-.decs{position:relative}
-.dec{background:#fff;border:1px solid var(--line);border-top:5px solid var(--purple);border-radius:14px;padding:14px 18px;animation:fall .45s ease-out}
-.dec h3{font:700 22px/1.2 "Playfair Display",Georgia,serif;margin:0 0 6px}
-.dec p{margin:0 0 8px;font-size:16px}
-.dec .why{font-style:italic;color:var(--soft)}
-.dec .more{font-size:15.5px;color:var(--ink);border-top:1px solid var(--line);padding-top:8px}
-.dec .more p{margin:0}
-.decs.all .dec{display:block;margin-bottom:10px;animation:none}
-@keyframes fall{from{opacity:0;transform:translateY(-14px) rotate(-2deg)}to{opacity:1;transform:none}}
-@media (max-width:900px){.orchard{grid-template-columns:1fr}.rib{font-size:12.5px;max-width:110px;padding:2px 12px}.lounge svg{width:78px;height:auto}}
-@media (prefers-reduced-motion:reduce){.guy.shake>svg:not(.ribc),.dec,.reader .swing,.basefrog,.reader .paper,.guy.grow>svg:not(.ribc),.guy.sit>svg,.frogguy>svg{animation:none}}
-.qc{background:var(--cream);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:15px}
-.qc p{margin:0 0 4px!important}.qc ol{margin:0 0 4px;padding-left:20px}
-.pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:26px 0 4px}
-.pics svg{display:block;width:100%;height:auto;border-radius:16px}
-.pics figure{margin:0}.pics figcaption{font-size:15px;color:var(--soft);margin-top:4px}
-.note{font-size:15px;color:var(--soft);margin:4px 0 0}
-.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:8px 0 30px}
-.cols section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-.cols h2{font-size:21px;margin-bottom:8px}
-.cols ul{margin:0;padding-left:18px;font-size:15px}.cols li{margin-bottom:6px}
-.cols p{margin:0 0 8px;font-size:15px}
-.band{background:var(--purple);color:#f4eee2;text-align:center;padding:22px 16px 26px}
+body{margin:0;background:var(--cream);color:var(--ink);font:400 17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--deep)}a:hover{color:var(--purple)}
+a,button{touch-action:manipulation}
+a:focus-visible,button:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}
+h1,h2,h3{margin:0;font-family:"Playfair Display",Georgia,serif;font-weight:700;line-height:1.15;color:var(--purple);text-wrap:balance}
+h1{font-size:48px}h2{font-size:30px}h3{font-size:24px}
+p{margin:0}
+.top{background:var(--purple)}
+.top .in{max-width:1080px;margin:0 auto;padding:6px max(3vw,16px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{color:#f4eee2;text-decoration:none;font:700 19px "Grandstander",system-ui,sans-serif;word-spacing:.22em;display:flex;align-items:center;gap:8px;min-height:44px}
+.topnav{display:flex;gap:6px;flex-wrap:wrap}
+.topnav a{color:#f4eee2;text-decoration:none;font:600 15px Inter,system-ui,sans-serif;min-height:44px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px}
+.topnav a:hover{background:var(--deep)}
+.topnav a[aria-current]{background:var(--lime);color:var(--purple)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(3vw,16px)}
+section{padding:48px 0}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding-top:56px}
+.eyebrow{font-size:15px;font-weight:600;color:var(--deep);letter-spacing:.02em;margin-bottom:10px}
+.lede{font-size:20px;line-height:1.55;color:var(--soft);margin-top:18px;max-width:34em}
+.frogs svg{display:block;width:100%;height:auto}
+.frog{animation:hop 5.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.frog:nth-of-type(2){animation-delay:-1.3s}.frog:nth-of-type(3){animation-delay:-2.6s}.frog:nth-of-type(4){animation-delay:-3.9s}
+@keyframes hop{0%,70%,100%{transform:translateY(0)}78%{transform:translateY(-14px)}86%{transform:translateY(0)}}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+.split p+p{margin-top:14px}
+.band2{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.four{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.four li{background:var(--cream);border:1px solid var(--line);border-radius:18px;padding:18px 16px;text-align:center}
+.four svg{width:56px;height:54px;display:block;margin:0 auto 8px}
+.four strong{display:block;font-size:17px;color:var(--purple)}
+.four span{font-size:15px;color:var(--soft)}
+.middle{margin-top:28px;background:var(--purple);color:#f4eee2;border-radius:22px;padding:28px 30px;display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center}
+.middle h3{color:#f4eee2}
+.middle p{color:#e9dfee;margin-top:8px}
+.middle svg{width:72px;height:70px}
+.pillars{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.pillars li{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 18px;display:flex;flex-direction:column;gap:6px;border-top:6px solid var(--c)}
+.pillars h3{font-size:24px}
+.pillars p{font-size:17px;color:var(--soft)}
+.commit{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:26px}
+.commit div{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 24px}
+.commit h3{font-size:24px;margin-bottom:6px}
+.commit p{color:var(--soft)}
+.everyone{text-align:center;max-width:44em;margin:0 auto}
+.everyone p{font-size:20px;color:var(--soft);margin-top:14px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:26px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:999px;background:var(--purple);color:#fff;font:600 17px Inter,system-ui,sans-serif;text-decoration:none}
+.btn:hover{background:var(--deep);color:#fff}
+.btn.line{background:transparent;color:var(--purple);border:2px solid var(--purple)}
+.btn.line:hover{background:var(--purple);color:#fff}
+.signoff{margin-top:22px;font-size:15px;color:var(--soft)}
+.band{background:var(--purple);color:#f4eee2;text-align:center;padding:18px 16px 22px}
 .band a{color:#f4eee2;text-decoration:none;font:700 19px "Grandstander",system-ui,sans-serif;word-spacing:.22em;display:inline-flex;align-items:center;gap:10px}
-.band p{margin:6px 0 0;font-size:16px;color:#e9dfee}
-@media (max-width:900px){.hero{grid-template-columns:1fr;gap:16px}.grid,.pics{grid-template-columns:1fr 1fr}}
-@media (max-width:600px){.grid,.pics,.cols{grid-template-columns:1fr}.by{display:none}.hop{display:none}.hero h1{font-size:28px}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:900px){.pillars{grid-template-columns:repeat(2,1fr)}.pillars li:last-child{grid-column:1/-1}}
+@media (max-width:760px){h1{font-size:34px}h2{font-size:26px}.hero,.split{grid-template-columns:1fr;gap:24px}.hero{padding-top:36px}.frogs{max-width:420px}
+  .four{grid-template-columns:repeat(2,1fr)}.commit{grid-template-columns:1fr}.middle{grid-template-columns:1fr;text-align:left}section{padding:36px 0}.lede{font-size:17px}.everyone p{font-size:17px}}
+@media (max-width:480px){.pillars{grid-template-columns:1fr}.cta .btn{width:100%}}
+@media (prefers-reduced-motion: reduce){.frog{animation:none}}
 
-/* hero, one column, read top to bottom */
-.hx{padding:2px 0 16px}
-.hx-head{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
-.hx h1{font-size:clamp(28px,3vw,40px);margin:0;line-height:1.1}
-.hx .acts{margin:0;gap:8px}
-.hx .btn{min-height:44px;padding:8px 16px;font-size:15px}
-.hx-intro{display:flex;align-items:baseline;justify-content:space-between;gap:8px 28px;flex-wrap:wrap;margin-top:8px}
-.hx .lede{margin:0;max-width:62ch;font-size:17px;color:#e9dfee}
-.hx .wow{margin:0;font-size:16px;color:#fff;white-space:nowrap}
-.hx .credit{margin:10px 0 0;background:none;border-left:4px solid var(--lime);border-radius:0;padding:2px 0 2px 12px;font-size:15px;color:#f4eee2;max-width:none}
-.hx .flow{display:block;margin:14px 0 0}
-.hx .flow .k,.hx .team h2{font:600 13px Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--lime);margin:0 0 6px}
-.hx .flow ol{list-style:none;margin:0;padding:0;display:flex;gap:0}
-.hx .flow li{flex:1 1 auto;background:#f4eee2;color:var(--purple);font:600 15px/1.2 Inter,system-ui,sans-serif;padding:9px 22px 9px 26px;margin-left:-6px;text-align:center;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%,14px 50%)}
-.hx .flow li:first-child{margin-left:0;padding-left:16px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%)}
-.hx .flow li.me{background:var(--lime);font-weight:700}
-.hx .team{background:none;padding:0;margin-top:14px;border-radius:0}
-.hx .team ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;font-size:15px}
-.hx .team li{display:flex;gap:10px;align-items:center;margin:0;color:#e9dfee}
-.hx .team li svg{flex:none;margin-top:2px}
-.hx .team b{color:#fff;display:block}
-.hx .tools{margin:12px 0 0;font-size:14px}
-.hx .chip{font-size:14px;padding:2px 10px}
-@media (max-width:900px){.hx .flow ol{flex-wrap:wrap;gap:6px}.hx .flow li,.hx .flow li:first-child{margin:0;clip-path:none;border-radius:999px;padding:6px 12px;flex:0 1 auto}.hx .team ul{grid-template-columns:1fr;gap:8px}.hx .wow{white-space:normal}}
-.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.calls{padding-top:22px}
-.feather{position:absolute;top:16%;width:16px;z-index:1;pointer-events:none;opacity:0;animation:drift var(--t) linear infinite;animation-delay:var(--dl)}
-.feather svg{width:100%;height:auto;display:block}
-@keyframes drift{0%{opacity:0;transform:translate(0,0) rotate(0)}8%{opacity:1}25%{transform:translate(calc(var(--dx)*.6),18%) rotate(30deg)}50%{transform:translate(calc(var(--dx)*-.3),120px) rotate(-25deg)}75%{transform:translate(var(--dx),190px) rotate(20deg)}92%{opacity:1}100%{opacity:0;transform:translate(calc(var(--dx)*.4),250px) rotate(-10deg)}}
-@media (prefers-reduced-motion:reduce){.feather{display:none}}
-.guy.sit>svg{transform-origin:50% 100%;animation:idle 4s ease-in-out infinite;animation-delay:var(--d,0s)}
-.ribc{display:block;height:auto;margin-top:4px;overflow:visible;filter:drop-shadow(0 1px 0 rgba(0,0,0,.12))}
-.ribc .bd{stroke:#f1e7cf;transition:stroke .2s}.ribc .tl{fill:#d9cdb4;transition:fill .2s}
-.ribc text{font:700 15px "Grandstander",Georgia,serif;fill:#2a1a2c;letter-spacing:.02em}
-.guy:hover .ribc .bd,.guy:focus-visible .ribc .bd,.guy.on .ribc .bd{stroke:#351f38}.guy:hover .ribc .tl,.guy:focus-visible .ribc .tl,.guy.on .ribc .tl{fill:#1f1121}
-.guy:hover .ribc text,.guy:focus-visible .ribc text,.guy.on .ribc text{fill:#fff}
-.ribc.dk .bd{stroke:#351f38}.ribc.dk .tl{fill:#1f1121}.ribc.dk text{fill:#f1e7cf}
-.basefrog:hover .ribc.dk .bd,.basefrog:focus-visible .ribc.dk .bd{stroke:#c65c44}
-.guy.grow .ribc{margin-top:-13px}
-@media (max-width:900px){.ribc{width:auto;max-width:130px}}
-.band .fine{max-width:62ch;margin:12px auto 0;font-size:14px;color:#d9cfdc}
-.band .tools{justify-content:center;margin:10px 0 0;font-size:14px}
-.band .chip{font-size:13px;padding:2px 10px}
-.basefrog.guy{position:absolute;transform:none;z-index:3}
-.basefrog.guy.on .ribc.dk .bd{stroke:#c65c44}
+/* Short statements, no visible section headings (founder, 6 Dec 2026, 4:22 pm: "shorter blocks, not with headers, just broken up into small mission statements") */
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.hero{grid-template-columns:1.1fr .9fr;padding:56px 0 32px}
+.say{display:grid;gap:16px;margin-top:16px}
+.say.two{grid-template-columns:1.3fr 1fr}
+.say.grid4{grid-template-columns:repeat(2,1fr)}
+.st{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px 28px;font:600 24px/1.4 "Playfair Display",Georgia,serif;color:var(--purple);text-wrap:pretty}
+.st.big{font-size:30px;line-height:1.3;padding:34px 32px}
+.st p{margin:0}
+.st.dark{background:var(--purple);border-color:var(--purple);color:#f4eee2}
+.st.lime{background:var(--lime);border-color:var(--lime);color:var(--purple);text-align:center}
+.frogrow{display:grid;gap:14px;align-content:center}
+.fr4{display:flex;gap:10px}
+.fr4 svg{width:52px;height:50px}
+.pil{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.pil li{background:#fff;border:1px solid var(--line);border-top:6px solid var(--c);border-radius:20px;padding:20px 20px 22px;font-size:17px;line-height:1.45;color:var(--soft)}
+.pil b{display:block;font:700 24px "Playfair Display",Georgia,serif;color:var(--purple);margin-bottom:4px}
+.cta{margin-top:40px}
+.signoff{text-align:center;margin:20px 0 56px}
+.more{text-align:center;margin:-36px 0 56px;font-size:17px}
+.more a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px}
+@media (max-width:900px){.pil{grid-template-columns:repeat(2,1fr)}.pil li:last-child{grid-column:1/-1}}
+@media (max-width:760px){.say.two,.say.grid4{grid-template-columns:1fr}.st{font-size:20px;padding:22px}.st.big{font-size:24px;padding:26px 22px}.hero{grid-template-columns:1fr;padding:36px 0 20px}}
+@media (max-width:480px){.pil{grid-template-columns:1fr}}
 
-.bar{flex-wrap:wrap}
-.top-acts{display:flex;gap:8px;margin:0 0 0 14px}
-.top-acts .btn{min-height:40px;padding:6px 14px;font-size:14px}
-.by{margin-left:auto}
-.loop{margin:16px 0 0}
-.loop ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;counter-reset:s;position:relative}
-.loop ol::before{content:"";position:absolute;left:4%;right:4%;top:15px;height:2px;background:repeating-linear-gradient(90deg,#8a6a8d 0 6px,transparent 6px 11px)}
-.loop li,.loop li.me,.loop li:first-child{position:relative;display:flex;flex-direction:column;align-items:flex-start;padding:0 12px 0 0;background:none;clip-path:none;margin:0;flex:none;color:#e9dfee;font:400 14px/1.3 Inter,system-ui,sans-serif;text-align:left}
-.loop .n{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#4a2f4e;border:2px solid #8a6a8d;color:#f4eee2;font:700 13px Inter,system-ui,sans-serif;position:relative;z-index:1}
-.loop li.me .n{background:var(--lime);border-color:var(--lime);color:var(--purple)}
-.loop .ph{margin-top:6px;font:600 11px Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--lime)}
-.loop li.ai .ph{color:#c9b8cc}
-.loop b{display:block;color:#fff;font-weight:600;font-size:15px;margin-top:2px}
-.loop .who{margin-top:5px;font-size:12px;padding:1px 8px;border-radius:999px;background:#4a2f4e;color:#e9dfee}
-.loop li.me .who{background:var(--lime);color:var(--purple);font-weight:700}
-.loop .back{margin:10px 0 0;font-size:14px;color:#e9dfee}
-.loop .back span{color:var(--lime);font-size:17px;margin-right:4px}
-@media (max-width:900px){.loop ol{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}.loop ol::before{display:none}.top-acts{margin:6px 0 0;width:100%}.by{margin-left:auto}}
-@media (max-width:600px){.loop ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
-/* header spacing pass */
-.top .bar{padding:14px 0 6px;gap:10px 16px}
-.top .brand{font-size:19px}
-.top .by{font-size:15px;color:#d9cfdc}
-.top-acts{margin-left:6px}
-.hx{padding:0 0 30px}
-.hx h1{margin:22px 0 0;font-size:clamp(30px,3.2vw,44px);line-height:1.08;letter-spacing:-.01em;max-width:none}
-.loop{margin:28px 0 0}
-.loop li,.loop li.me,.loop li:first-child{height:100%;padding-right:18px}
-.loop .ph{margin-top:10px}
-.loop b{font-size:15px;line-height:1.3;margin-top:3px}
-.loop .who{margin-top:auto;position:relative;top:8px}
-.loop li b{margin-bottom:8px}
-.hx .team{margin-top:30px;padding-top:20px;border-top:1px solid #4a2f4e}
-.hx .team ul{gap:28px;font-size:15px}
-.hx .team li svg{width:30px;height:auto}
-
-@media (max-width:900px){.hx h1{margin-top:14px}.loop{margin-top:20px}.hx .team{margin-top:22px;padding-top:16px}}
-.loop .who{order:-1;margin:0 0 8px;top:0;align-self:flex-start;line-height:1.5}
-.loop li b{margin-bottom:0}
-.loop ol::before{top:43px}
-@media (max-width:900px){.loop .who{margin-bottom:6px}}
-
-.hx-intro2{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px;margin-top:14px}
-.hx-intro2 .lede{margin:0;font-size:18px;line-height:1.5;color:#f4eee2}
-.hx-intro2 .hook{margin:0;font-size:15.5px;line-height:1.55;color:#e9dfee;border-left:4px solid var(--lime);padding-left:14px}
-.hx-intro2 .hook b{color:#fff}
-.work{margin:34px 0 0;padding:26px 28px 28px;background:#351f38;border-radius:22px;color:#e9dfee}
-.work h2{color:#fff;margin:0 0 6px}
-.work .intro{margin:0;max-width:78ch;font-size:16px;color:#e9dfee}
-.work .loop{margin-top:20px}
-.work .loop ol::before{top:43px}
-.work .loop li,.work .loop li.me,.work .loop li:first-child{height:100%;padding-right:18px;background:none;clip-path:none;margin:0;flex:none;display:flex;flex-direction:column;align-items:flex-start;color:#e9dfee;text-align:left}
-.work2{display:grid;grid-template-columns:1fr 1.2fr;gap:22px;margin-top:22px;align-items:start}
-.work2 .credit{margin:0;border-left:4px solid var(--lime);padding:2px 0 2px 14px;font-size:15.5px;color:#f4eee2}
-.qcbox{background:#4a2f4e;border-radius:14px;padding:14px 16px;font-size:14.5px}
-.qcbox h3{margin:0 0 6px;font:600 13px Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--lime)}
-.qcbox .qc p,.qcbox .qc ol{margin:4px 0}
-.band .close{max-width:60ch;margin:10px auto 0;font-size:17px}
-.band .sig{margin:8px 0 0;font-size:14px;color:#d9cfdc}
-@media (max-width:900px){.hx-intro2,.work2{grid-template-columns:1fr}.work{padding:20px 16px}}
-@media (max-width:600px){.basefrog.guy{right:auto;left:1%}.treebox{aspect-ratio:auto;min-height:0;height:430px;width:100%}.ribc{max-width:118px}.guy.grow>svg:not(.ribc){width:calc(var(--w)*.8)}.reader{width:34%}}
-.qcbox .qc{background:none;border:0;padding:0;margin:0;color:#e9dfee}
-.qcbox .qc b{color:#fff}
-
-/* How I work: two swimlanes, the work zig-zags between me and the AI build team */
-.lanes{position:relative;display:grid;grid-template-columns:96px 1fr;grid-template-rows:130px 130px;margin-top:22px;border-radius:16px;overflow:hidden;background:#3d2541}
-.lane-l{display:flex;align-items:center;justify-content:center;padding:8px;font:700 13px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-align:center;grid-column:1}
-.me-l{grid-row:1;background:var(--lime);color:var(--purple)}
-.ai-l{grid-row:2;background:#5b3d60;color:#f4eee2}
-.track{grid-column:2;grid-row:1 / span 2;position:relative;background:linear-gradient(#45294a 0 50%,#3a2240 50% 100%)}
-.track::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed #6d4f72}
-.zig{position:absolute;inset:0;width:100%;height:100%;z-index:0}
-.zig path{fill:none;stroke:#cad942;stroke-width:3;stroke-dasharray:7 7;vector-effect:non-scaling-stroke;opacity:.75}
-.lanes ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:130px 130px;position:relative;z-index:1}
-.lanes li{grid-column:var(--col);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:14px 8px 8px;gap:2px}
-.lanes li.me{grid-row:1}.lanes li.ai{grid-row:2}
-.lanes .n{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font:700 13px Inter,system-ui,sans-serif;background:var(--lime);color:var(--purple);box-shadow:0 0 0 4px #45294a}
-.lanes li.ai .n{background:#f4eee2;box-shadow:0 0 0 4px #3a2240}
-.lanes .ph{margin-top:6px;font:600 11px Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--lime)}
-.lanes li.ai .ph{color:#d9cfdc}
-.lanes b{font:600 14.5px/1.3 Inter,system-ui,sans-serif;color:#fff;max-width:17ch}
-.lanes .who{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media (max-width:760px){
- .lanes{grid-template-columns:1fr;grid-template-rows:auto}
- .lane-l{display:none}
- .track{grid-column:1;grid-row:auto;background:none}
- .track::after,.zig{display:none}
- .lanes ol{grid-template-columns:1fr;grid-template-rows:none;min-height:0;gap:8px;padding:10px}
- .lanes li,.lanes li.me,.lanes li.ai{grid-column:1;grid-row:auto;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;text-align:left;gap:4px 10px;padding:10px 12px;border-radius:12px;background:#45294a}
- .lanes li.ai{background:#3a2240;margin-left:28px}
- .lanes .ph{margin:0}
- .lanes b{max-width:none;flex-basis:100%;padding-left:44px;margin-top:-6px}
- .lanes .who{position:static;width:auto;height:auto;clip:auto;margin-left:auto;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--lime);color:var(--purple);font-weight:700}
- .lanes li.ai .who{background:#5b3d60;color:#f4eee2}
-}
-.lanes li.me b,.lanes li.me .ph{text-shadow:0 0 4px #45294a,0 0 8px #45294a,0 0 12px #45294a}.lanes li.ai b,.lanes li.ai .ph{text-shadow:0 0 4px #3a2240,0 0 8px #3a2240,0 0 12px #3a2240}
-@media (max-width:760px){.lanes li.me b,.lanes li.me .ph,.lanes li.ai b,.lanes li.ai .ph{text-shadow:none}}
-@media (max-width:760px){
- .lanes ol{gap:4px;padding:6px}
- .lanes li,.lanes li.me,.lanes li.ai{flex-wrap:nowrap;align-items:center;gap:10px;padding:6px 10px;border-radius:10px}
- .lanes li.ai{margin-left:18px}
- .lanes .n{width:26px;height:26px;font-size:12px;flex:none;box-shadow:none}
- .lanes .ph{flex:none;width:62px;font-size:10.5px}
- .lanes b{flex:1 1 auto;flex-basis:auto;padding:0;margin:0;font-size:14.5px;line-height:1.25}
- .lanes .who{flex:none;font-size:11px;padding:1px 7px}
-}
-@media (max-width:420px){.lanes .ph{display:none}}
-@media (max-width:760px){
- .lanes{background:none;border-radius:0}
- .lanes ol{gap:0;padding:0}
- .lanes li,.lanes li.me,.lanes li.ai{display:grid;grid-template-columns:28px 64px 1fr auto;align-items:center;column-gap:10px;background:none;border-radius:0;margin:0;padding:9px 2px;border-bottom:1px solid rgba(244,238,226,.14)}
- .lanes li:last-child{border-bottom:0}
- .lanes li.ai{margin-left:0}
- .lanes li.ai b{color:#d9cfdc;font-weight:500}
- .lanes .who{justify-self:end}
-}
-@media (max-width:420px){.lanes li,.lanes li.me,.lanes li.ai{grid-template-columns:28px 1fr auto}}
-@media (max-width:760px){.lanes li.ai .who{background:none;border:1px solid #f4eee2;color:#f4eee2}}
-.work{padding:24px 28px 22px}
-.work h2{margin:0 0 4px}
-.work .intro{font-size:16px;color:#d9cfdc}
-.work .lanes{margin-top:16px}
-.work2{display:block;margin-top:14px}
-.work2 .credit{background:none;border-radius:0;border-left:3px solid var(--lime);padding:0 0 0 12px;margin:0;font-size:14px;line-height:1.5;color:#d9cfdc;max-width:none}
-@media (max-width:760px){.work{padding:18px 16px 16px}.work .lanes{margin-top:10px}}
-
-/* ===== Type standard (4 Dec): 3 families, 6 sizes, 15px floor =====
-   Display  Playfair Display 700: h1, section headings, story headings
-   Body/UI  Inter 400/600: everything you read or tap
-   Brand    Grandstander 700: the name, ribbons, footer mark only
-   Sizes    15 small/label (the floor: nothing smaller, for my dad) · 17 body · 20 lead · 24 story heading · 30 section heading · 34–48 page title */
-:root{--f-display:"Playfair Display",Georgia,serif;--f-body:Inter,system-ui,sans-serif;--f-brand:"Grandstander",system-ui,sans-serif;
- --t-label:15px;--t-small:15px;--t-body:17px;--t-lead:20px;--t-h3:24px;--t-h2:30px;--t-h1:clamp(34px,3.6vw,48px)}
-body{font-family:var(--f-body);font-size:var(--t-body)}
-h1,.hx h1{font-family:var(--f-display);font-weight:700;font-size:var(--t-h1);line-height:1.08}
-.work h2,.cols h2{font-family:var(--f-display);font-weight:700;font-size:var(--t-h2);line-height:1.15;color:inherit;letter-spacing:0;text-transform:none;margin:0 0 8px}
-.cols h2{color:var(--purple)}
-.dec h3{font-family:var(--f-display);font-weight:700;font-size:var(--t-h3);line-height:1.2}
-.hx-intro2 .lede{font-size:var(--t-lead);line-height:1.5}
-.hx-intro2 .hook,.work .intro,.dec p,.dec .more p,.cols li,.band .close{font-size:var(--t-body);line-height:1.55}
-.dec .why{font-size:var(--t-body)}
-.work2 .credit,.band .sig,.band .tools,.top .by,.top-acts .btn{font-size:var(--t-small)}
-.lanes .ph,.lane-l,.loop .ph{font-family:var(--f-body);font-weight:600;font-size:var(--t-label);letter-spacing:.1em;text-transform:uppercase}
-.lanes .who,.band .chip{font-size:var(--t-label)}
-.lanes b{font-family:var(--f-body);font-weight:600;font-size:var(--t-small)}
-.lanes .n{font-size:var(--t-label)}
-@media (max-width:760px){.lanes b{font-size:var(--t-body)}.lanes li.ai b{font-weight:400}.work h2,.cols h2{font-size:24px}}
-.top .brand,.band a{font-family:var(--f-brand)}
-.lanes .ph,.lane-l,.loop .ph{letter-spacing:.06em}
-.lanes .who,.band .chip,.chip{font-size:var(--t-small)}
-.lanes .n{width:38px;height:38px}
-@media (max-width:760px){.lanes li,.lanes li.me,.lanes li.ai{grid-template-columns:32px 92px 1fr auto}.lanes .n{width:30px;height:30px}.work h2,.cols h2{font-size:26px}}
-@media (max-width:420px){.lanes li,.lanes li.me,.lanes li.ai{grid-template-columns:30px 1fr auto}}
-.pond{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:10px 14px;align-content:center;background:radial-gradient(ellipse at 50% 60%,#e8efe0 0,#f6f2e8 70%)}
-.pf{position:relative;background:none;border:0;padding:6px 4px 10px;cursor:pointer;min-width:44px;min-height:44px;line-height:0}
-.pf .pad{position:absolute;left:0;right:0;bottom:2px;height:14px;border-radius:50%;background:#7fa36a;opacity:.55}
-.pf svg{position:relative;transform-origin:50% 100%;animation:bob 2.8s ease-in-out infinite;animation-delay:var(--d,0s)}
-.pf:hover svg,.pf:focus-visible svg{animation:dance 1.3s ease-in-out infinite}
-.pf.hop svg{animation:dance 1.3s ease-in-out 1}
-.pf:focus-visible{outline:3px solid var(--mustard);outline-offset:2px;border-radius:8px}
-@media (prefers-reduced-motion:reduce){.pf svg,.pf:hover svg,.pf.hop svg{animation:none}}
+.story{max-width:44em;margin:0 auto}
+.story p{font-size:19px;line-height:1.65;color:var(--soft)}
+.story p+p{margin-top:16px}
+.by{margin-top:12px;font-size:17px;color:var(--soft)}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="frog" viewBox="0 0 64 62"><ellipse cx="32" cy="40" rx="24" ry="17" fill="var(--c)"/><circle cx="19" cy="22" r="9" fill="var(--c)"/><circle cx="45" cy="22" r="9" fill="var(--c)"/><circle cx="19" cy="21" r="4" fill="#f1e7cf"/><circle cx="45" cy="21" r="4" fill="#f1e7cf"/><circle cx="19" cy="21" r="2" fill="#2a1a2c"/><circle cx="45" cy="21" r="2" fill="#2a1a2c"/><path d="M21 43 Q32 51 43 43" fill="none" stroke="#2a1a2c" stroke-width="2" stroke-linecap="round"/><ellipse cx="17" cy="58" rx="8" ry="4" fill="var(--f)"/><ellipse cx="47" cy="58" rx="8" ry="4" fill="var(--f)"/></symbol><symbol id="frog-crouch" viewBox="0 0 64 62"><ellipse cx="32" cy="46" rx="27" ry="13" fill="var(--c)"/><circle cx="19" cy="31" r="9" fill="var(--c)"/><circle cx="45" cy="31" r="9" fill="var(--c)"/><circle cx="19" cy="30" r="4" fill="#f1e7cf"/><circle cx="45" cy="30" r="4" fill="#f1e7cf"/><circle cx="19" cy="30" r="2" fill="#2a1a2c"/><circle cx="45" cy="30" r="2" fill="#2a1a2c"/><path d="M23 48 Q32 53 41 48" fill="none" stroke="#2a1a2c" stroke-width="2" stroke-linecap="round"/><ellipse cx="13" cy="58" rx="10" ry="4" fill="var(--f)"/><ellipse cx="51" cy="58" rx="10" ry="4" fill="var(--f)"/></symbol><symbol id="frog-leap" viewBox="0 0 120 64"><path d="M44 40 L24 46 L10 50" stroke="var(--c)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M44 34 L26 32 L12 28" stroke="var(--c)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M74 40 L88 48" stroke="var(--c)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><ellipse cx="8" cy="50" rx="9" ry="4" fill="var(--f)" transform="rotate(-10 8 50)"/><ellipse cx="10" cy="27" rx="9" ry="4" fill="var(--f)" transform="rotate(10 10 27)"/><ellipse cx="92" cy="50" rx="7" ry="4" fill="var(--f)" transform="rotate(25 92 50)"/><ellipse cx="60" cy="38" rx="26" ry="15" fill="var(--c)" transform="rotate(-10 60 38)"/><circle cx="59.65" cy="22" r="8.549999999999999" fill="var(--c)"/><circle cx="59.65" cy="21.05" r="3.8" fill="#f1e7cf"/><circle cx="59.65" cy="21.05" r="1.9" fill="#2a1a2c"/><circle cx="84.35" cy="22" r="8.549999999999999" fill="var(--c)"/><circle cx="84.35" cy="21.05" r="3.8" fill="#f1e7cf"/><circle cx="84.35" cy="21.05" r="1.9" fill="#2a1a2c"/><path d="M67.2 40 Q76 46.4 84.8 40" fill="none" stroke="#2a1a2c" stroke-width="1.6" stroke-linecap="round"/></symbol><symbol id="frog-lounge" viewBox="0 0 130 100"><path d="M84 52 L102 28 L116 40" stroke="var(--c)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><ellipse cx="118" cy="41" rx="8" ry="4" fill="var(--f)" transform="rotate(15 118 41)"/><path d="M80 58 L96 70 L94 92" stroke="var(--c)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><ellipse cx="96" cy="94" rx="8" ry="4" fill="var(--f)" transform="rotate(0 96 94)"/><ellipse cx="62" cy="52" rx="30" ry="17" fill="var(--c)" transform="rotate(-14 62 52)"/><path d="M52 62 Q62 70 72 60" stroke="var(--f)" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="34" cy="32" r="9" fill="var(--c)"/><circle cx="34" cy="31" r="4.0" fill="#f1e7cf"/><circle cx="34.0" cy="31.0" r="2.0" fill="#2a1a2c"/><circle cx="54" cy="27" r="9" fill="var(--c)"/><circle cx="55" cy="26" r="4.0" fill="#f1e7cf"/><circle cx="55.3" cy="26.0" r="2.0" fill="#2a1a2c"/><path d="M34 46 Q46 54 58 42" fill="none" stroke="#2a1a2c" stroke-width="2" stroke-linecap="round"/></symbol><symbol id="frog-dance" viewBox="0 0 84 70"><path d="M21 40 Q8 36 0 22 M63 40 Q76 36 84 22" stroke="var(--c)" stroke-width="6" stroke-linecap="round" fill="none"/><ellipse cx="0" cy="20" rx="5.5" ry="4.5" fill="var(--f)" transform="rotate(-35 0 20)"/><ellipse cx="84" cy="20" rx="5.5" ry="4.5" fill="var(--f)" transform="rotate(35 84 20)"/><ellipse cx="42" cy="46" rx="24" ry="17" fill="var(--c)"/><circle cx="29" cy="28" r="9" fill="var(--c)"/><circle cx="29" cy="27" r="4.0" fill="#f1e7cf"/><circle cx="29" cy="27" r="2.0" fill="#2a1a2c"/><circle cx="55" cy="28" r="9" fill="var(--c)"/><circle cx="55" cy="27" r="4.0" fill="#f1e7cf"/><circle cx="55" cy="27" r="2.0" fill="#2a1a2c"/><path d="M31 46 Q42 56 53 46" fill="none" stroke="#2a1a2c" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="30" cy="63" rx="9" ry="4.5" fill="var(--f)"/><ellipse cx="54" cy="63" rx="9" ry="4.5" fill="var(--f)"/></symbol><symbol id="frog-reading" viewBox="0 0 160 150"><path d="M3 3 L26 74 M157 3 L134 74" stroke="#8a6a44" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="62" cy="88" rx="26" ry="16" fill="var(--c)"/><ellipse cx="58" cy="74" rx="22" ry="13" fill="var(--c)"/><circle cx="46" cy="60" r="9" fill="var(--c)"/><circle cx="46" cy="59" r="4.0" fill="#f1e7cf"/><circle cx="46" cy="59" r="2.0" fill="#2a1a2c"/><circle cx="68" cy="60" r="9" fill="var(--c)"/><circle cx="68" cy="59" r="4.0" fill="#f1e7cf"/><circle cx="68" cy="59" r="2.0" fill="#2a1a2c"/><path d="M50 74 Q58 80 66 74" fill="none" stroke="#2a1a2c" stroke-width="2" stroke-linecap="round"/><path d="M116 92 L130 108 L126 132" stroke="var(--c)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><ellipse cx="128" cy="134" rx="8" ry="4" fill="var(--f)"/><path d="M26 74 Q80 146 134 74 Q80 112 26 74Z" fill="#d9982b" stroke="#b07b20" stroke-width="1.5"/><path d="M44 90 L45 96 M62 99 L62 105 M80 101 L80 107 M98 99 L98 105 M116 90 L115 96" stroke="#f1e7cf" stroke-width="2.4" stroke-linecap="round"/><path d="M78 84 Q86 76 92 66 M74 92 Q92 92 104 80" stroke="var(--c)" stroke-width="6" stroke-linecap="round" fill="none"/></symbol></svg>
-<header class="top">
- <div class="wrap">
-  <div class="bar">
-   <a class="brand" href="/"><svg class="frog " width="26" height="25" viewBox="0 0 64 62" style="--c:#cad942;--f:#a9b636" aria-hidden="true"><use href="#frog"/></svg>Four Frogs Family</a>
-   <span class="by"><span class="hop"><svg class="frog " width="22" height="21" viewBox="0 0 64 62" style="--c:#688243;--f:#556b36" aria-hidden="true"><use href="#frog"/></svg><svg class="frog " width="22" height="21" viewBox="0 0 64 62" style="--c:#d9982b;--f:#b07b20" aria-hidden="true"><use href="#frog"/></svg><svg class="frog " width="22" height="21" viewBox="0 0 64 62" style="--c:#c65c44;--f:#a64a36" aria-hidden="true"><use href="#frog"/></svg></span>by Halley Georgeson</span>
-   <div class="acts top-acts">
-    <a data-btn="built-archive" class="btn main" href="/mustermann-vandersample/">See an example family archive</a>
-    <a data-btn="built-linkedin" class="btn alt" href="https://www.linkedin.com/in/mrshalleyg">Connect on LinkedIn</a>
-   </div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="frogsym" viewBox="0 0 64 62"><ellipse cx="32" cy="40" rx="24" ry="17" fill="var(--c)"/><circle cx="19" cy="22" r="9" fill="var(--c)"/><circle cx="45" cy="22" r="9" fill="var(--c)"/><circle cx="19" cy="21" r="4" fill="#f1e7cf"/><circle cx="45" cy="21" r="4" fill="#f1e7cf"/><circle cx="19" cy="21" r="2" fill="#2a1a2c"/><circle cx="45" cy="21" r="2" fill="#2a1a2c"/><path d="M21 43 Q32 51 43 43" fill="none" stroke="#2a1a2c" stroke-width="2" stroke-linecap="round"/><ellipse cx="17" cy="58" rx="8" ry="4" fill="var(--f)"/><ellipse cx="47" cy="58" rx="8" ry="4" fill="var(--f)"/></symbol></svg>
+
+<header class="top"><div class="in">
+  <a class="brand" href="/"><svg width="28" height="27" viewBox="0 0 64 62" style="--c:#cad942;--f:#a9b636" aria-hidden="true"><use href="#frogsym"/></svg>Four Frogs Family</a>
+  <nav class="topnav" aria-label="Main">
+    <a href="/">Home</a>
+    <a href="/about/">About us</a>
+    <a href="/our-philosophy/">Our philosophy</a>
+    <a href="/your-family/#waitlist">Join the waitlist</a>
+  </nav>
+</div></header>
+
+<main>
+<div class="wrap">
+
+<section class="hero" aria-labelledby="h-top">
+  <div>
+    <h1 id="h-top">It started with a family trip.</h1>
+    <p class="by">How I built this, by Halley Georgeson</p>
   </div>
-  <div class="hx">
-   <div class="hx-head">
-    <h1>Designed with everyone in mind.</h1>
-    <div class="hx-intro2">
-     <p class="lede">I believe that when we consider more people from the beginning, we build better things. Four Frogs Family, my family history archive, is how I'm exploring that belief: one family history, built so every generation can find their way in.</p>
-     <p class="hook"><b>It started with a family trip.</b> After four years of researching our family, I traveled to Germany with my family to see the places I'd spent years reading about. I knew every story and connection; getting them across was another matter. I was annotating screenshots of family trees and color-coding cousins, and my dad said I looked pained. (He wasn't wrong.) That became the design problem.</p>
-    </div>
-   </div>
+  <div class="frogs">
+    <svg viewBox="0 0 420 220" role="img" aria-label="Four frogs sitting together on a lavender branch">
+      <path d="M8 178 C110 160 300 162 412 176" fill="none" stroke="#8a6a8d" stroke-width="14" stroke-linecap="round"/>
+      <path d="M330 168 q26 -22 46 -4 q-24 22 -46 4z" fill="#cad942"/>
+      <path d="M60 172 q-20 -24 -42 -10 q20 22 42 10z" fill="#688243"/>
+      <g class="frog" style="--c:#688243;--f:#556b36"><use href="#frogsym" x="34" y="96" width="76" height="74"/></g>
+      <g class="frog" style="--c:#d9982b;--f:#b07b20"><use href="#frogsym" x="124" y="80" width="88" height="86"/></g>
+      <g class="frog" style="--c:#cad942;--f:#a9b636"><use href="#frogsym" x="226" y="96" width="76" height="74"/></g>
+      <g class="frog" style="--c:#c65c44;--f:#a64a36"><use href="#frogsym" x="314" y="116" width="58" height="56"/></g>
+    </svg>
   </div>
- </div>
-</header>
+</section>
 
-<main class="wrap">
+<section class="story" aria-label="The story">
+  <p>After four years of researching our family, I traveled to Germany with my family to see the places I&rsquo;d spent years reading about. I knew the stories and connections. Getting them across was another matter.</p>
+  <p>I was annotating screenshots of family trees and color-coding cousins, and my dad said I looked pained. (He wasn&rsquo;t wrong.)</p>
+  <p>I wanted to make something my parents could enjoy without me standing beside them explaining it. So I built them something.</p>
+  <p>Then relatives started sending their own photos, papers and memories. What began as a way to share our history became an opportunity to preserve more of it.</p>
+  <p>I&rsquo;ve spent a lot of time experimenting, reconsidering ideas and learning how differently people approach the same information. Some ideas worked better than others. AI tools have helped me develop and test ideas, but the decisions about what to build and why are mine.</p>
+  <p>The question I keep coming back to is simple: can someone find something meaningful in their family history without needing me there to explain it?</p>
+  <p>I&rsquo;m not finished. The more I learn, the more I realize how many people and perspectives I want to consider before opening Four Frogs Family to customers.</p>
+  <p><b>Designing is never finished.</b></p>
+  <p>&mdash; Halley Georgeson, founder</p>
+</section>
 
+<div class="cta">
+  <a data-btn="built-waitlist" class="btn" href="/your-family/#waitlist">Join the waitlist</a>
+  <a data-btn="built-linkedin" class="btn line" href="https://www.linkedin.com/in/mrshalleyg">Connect on LinkedIn</a>
+</div>
+<p class="signoff">Made with every generation in mind.</p>
 
- <section class="calls" aria-labelledby="calls-h">
-  <h2 id="calls-h" class="sr-only">Six product decisions I made</h2>
-  <div class="orchard">
-   <div class="treebox">
-    <svg class="tree" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true">
-<g stroke="#8a6a8d" stroke-linecap="round" stroke-linejoin="round" fill="none">
-<path d="M500 560 C492 470 508 380 500 300 C496 240 504 190 500 150" stroke-width="34"/>
-<path d="M500 556 Q440 540 400 556 M500 556 Q560 540 604 556" stroke-width="20"/>
-<path d="M500 330 C420 320 330 290 190 266" stroke-width="18"/>
-<path d="M302 292 C280 270 250 250 238 236" stroke-width="9"/>
-<path d="M500 250 C420 220 230 160 90 124" stroke-width="16"/>
-<path d="M500 180 C470 120 420 80 350 40" stroke-width="14"/>
-<path d="M500 170 C540 110 580 60 620 22" stroke-width="13"/>
-<path d="M500 240 C600 205 760 150 890 112" stroke-width="16"/>
-<path d="M500 320 C600 312 700 290 790 266" stroke-width="18"/>
-<path d="M690 296 C710 276 730 262 744 250" stroke-width="9"/>
-</g>
-<g fill="#688243"><path d="M90 124 q-30 -16 -44 6 q28 20 44 -6z"/><path d="M890 112 q30 -16 44 6 q-28 20 -44 -6z"/><path d="M350 40 q-28 -18 -44 2 q26 22 44 -2z"/><path d="M620 22 q28 -18 44 2 q-26 22 -44 -2z"/><path d="M190 266 q-30 -14 -42 8 q28 18 42 -8z"/><path d="M790 266 q30 -14 42 8 q-28 18 -42 -8z"/></g>
-<g fill="#cad942"><path d="M100 118 q-6 -30 -30 -30 q0 26 30 30z"/><path d="M880 106 q6 -30 30 -30 q0 26 -30 30z"/><path d="M238 236 q-8 -26 -32 -24 q4 24 32 24z"/><path d="M744 250 q8 -26 32 -24 q-4 24 -32 24z"/><path d="M360 34 q-4 -28 -28 -30 q2 26 28 30z"/><path d="M612 18 q4 -28 28 -30 q-2 26 -28 30z"/></g>
-</svg>
-    <button class="guy grow" type="button" data-i="0" style="left:33.0%;top:52.6%;--w:50px;--h:56px;--d:1.10s" aria-controls="dec-0" aria-label="Accessibility"><svg viewBox="0 0 64 72" style="overflow:visible" aria-hidden="true"><g transform="rotate(42 32 72)"><path d="M32 72 L32 62" stroke="#8a6a8d" stroke-width="4" stroke-linecap="round"/><path d="M32 64 C16 54 10 30 32 6 C54 30 48 54 32 64Z" fill="#688243"/><path d="M32 66 L32 12 M32 50 L20 42 M32 50 L44 42 M32 36 L21 28 M32 36 L43 28 M32 24 L25 18 M32 24 L39 18" stroke="#cad942" stroke-width="2" fill="none" stroke-linecap="round"/></g></svg><svg class="ribc" viewBox="0 -2 153 42" width="153" aria-hidden="true"><defs><path id="rc27654" d="M10 25 Q76.5 39 143 25"/></defs><path class="tl" d="M14 10 L0 10 L7 20 L0 30 L14 30Z"/><path class="tl" d="M139 10 L153 10 L146 20 L153 30 L139 30Z"/><path class="bd" d="M10 20 Q76.5 34 143 20" stroke-width="22" fill="none" stroke-linecap="butt"/><text text-anchor="middle"><textPath href="#rc27654" startOffset="50%">Accessibility</textPath></text></svg></button><button class="guy grow" type="button" data-i="1" style="left:14.2%;top:24.6%;--w:46px;--h:52px;--d:1.65s" aria-controls="dec-1" aria-label="Consistency"><svg viewBox="0 0 64 72" style="overflow:visible" aria-hidden="true"><g transform="rotate(-36 32 72)"><path d="M32 72 L32 62" stroke="#8a6a8d" stroke-width="4" stroke-linecap="round"/><path d="M32 64 C16 54 10 30 32 6 C54 30 48 54 32 64Z" fill="#cad942"/><path d="M32 66 L32 12 M32 50 L20 42 M32 50 L44 42 M32 36 L21 28 M32 36 L43 28 M32 24 L25 18 M32 24 L39 18" stroke="#688243" stroke-width="2" fill="none" stroke-linecap="round"/></g></svg><svg class="ribc" viewBox="0 -2 136 42" width="136" aria-hidden="true"><defs><path id="rc29357" d="M10 25 Q68.0 39 126 25"/></defs><path class="tl" d="M14 10 L0 10 L7 20 L0 30 L14 30Z"/><path class="tl" d="M122 10 L136 10 L129 20 L136 30 L122 30Z"/><path class="bd" d="M10 20 Q68.0 34 126 20" stroke-width="22" fill="none" stroke-linecap="butt"/><text text-anchor="middle"><textPath href="#rc29357" startOffset="50%">Consistency</textPath></text></svg></button><button class="guy grow" type="button" data-i="2" style="left:84.2%;top:22.6%;--w:50px;--h:56px;--d:2.60s" aria-controls="dec-2" aria-label="Participation"><svg viewBox="0 0 64 72" style="overflow:visible" aria-hidden="true"><g transform="rotate(14 32 72)"><path d="M32 72 L32 62" stroke="#8a6a8d" stroke-width="4" stroke-linecap="round"/><path d="M32 64 C12 56 6 32 28 8 Q32 3 36 8 C58 32 52 56 32 64Z" fill="#a9b636"/><path d="M32 66 L32 12 M32 50 L20 42 M32 50 L44 42 M32 36 L21 28 M32 36 L43 28 M32 24 L25 18 M32 24 L39 18" stroke="#cad942" stroke-width="2" fill="none" stroke-linecap="round"/></g></svg><svg class="ribc" viewBox="0 -2 153 42" width="153" aria-hidden="true"><defs><path id="rc80858" d="M10 25 Q76.5 39 143 25"/></defs><path class="tl" d="M14 10 L0 10 L7 20 L0 30 L14 30Z"/><path class="tl" d="M139 10 L153 10 L146 20 L153 30 L139 30Z"/><path class="bd" d="M10 20 Q76.5 34 143 20" stroke-width="22" fill="none" stroke-linecap="butt"/><text text-anchor="middle"><textPath href="#rc80858" startOffset="50%">Participation</textPath></text></svg></button><span class="feather" aria-hidden="true" style="left:45%;--t:9s;--dl:0s;--dx:-40px"><svg viewBox="0 0 24 60" width="16" height="40" aria-hidden="true" style="overflow:visible"><g><path d="M12 4 C22 14 22 34 14 50 L12 52 L10 50 C2 34 2 14 12 4Z" fill="#fffaf0" stroke="#bfb29a" stroke-width="1"/><path d="M12 4 C21 13 21 22 19 26 L12 20Z" fill="#d9982b"/><path d="M14 36 l6 -3 M10 30 l-6 -3" stroke="#f7f2e7" stroke-width="2.2"/><path d="M12 6 L12 58" stroke="#8a6a44" stroke-width="1.6" stroke-linecap="round"/><path d="M12 14 l6 -4 M12 22 l7 -4 M12 30 l7 -4 M12 38 l6 -4 M12 14 l-6 -4 M12 22 l-7 -4 M12 30 l-7 -4 M12 38 l-6 -4" stroke="#cfc3a8" stroke-width=".9"/></g></svg></span><span class="feather" aria-hidden="true" style="left:48%;--t:11s;--dl:3.5s;--dx:30px"><svg viewBox="0 0 24 60" width="16" height="40" aria-hidden="true" style="overflow:visible"><g><path d="M12 4 C22 14 22 34 14 50 L12 52 L10 50 C2 34 2 14 12 4Z" fill="#fffaf0" stroke="#bfb29a" stroke-width="1"/><path d="M12 4 C21 13 21 22 19 26 L12 20Z" fill="#d9982b"/><path d="M14 36 l6 -3 M10 30 l-6 -3" stroke="#f7f2e7" stroke-width="2.2"/><path d="M12 6 L12 58" stroke="#8a6a44" stroke-width="1.6" stroke-linecap="round"/><path d="M12 14 l6 -4 M12 22 l7 -4 M12 30 l7 -4 M12 38 l6 -4 M12 14 l-6 -4 M12 22 l-7 -4 M12 30 l-7 -4 M12 38 l-6 -4" stroke="#cfc3a8" stroke-width=".9"/></g></svg></span><span class="feather" aria-hidden="true" style="left:42%;--t:10s;--dl:7s;--dx:-20px"><svg viewBox="0 0 24 60" width="16" height="40" aria-hidden="true" style="overflow:visible"><g><path d="M12 4 C22 14 22 34 14 50 L12 52 L10 50 C2 34 2 14 12 4Z" fill="#fffaf0" stroke="#bfb29a" stroke-width="1"/><path d="M12 4 C21 13 21 22 19 26 L12 20Z" fill="#d9982b"/><path d="M14 36 l6 -3 M10 30 l-6 -3" stroke="#f7f2e7" stroke-width="2.2"/><path d="M12 6 L12 58" stroke="#8a6a44" stroke-width="1.6" stroke-linecap="round"/><path d="M12 14 l6 -4 M12 22 l7 -4 M12 30 l7 -4 M12 38 l6 -4 M12 14 l-6 -4 M12 22 l-7 -4 M12 30 l-7 -4 M12 38 l-6 -4" stroke="#cfc3a8" stroke-width=".9"/></g></svg></span><button class="guy sit" type="button" data-i="5" style="left:43.5%;top:19.8%;--w:96px;--d:2.20s;--h:66px" aria-controls="dec-5" aria-label="Privacy"><svg viewBox="0 0 88 80" aria-hidden="true" style="--c:#c65c44;--f:#a64a36"><path d="M4 48 Q44 50 84 46 Q80 78 44 78 Q8 78 4 48Z" fill="#8a6a44"/><ellipse cx="64" cy="45" rx="9" ry="11" fill="#f1e7cf" stroke="#d9cdb4"/><ellipse cx="74" cy="47" rx="7.5" ry="9" fill="#e9dfee" stroke="#d5c8da"/><circle cx="62" cy="41" r="1.4" fill="#cad942"/><circle cx="66" cy="48" r="1.1" fill="#cad942"/><circle cx="75" cy="44" r="1.2" fill="#8a6a8d"/><ellipse cx="36" cy="44" rx="18" ry="13" fill="var(--c)"/><circle cx="26" cy="30" r="8" fill="var(--c)"/><circle cx="26" cy="29" r="3.6" fill="#f1e7cf"/><circle cx="26" cy="29" r="1.8" fill="#2a1a2c"/><circle cx="46" cy="30" r="8" fill="var(--c)"/><circle cx="46" cy="29" r="3.6" fill="#f1e7cf"/><circle cx="46" cy="29" r="1.8" fill="#2a1a2c"/><ellipse cx="23" cy="43" rx="3.5" ry="2" fill="#e8a08f"/><ellipse cx="49" cy="43" rx="3.5" ry="2" fill="#e8a08f"/><path d="M30 42 Q36 48 42 42" fill="none" stroke="#2a1a2c" stroke-width="2" stroke-linecap="round"/><path d="M4 48 Q44 56 84 46 Q80 78 44 78 Q8 78 4 48Z" fill="#8a6a44"/><path d="M4 50 Q44 72 84 48" stroke="#7a5a36" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M8 56 Q44 76 80 54" stroke="#9b7748" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M12 62 Q44 78 76 60" stroke="#7a5a36" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M2 46 L14 52" stroke="#9b7748" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M86 44 L74 52" stroke="#9b7748" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M6 60 Q30 54 52 66" stroke="#b08a5a" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M36 68 Q58 56 82 56" stroke="#b08a5a" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M18 66 L6 74" stroke="#7a5a36" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M70 66 L84 72" stroke="#7a5a36" stroke-width="2" fill="none" stroke-linecap="round"/></svg><svg class="ribc" viewBox="0 -2 103 42" width="103" aria-hidden="true"><defs><path id="rc85600" d="M10 25 Q51.5 39 93 25"/></defs><path class="tl" d="M14 10 L0 10 L7 20 L0 30 L14 30Z"/><path class="tl" d="M89 10 L103 10 L96 20 L103 30 L89 30Z"/><path class="bd" d="M10 20 Q51.5 34 93 20" stroke-width="22" fill="none" stroke-linecap="butt"/><text text-anchor="middle"><textPath href="#rc85600" startOffset="50%">Privacy</textPath></text></svg></button><button class="guy reader" type="button" data-i="3" style="left:49.5%;top:47%" aria-controls="dec-3" aria-label="Understanding"><span class="swing" style="--c:#688243;--f:#556b36"><svg viewBox="0 0 160 150"><use href="#frog-reading"/></svg></span><span class="paper"><small aria-hidden="true">The Family Times</small><em aria-hidden="true"><span>Vol. I</span><span>No. 6</span><span>Free</span></em><b>Understanding</b><span class="npdeck">One family history, many ways in</span><span class="npbody"><span class="nppic"><svg viewBox="0 0 64 62" aria-hidden="true" style="--c:#688243;--f:#556b36"><use href="#frog"/></svg></span><i class="nplines"></i><i class="nplines"></i></span><span class="npfold" aria-hidden="true"></span></span></button>
-    <button class="basefrog guy" type="button" data-i="4" style="--c:#cad942;--f:#a9b636" aria-controls="dec-4" aria-label="Independence"><span class="sign"><svg class="ribc dk" viewBox="0 -14 145 54" width="145" aria-hidden="true"><defs><path id="rc50307" d="M10 25 Q72.5 13 135 25"/></defs><path class="tl" d="M14 10 L0 10 L7 20 L0 30 L14 30Z"/><path class="tl" d="M131 10 L145 10 L138 20 L145 30 L131 30Z"/><path class="bd" d="M10 20 Q72.5 8 135 20" stroke-width="22" fill="none" stroke-linecap="butt"/><text text-anchor="middle"><textPath href="#rc50307" startOffset="50%">Independence</textPath></text></svg></span><svg width="124" height="92" viewBox="-6 0 96 70" aria-hidden="true" style="overflow:visible"><use href="#frog-dance"/></svg></button>
-   </div>
-   <div class="decs" id="decs" aria-live="polite"><article class="dec" id="dec-0"><h3>Fingers aren’t a mouse.</h3><p>Taps near a picture’s edges go to the next or previous picture; only the middle zooms.</p><p class="why">Design for the edges, not just the average.</p><div class="more"><p>On a phone, aiming for the arrow at a picture’s edge too easily meant zooming in by mistake. Rather than asking people to tap more precisely, I changed the rule: the left and right fifth of every picture (never narrower than 72 pixels) is for moving on, and only the middle zooms. It’s now the rule on every viewer, on every family’s archive. A small change that makes the whole thing more forgiving.</p></div></article><article class="dec" id="dec-1" hidden><h3>Learn it once.</h3><p>The same button sits in the same place on every page, on every family’s archive.</p><p class="why">Consistency shortens the learning curve.</p><div class="more"><p>Home is always top left. The section switch and the page buttons sit in the same spot on every page, checked by script at three screen sizes before anything is released. Once someone learns one page, they know them all, so nobody has to relearn the site as they go.</p></div></article><article class="dec" id="dec-2" hidden><h3>Relatives started sending things.</h3><p>One of the first things family did was send me their own photos, papers and memories.</p><p class="why">Keep listening.</p><div class="more"><p>What began as a way to share our history turned into an invitation to help preserve it. Photos and papers relatives send are checked by a person, with the phone’s location data stripped, before anything goes up, and each one is credited to whoever shared it. That’s the outcome I want to design for: more people with a real way to take part.</p></div></article><article class="dec" id="dec-3" hidden><h3>One family history, many ways in.</h3><p>A wheel, a map, a calendar, stories and discoveries: the same facts, told the way each person likes to take them in.</p><p class="why">Make complexity available, not mandatory.</p><div class="more"><p>Some people connect with places; others with faces, dates, stories or who’s related to whom. Everything runs from one master sheet, so a single correction shows up everywhere it belongs. A seasoned genealogist can dig into the sources, and someone brand new can simply find out who their great-grandmother was.</p></div></article><article class="dec" id="dec-4" hidden><h3>The Dad test.</h3><p>Can someone explore, understand a family connection and find something meaningful without me standing beside them explaining it?</p><p class="why">When I’m stuck, I do what’s best for my dad. It ended debates no style guide could.</p><div class="more"><p>Big, high-contrast text. Buttons that say what they do. The same button in the same place on every page. Every family I build for names their own “dad”: the relative the archive has to work for. The goal isn’t an interface that looks intuitive; it’s one people can explore on their own.</p></div></article><article class="dec" id="dec-5" hidden><h3>Privacy is part of the design.</h3><p>Nobody under 18 on a public page, even if a parent says yes.</p><p class="why">Respect people’s dignity, from the start.</p><div class="more"><p>Living adults appear only if they agree, and then by name only, with no full birth date. Family archives have no password my dad would get stuck behind; instead they stay unlisted, off search engines and off the homepage, reached only by their own link. Privacy gets decided when the system is designed, not bolted on afterwards.</p></div></article></div>
-  </div>
- </section>
-
- 
- <section class="work" aria-labelledby="work-h">
-  <h2 id="work-h">How I work</h2>
-  <p class="intro">Written requirements, documented design standards, structured QC. AI speeds up the build; my judgment steers it.</p>
-   <div class="lanes" aria-label="How I work: six steps, four of them mine">
-    <div class="lane-l me-l"><span>Me</span></div><div class="lane-l ai-l"><span>AI build team</span></div>
-    <div class="track"><svg class="zig" viewBox="0 0 1000 260" preserveAspectRatio="none" aria-hidden="true"><path d="M83 31 L250 31 L417 161 L583 31 L750 31 L917 161"/></svg>
-     <ol><li class="me" style="--col:1"><span class="n">01</span><span class="ph">Discover</span><b>Find the real problem</b><span class="who">Me</span></li><li class="me" style="--col:2"><span class="n">02</span><span class="ph">Spec</span><b>Write it so it can’t be misread</b><span class="who">Me</span></li><li class="ai" style="--col:3"><span class="n">03</span><span class="ph">Build</span><b>Parallel AI sessions, one job each</b><span class="who">AI build team</span></li><li class="me" style="--col:4"><span class="n">04</span><span class="ph">Review</span><b>Keep, cut or send back</b><span class="who">Me</span></li><li class="me" style="--col:5"><span class="n">05</span><span class="ph">QA</span><b>Try to break it on a phone</b><span class="who">Me</span></li><li class="ai" style="--col:6"><span class="n">06</span><span class="ph">Release</span><b>One session ships it</b><span class="who">AI build team</span></li></ol>
-    </div>
-   </div>
-  <div class="work2">
-   <p class="credit">I directed the design and approved every change; AI coding sessions wrote the code and ran its checks; I did the acceptance testing.</p>
-  </div>
- </section>
-<div class="pics">
-  <figure><svg viewBox="0 0 400 260" role="img" aria-label="Design idea: the family Wheel redrawn in Four Frogs Family colours, a frog sitting in the middle"><rect width="400" height="260" rx="16" fill="#351f38"/><path d="M30 70 l6 -6 l6 6 l6 -6" stroke="#d9982b" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M350 90 l6 -6 l6 6 l6 -6" stroke="#cad942" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M40 210 l6 -6 l6 6 l6 -6" stroke="#c65c44" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M355 200 h10 M360 195 v10" stroke="#d9982b" stroke-width="2.5" stroke-linecap="round"/><path d="M65 120 h10 M70 115 v10" stroke="#cad942" stroke-width="2.5" stroke-linecap="round"/><path d="M325 60 h10 M330 55 v10" stroke="#c65c44" stroke-width="2.5" stroke-linecap="round"/><path d="M112.0,232.0 A88,88 0 0 1 137.8,169.8 L167.5,199.5 A46,46 0 0 0 154.0,232.0Z" fill="#688243" stroke="#351f38" stroke-width="2"/><path d="M137.8,169.8 A88,88 0 0 1 200.0,144.0 L200.0,186.0 A46,46 0 0 0 167.5,199.5Z" fill="#d9982b" stroke="#351f38" stroke-width="2"/><path d="M200.0,144.0 A88,88 0 0 1 262.2,169.8 L232.5,199.5 A46,46 0 0 0 200.0,186.0Z" fill="#cad942" stroke="#351f38" stroke-width="2"/><path d="M262.2,169.8 A88,88 0 0 1 288.0,232.0 L246.0,232.0 A46,46 0 0 0 232.5,199.5Z" fill="#c65c44" stroke="#351f38" stroke-width="2"/><path d="M72.0,232.0 A128,128 0 0 1 81.7,183.0 L118.7,198.3 A88,88 0 0 0 112.0,232.0Z" fill="#7d9652" stroke="#351f38" stroke-width="2"/><path d="M81.7,183.0 A128,128 0 0 1 109.5,141.5 L137.8,169.8 A88,88 0 0 0 118.7,198.3Z" fill="#7d9652" stroke="#351f38" stroke-width="2"/><path d="M109.5,141.5 A128,128 0 0 1 151.0,113.7 L166.3,150.7 A88,88 0 0 0 137.8,169.8Z" fill="#e3ab4c" stroke="#351f38" stroke-width="2"/><path d="M151.0,113.7 A128,128 0 0 1 200.0,104.0 L200.0,144.0 A88,88 0 0 0 166.3,150.7Z" fill="#e3ab4c" stroke="#351f38" stroke-width="2"/><path d="M200.0,104.0 A128,128 0 0 1 249.0,113.7 L233.7,150.7 A88,88 0 0 0 200.0,144.0Z" fill="#d6e266" stroke="#351f38" stroke-width="2"/><path d="M249.0,113.7 A128,128 0 0 1 290.5,141.5 L262.2,169.8 A88,88 0 0 0 233.7,150.7Z" fill="#d6e266" stroke="#351f38" stroke-width="2"/><path d="M290.5,141.5 A128,128 0 0 1 318.3,183.0 L281.3,198.3 A88,88 0 0 0 262.2,169.8Z" fill="#d27762" stroke="#351f38" stroke-width="2"/><path d="M318.3,183.0 A128,128 0 0 1 328.0,232.0 L288.0,232.0 A88,88 0 0 0 281.3,198.3Z" fill="#d27762" stroke="#351f38" stroke-width="2"/><path d="M34.0,232.0 A166,166 0 0 1 37.2,199.6 L74.5,207.0 A128,128 0 0 0 72.0,232.0Z" fill="#93ab68" stroke="#351f38" stroke-width="2"/><path d="M37.2,199.6 A166,166 0 0 1 46.6,168.5 L81.7,183.0 A128,128 0 0 0 74.5,207.0Z" fill="#93ab68" stroke="#351f38" stroke-width="2"/><path d="M46.6,168.5 A166,166 0 0 1 62.0,139.8 L93.6,160.9 A128,128 0 0 0 81.7,183.0Z" fill="#93ab68" stroke="#351f38" stroke-width="2"/><path d="M62.0,139.8 A166,166 0 0 1 82.6,114.6 L109.5,141.5 A128,128 0 0 0 93.6,160.9Z" fill="#93ab68" stroke="#351f38" stroke-width="2"/><path d="M82.6,114.6 A166,166 0 0 1 107.8,94.0 L128.9,125.6 A128,128 0 0 0 109.5,141.5Z" fill="#ecc272" stroke="#351f38" stroke-width="2"/><path d="M107.8,94.0 A166,166 0 0 1 136.5,78.6 L151.0,113.7 A128,128 0 0 0 128.9,125.6Z" fill="#ecc272" stroke="#351f38" stroke-width="2"/><path d="M136.5,78.6 A166,166 0 0 1 167.6,69.2 L175.0,106.5 A128,128 0 0 0 151.0,113.7Z" fill="#ecc272" stroke="#351f38" stroke-width="2"/><path d="M167.6,69.2 A166,166 0 0 1 200.0,66.0 L200.0,104.0 A128,128 0 0 0 175.0,106.5Z" fill="#ecc272" stroke="#351f38" stroke-width="2"/><path d="M200.0,66.0 A166,166 0 0 1 232.4,69.2 L225.0,106.5 A128,128 0 0 0 200.0,104.0Z" fill="#e2eb8e" stroke="#351f38" stroke-width="2"/><path d="M232.4,69.2 A166,166 0 0 1 263.5,78.6 L249.0,113.7 A128,128 0 0 0 225.0,106.5Z" fill="#e2eb8e" stroke="#351f38" stroke-width="2"/><path d="M263.5,78.6 A166,166 0 0 1 292.2,94.0 L271.1,125.6 A128,128 0 0 0 249.0,113.7Z" fill="#e2eb8e" stroke="#351f38" stroke-width="2"/><path d="M292.2,94.0 A166,166 0 0 1 317.4,114.6 L290.5,141.5 A128,128 0 0 0 271.1,125.6Z" fill="#e2eb8e" stroke="#351f38" stroke-width="2"/><path d="M317.4,114.6 A166,166 0 0 1 338.0,139.8 L306.4,160.9 A128,128 0 0 0 290.5,141.5Z" fill="#de9483" stroke="#351f38" stroke-width="2"/><path d="M338.0,139.8 A166,166 0 0 1 353.4,168.5 L318.3,183.0 A128,128 0 0 0 306.4,160.9Z" fill="#de9483" stroke="#351f38" stroke-width="2"/><path d="M353.4,168.5 A166,166 0 0 1 362.8,199.6 L325.5,207.0 A128,128 0 0 0 318.3,183.0Z" fill="#de9483" stroke="#351f38" stroke-width="2"/><path d="M362.8,199.6 A166,166 0 0 1 366.0,232.0 L328.0,232.0 A128,128 0 0 0 325.5,207.0Z" fill="#de9483" stroke="#351f38" stroke-width="2"/><path d="M154,232 A46,46 0 0 1 246,232Z" fill="#f1e7cf" stroke="#351f38" stroke-width="2"/><svg x="176" y="186" width="48" height="46" viewBox="0 0 64 62" style="--c:#688243;--f:#556b36"><use href="#frog"/></svg></svg></figure>
-  <figure><svg viewBox="0 0 400 260" role="img" aria-label="Design idea: ocean crossings as a boat race, each boat crewed by a frog, on a purple sea"><rect width="400" height="260" rx="16" fill="#4a2f4e"/><path d="M60 150 q8 -6 16 0 t16 0" stroke="#8a6a8d" stroke-width="2" fill="none" opacity=".7"/><path d="M150 200 q8 -6 16 0 t16 0" stroke="#8a6a8d" stroke-width="2" fill="none" opacity=".7"/><path d="M250 130 q8 -6 16 0 t16 0" stroke="#8a6a8d" stroke-width="2" fill="none" opacity=".7"/><path d="M300 220 q8 -6 16 0 t16 0" stroke="#8a6a8d" stroke-width="2" fill="none" opacity=".7"/><path d="M120 95 q8 -6 16 0 t16 0" stroke="#8a6a8d" stroke-width="2" fill="none" opacity=".7"/><path d="M330 170 q8 -6 16 0 t16 0" stroke="#8a6a8d" stroke-width="2" fill="none" opacity=".7"/><path d="M0 60 Q40 90 30 140 Q20 200 0 230 V260 H0Z M0 50 Q60 70 52 120 Q46 180 70 260 H0 V50Z" fill="#8a6a8d"/><path d="M400 70 Q350 90 360 130 Q372 170 340 200 Q330 230 350 260 H400Z" fill="#8a6a8d"/><path d="M345 105 C260 95 160 150 70 170" stroke="#cad942" stroke-width="3" stroke-dasharray="7 7" fill="none"/><path d="M350 165 C260 170 170 120 60 120" stroke="#d9982b" stroke-width="3" stroke-dasharray="7 7" fill="none"/><path d="M345 215 C250 230 150 200 60 215" stroke="#c65c44" stroke-width="3" stroke-dasharray="7 7" fill="none"/><g transform="translate(205 140)"><path d="M-26 0 h52 l-10 14 h-32z" fill="#f1e7cf"/><path d="M0 -2 V-46" stroke="#f1e7cf" stroke-width="3"/><path d="M2 -44 L26 -8 H2z" fill="#cad942"/><path d="M-2 -40 L-20 -8 H-2z" fill="#cad942" opacity=".75"/><svg x="-22" y="-12" width="22" height="21" viewBox="0 0 64 62" style="--c:#688243;--f:#556b36"><use href="#frog"/></svg></g><g transform="translate(150 128)"><path d="M-26 0 h52 l-10 14 h-32z" fill="#f1e7cf"/><path d="M0 -2 V-46" stroke="#f1e7cf" stroke-width="3"/><path d="M2 -44 L26 -8 H2z" fill="#d9982b"/><path d="M-2 -40 L-20 -8 H-2z" fill="#d9982b" opacity=".75"/><svg x="-22" y="-12" width="22" height="21" viewBox="0 0 64 62" style="--c:#688243;--f:#556b36"><use href="#frog"/></svg></g><g transform="translate(255 222)"><path d="M-26 0 h52 l-10 14 h-32z" fill="#f1e7cf"/><path d="M0 -2 V-46" stroke="#f1e7cf" stroke-width="3"/><path d="M2 -44 L26 -8 H2z" fill="#c65c44"/><path d="M-2 -40 L-20 -8 H-2z" fill="#c65c44" opacity=".75"/><svg x="-22" y="-12" width="22" height="21" viewBox="0 0 64 62" style="--c:#688243;--f:#556b36"><use href="#frog"/></svg></g></svg></figure>
-  <figure><svg viewBox="0 0 400 260" role="img" aria-label="Design idea: the Bookshelf of family stories in brand colours, a frog sitting on the books, reading"><rect width="400" height="260" rx="16" fill="#351f38"/><path d="M30 70 l6 -6 l6 6 l6 -6" stroke="#d9982b" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M350 90 l6 -6 l6 6 l6 -6" stroke="#cad942" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M40 210 l6 -6 l6 6 l6 -6" stroke="#c65c44" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M355 200 h10 M360 195 v10" stroke="#d9982b" stroke-width="2.5" stroke-linecap="round"/><path d="M65 120 h10 M70 115 v10" stroke="#cad942" stroke-width="2.5" stroke-linecap="round"/><path d="M325 60 h10 M330 55 v10" stroke="#c65c44" stroke-width="2.5" stroke-linecap="round"/><rect x="28" y="60" width="344" height="168" rx="10" fill="#4a2f4e"/><rect x="24" y="214" width="352" height="12" rx="4" fill="#8a6a8d"/><rect x="40" y="94" width="34" height="120" rx="3" fill="#688243"/><rect x="45" y="104" width="24" height="4" rx="2" fill="#f1e7cf" opacity=".8"/><rect x="45" y="196" width="24" height="4" rx="2" fill="#f1e7cf" opacity=".8"/><rect x="77" y="106" width="28" height="108" rx="3" fill="#d9982b"/><rect x="82" y="116" width="18" height="4" rx="2" fill="#f1e7cf" opacity=".8"/><rect x="82" y="196" width="18" height="4" rx="2" fill="#f1e7cf" opacity=".8"/><rect x="108" y="86" width="38" height="128" rx="3" fill="#c65c44"/><rect x="113" y="96" width="28" height="4" rx="2" fill="#f1e7cf" opacity=".8"/><rect x="113" y="196" width="28" height="4" rx="2" fill="#f1e7cf" opacity=".8"/><rect x="149" y="102" width="30" height="112" rx="3" fill="#cad942"/><rect x="154" y="112" width="20" height="4" rx="2" fill="#f1e7cf" opacity=".8"/><rect x="154" y="196" width="20" height="4" rx="2" fill="#f1e7cf" opacity=".8"/><rect x="182" y="90" width="34" height="124" rx="3" fill="#8a6a8d"/><rect x="187" y="100" width="24" height="4" rx="2" fill="#f1e7cf" opacity=".8"/><rect x="187" y="196" width="24" height="4" rx="2" fill="#f1e7cf" opacity=".8"/><rect x="219" y="114" width="26" height="100" rx="3" fill="#688243"/><rect x="224" y="124" width="16" height="4" rx="2" fill="#f1e7cf" opacity=".8"/><rect x="224" y="196" width="16" height="4" rx="2" fill="#f1e7cf" opacity=".8"/><rect x="248" y="98" width="30" height="116" rx="3" fill="#c65c44"/><rect x="253" y="108" width="20" height="4" rx="2" fill="#f1e7cf" opacity=".8"/><rect x="253" y="196" width="20" height="4" rx="2" fill="#f1e7cf" opacity=".8"/><rect x="281" y="88" width="36" height="126" rx="3" fill="#d9982b"/><rect x="286" y="98" width="26" height="4" rx="2" fill="#f1e7cf" opacity=".8"/><rect x="286" y="196" width="26" height="4" rx="2" fill="#f1e7cf" opacity=".8"/><rect x="320" y="110" width="28" height="104" rx="3" fill="#cad942"/><rect x="325" y="120" width="18" height="4" rx="2" fill="#f1e7cf" opacity=".8"/><rect x="325" y="196" width="18" height="4" rx="2" fill="#f1e7cf" opacity=".8"/><rect x="357" y="120" width="30" height="94" rx="3" fill="#8a6a8d" transform="rotate(12 372 214)"/><g style="--c:#cad942;--f:#a9b636"><path d="M190 82 L186 104 L182 112 M208 82 L212 104 L216 112" stroke="var(--c)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><ellipse cx="181" cy="114" rx="7" ry="3.5" fill="var(--f)"/><ellipse cx="217" cy="114" rx="7" ry="3.5" fill="var(--f)"/><ellipse cx="199" cy="76" rx="20" ry="14" fill="var(--c)"/><circle cx="188" cy="60" r="8" fill="var(--c)"/><circle cx="188" cy="59" r="3.6" fill="#f1e7cf"/><circle cx="188" cy="59" r="1.8" fill="#2a1a2c"/><circle cx="210" cy="60" r="8" fill="var(--c)"/><circle cx="210" cy="59" r="3.6" fill="#f1e7cf"/><circle cx="210" cy="59" r="1.8" fill="#2a1a2c"/><path d="M193 70 Q199 74 205 70" fill="none" stroke="#2a1a2c" stroke-width="2" stroke-linecap="round"/><path d="M199 92 L178 84 L178 70 L199 77Z" fill="#fffaf0" stroke="#d9cdb4"/><path d="M199 92 L220 84 L220 70 L199 77Z" fill="#f1e7cf" stroke="#d9cdb4"/><path d="M182 76 l13 4 M182 80 l13 4 M203 80 l13 -4 M203 84 l13 -4" stroke="#b9a98d" stroke-width="1"/><ellipse cx="178" cy="80" rx="4.5" ry="4" fill="var(--c)"/><ellipse cx="220" cy="80" rx="4.5" ry="4" fill="var(--c)"/></g></svg></figure>
- </div>
-
- <div class="cols">
-  <section>
-   <h2>The systems behind the experience</h2>
-   <ul>
-    <li>Written rules, not tribal knowledge: the same kind of playbook I run for a team of 90</li>
-    <li>Handoffs that survive a shift change: every session leaves a note</li>
-    <li>Only one session may publish, from written change requests, so parallel builds can’t undo each other</li>
-    <li>Jamstack build: Google Sheets as the headless CMS, static pages on GitHub Pages, Cloudflare in front</li>
-    <li>Separate hosting for each family</li>
-    <li>Automatic checks before every release: privacy scan, brand, buttons in the same spot at three screen sizes</li>
-    <li>A look book before each change</li>
-    <li>Traffic monitoring, and a five-minute uptime check on every live site</li>
-    <li>Backups once a month, kept off GitHub</li>
-   </ul>
-  </section>
-  <section class="pond" aria-label="Frogs"><button type="button" class="pf" aria-label="Frog" style="--d:0.00s"><span class="pad"></span><svg class="frog" width="56" height="54" viewBox="0 0 64 62" style="--c:#cad942;--f:#a9b636" aria-hidden="true"><use href="#frog"/></svg></button><button type="button" class="pf" aria-label="Frog" style="--d:2.43s"><span class="pad"></span><svg class="frog" width="72" height="70" viewBox="0 0 64 62" style="--c:#e6c14a;--f:#c49f2c" aria-hidden="true"><use href="#frog"/></svg></button><button type="button" class="pf" aria-label="Frog" style="--d:2.06s"><span class="pad"></span><svg class="frog" width="48" height="46" viewBox="0 0 64 62" style="--c:#3f7f7a;--f:#2f625e" aria-hidden="true"><use href="#frog"/></svg></button><button type="button" class="pf" aria-label="Frog" style="--d:1.69s"><span class="pad"></span><svg class="frog" width="64" height="62" viewBox="0 0 64 62" style="--c:#8a6a8d;--f:#6d516f" aria-hidden="true"><use href="#frog"/></svg></button><button type="button" class="pf" aria-label="Frog" style="--d:1.32s"><span class="pad"></span><svg class="frog" width="80" height="78" viewBox="0 0 64 62" style="--c:#c65c44;--f:#a3472f" aria-hidden="true"><use href="#frog"/></svg></button><button type="button" class="pf" aria-label="Frog" style="--d:0.95s"><span class="pad"></span><svg class="frog" width="56" height="54" viewBox="0 0 64 62" style="--c:#d9982b;--f:#b67a1c" aria-hidden="true"><use href="#frog"/></svg></button><button type="button" class="pf" aria-label="Frog" style="--d:0.58s"><span class="pad"></span><svg class="frog" width="72" height="70" viewBox="0 0 64 62" style="--c:#cad942;--f:#a9b636" aria-hidden="true"><use href="#frog"/></svg></button><button type="button" class="pf" aria-label="Frog" style="--d:0.21s"><span class="pad"></span><svg class="frog" width="48" height="46" viewBox="0 0 64 62" style="--c:#e6c14a;--f:#c49f2c" aria-hidden="true"><use href="#frog"/></svg></button><button type="button" class="pf" aria-label="Frog" style="--d:2.64s"><span class="pad"></span><svg class="frog" width="64" height="62" viewBox="0 0 64 62" style="--c:#3f7f7a;--f:#2f625e" aria-hidden="true"><use href="#frog"/></svg></button><button type="button" class="pf" aria-label="Frog" style="--d:2.27s"><span class="pad"></span><svg class="frog" width="80" height="78" viewBox="0 0 64 62" style="--c:#8a6a8d;--f:#6d516f" aria-hidden="true"><use href="#frog"/></svg></button><button type="button" class="pf" aria-label="Frog" style="--d:1.90s"><span class="pad"></span><svg class="frog" width="56" height="54" viewBox="0 0 64 62" style="--c:#c65c44;--f:#a3472f" aria-hidden="true"><use href="#frog"/></svg></button><button type="button" class="pf" aria-label="Frog" style="--d:1.53s"><span class="pad"></span><svg class="frog" width="72" height="70" viewBox="0 0 64 62" style="--c:#d9982b;--f:#b67a1c" aria-hidden="true"><use href="#frog"/></svg></button><button type="button" class="pf" aria-label="Frog" style="--d:1.16s"><span class="pad"></span><svg class="frog" width="48" height="46" viewBox="0 0 64 62" style="--c:#cad942;--f:#a9b636" aria-hidden="true"><use href="#frog"/></svg></button><button type="button" class="pf" aria-label="Frog" style="--d:0.79s"><span class="pad"></span><svg class="frog" width="64" height="62" viewBox="0 0 64 62" style="--c:#e6c14a;--f:#c49f2c" aria-hidden="true"><use href="#frog"/></svg></button><button type="button" class="pf" aria-label="Frog" style="--d:0.42s"><span class="pad"></span><svg class="frog" width="80" height="78" viewBox="0 0 64 62" style="--c:#3f7f7a;--f:#2f625e" aria-hidden="true"><use href="#frog"/></svg></button></section>
- </div>
-
+</div>
 </main>
 
 <footer class="band">
- <a href="https://fourfrogs.family/"><svg class="frog " width="30" height="29" viewBox="0 0 64 62" style="--c:#cad942;--f:#a9b636" aria-hidden="true"><use href="#frog"/></svg>Made by Four Frogs Family</a>
- <p class="close"><b>Designing is never finished.</b> Consider more people from the beginning, and build better things as a result.</p>
- <p class="sig">Made with every generation in mind. Halley Georgeson, Four Frogs Family</p>
- <p class="tools">Built with <span class="chip">Google Sheets</span> <span class="chip">GitHub Pages</span> <span class="chip">Cloudflare</span> <span class="chip">Claude</span></p>
+  <a href="https://fourfrogs.family/"><svg width="30" height="29" viewBox="0 0 64 62" style="--c:#cad942;--f:#a9b636" aria-hidden="true"><use href="#frogsym"/></svg>Made by Four Frogs Family</a>
 </footer>
-<script>
-{
-  const box = document.querySelector('.treebox'), decs = document.getElementById('decs');
-  const guys = [...box.querySelectorAll('.guy[data-i]')], panels = [...decs.querySelectorAll('.dec')];
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Hover or tap anything on the tree: it shakes, and its story drops into the panel.
-  function pick(i, el, shake) {
-    decs.classList.remove('all');
-    guys.forEach(g => g.classList.toggle('on', Number(g.dataset.i) === i));
-    panels.forEach((p, k) => { p.hidden = k !== i; });
-    if (shake && !reduce && el && el.classList.contains('grow')) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
-  }
-  guys.forEach(g => {
-    const i = Number(g.dataset.i);
-    g.addEventListener('mouseenter', () => pick(i, g, true));
-    g.addEventListener('focus', () => pick(i, g, false));
-    g.addEventListener('click', () => pick(i, g, true));
-  });
-  pick(0, null, false);
-
-}
-</script>
-<script src="/ff-footer.js?v=0749e64b" defer></script>
-<script>document.querySelectorAll('.pf').forEach(function(b){b.addEventListener('click',function(){b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');});});</script>
+<script src="/ff-footer.js?v=7dec1125" defer></script>
 <script src="/ff-buttons.js" data-endpoint="https://script.google.com/macros/s/AKfycbwFD29exRQ9k-Oqk-W1jYpea9bSLcPtEfwSwzsEL4YVQOd0YQrM9ILty4FtaCMsmJcw/exec"></script>
 </body>
 </html>

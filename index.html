@@ -7,10 +7,10 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="description" content="Family history sites by Four Frogs Family: a family wheel, a migration map, a timeline and a calendar for each family.">
+<meta name="description" content="Four Frogs Family is building a new way to preserve and explore family history. Join the waitlist for updates.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Four Frogs Family">
-<meta property="og:description" content="Family history sites by Four Frogs Family: a family wheel, a migration map, a timeline and a calendar for each family.">
+<meta property="og:description" content="Four Frogs Family is building a new way to preserve and explore family history. Join the waitlist for updates.">
 <meta property="og:url" content="https://fourfrogs.family/">
 <meta property="og:image" content="https://fourfrogs.family/site-preview.png">
 <meta property="og:image:width" content="1200">
@@ -72,9 +72,19 @@
   .contact { margin: 22px 0 0; font: 400 1.15rem/1.5 Georgia, "Iowan Old Style", "Times New Roman", serif; }
   .contact a { color: #f1e7cf; text-underline-offset: 3px; display: inline-block; padding: 10px 4px; touch-action: manipulation; }
   .contact a:focus-visible { outline: 2px solid #f1e7cf; outline-offset: 2px; }
+  main { display: flex; flex-direction: column; align-items: center; width: 100%; }
+  .value { margin: 14px 0 0; max-width: 34em; font: 400 1.25rem/1.55 Georgia, "Iowan Old Style", "Times New Roman", serif; text-wrap: pretty; }
+  .status { display: inline-block; margin: 18px 0 0; padding: 6px 14px; border: 1px solid #f1e7cf; border-radius: 999px; font: 600 1rem/1.4 Georgia, "Iowan Old Style", "Times New Roman", serif; }
+  .cta.big { min-height: 60px; padding: 0 34px; font-size: 1.3rem; }
+  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin: 22px 0 0; padding: 0; list-style: none; font: 400 1.1rem/1.4 Georgia, "Iowan Old Style", "Times New Roman", serif; }
+  .links a, .notice a { color: #f1e7cf; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; touch-action: manipulation; }
+  .links a:focus-visible, .notice a:focus-visible { outline: 2px solid #f1e7cf; outline-offset: 2px; }
+  .notice { margin: 10px 0 0; font: 400 1rem/1.5 Georgia, "Iowan Old Style", "Times New Roman", serif; max-width: 34em; }
+  .feature[hidden] { display: none; }
 </style>
 </head>
 <body>
+<main>
 
 <svg class="tree" viewBox="0 -70 640 450" role="img" aria-label="Four frogs hopping from branch to branch of a family tree">
   <!-- family tree -->
@@ -136,13 +146,27 @@
 </svg>
 
 <h1>Four Frogs Family</h1>
-<nav class="ctas" aria-label="Explore">
-  <a data-btn="home-archive" class="cta primary" href="https://fourfrogs.family/mustermann-vandersample/wheel.html">See an example family archive</a>
-  <a data-btn="home-waitlist" class="cta primary" href="/your-family/#waitlist">Join the waitlist</a>
-  <a data-btn="home-testimonial" class="cta primary" href="mailto:ribbit@fourfrogs.family?subject=Testimonial%20for%20Four%20Frogs%20Family&amp;body=Hi%21%20Here%27s%20what%20I%20think%20of%20Four%20Frogs%20Family.%0A%0AWhat%20I%20found%20interesting%3A%0A%0A%0AWhat%20I%20found%20confusing%3A%0A%0A%0AWhat%20you%27ve%20missed%3A%0A%0A%0AMy%20name%20%28or%20leave%20blank%20to%20stay%20anonymous%29%3A%0A%0A%28We%27ll%20ask%20you%20before%20we%20share%20anything%20you%20write.%29%0A">Leave a testimonial</a>
-  <a data-btn="home-built" class="cta secondary" href="/how-i-built-this/">How I built this</a>
+<p class="value"><b>Everyone&rsquo;s story is interesting.</b></p>
+<p class="value">The photos are in a shoebox. The stories are in someone&rsquo;s head. And someone in the family has been asked to send another copy of the family tree.</p>
+<p class="value">Four Frogs Family is building a new way to bring family photos, stories and history together, so generations can discover, understand and share what matters to them.</p>
+<p class="status">We&rsquo;re still building. Not yet open for customer archives.</p>
+<p class="value">We&rsquo;d love to have you along for the journey.</p>
+<div class="ctas">
+  <a data-btn="home-waitlist" class="cta primary big" href="/your-family/#waitlist">Join the waitlist</a>
+</div>
+<p class="notice">The waitlist asks only for your email, which we use for waitlist updates. <a href="/privacy/">Privacy notice</a></p>
+<!-- Optional feature slot: stays hidden unless the "Site buttons" sheet turns on a "home-feature" row (for example Silly Gilly). -->
+<div class="ctas feature" hidden><a data-btn="home-feature" class="cta secondary" href="/">Feature</a></div>
+<nav aria-label="About Four Frogs Family">
+  <ul class="links">
+    <li><a href="/about/">About us</a></li>
+    <li><a href="/our-philosophy/">Our philosophy</a></li>
+    <li><a data-btn="home-built" href="/how-i-built-this/">How I built this</a></li>
+    <li><a href="mailto:ribbit@fourfrogs.family?subject=First-look%20feedback%20for%20Four%20Frogs%20Family&amp;body=What%20I%20found%20interesting%3A%0A%0AWhat%20I%20found%20confusing%3A%0A%0AWhat%20seems%20to%20be%20missing%3A%0A">Share first-look feedback</a></li>
+  </ul>
 </nav>
 <p class="contact">Say hello: <a href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a></p>
+</main>
 
 <script>
 (function () {
