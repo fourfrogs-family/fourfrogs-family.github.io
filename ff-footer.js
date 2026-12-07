@@ -15,12 +15,17 @@
   var page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   var fullScreen = /^(wheel|storymap)/.test(page);
 
-  var EXPLORE = [
+  var EXPLORE = archive ? [
     ['See an example family archive', 'https://fourfrogs.family/mustermann-vandersample/'],
     ['Your family', 'https://fourfrogs.family/your-family/'],
     ['How I built this', 'https://fourfrogs.family/how-i-built-this/']
+  ] : [   // brand pages, waitlist announcement (founder brief, 7 Dec 2026, 11:25 am): no demo links
+    ['About us', 'https://fourfrogs.family/about/'],
+    ['Our philosophy', 'https://fourfrogs.family/our-philosophy/'],
+    ['How I built this', 'https://fourfrogs.family/how-i-built-this/']
   ];
-  var COMPANY = [['About us', 'https://fourfrogs.family/about/'], ['Join the waitlist', 'https://fourfrogs.family/your-family/#waitlist']];   // waitlist: founder, 6 Dec, 2:56 am; About us: founder directive, 6 Dec, 2:34 pm
+  var COMPANY = archive ? [['About us', 'https://fourfrogs.family/about/'], ['Join the waitlist', 'https://fourfrogs.family/your-family/#waitlist']]   // waitlist: founder, 6 Dec, 2:56 am; About us: founder directive, 6 Dec, 2:34 pm
+    : [['Join the waitlist', 'https://fourfrogs.family/your-family/#waitlist'], ['Privacy notice', 'https://fourfrogs.family/privacy/']];
   var CONTACT = [['ribbit@fourfrogs.family', 'mailto:ribbit@fourfrogs.family']];
   if (!archive) CONTACT.push(['Halley Georgeson on LinkedIn', 'https://www.linkedin.com/in/mrshalleyg']);
 

@@ -1,0 +1,16 @@
+# GitHub Pages (Jekyll) build settings.
+# exclude: kept in the repository (history and source intact) but not served on fourfrogs.family.
+# Waitlist announcement hold, founder brief 7 Dec 2026 11:25 am PT: technical pages, development tools,
+# trial pages and unfinished demos come off public serving pending Secret Counsel's IP review.
+# This is not access control: everything here is still visible in the public GitHub repository.
+exclude:
+  - README.md
+  - tools
+  - halley/under-the-hood.html
+  - how-i-built-this/preview.png
+  - your-family/preview.png
+  - your-family/img
+  - buttons-trial.html
+  - silly-gilly/answers-trial.html
+  - tour
+include: []
