@@ -349,7 +349,7 @@ var O = {
       snow: ['', '', 'It got everywhere.']
     };
 var stage=document.getElementById('stage'), wrap=document.getElementById('stageWrap');
-function fit(){var w=Math.min(wrap.parentNode.clientWidth,(window.innerHeight-16)*1200/640), s=Math.min(1,w/1200); wrap.style.width=Math.round(1200*s)+'px'; wrap.style.margin='0 auto'; stage.style.transform='scale('+s+')'; wrap.style.height=Math.round(640*s)+'px';
+function fit(){var pn=wrap.parentNode, pc=getComputedStyle(pn), w=Math.min(pn.clientWidth-parseFloat(pc.paddingLeft)-parseFloat(pc.paddingRight),(window.innerHeight-16)*1200/640), s=Math.min(1,w/1200); wrap.style.width=Math.round(1200*s)+'px'; wrap.style.margin='0 auto'; stage.style.transform='scale('+s+')'; wrap.style.height=Math.round(640*s)+'px';
   var wh=document.getElementById('wheel'), ww=document.getElementById('wheelWrap'), s2=Math.min(1,ww.clientWidth/560); wh.style.transform='scale('+s2+')'; ww.style.height=Math.round(560*s2)+'px';}
 window.addEventListener('resize',fit);
 var cur=null, card=document.getElementById('objCard');
