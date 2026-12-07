@@ -46,7 +46,7 @@ SECTION = '''<section class="wait" id="waitlist">
    <p class="wl-msg" id="wl-msg" role="status" aria-live="polite"></p>
   </form>
   <div class="addr">Or <a class="wl-mail" href="''' + MAILTO + '''">send us an email</a> at <span id="addr">ribbit@fourfrogs.family</span><button class="copy" id="copy" type="button">Copy the address</button></div>
-  <p class="small">We'll only use your email to tell you when Four Frogs Family is ready. Nothing else, and you can ask us to remove it any time.</p>
+  <p class="small">We'll only use what you send here to tell you when Four Frogs Family is ready. It's kept in a private sheet, never sold or passed on, and we'll delete it whenever you ask.</p>
  </section>'''
 
 CSS = '''
@@ -81,9 +81,11 @@ JS = '''<script>
   const say = (t, bad) => { msg.textContent = t; msg.classList.toggle('bad', !!bad); };
   email.addEventListener('input', () => { if (msg.classList.contains('bad')) say(''); });
   const gos = f.querySelectorAll('button[type=submit]');
-  const busy = (on) => gos.forEach(b => { b.disabled = on; b.textContent = on ? 'Joining\\u2026' : 'Join the waitlist'; });
+  let sending = false;
+  const busy = (on) => { sending = on; gos.forEach(b => { b.disabled = on; b.textContent = on ? 'Joining\\u2026' : 'Join the waitlist'; }); };
   f.addEventListener('submit', async (ev) => {
     ev.preventDefault();
+    if (sending) return;
     const v = email.value.trim();
     if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(v)) { say('Please check your email address.', true); email.focus(); return; }
     if (!ENDPOINT) { say('This trial isn\\u2019t connected yet. Please send us an email instead.', true); return; }
@@ -97,7 +99,7 @@ JS = '''<script>
       if (j.ok) {
         const done = document.createElement('p');
         done.className = 'wl-done'; done.setAttribute('role', 'status'); done.tabIndex = -1;
-        done.textContent = j.already ? 'You\\u2019re already on the list. Thanks for checking!' : 'You\\u2019re on the list. Thank you!';
+        done.textContent = 'You\\u2019re on the list. Thank you!';   // same words for a repeat, so the form never reveals who is already on the list
         f.replaceWith(done); done.focus();
         return;
       }
@@ -106,6 +108,7 @@ JS = '''<script>
       say('That didn\\u2019t go through. Please try again, or send us an email instead.', true);
     }
     busy(false);
+    email.focus();
   });
 }
 </script>
