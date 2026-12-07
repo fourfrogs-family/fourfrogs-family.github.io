@@ -45,8 +45,8 @@ main{max-width:1080px;margin:0 auto;padding:16px max(3vw,16px) 24px;display:grid
 #pause{position:absolute;right:4px;bottom:4px;z-index:2;width:44px;height:44px;border-radius:50%;border:2px solid var(--purple);background:var(--cream);color:var(--purple);display:grid;place-items:center;cursor:pointer;padding:0}
 #pause:hover{background:#fff}
 #pause svg{width:18px;height:18px;fill:currentColor}
-#pause .ic-play,#pause[aria-pressed="true"] .ic-pause{display:none}
-#pause[aria-pressed="true"] .ic-play{display:block}
+#pause .ic-play,#pause[data-paused="yes"] .ic-pause{display:none}
+#pause[data-paused="yes"] .ic-play{display:block}
 #pause[hidden]{display:none}
 .side{display:grid;gap:14px}
 #card{background:#fff;border:1px solid var(--line);border-top:6px solid var(--lime);border-radius:18px;padding:16px 18px;display:grid;gap:14px}
@@ -93,7 +93,7 @@ main{max-width:1080px;margin:0 auto;padding:16px max(3vw,16px) 24px;display:grid
 <main>
   <h1 class="sr">Where families moved</h1>
   <div class="stage">
-    <button id="pause" type="button" aria-pressed="false" aria-label="Pause the globe"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path class="ic-pause" d="M5 3h3.5v14H5zM11.5 3H15v14h-3.5z"/><path class="ic-play" d="M6 3l11 7-11 7z"/></svg></button>
+    <button id="pause" type="button" data-paused="no" aria-label="Pause the globe"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path class="ic-pause" d="M5 3h3.5v14H5zM11.5 3H15v14h-3.5z"/><path class="ic-play" d="M6 3l11 7-11 7z"/></svg></button>
     <svg id="globe" viewBox="0 0 400 400" tabindex="0" role="img" aria-roledescription="globe" aria-label="Globe of historical migrations. Arrow keys turn it. Every migration on it is also in the list."></svg>
   </div>
   <div class="side">

@@ -84,7 +84,7 @@
   function syncPause() {
     if (!pauseBtn) return;
     pauseBtn.hidden = still.matches;
-    pauseBtn.setAttribute('aria-pressed', spin ? 'false' : 'true');
+    pauseBtn.dataset.paused = spin ? 'no' : 'yes';
     pauseBtn.setAttribute('aria-label', spin ? 'Pause the globe' : 'Spin the globe');
   }
   if (pauseBtn) pauseBtn.addEventListener('click', function () {
