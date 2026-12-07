@@ -59,6 +59,8 @@ main{max-width:1080px;margin:0 auto;padding:16px max(3vw,16px) 24px;display:grid
 #mlist button:hover{border-color:var(--lav)}
 #mlist button[aria-pressed="true"]{background:var(--purple);border-color:var(--purple);color:#fff}
 #mlist button[aria-pressed="true"] .y{color:#e9dfee}
+.teach{margin:4px 0 0;font-size:15px;color:var(--soft)}
+.teach a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
 .band{background:var(--purple);color:#f4eee2;text-align:center;padding:18px 16px 22px}
 .band a{color:#f4eee2;text-decoration:none;font:700 19px "Grandstander",system-ui,sans-serif;word-spacing:.22em}
 @media (max-width:760px){
@@ -91,6 +93,7 @@ main{max-width:1080px;margin:0 auto;padding:16px max(3vw,16px) 24px;display:grid
     <div id="card" aria-live="polite" hidden></div>
     <h2 class="sr">Migrations</h2>
     <ul id="mlist"></ul>
+    <p class="teach">Something doesn&rsquo;t look right? Something missing? <a id="teach" href="mailto:ribbit@fourfrogs.family?subject=Migrations%20globe">Teach us at ribbit@fourfrogs.family</a></p>
   </div>
 </main>
 

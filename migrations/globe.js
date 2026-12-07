@@ -172,15 +172,20 @@
     nodes.forEach(function (n) { card.appendChild(n); });
     card.hidden = false;
   }
+  // The "Teach us" email names what the visitor was looking at
+  var teach = document.getElementById('teach');
+  function teachAbout(what) {
+    if (teach) teach.href = 'mailto:ribbit@fourfrogs.family?subject=' + encodeURIComponent('Migrations globe: ' + what);
+  }
   function chooseMigration(id, fromList) {
-    var m = byId(id); stopSpin();
+    var m = byId(id); stopSpin(); teachAbout(m.title);
     highlight([id], null);
     show([block(m)]);
     goTo(mid(m));
   }
   function choosePlace(pid) {
     var ms = M.filter(function (m) { return m.places.indexOf(pid) >= 0; });
-    stopSpin();
+    stopSpin(); teachAbout(P[pid].name);
     highlight(ms.map(function (m) { return m.id; }), pid);
     show(ms.map(block), P[pid].name);
     goTo(P[pid].at);
