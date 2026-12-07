@@ -75,6 +75,7 @@ CSS = '''<style id="memoir-css">
   #line-people-btn, #line-docs-btn, .share-open-btn, #share-tl-btn-top, [title^="Send a photo or record"],
   #all-branches-tab, [aria-label="Whose life"] .branch-tab { display: none !important; }
   #line-filters, .tlb-row.tlb-lines .tlb-label, #tl-line-filters, #tl-docs-badge { display: none !important; }   /* one thread: no thread chips */
+  .ff-showing { display: none !important; }   /* the family-site 'Showing: <branch>' helper: one life, nothing to show */
   .memoir-name { font: 700 19px "Playfair Display", Georgia, serif; color: #1E2421; white-space: nowrap; }
   label:has(#tl-lore-toggle), label:has(#tl-docs-toggle), label:has(#tl-history-toggle), label:has(#lore-toggle) { display: none !important; }
 </style>
@@ -107,7 +108,17 @@ for a, b in (('href="favicon.ico"', 'href="/favicon.ico"'), ('href="favicon.svg"
              ('href="storymap.html"', 'href="./"')):
     assert h.count(a) == 1, (a, h.count(a)); h = h.replace(a, b)
 os.makedirs('out/halley', exist_ok=True)
-open('out/halley/index.html', 'w', encoding='utf-8').write(h)
+# the shared footer gives its slim full-screen bar only to pages named wheel* or storymap*, so the page is
+# halley/storymap.html and halley/index.html forwards to it (the link stays https://fourfrogs.family/halley/)
+open('out/halley/storymap.html', 'w', encoding='utf-8').write(h)
+open('out/halley/index.html', 'w', encoding='utf-8').write('''<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kind of… · Halley Georgeson</title>
+<meta http-equiv="refresh" content="0; url=storymap.html">
+<script>location.replace('storymap.html' + location.search + location.hash);</script>
+</head><body><p><a href="storymap.html">Kind of… · Halley Georgeson</a></p></body></html>
+''')
 src_dir = os.path.dirname(os.path.abspath(ENGINE))
 for f in ('brand.css', 'brand.js', 'pictures.js', 'pictures-web.js'):
     shutil.copyfile(os.path.join(src_dir, f), os.path.join('out/halley', f))
