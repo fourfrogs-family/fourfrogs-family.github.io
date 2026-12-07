@@ -428,11 +428,15 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
   #line-people-btn, #line-docs-btn, .share-open-btn, #share-tl-btn-top, [title^="Send a photo or record"],
   #all-branches-tab, [aria-label="Whose life"] .branch-tab { display: none !important; }
   #line-filters, .tlb-row.tlb-lines .tlb-label, #tl-line-filters, #tl-docs-badge { display: none !important; }   /* one thread: no thread chips */
+  /* short screens (landscape phones, small laptops): the map takes what's left, never under 180 px, and the block under
+     it scrolls only when it must. card_below.py's later #mf-below{flex:0 0 auto} rule beat its own media rule. */
+  @media (max-width: 1023px) { #map-stage { flex: 1 1 auto !important; min-height: 180px !important; }
+                               #mf-below { flex: 0 1 auto !important; min-height: 0 !important; overflow: auto !important; } }
   .ff-showing { display: none !important; }   /* the family-site 'Showing: <branch>' helper: one life, nothing to show */
   .memoir-name { font: 700 19px "Playfair Display", Georgia, serif; color: #1E2421; white-space: nowrap; }
   label:has(#tl-lore-toggle), label:has(#tl-docs-toggle), label:has(#tl-history-toggle), label:has(#lore-toggle) { display: none !important; }
 </style>
-<style id="memoir-focus">.site-home:focus-visible{outline:3px solid #1E2421!important;outline-offset:3px!important}</style>
+<style id="memoir-focus">.site-home:focus-visible,#time-slider:focus-visible{outline:3px solid #1E2421!important;outline-offset:3px!important}</style>
 <style id="mapfirst-css">
   #mf-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid #E2DDD3;background:#FAF8F4;z-index:25;flex-shrink:0}
   #mf-bar #line-filters{display:flex;flex-wrap:wrap;gap:6px}
@@ -4912,6 +4916,13 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
   function init() { ['lb-img', 'lightbox-img'].forEach(setup); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+</script>
+<script id="memoir-start">
+window.addEventListener('load', function () {
+  var q = new URLSearchParams(location.search);
+  if (q.get('stop') || q.get('view') === 'timeline') return;
+  setTimeout(function () { try { if (typeof selectEra === 'function') selectEra(0, 'mf'); } catch (e) {} }, 1200);
+});
 </script>
 <script id="mapfirst-js">
 (function () {

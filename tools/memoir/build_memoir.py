@@ -75,6 +75,10 @@ CSS = '''<style id="memoir-css">
   #line-people-btn, #line-docs-btn, .share-open-btn, #share-tl-btn-top, [title^="Send a photo or record"],
   #all-branches-tab, [aria-label="Whose life"] .branch-tab { display: none !important; }
   #line-filters, .tlb-row.tlb-lines .tlb-label, #tl-line-filters, #tl-docs-badge { display: none !important; }   /* one thread: no thread chips */
+  /* short screens (landscape phones, small laptops): the map takes what's left, never under 180 px, and the block under
+     it scrolls only when it must. card_below.py's later #mf-below{flex:0 0 auto} rule beat its own media rule. */
+  @media (max-width: 1023px) { #map-stage { flex: 1 1 auto !important; min-height: 180px !important; }
+                               #mf-below { flex: 0 1 auto !important; min-height: 0 !important; overflow: auto !important; } }
   .ff-showing { display: none !important; }   /* the family-site 'Showing: <branch>' helper: one life, nothing to show */
   .memoir-name { font: 700 19px "Playfair Display", Georgia, serif; color: #1E2421; white-space: nowrap; }
   label:has(#tl-lore-toggle), label:has(#tl-docs-toggle), label:has(#tl-history-toggle), label:has(#lore-toggle) { display: none !important; }
@@ -85,11 +89,22 @@ s = s.replace('</head>', CSS + '</head>', 1)
 # 4b. accessibility: pins named by their place, the year slider labelled, Home gets a focus ring
 rep("L.marker([era.lat, era.lng], { icon: makeIcon(), zIndexOffset: 200 })", "L.marker([era.lat, era.lng], { icon: makeIcon(), zIndexOffset: 200, title: era.loc, alt: era.loc })", count='all')
 rep('id="time-slider" type="range"', 'id="time-slider" aria-label="Year" type="range"')
-s = s.replace('</head>', '<style id="memoir-focus">.site-home:focus-visible{outline:3px solid #1E2421!important;outline-offset:3px!important}</style>\n</head>', 1)
+s = s.replace('</head>', '<style id="memoir-focus">.site-home:focus-visible,#time-slider:focus-visible{outline:3px solid #1E2421!important;outline-offset:3px!important}</style>\n</head>', 1)
 # the hidden Timeline intro (kept: the code uses its link) loses its family-archive wording
 s, n = re.subn(r'(<h2 id="tl-heading"[^>]*>)Branch Timeline', r'\1Timeline', s, count=1); assert n == 1
 s, n = re.subn(r'(<p id="tl-intro"[^>]*>)\s*Every dated era and migration for this grandparent branch, interleaved with regional history\. Click (<a id="tl-open-map"[^>]*>Locate on Map &rarr;</a>) on any entry to open that place on its line\'s StoryMap\.',
                r'\1Where I have lived, in order. \2', s, count=1); assert n == 1
+
+# open on the first stop (framed on Longmont), not on every stop at once: the South Pole would pull the view far south
+s = s.replace('</body>', '''<script id="memoir-start">
+window.addEventListener('load', function () {
+  var q = new URLSearchParams(location.search);
+  if (q.get('stop') || q.get('view') === 'timeline') return;
+  setTimeout(function () { try { if (typeof selectEra === 'function') selectEra(0, 'mf'); } catch (e) {} }, 1200);
+});
+</script>
+</body>''', 1)
+
 
 open('out/stage2.html', 'w', encoding='utf-8').write(s)
 
