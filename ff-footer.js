@@ -27,7 +27,7 @@
   var COMPANY = archive ? [['About us', 'https://fourfrogs.family/about/'], ['Join the waitlist', 'https://fourfrogs.family/your-family/#waitlist']]   // waitlist: founder, 6 Dec, 2:56 am; About us: founder directive, 6 Dec, 2:34 pm
     : [['Join the waitlist', 'https://fourfrogs.family/your-family/#waitlist'], ['Privacy notice', 'https://fourfrogs.family/privacy/']];
   var CONTACT = [['ribbit@fourfrogs.family', 'mailto:ribbit@fourfrogs.family']];
-  if (!archive) CONTACT.push(['Halley Georgeson on LinkedIn', 'https://www.linkedin.com/in/mrshalleyg']);
+  if (!archive) CONTACT.push(['Halley on LinkedIn', 'https://www.linkedin.com/in/mrshalleyg']);
 
   var FROG = '<svg class="ffcf-frog" viewBox="0 0 64 64" aria-hidden="true" focusable="false">' +
     '<ellipse cx="32" cy="40" rx="24" ry="17" fill="#cad942"/><circle cx="19" cy="22" r="9" fill="#cad942"/>' +
