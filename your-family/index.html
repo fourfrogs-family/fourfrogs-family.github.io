@@ -7,11 +7,11 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-<meta name="description" content="Four Frogs Family is building a place to keep family photos and stories together for every generation. In development: join the waitlist for updates." />
+<meta name="description" content="Join the Four Frogs Family waitlist for development updates and news about opening to customers." />
 <link rel="canonical" href="https://fourfrogs.family/your-family/" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Join the Four Frogs Family waitlist" />
-<meta property="og:description" content="We&#39;re building a place to keep family photos and stories together for every generation. Join the waitlist for updates." />
+<meta property="og:description" content="Join the Four Frogs Family waitlist for development updates and news about opening to customers." />
 <meta property="og:url" content="https://fourfrogs.family/your-family/" />
 <meta property="og:image" content="https://fourfrogs.family/site-preview.png" />
 <meta property="og:image:width" content="1200" />
@@ -105,37 +105,23 @@ figcaption{font-size:15px;color:var(--soft);margin-top:6px}
 
 <main class="wrap">
  <div class="single">
-  <h1>Join the Four Frogs Family waitlist</h1>
-  <p class="status">In development. Not yet open for family archives.</p>
-  <p class="lede">We&rsquo;re building a place to keep your family&rsquo;s photos and stories together, explore connections across generations, and share memories on your terms. Leave your email and we&rsquo;ll let you know when there&rsquo;s news.</p>
+  <h1>Join the waitlist</h1>
+  <p class="lede">We&rsquo;re building Four Frogs Family and would love to keep you in the loop.</p>
+  <p class="lede">Join to receive occasional updates about our progress, opportunities to give feedback and when we expect to open to customers.</p>
+  <p class="status">Customer archives are not yet open. Joining the waitlist is not a purchase or a reservation.</p>
 
  <section class="wait" id="waitlist" aria-labelledby="wl-h">
   <h2 id="wl-h">Join the waitlist</h2>
   <form class="wl" id="wl" novalidate>
    <label for="wl-email">Your email</label>
    <input id="wl-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="wl-notice wl-msg" />
-   <fieldset>
-    <legend>Who would it be for? <span class="opt">(optional)</span></legend>
-    <label class="pick"><input type="radio" name="who" value="Me" /> Me</label>
-    <label class="pick"><input type="radio" name="who" value="A relative" /> My family</label>
-    <label class="pick"><input type="radio" name="who" value="A museum or group" /> A museum or group</label>
-   </fieldset>
-   <p class="notice" id="wl-notice">We&rsquo;ll use what you send only for waitlist updates about Four Frogs Family and to understand who&rsquo;s interested. We keep it in a private sheet, never sell it or pass it on, and delete it whenever you ask. <a href="/privacy/">Read our privacy notice</a></p>
+   <p class="notice" id="wl-notice">We&rsquo;ll use your email only for occasional Four Frogs Family updates: our progress, chances to give feedback, and when we expect to open. It&rsquo;s kept in a private Google spreadsheet and never sold. Email ribbit@fourfrogs.family any time to stop updates or have it deleted. <a href="/privacy/">Read our privacy notice</a></p>
    <button class="btn wl-go2" id="wl-go" type="submit">Join the waitlist</button>
    <div class="wl-trap" aria-hidden="true"><label for="wl-web">Leave this empty</label><input id="wl-web" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
    <p class="wl-msg" id="wl-msg" role="status" aria-live="polite"></p>
   </form>
-  <div class="addr">Or <a class="wl-mail" href="mailto:ribbit@fourfrogs.family?subject=Waitlist&amp;body=Hi!%20Please%20add%20me%20to%20the%20waitlist.">send us an email</a> at <span id="addr">ribbit@fourfrogs.family</span><button class="copy" id="copy" type="button">Copy the address</button></div>
- </section>
-
- <section class="goals" aria-labelledby="goals-h">
-  <h2 id="goals-h">What we&rsquo;re working toward</h2>
-  <div class="gens">
-   <div class="gen"><svg class="frog " width="44" height="43" viewBox="0 0 64 62" style="--c:#688243;--f:#556b36" aria-hidden="true"><use href="#frog"/></svg><div><h3>For the grandparents</h3><p>Big, clear text and buttons that say what they do.</p></div></div>
-   <div class="gen"><svg class="frog " width="44" height="43" viewBox="0 0 64 62" style="--c:#d9982b;--f:#b07b20" aria-hidden="true"><use href="#frog"/></svg><div><h3>For the parents</h3><p>One place the whole family can open on their phones.</p></div></div>
-   <div class="gen"><svg class="frog " width="44" height="43" viewBox="0 0 64 62" style="--c:#cad942;--f:#a9b636" aria-hidden="true"><use href="#frog"/></svg><div><h3>For the kids</h3><p>Playful ways for younger relatives to discover where they come from.</p></div></div>
-   <div class="gen"><svg class="frog " width="44" height="43" viewBox="0 0 64 62" style="--c:#c65c44;--f:#a64a36" aria-hidden="true"><use href="#frog"/></svg><div><h3>For the ones before us</h3><p>Facts kept apart from family stories, with sources you can see.</p></div></div>
-  </div>
+  <div class="addr">You can also email <a class="wl-mail" id="addr" href="mailto:ribbit@fourfrogs.family?subject=Waitlist&amp;body=Hi!%20Please%20add%20me%20to%20the%20waitlist.">ribbit@fourfrogs.family</a><button class="copy" id="copy" type="button">Copy the address</button></div>
+  <p class="small">You can ask to stop receiving updates by emailing us.</p>
  </section>
  </div>
 </main>
@@ -167,10 +153,9 @@ figcaption{font-size:15px;color:var(--soft);margin-top:6px}
     ev.preventDefault();
     if (sending) return;
     const v = email.value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { say('Please check your email address.', true); email.focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { say('Enter a valid email address.', true); email.focus(); return; }
     if (!ENDPOINT) { say('This trial isn\u2019t connected yet. Please send us an email instead.', true); return; }
-    const who = f.querySelector('input[name=who]:checked');
-    const data = { email: v, who: who ? who.value : '', website: f.website.value, page: location.pathname };
+    const data = { email: v, website: f.website.value, page: location.pathname };
     busy(true); say('');
     try {
       const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) });
@@ -178,13 +163,13 @@ figcaption{font-size:15px;color:var(--soft);margin-top:6px}
       if (j.ok) {
         const done = document.createElement('p');
         done.className = 'wl-done'; done.setAttribute('role', 'status'); done.tabIndex = -1;
-        done.textContent = 'You\u2019re on the list. Thank you!';   // same words for a repeat, so the form never reveals who is already on the list
+        done.textContent = 'Thanks for joining the waitlist.';   // same words for a repeat, so the form never reveals who is already on the list
         f.replaceWith(done); done.focus();
         return;
       }
-      say(j.why === 'email' ? 'Please check your email address.' : 'That didn\u2019t go through. Please try again, or send us an email instead.', true);
+      say(j.why === 'email' ? 'Enter a valid email address.' : 'We couldn\u2019t add your email. Please try again or email ribbit@fourfrogs.family.', true);
     } catch (e) {
-      say('That didn\u2019t go through. Please try again, or send us an email instead.', true);
+      say('We couldn\u2019t add your email. Please try again or email ribbit@fourfrogs.family.', true);
     }
     busy(false);
     email.focus();
