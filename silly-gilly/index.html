@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Silly Gilly — An Improvised Holiday Family Dinner · Four Frogs Family</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/fonts/fonts.css">
 <style>
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -327,6 +326,7 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 </div>
 <div class="row" style="justify-content:center">
 <button type="button" class="btn dark" id="carWheel">Open on the wheel</button>
+<a class="btn dark" id="carPapers" href="/mustermann-vandersample/discoveries.html?view=papers" style="display:none">Read the family newspapers</a>
 <button type="button" class="btn" id="carClose">Close</button>
 </div>
 </div>
@@ -377,8 +377,8 @@ function showObj(k){
 var NEWS=[["Gilly Gazette", "Sunday edition, 1954", "Died in the mashed potatoes", "Relatives say they first noticed something was wrong \u201caround dessert.\u201d How long he had been in there is still under investigation. The gravy was served anyway.", "LVIII", "Gravy served as scheduled"], ["Gilly Gazette", "Tuesday, 1985", "Jewels taken at gunpoint", "A downtown jeweler was held up by a well-dressed man who said please and thank you. His girlfriend says the whole thing is a misunderstanding.", "LXXI", "Suspect described as \u201cvery polite\u201d"], ["Gilly Gazette", "Moving day, 1892", "Mule refuses to move; family moves around it", "The family mule stopped in the middle of the road on moving day and would not budge. Three days later, the family built the house right there.", "XXI", "Movers baffled; mule unmoved"], ["Gilly Gazette", "Christmas week, 1986", "Vicious dog attacks reported in the neighborhood", "Residents say a pack of dogs is waiting in one family\u2019s backyard and goes after anyone who steps outside. The owner, a local grandmother, says the dogs are very friendly and people should stop going outside.", "XCII", "Owner says they\u2019re friendly"], ["Gilly Gazette", "Spring 1885", "Four frogs on the family platter", "The pewter platter has been handed down for five generations. Nobody knows who put the four frogs on it. Everybody knows who gets it next.", "XII", "Five generations, four frogs, one platter"], ["Gilly Gazette", "Late edition, 1986", "Grandmother brings home \u201cfriend from the library\u201d", "Family members describe the visitor as polite, well-read and suspiciously young. Grandma describes him as none of their business.", "XC", "Family says nothing; Grandma says less"]], mode='frogs', pi=0, car=document.getElementById('car'), lastFocus=null;
 function slides(){return mode==='news'?NEWS:PHOTOS;}
 function showPh(){var body=document.getElementById('carBody'), wb=document.getElementById('carWheel'), list=slides(); pi=(pi+list.length)%list.length;
-  if(mode==='news'){var n=NEWS[pi]; body.innerHTML='<article class="clip"><p class="mast">The '+esc(n[0])+'</p><p class="meta"><span>Vol. '+n[4]+'</span><span>'+esc(n[1])+'</span><span>Price 2\u00a2</span></p><h3>'+esc(n[2])+'</h3><p class="deck2">'+esc(n[5])+'</p><p class="body">'+esc(n[3])+'</p></article>'; wb.style.display='none'; car.setAttribute('aria-label','Newspaper clippings');}
-  else {var ph=PHOTOS[pi]; body.innerHTML='<div class="snap ph-'+ph.st+'">'+photoSVG(ph).replace(' role="img"',' role="img" aria-hidden="false"')+'</div>'; wb.style.display=ph.one?'':'none'; car.setAttribute('aria-label','Family photos');}
+  if(mode==='news'){var n=NEWS[pi]; body.innerHTML='<article class="clip"><p class="mast">The '+esc(n[0])+'</p><p class="meta"><span>Vol. '+n[4]+'</span><span>'+esc(n[1])+'</span><span>Price 2\u00a2</span></p><h3>'+esc(n[2])+'</h3><p class="deck2">'+esc(n[5])+'</p><p class="body">'+esc(n[3])+'</p></article>'; wb.style.display='none'; document.getElementById('carPapers').style.display=''; car.setAttribute('aria-label','Newspaper clippings');}
+  else {var ph=PHOTOS[pi]; body.innerHTML='<div class="snap ph-'+ph.st+'">'+photoSVG(ph).replace(' role="img"',' role="img" aria-hidden="false"')+'</div>'; wb.style.display=ph.one?'':'none'; document.getElementById('carPapers').style.display='none'; car.setAttribute('aria-label','Family photos');}
   document.getElementById('carN').textContent=(pi+1)+' of '+list.length;}
 document.getElementById('carWheel').onclick=function(){var k=PHOTOS[pi].one; if(!k) return; st.picked=k; st.card=0; st.back=false; draw(); closeCar(); var w=document.getElementById('wheelWrap'); w.scrollIntoView({behavior:reduce?'auto':'smooth'});};
 var carT=null, carPaused=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches), pb=document.getElementById('carPause');
