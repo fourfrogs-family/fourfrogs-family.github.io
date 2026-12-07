@@ -1,0 +1,17 @@
+Third-party pieces of /migrations/, all served from fourfrogs.family itself (no outside requests).
+
+d3-geo-lite.js
+  A minified bundle of d3-geo 3.1.2 (geoOrthographic, geoPath, geoGraticule10, geoDistance, geoInterpolate,
+  geoRotation) and its dependency d3-array, built with esbuild.
+  d3-geo: Copyright 2010-2026 Mike Bostock. d3-array: Copyright 2010-2023 Mike Bostock.
+  ISC License: Permission to use, copy, modify, and/or distribute this software for any purpose with or without
+  fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies.
+  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING
+  ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL,
+  DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+  WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE
+  USE OR PERFORMANCE OF THIS SOFTWARE.
+
+land-110m.json
+  Natural Earth 1:110m land (public domain, naturalearthdata.com), via world-atlas 2.0.2 (ISC, Mike Bostock),
+  converted to GeoJSON with coordinates rounded to 0.1 degree.
