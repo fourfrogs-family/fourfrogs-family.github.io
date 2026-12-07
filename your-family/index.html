@@ -94,6 +94,10 @@ figcaption{font-size:15px;color:var(--soft);margin-top:6px}
 .notice a{color:var(--purple);font-weight:600}
 .goals{margin-top:28px}
 .goals h2{font:700 24px "Playfair Display",Georgia,serif;color:var(--purple);margin-bottom:12px}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.intro{flex-basis:100%;margin:0;font-size:18px;color:var(--soft)}
+.wait{margin-top:8px;scroll-margin-top:8px}
+@media (max-width:400px){.notice{font-size:15px;padding:10px 12px}.intro{font-size:16px}.wait{padding:10px 12px}}
 </style>
 </head>
 <body>
@@ -105,24 +109,19 @@ figcaption{font-size:15px;color:var(--soft);margin-top:6px}
 
 <main class="wrap">
  <div class="single">
-  <h1>Join the waitlist</h1>
-  <p class="lede">We&rsquo;re building Four Frogs Family and would love to keep you in the loop.</p>
-  <p class="lede">Join to receive occasional updates about our progress, opportunities to give feedback and when we expect to open to customers.</p>
-  <p class="status">Customer archives are not yet open. Joining the waitlist is not a purchase or a reservation.</p>
-
  <section class="wait" id="waitlist" aria-labelledby="wl-h">
-  <h2 id="wl-h">Join the waitlist</h2>
+  <h1 id="wl-h" class="sr">Join the Four Frogs Family waitlist</h1>
+  <p class="intro">Get occasional updates on our progress, chances to give feedback, and news when we open to customers.</p>
   <form class="wl" id="wl" novalidate>
    <label for="wl-email">Your email</label>
-   <input id="wl-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="wl-notice wl-adult wl-msg" />
-   <p class="notice" id="wl-notice">We use your email to send Four Frogs Family waitlist updates and understand interest. Our service providers help us operate the waitlist. You can unsubscribe or request deletion at ribbit@fourfrogs.family. <a href="/privacy/">Read our privacy notice</a></p>
-   <p class="small" id="wl-adult">The waitlist is for adults 18 and over.</p>
+   <input id="wl-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="wl-notice wl-msg" />
+   <p class="notice" id="wl-notice">We use your email to send Four Frogs Family waitlist updates and understand interest. Our service providers help us operate the waitlist. You can unsubscribe or request deletion at ribbit@fourfrogs.family. <a href="/privacy/">Read our privacy notice</a>. The waitlist is for adults 18 and over.</p>
    <button class="btn wl-go2" id="wl-go" type="submit">Join the waitlist</button>
-   <div class="wl-trap" aria-hidden="true"><label for="wl-web">Leave this empty</label><input id="wl-web" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
    <p class="wl-msg" id="wl-msg" role="status" aria-live="polite"></p>
+   <p class="small">Customer archives are not yet open. Joining is not a purchase or a reservation.</p>
+   <div class="wl-trap" aria-hidden="true"><label for="wl-web">Leave this empty</label><input id="wl-web" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
   </form>
   <div class="addr">You can also email <a class="wl-mail" id="addr" href="mailto:ribbit@fourfrogs.family?subject=Waitlist&amp;body=Hi!%20Please%20add%20me%20to%20the%20waitlist.">ribbit@fourfrogs.family</a><button class="copy" id="copy" type="button">Copy the address</button></div>
-  <p class="small">You can ask to stop receiving updates by emailing us.</p>
  </section>
  </div>
 </main>
