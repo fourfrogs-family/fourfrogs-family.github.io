@@ -177,7 +177,6 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 <line x1="745" y1="300" x2="745" y2="470" stroke="#cad942" stroke-width="3"></line>
 <polygon points="731,262 759,262 765,300 725,300" fill="#f1e7cf"></polygon>
 </svg>
-<div id="ashLayer" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none"><div id="ash" class="deco" aria-hidden="true" style="left:652px;top:452px;width:84px;height:28px;display:none"><svg viewBox="0 0 70 26"><ellipse cx="35" cy="20" rx="32" ry="6" fill="#9a9590"></ellipse><ellipse cx="30" cy="16" rx="18" ry="6" fill="#b5b0aa"></ellipse><ellipse cx="38" cy="13" rx="8" ry="4" fill="#c9c5bf"></ellipse></svg></div></div>
 
 
 <div id="pianoTilt" style="position:absolute;left:0;top:0;width:260px;height:640px;transform:perspective(700px) rotateY(32deg);transform-origin:0 420px;transform-style:preserve-3d"><div class="deco" aria-hidden="true" style="left:4px;top:316px;width:122px;height:186px;">
@@ -261,6 +260,8 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 <button class="piece" aria-label="Wrapped present" data-k="present" aria-pressed="false" style="left:672px;top:428px;width:64px;height:48px;animation-duration:5.5s;animation-delay:-1.8s;">
 <svg viewBox="0 0 68 50" aria-hidden="true"><path d="M6 22 Q4 12 14 11 Q34 7 54 11 Q64 12 62 22 Q66 34 60 42 Q36 48 10 43 Q2 34 6 22 Z" fill="#c9414f"></path><path d="M14 20 Q20 26 18 34 M48 16 Q44 24 50 36 M28 38 Q36 34 44 40" stroke="#8c2f39" stroke-width="2" fill="none" stroke-linecap="round"></path><path d="M32 9 Q30 26 33 46" stroke="#f1e7cf" stroke-width="6" fill="none"></path><path d="M5 26 Q34 22 63 27" stroke="#f1e7cf" stroke-width="5" fill="none"></path><path d="M32 18 C20 4 12 12 18 18 C22 22 28 20 32 18 Z" fill="#f1e7cf"></path><path d="M32 18 C44 4 52 12 46 18 C42 22 36 20 32 18 Z" fill="#f1e7cf"></path><circle cx="32" cy="18" r="3.5" fill="#e6dcc2"></circle><rect x="50" y="30" width="10" height="7" rx="1" fill="#f8f5ee" transform="rotate(-10 55 33)"></rect></svg>
 </button>
+<div id="ashLayer" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none"><div id="ash" class="deco" aria-hidden="true" style="left:640px;top:458px;width:84px;height:28px;display:none"><svg viewBox="0 0 70 26"><ellipse cx="35" cy="20" rx="32" ry="6" fill="#9a9590"></ellipse><ellipse cx="30" cy="16" rx="18" ry="6" fill="#b5b0aa"></ellipse><ellipse cx="38" cy="13" rx="8" ry="4" fill="#c9c5bf"></ellipse></svg></div></div>
+
 <button class="piece" aria-label="Calendar" data-k="cal" aria-pressed="false" style="left:816px;top:286px;width:44px;height:44px;animation-duration:6.1s;animation-delay:-0.7s">
 <svg viewBox="0 0 44 44" aria-hidden="true"><g transform="translate(10 8)"><rect x="0" y="3" width="24" height="27" rx="2" fill="#ffffff" stroke="#c9b28a" stroke-width="1.2"></rect><rect x="0" y="3" width="24" height="8" fill="#8c2f39"></rect><g fill="#2b2629"><rect x="5" y="0" width="2.5" height="6" rx="1.2"></rect><rect x="16.5" y="0" width="2.5" height="6" rx="1.2"></rect></g><text x="12" y="9.6" text-anchor="middle" font-family="Inter,sans-serif" font-size="5.5" font-weight="600" fill="#f8f5ee">DEC</text><text x="12" y="25" text-anchor="middle" font-family="Playfair Display,serif" font-size="12" font-weight="700" fill="#2a1a2c">25</text></g></svg>
 </button>
@@ -321,7 +322,7 @@ function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp
 
 /* ---------- stage ---------- */
 var O = {
-      urn: ['', '', 'We\u2019d never hurt your legacy.', 'How we protect it', '/how-i-built-this/', '_blank'],
+      urn: ['', '', 'We\u2019d never hurt your legacy.', 'About us', '/about/', '_blank'],
       shelf: ['', '', '21 family stories, including \u201cTwo presents or none\u201d.', 'Bookshelf', '/mustermann-vandersample/discoveries.html?view=stories', '_blank'],
       tv: ['', '', 'Tonight: boats racing across the ocean.', 'Crossings', '/mustermann-vandersample/discoveries.html?view=crossings', '_blank'],
       cal: ['', '', 'Isabella Maes was baptised on Christmas Day {1795}. Grace Tresample was born on Christmas Day {1896}.', 'December 25', '/mustermann-vandersample/calendar.html', '_blank'],
@@ -381,7 +382,7 @@ function landUrn(){urn.classList.add('fallen');urn.style.animation='none';urn.st
   setTimeout(urnBack,reduce?2500:4200);
   if(reduce) return;
   var al=document.getElementById('ashLayer');
-  for(var i=0;i<110;i++){var p=document.createElement('span');var sz=1.5+Math.random()*4.5;p.className='ashp';p.style.cssText='position:absolute;left:690px;top:462px;width:'+sz+'px;height:'+sz+'px;border-radius:50%;background:'+(i%3?'#b5b0aa':'#8f8a85')+';opacity:.95;transition:transform '+(0.6+Math.random()*0.7)+'s cubic-bezier(.2,.7,.4,1), opacity 1.6s ease 1s;pointer-events:none';
+  for(var i=0;i<110;i++){var p=document.createElement('span');var sz=1.5+Math.random()*4.5;p.className='ashp';p.style.cssText='position:absolute;left:686px;top:470px;width:'+sz+'px;height:'+sz+'px;border-radius:50%;background:'+(i%3?'#b5b0aa':'#8f8a85')+';opacity:.95;transition:transform '+(0.6+Math.random()*0.7)+'s cubic-bezier(.2,.7,.4,1), opacity 1.6s ease 1s;pointer-events:none';
     al.appendChild(p);(function(p){var r=Math.random(), dx=(r<0.7?-1:1)*Math.pow(Math.random(),0.7)*(r<0.7?110:60), fy=-6+Math.random()*16;requestAnimationFrame(function(){requestAnimationFrame(function(){p.style.transform='translate('+dx+'px,'+(fy)+'px)';p.style.opacity='.55';});});})(p);}
 }
 function urnBack(){ var dust=document.querySelectorAll('.ashp'); for(var i=0;i<dust.length;i++) dust[i].remove(); ash.style.opacity='0';
