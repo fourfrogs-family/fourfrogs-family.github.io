@@ -114,8 +114,9 @@ figcaption{font-size:15px;color:var(--soft);margin-top:6px}
   <h2 id="wl-h">Join the waitlist</h2>
   <form class="wl" id="wl" novalidate>
    <label for="wl-email">Your email</label>
-   <input id="wl-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="wl-notice wl-msg" />
-   <p class="notice" id="wl-notice">We&rsquo;ll use your email only for occasional Four Frogs Family updates: our progress, chances to give feedback, and when we expect to open. It&rsquo;s kept in a private Google spreadsheet and never sold. Email ribbit@fourfrogs.family any time to stop updates or have it deleted. <a href="/privacy/">Read our privacy notice</a></p>
+   <input id="wl-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="wl-notice wl-adult wl-msg" />
+   <p class="notice" id="wl-notice">We use your email to send Four Frogs Family waitlist updates and understand interest. Our service providers help us operate the waitlist. You can unsubscribe or request deletion at ribbit@fourfrogs.family. <a href="/privacy/">Read our privacy notice</a></p>
+   <p class="small" id="wl-adult">The waitlist is for adults 18 and over.</p>
    <button class="btn wl-go2" id="wl-go" type="submit">Join the waitlist</button>
    <div class="wl-trap" aria-hidden="true"><label for="wl-web">Leave this empty</label><input id="wl-web" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
    <p class="wl-msg" id="wl-msg" role="status" aria-live="polite"></p>
