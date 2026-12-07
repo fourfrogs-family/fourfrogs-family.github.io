@@ -91,25 +91,24 @@ section{padding:48px 0}
 .sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .hero{grid-template-columns:1.1fr .9fr;padding:56px 0 32px}
 .say{display:grid;gap:16px;margin-top:16px}
-.say.two{grid-template-columns:1.15fr 1fr}
+.say.two{grid-template-columns:1.3fr 1fr}
 .say.grid4{grid-template-columns:repeat(2,1fr)}
 .st{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px 28px;font:600 24px/1.4 "Playfair Display",Georgia,serif;color:var(--purple);text-wrap:pretty}
 .st.big{font-size:30px;line-height:1.3;padding:34px 32px}
 .st p{margin:0}
-.st.dark{background:var(--purple);border-color:var(--purple);color:#f4eee2;display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
-.st.dark svg{width:72px;height:70px}
+.st.dark{background:var(--purple);border-color:var(--purple);color:#f4eee2}
 .st.lime{background:var(--lime);border-color:var(--lime);color:var(--purple);text-align:center}
 .frogrow{display:grid;gap:14px;align-content:center}
 .fr4{display:flex;gap:10px}
 .fr4 svg{width:52px;height:50px}
-.pil{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.pil{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
 .pil li{background:#fff;border:1px solid var(--line);border-top:6px solid var(--c);border-radius:20px;padding:20px 20px 22px;font-size:17px;line-height:1.45;color:var(--soft)}
 .pil b{display:block;font:700 24px "Playfair Display",Georgia,serif;color:var(--purple);margin-bottom:4px}
 .cta{margin-top:40px}
 .signoff{text-align:center;margin:20px 0 56px}
 @media (max-width:900px){.pil{grid-template-columns:repeat(2,1fr)}.pil li:last-child{grid-column:1/-1}}
 @media (max-width:760px){.say.two,.say.grid4{grid-template-columns:1fr}.st{font-size:20px;padding:22px}.st.big{font-size:24px;padding:26px 22px}.hero{grid-template-columns:1fr;padding:36px 0 20px}}
-@media (max-width:480px){.pil{grid-template-columns:1fr}.st.dark{grid-template-columns:1fr}}
+@media (max-width:480px){.pil{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -143,24 +142,6 @@ section{padding:48px 0}
   </div>
 </section>
 
-<h2 class="sr">Why we exist</h2>
-<div class="say">
-  <p class="st big">Family history should be something the whole family shares, not a project one person carries alone.</p>
-  <p class="st">We turn the photos, papers and stories in shoeboxes, on phones and in one relative&rsquo;s memory into an archive every generation can open, understand and add to.</p>
-</div>
-
-<h2 class="sr">Why four frogs</h2>
-<div class="say two">
-  <div class="st frogrow">
-    <div class="fr4" aria-hidden="true"><svg viewBox="0 0 64 62" style="--c:#688243;--f:#556b36" aria-hidden="true"><use href="#frogsym"/></svg><svg viewBox="0 0 64 62" style="--c:#d9982b;--f:#b07b20" aria-hidden="true"><use href="#frogsym"/></svg><svg viewBox="0 0 64 62" style="--c:#cad942;--f:#a9b636" aria-hidden="true"><use href="#frogsym"/></svg><svg viewBox="0 0 64 62" style="--c:#c65c44;--f:#a64a36" aria-hidden="true"><use href="#frogsym"/></svg></div>
-    <p>Four frogs: the generations of a family, and the people on our team.</p>
-  </div>
-  <div class="st dark">
-    <svg viewBox="0 0 64 62" style="--c:#d9982b;--f:#b07b20" aria-hidden="true"><use href="#frogsym"/></svg>
-    <p>We&rsquo;re the frog in the middle. The link between generations, so no one has to hold the whole story alone.</p>
-  </div>
-</div>
-
 <h2 class="sr">Our five pillars</h2>
 <ul class="pil">
   <li style="--c:#688243"><b>Preserve.</b> Protect your memories.</li>
@@ -176,6 +157,18 @@ section{padding:48px 0}
   <p class="st">We collect only what&rsquo;s needed. Being related to someone doesn&rsquo;t give anyone access to their information.</p>
   <p class="st">Every family, every person and every story deserves respect, whatever the family looks like.</p>
   <p class="st">Facts, family stories and theories stay clearly apart. We never quietly rewrite history.</p>
+</div>
+
+<h2 class="sr">Why we exist</h2>
+<div class="say">
+  <p class="st big dark">Family history should be something the whole family shares, not a project one person carries alone.</p>
+</div>
+<div class="say two">
+  <p class="st">We turn the photos, papers and stories in shoeboxes, on phones and in one relative&rsquo;s memory into an archive every generation can open, understand and add to.</p>
+  <div class="st frogrow">
+    <div class="fr4" aria-hidden="true"><svg viewBox="0 0 64 62" style="--c:#688243;--f:#556b36" aria-hidden="true"><use href="#frogsym"/></svg><svg viewBox="0 0 64 62" style="--c:#d9982b;--f:#b07b20" aria-hidden="true"><use href="#frogsym"/></svg><svg viewBox="0 0 64 62" style="--c:#cad942;--f:#a9b636" aria-hidden="true"><use href="#frogsym"/></svg><svg viewBox="0 0 64 62" style="--c:#c65c44;--f:#a64a36" aria-hidden="true"><use href="#frogsym"/></svg></div>
+    <p>Four frogs: the generations of a family, and the people on our team.</p>
+  </div>
 </div>
 
 <h2 class="sr">Made with every person in mind</h2>
