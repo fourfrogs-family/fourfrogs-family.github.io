@@ -1,0 +1,306 @@
+{
+ "_note": "Halley's Living Memoir data. Every line is from her own words (voice and chat, 6 Dec 2026) or the career chapters she approved. Nothing invented. Draft: not published until she approves.",
+ "BRANCH_META": {
+  "halley": {
+   "id": "halley",
+   "letter": "H",
+   "badge": "HALLEY GEORGESON",
+   "name": "Halley Georgeson",
+   "color": "#4a2f4e",
+   "soft": "rgba(74, 47, 78, 0.12)",
+   "ring": "rgba(74, 47, 78, 0.42)",
+   "years": "1985–now",
+   "subtitle": "Colorado • Minnesota • Wisconsin • Antarctica • California",
+   "headline": "Longmont to the South Pole to Los Angeles, with Minnesota in between",
+   "summary": "Born in Colorado, raised in Minnesota, four months at the South Pole, and Los Angeles since 2013.",
+   "people": 1,
+   "lineFilters": [
+    {
+     "key": "ALL",
+     "label": "Everything"
+    },
+    {
+     "key": "Life",
+     "label": "Life"
+    }
+   ],
+   "history": []
+  }
+ },
+ "ALL_ERAS": [
+  {
+   "branch": "halley",
+   "era": "1985–1989",
+   "loc": "Longmont, Colorado",
+   "anc": "Halley",
+   "lines": "Life",
+   "s": 1985,
+   "e": 1989,
+   "lat": 40.1672,
+   "lng": -105.1019,
+   "bridge": "Born in Longmont, Colorado, in December 1985.",
+   "hook": "In early 1986 I won Denver's Prettiest Baby. We lived in Longmont for about four years."
+  },
+  {
+   "branch": "halley",
+   "era": "About 1989–1990",
+   "loc": "Coon Rapids, Minnesota",
+   "anc": "Halley; great-grandma Emily",
+   "lines": "Life",
+   "s": 1989,
+   "e": 1990,
+   "lat": 45.1732,
+   "lng": -93.303,
+   "bridge": "Then Minnesota, with my parents.",
+   "hook": "We lived with my great-grandma Emily for a few months, until we bought a house."
+  },
+  {
+   "branch": "halley",
+   "era": "1990–2012",
+   "loc": "Crystal, Minnesota",
+   "anc": "Halley",
+   "lines": "Life",
+   "s": 1990,
+   "e": 2012,
+   "lat": 45.0327,
+   "lng": -93.3602,
+   "bridge": "The house in Crystal, in time for my fifth birthday.",
+   "hook": "I lived in that house on and off until I was 26, and kind of still do: I'm back for several weeks every year."
+  },
+  {
+   "branch": "halley",
+   "era": "1997–now",
+   "loc": "Webster, Wisconsin",
+   "anc": "Halley and family",
+   "lines": "Life",
+   "s": 1997,
+   "e": 2026,
+   "lat": 45.8794,
+   "lng": -92.3677,
+   "bridge": "Webster, Wisconsin.",
+   "hook": "In 1997 we bought the property in Webster."
+  },
+  {
+   "branch": "halley",
+   "era": "2008–2009",
+   "loc": "South Pole, Antarctica",
+   "anc": "Halley",
+   "lines": "Life",
+   "s": 2008,
+   "e": 2009,
+   "lat": -84.9,
+   "lng": -100,
+   "bridge": "Four months at the South Pole.",
+   "hook": "I lived in Antarctica for four months. (The map can't draw the Pole itself, so the pin sits at its bottom edge.)"
+  },
+  {
+   "branch": "halley",
+   "era": "2009–2010",
+   "loc": "San Francisco, California",
+   "anc": "Halley",
+   "lines": "Life",
+   "s": 2009,
+   "e": 2010,
+   "lat": 37.7749,
+   "lng": -122.4194,
+   "bridge": "From the South Pole to San Francisco.",
+   "hook": "A stretch in San Francisco, then back to Minnesota."
+  },
+  {
+   "branch": "halley",
+   "era": "2013–now",
+   "loc": "Los Angeles, California",
+   "anc": "Halley",
+   "lines": "Life",
+   "s": 2013,
+   "e": 2026,
+   "lat": 33.9164,
+   "lng": -118.3526,
+   "bridge": "Los Angeles, since 2013.",
+   "hook": "I moved to LA in 2013, and that June I met my husband."
+  },
+  {
+   "branch": "halley",
+   "era": "June 2023",
+   "loc": "Shafer, Minnesota",
+   "anc": "Halley",
+   "lines": "Life",
+   "s": 2023,
+   "e": 2023,
+   "lat": 45.3869,
+   "lng": -92.7477,
+   "bridge": "Married on 10 June 2023.",
+   "hook": "Five days after the tenth anniversary of the day we met."
+  }
+ ],
+ "ALL_MIGRATIONS": [
+  {
+   "id": "H01",
+   "branch": "halley",
+   "who": "Halley and her parents",
+   "lines": "Life",
+   "from": "Longmont, Colorado",
+   "fLat": 40.1672,
+   "fLng": -105.1019,
+   "to": "Coon Rapids, Minnesota",
+   "tLat": 45.1732,
+   "tLng": -93.303,
+   "yL": 1989,
+   "yA": 1989,
+   "st": "solid",
+   "statusLabel": "",
+   "storyNote": "Colorado to Minnesota, at about four."
+  },
+  {
+   "id": "H02",
+   "branch": "halley",
+   "who": "Halley and her parents",
+   "lines": "Life",
+   "from": "Coon Rapids, Minnesota",
+   "fLat": 45.1732,
+   "fLng": -93.303,
+   "to": "Crystal, Minnesota",
+   "tLat": 45.0327,
+   "tLng": -93.3602,
+   "yL": 1990,
+   "yA": 1990,
+   "st": "solid",
+   "statusLabel": "",
+   "storyNote": "A house of our own, before my fifth birthday."
+  },
+  {
+   "id": "H03",
+   "branch": "halley",
+   "who": "Halley",
+   "lines": "Life",
+   "from": "Crystal, Minnesota",
+   "fLat": 45.0327,
+   "fLng": -93.3602,
+   "to": "South Pole, Antarctica",
+   "tLat": -84.9,
+   "tLng": -100,
+   "yL": 2008,
+   "yA": 2008,
+   "st": "solid",
+   "statusLabel": "",
+   "storyNote": "To the South Pole."
+  },
+  {
+   "id": "H04",
+   "branch": "halley",
+   "who": "Halley",
+   "lines": "Life",
+   "from": "South Pole, Antarctica",
+   "fLat": -84.9,
+   "fLng": -100,
+   "to": "San Francisco, California",
+   "tLat": 37.7749,
+   "tLng": -122.4194,
+   "yL": 2009,
+   "yA": 2009,
+   "st": "solid",
+   "statusLabel": "",
+   "storyNote": "From the Pole to San Francisco."
+  },
+  {
+   "id": "H05",
+   "branch": "halley",
+   "who": "Halley",
+   "lines": "Life",
+   "from": "San Francisco, California",
+   "fLat": 37.7749,
+   "fLng": -122.4194,
+   "to": "Crystal, Minnesota",
+   "tLat": 45.0327,
+   "tLng": -93.3602,
+   "yL": 2010,
+   "yA": 2010,
+   "st": "solid",
+   "statusLabel": "",
+   "storyNote": "Back to Minnesota."
+  },
+  {
+   "id": "H06",
+   "branch": "halley",
+   "who": "Halley",
+   "lines": "Life",
+   "from": "Crystal, Minnesota",
+   "fLat": 45.0327,
+   "fLng": -93.3602,
+   "to": "Los Angeles, California",
+   "tLat": 33.9164,
+   "tLng": -118.3526,
+   "yL": 2013,
+   "yA": 2013,
+   "st": "solid",
+   "statusLabel": "",
+   "storyNote": "To Los Angeles."
+  }
+ ],
+ "DOCS": [],
+ "HOSTED_IMAGES": [],
+ "FAMILY_LORE": [],
+ "LINE_PEOPLE": {},
+ "SHAREABLE_BRANCHES": [
+  "halley"
+ ],
+ "ROUTES": {
+  "halley|Life": [
+   {
+    "g": 0,
+    "y": 1985,
+    "f": null,
+    "solid": true
+   },
+   {
+    "g": 1,
+    "y": 1989,
+    "f": 0,
+    "solid": true
+   },
+   {
+    "g": 2,
+    "y": 1990,
+    "f": 1,
+    "solid": true
+   },
+   {
+    "g": 3,
+    "y": 1997,
+    "f": null,
+    "solid": true
+   },
+   {
+    "g": 4,
+    "y": 2008,
+    "f": 2,
+    "solid": true
+   },
+   {
+    "g": 5,
+    "y": 2009,
+    "f": 4,
+    "solid": true
+   },
+   {
+    "g": 2,
+    "y": 2010,
+    "f": 5,
+    "solid": true
+   },
+   {
+    "g": 6,
+    "y": 2013,
+    "f": 2,
+    "solid": true
+   },
+   {
+    "g": 7,
+    "y": 2023,
+    "f": null,
+    "solid": true
+   }
+  ]
+ },
+ "CROSSINGS": {}
+}
