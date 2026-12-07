@@ -1,22 +1,24 @@
 /**
- * Four Frogs site buttons (Halley's go, 6 Dec 2026, about 6:05 pm).
- * Bound to the private sheet "Site buttons (Four Frogs)" owned by halley@fourfrogs.family:
+ * Four Frogs site buttons (Halley's go, 6 Dec 2026). Standalone project "Four Frogs site buttons".
+ * Reads the private sheet "Site buttons (Four Frogs)" owned by halley@fourfrogs.family:
  * https://docs.google.com/spreadsheets/d/1lsKkPibjVvsMmorHdBespOLavyXGfIU6p377CyG_2hA/edit
  * First tab: Key | Page | Button text | Link | Show. The admin dashboard edits it and logs to "History".
  *
  * GET returns only each button's text, link and show flag. Links pass only if they start with
  * https://, a site path (/...), or mailto:ribbit@fourfrogs.family. Cached 5 minutes.
- * Deploy: Deploy > New deployment > Web app, Execute as: Me, Who has access: Anyone.
- * Send the /exec address to the Studio.
+ * Deployed as a web app: Execute as Me, Who has access Anyone. To change the code, keep the same
+ * address: Deploy > Manage deployments > pencil > Version: New version > Deploy.
  */
+var SHEET_ID = '1lsKkPibjVvsMmorHdBespOLavyXGfIU6p377CyG_2hA';
+
 function okLink_(u) {
   u = String(u || '').trim();
   return /^https:\/\/[^\s<>"]+$/.test(u) || /^\/(?!\/)[^\s<>"]*$/.test(u) || /^mailto:ribbit@fourfrogs\.family(\?[^\s<>"]*)?$/.test(u);
 }
 function doGet() {
-  var cache = CacheService.getScriptCache(), hit = cache.get('buttons');
+  var cache = CacheService.getScriptCache(), hit = cache.get('buttons-v3');
   if (hit) return out_(hit);
-  var ss = SpreadsheetApp.openById('1lsKkPibjVvsMmorHdBespOLavyXGfIU6p377CyG_2hA');
+  var ss = SpreadsheetApp.openById(SHEET_ID);
   if (!ss.getSheetByName('History')) {
     ss.insertSheet('History').appendRow(['When', 'Key', 'Old text', 'Old link', 'Old show', 'New text', 'New link', 'New show']);
   }
@@ -29,7 +31,7 @@ function doGet() {
     b[k] = { t: t, u: okLink_(u) ? u : '', on: String(rows[i][4]).toLowerCase() !== 'no' };
   }
   var body = JSON.stringify({ ok: true, buttons: b });
-  cache.put('buttons', body, 300);
+  cache.put('buttons-v3', body, 300);
   return out_(body);
 }
 function out_(s) { return ContentService.createTextOutput(s).setMimeType(ContentService.MimeType.JSON); }
