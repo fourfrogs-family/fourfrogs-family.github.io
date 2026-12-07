@@ -81,6 +81,11 @@
   .links a:focus-visible, .notice a:focus-visible { outline: 2px solid #f1e7cf; outline-offset: 2px; }
   .notice { margin: 10px 0 0; font: 400 1rem/1.5 Georgia, "Iowan Old Style", "Times New Roman", serif; max-width: 34em; }
   .feature[hidden] { display: none; }
+  .tagline { margin-top: 8px; font-size: 1.3rem; }
+  body { padding: 24px 0 0; }
+  main { flex: 1 0 auto; justify-content: center; padding: 0 24px 24px; box-sizing: border-box; }
+  .ffcf { align-self: stretch; width: 100%; margin-top: 0 !important; }
+
 </style>
 </head>
 <body>
@@ -146,26 +151,14 @@
 </svg>
 
 <h1>Four Frogs Family</h1>
-<p class="value"><b>Everyone&rsquo;s story is interesting.</b></p>
-<p class="value">The photos are in a shoebox. The stories are in someone&rsquo;s head. And someone in the family has been asked to send another copy of the family tree.</p>
-<p class="value">Four Frogs Family is building a new way to bring family photos, stories and history together, so generations can discover, understand and share what matters to them.</p>
-<p class="status">We&rsquo;re still building. Not yet open for customer archives.</p>
-<p class="value">We&rsquo;d love to have you along for the journey.</p>
+<p class="value tagline">Everyone&rsquo;s story is interesting.</p>
 <div class="ctas">
   <a data-btn="home-waitlist" class="cta primary big" href="/your-family/#waitlist">Join the waitlist</a>
+  <a data-btn="home-built" class="cta secondary" href="/how-i-built-this/">How I built this</a>
 </div>
-<p class="notice">The waitlist asks only for your email, which we use for waitlist updates. <a href="/privacy/">Privacy notice</a></p>
 <!-- Optional feature slot: stays hidden unless the "Site buttons" sheet turns on a "home-feature" row (for example Silly Gilly). -->
 <div class="ctas feature" hidden><a data-btn="home-feature" class="cta secondary" href="/">Feature</a></div>
-<nav aria-label="About Four Frogs Family">
-  <ul class="links">
-    <li><a href="/about/">About us</a></li>
-    <li><a href="/our-philosophy/">Our philosophy</a></li>
-    <li><a data-btn="home-built" href="/how-i-built-this/">How I built this</a></li>
-    <li><a href="mailto:ribbit@fourfrogs.family?subject=First-look%20feedback%20for%20Four%20Frogs%20Family&amp;body=What%20I%20found%20interesting%3A%0A%0AWhat%20I%20found%20confusing%3A%0A%0AWhat%20seems%20to%20be%20missing%3A%0A">Share first-look feedback</a></li>
-  </ul>
-</nav>
-<p class="contact">Say hello: <a href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a></p>
+<p class="notice">Still in development. Not yet open for customer archives.</p>
 </main>
 
 <script>
@@ -229,6 +222,7 @@
 })();
 </script>
 
+<script src="/ff-footer.js?v=7dec1125" defer></script>
 <script src="/ff-buttons.js" data-endpoint="https://script.google.com/macros/s/AKfycbwFD29exRQ9k-Oqk-W1jYpea9bSLcPtEfwSwzsEL4YVQOd0YQrM9ILty4FtaCMsmJcw/exec"></script>
 </body>
 </html>
