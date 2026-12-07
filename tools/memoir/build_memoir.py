@@ -75,10 +75,6 @@ CSS = '''<style id="memoir-css">
   #line-people-btn, #line-docs-btn, .share-open-btn, #share-tl-btn-top, [title^="Send a photo or record"],
   #all-branches-tab, [aria-label="Whose life"] .branch-tab { display: none !important; }
   #line-filters, .tlb-row.tlb-lines .tlb-label, #tl-line-filters, #tl-docs-badge { display: none !important; }   /* one thread: no thread chips */
-  /* short screens (landscape phones, small laptops): the map takes what's left, never under 180 px, and the block under
-     it scrolls only when it must. card_below.py's later #mf-below{flex:0 0 auto} rule beat its own media rule. */
-  @media (max-width: 1023px) { #map-stage { flex: 1 1 auto !important; min-height: 180px !important; }
-                               #mf-below { flex: 0 1 auto !important; min-height: 0 !important; overflow: auto !important; } }
   .ff-showing { display: none !important; }   /* the family-site 'Showing: <branch>' helper: one life, nothing to show */
   .memoir-name { font: 700 19px "Playfair Display", Georgia, serif; color: #1E2421; white-space: nowrap; }
   label:has(#tl-lore-toggle), label:has(#tl-docs-toggle), label:has(#tl-history-toggle), label:has(#lore-toggle) { display: none !important; }
@@ -111,6 +107,7 @@ open('out/stage2.html', 'w', encoding='utf-8').write(s)
 # 5. option B layout, same tools as the live family StoryMap
 subprocess.run([sys.executable, '-I', os.path.join(TOOLS, 'map_first.py'), 'out/stage2.html', 'out/stage3.html'], check=True)
 subprocess.run([sys.executable, '-I', os.path.join(TOOLS, 'card_below.py'), 'out/stage3.html', 'out/index.html'], check=True)
+subprocess.run([sys.executable, '-I', os.path.join(TOOLS, 'short_screen.py'), 'out/index.html'], check=True)   # phones: the page scrolls, card reachable
 left = [w for w in ('Mustermann', 'Lefaux', 'Vandersample', 'Tresample', 'fictional') if w.lower() in open('out/index.html', encoding='utf-8').read().lower()]
 print('built out/index.html; example-family words left (data/comments to review):', left)
 

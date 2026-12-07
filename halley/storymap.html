@@ -428,10 +428,6 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
   #line-people-btn, #line-docs-btn, .share-open-btn, #share-tl-btn-top, [title^="Send a photo or record"],
   #all-branches-tab, [aria-label="Whose life"] .branch-tab { display: none !important; }
   #line-filters, .tlb-row.tlb-lines .tlb-label, #tl-line-filters, #tl-docs-badge { display: none !important; }   /* one thread: no thread chips */
-  /* short screens (landscape phones, small laptops): the map takes what's left, never under 180 px, and the block under
-     it scrolls only when it must. card_below.py's later #mf-below{flex:0 0 auto} rule beat its own media rule. */
-  @media (max-width: 1023px) { #map-stage { flex: 1 1 auto !important; min-height: 180px !important; }
-                               #mf-below { flex: 0 1 auto !important; min-height: 0 !important; overflow: auto !important; } }
   .ff-showing { display: none !important; }   /* the family-site 'Showing: <branch>' helper: one life, nothing to show */
   .memoir-name { font: 700 19px "Playfair Display", Georgia, serif; color: #1E2421; white-space: nowrap; }
   label:has(#tl-lore-toggle), label:has(#tl-docs-toggle), label:has(#tl-history-toggle), label:has(#lore-toggle) { display: none !important; }
@@ -499,6 +495,15 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
   @media (max-width:1023px){ #mf-bar #mf-tools{flex-wrap:wrap!important;overflow:visible!important;-webkit-mask-image:none!important;row-gap:8px} }   /* the row wraps instead of running off the edge */
   #sidecar-panel{display:none!important}  /* the story drawer is replaced by the card opening in place */
   #mf-story{display:none!important}
+</style>
+<style id="short-screen-css">
+  /* phones and small tablets: the page scrolls. Map first (about half the screen), then the play bar and the stop card. */
+  @media (max-width: 1023px) {
+    html, html body { height: auto !important; min-height: 100% !important; overflow-y: auto !important; }
+    html body #view-storymap { flex: none !important; overflow: visible !important; }
+    html body #map-stage { flex: none !important; height: 52dvh !important; min-height: 260px !important; }
+    html body #mf-below { flex: none !important; overflow: visible !important; }
+  }
 </style>
 </head>
 <body class="h-screen flex flex-col overflow-hidden">
