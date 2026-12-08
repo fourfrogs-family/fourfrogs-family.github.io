@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" /><!-- kept for later; no links to it (founder, 7 Dec 2026, 4:28 pm) -->
 <title>How I Built This | Four Frogs Family</title>
 <link rel="icon" href="/favicon.ico" sizes="48x48" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -34,13 +35,15 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--mustard);outline-of
 h1,h2,h3{margin:0;font-family:"Playfair Display",Georgia,serif;font-weight:700;line-height:1.15;color:var(--purple);text-wrap:balance}
 h1{font-size:48px}h2{font-size:30px}h3{font-size:24px}
 p{margin:0}
-.top{background:var(--purple)}
+.top{background:var(--purple);position:sticky;top:0;z-index:50}
+html{scroll-padding-top:72px}
 .top .in{max-width:1080px;margin:0 auto;padding:6px max(3vw,16px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .brand{color:#f4eee2;text-decoration:none;font:700 19px "Grandstander",system-ui,sans-serif;word-spacing:.22em;display:flex;align-items:center;gap:8px;min-height:44px}
 .topnav{display:flex;gap:6px;flex-wrap:wrap}
 .topnav a{color:#f4eee2;text-decoration:none;font:600 15px Inter,system-ui,sans-serif;min-height:44px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px}
 .topnav a:hover{background:var(--deep)}
 .topnav a[aria-current]{background:var(--lime);color:var(--purple)}
+@media (max-width:659px){html{scroll-padding-top:104px}.top .in{padding:4px 8px;gap:0;row-gap:0}.brand{font-size:17px;min-height:40px}.topnav{flex-wrap:nowrap;overflow-x:auto;gap:0;justify-content:space-between;width:100%;scrollbar-width:none}.topnav::-webkit-scrollbar{display:none}.topnav a{flex:none;font-size:14px;min-height:40px;padding:0 7px;white-space:nowrap}}
 .wrap{max-width:1080px;margin:0 auto;padding:0 max(3vw,16px)}
 section{padding:48px 0}
 .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding-top:56px}
@@ -175,7 +178,7 @@ section{padding:48px 0}
 <footer class="band">
   <a href="https://fourfrogs.family/"><svg width="30" height="29" viewBox="0 0 64 62" style="--c:#cad942;--f:#a9b636" aria-hidden="true"><use href="#frogsym"/></svg>Four Frogs Family</a>
 </footer>
-<script src="/ff-footer.js?v=32013722" defer></script>
+<script src="/ff-footer.js?v=fdf05abf" defer></script>
 <script src="/ff-buttons.js" data-endpoint="https://script.google.com/macros/s/AKfycbwFD29exRQ9k-Oqk-W1jYpea9bSLcPtEfwSwzsEL4YVQOd0YQrM9ILty4FtaCMsmJcw/exec"></script>
 </body>
 </html>
