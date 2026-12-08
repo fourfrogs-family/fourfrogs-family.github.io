@@ -27,6 +27,7 @@ a:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid va
 h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance;font-family:"Playfair Display",Georgia,serif;font-weight:700}
 .top{background:var(--purple);position:sticky;top:0;z-index:50}
 html{scroll-padding-top:72px}
+@media (max-height:500px){.top{position:static}html{scroll-padding-top:0!important}}
 .top .in{max-width:1180px;margin:0 auto;padding:6px max(3vw,16px);display:flex;align-items:center}
 .brand{color:#f4eee2;text-decoration:none;font:700 18px "Grandstander",system-ui,sans-serif;word-spacing:.22em;display:flex;align-items:center;gap:8px;min-height:44px}
 .wrap{max-width:720px;margin:0 auto;padding:28px max(4vw,18px) 32px}
@@ -178,7 +179,7 @@ const KINDS = [
   });
 }
 </script>
-<script src="/ff-footer.js?v=273dba3f" defer></script>
+<script src="/ff-footer.js?v=8c761e26" defer></script>
 <script src="/ff-buttons.js" data-endpoint="https://script.google.com/macros/s/AKfycbwFD29exRQ9k-Oqk-W1jYpea9bSLcPtEfwSwzsEL4YVQOd0YQrM9ILty4FtaCMsmJcw/exec"></script>
 </body>
 </html>
