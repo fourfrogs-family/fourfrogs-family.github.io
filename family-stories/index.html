@@ -25,7 +25,9 @@ body{margin:0;background:var(--cream);color:var(--ink);font:400 20px/1.6 Inter,s
 a,button{touch-action:manipulation}
 a:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}
 h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance;font-family:"Playfair Display",Georgia,serif;font-weight:700}
-.top{background:var(--purple)}
+.top{background:var(--purple);position:sticky;top:0;z-index:50}
+html{scroll-padding-top:72px}
+@media (max-height:500px){.top{position:static}html{scroll-padding-top:0!important}}
 .top .in{max-width:1180px;margin:0 auto;padding:6px max(3vw,16px);display:flex;align-items:center}
 .brand{color:#f4eee2;text-decoration:none;font:700 18px "Grandstander",system-ui,sans-serif;word-spacing:.22em;display:flex;align-items:center;gap:8px;min-height:44px}
 .wrap{max-width:720px;margin:0 auto;padding:28px max(4vw,18px) 32px}
@@ -93,7 +95,7 @@ h1{font-size:clamp(34px,5vw,46px);margin-bottom:22px}
 
   <div class="paths">
     <a data-btn="stories-archive" class="btn main" href="https://fourfrogs.family/mustermann-vandersample/">See an example family archive</a>
-    <a data-btn="stories-waitlist" class="btn alt" href="mailto:ribbit@fourfrogs.family?subject=Waitlist%3A%20a%20family%20archive&amp;body=Hi!%20Please%20add%20me%20to%20the%20waitlist.%0A%0AMy%20name%3A%20">Join the waitlist</a>
+    <a data-btn="stories-waitlist" class="btn alt" href="/your-family/#waitlist">Join the waitlist</a>
     <div class="addr"><span id="addr">ribbit@fourfrogs.family</span><button class="copy" id="copy" type="button">Copy the address</button></div>
     <p class="small">Your email is only used to write back to you. It's never shared or added to anything else.</p>
   </div>
@@ -103,7 +105,7 @@ h1{font-size:clamp(34px,5vw,46px);margin-bottom:22px}
 </main>
 
 <footer class="band">
-  <a href="https://fourfrogs.family/">Made by Four Frogs Family</a>
+  <a href="https://fourfrogs.family/">Four Frogs Family</a>
 </footer>
 
 <script>
@@ -177,7 +179,7 @@ const KINDS = [
   });
 }
 </script>
-<script src="/ff-footer.js?v=0749e64b" defer></script>
+<script src="/ff-footer.js?v=0ad200bc" defer></script>
 <script src="/ff-buttons.js" data-endpoint="https://script.google.com/macros/s/AKfycbwFD29exRQ9k-Oqk-W1jYpea9bSLcPtEfwSwzsEL4YVQOd0YQrM9ILty4FtaCMsmJcw/exec"></script>
 </body>
 </html>

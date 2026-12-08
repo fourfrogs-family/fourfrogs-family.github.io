@@ -7,20 +7,18 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-<meta name="description" content="Four Frogs Family helps families keep their history together, in an archive every generation can open, understand and add to. Who we are, why the four frogs, our five pillars and what we hold ourselves to." />
+<meta name="description" content="Meet the founder of Four Frogs Family and learn about the company as it prepares for launch." />
 <link rel="canonical" href="https://fourfrogs.family/about/" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="About Four Frogs Family" />
-<meta property="og:description" content="Who we are, why the four frogs, our five pillars and what we hold ourselves to. Made with every generation in mind." />
+<meta property="og:description" content="Meet the founder of Four Frogs Family and learn about the company as it prepares for launch." />
 <meta property="og:url" content="https://fourfrogs.family/about/" />
 <meta property="og:image" content="https://fourfrogs.family/site-preview.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="627" />
 <meta property="og:image:alt" content="Four Frogs Family: four frogs on a lavender family tree" />
 <meta name="twitter:card" content="summary_large_image" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/fonts/fonts.css" />
 <style>
 /* Reader: a family historian deciding whether to trust us, or a relative they sent the link to. Plain words, big type. */
 @font-face{font-family:"Grandstander";font-weight:700;font-display:swap;src:url("/grandstander-latin-ext-700-normal.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
@@ -35,13 +33,16 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--mustard);outline-of
 h1,h2,h3{margin:0;font-family:"Playfair Display",Georgia,serif;font-weight:700;line-height:1.15;color:var(--purple);text-wrap:balance}
 h1{font-size:48px}h2{font-size:30px}h3{font-size:24px}
 p{margin:0}
-.top{background:var(--purple)}
+.top{background:var(--purple);position:sticky;top:0;z-index:50}
+html{scroll-padding-top:72px}
+@media (max-height:500px){.top{position:static}html{scroll-padding-top:0!important}}
 .top .in{max-width:1080px;margin:0 auto;padding:6px max(3vw,16px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .brand{color:#f4eee2;text-decoration:none;font:700 19px "Grandstander",system-ui,sans-serif;word-spacing:.22em;display:flex;align-items:center;gap:8px;min-height:44px}
 .topnav{display:flex;gap:6px;flex-wrap:wrap}
 .topnav a{color:#f4eee2;text-decoration:none;font:600 15px Inter,system-ui,sans-serif;min-height:44px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px}
 .topnav a:hover{background:var(--deep)}
 .topnav a[aria-current]{background:var(--lime);color:var(--purple)}
+@media (max-width:899px){html{scroll-padding-top:104px}.top .in{padding:4px 8px;gap:0;row-gap:0}.brand{font-size:17px;min-height:40px}.topnav{flex-wrap:nowrap;overflow-x:auto;gap:0;justify-content:space-between;width:100%;scrollbar-width:none}.topnav::-webkit-scrollbar{display:none}.topnav a{flex:none;font-size:14px;min-height:40px;padding:0 7px;white-space:nowrap}}
 .wrap{max-width:1080px;margin:0 auto;padding:0 max(3vw,16px)}
 section{padding:48px 0}
 .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding-top:56px}
@@ -121,7 +122,7 @@ section{padding:48px 0}
   <nav class="topnav" aria-label="Main">
     <a href="/">Home</a>
     <a href="/about/" aria-current="page">About us</a>
-    <a href="/mustermann-vandersample/">Example archive</a>
+    <a href="/our-philosophy/">Our philosophy</a>
     <a href="/your-family/#waitlist">Join the waitlist</a>
   </nav>
 </div></header>
@@ -130,12 +131,12 @@ section{padding:48px 0}
 <div class="wrap">
 
 <section class="hero" aria-labelledby="h-top">
-  <h1 id="h-top">Made with every generation in mind.</h1>
+  <h1 id="h-top">About us</h1>
   <div class="frogs">
-    <svg viewBox="0 0 420 220" role="img" aria-label="Four frogs sitting together on a lavender branch">
+    <svg viewBox="-28 0 476 220" role="img" aria-label="Four frogs sitting together on a lavender branch">
       <path d="M8 178 C110 160 300 162 412 176" fill="none" stroke="#8a6a8d" stroke-width="14" stroke-linecap="round"/>
-      <path d="M330 168 q26 -22 46 -4 q-24 22 -46 4z" fill="#cad942"/>
-      <path d="M60 172 q-20 -24 -42 -10 q20 22 42 10z" fill="#688243"/>
+      <use href="/leaves.svg#leaf-tip-left" x="8" y="178"/>
+      <use href="/leaves.svg#leaf-tip-right" x="412" y="176"/>
       <g class="frog" style="--c:#688243;--f:#556b36"><use href="#frogsym" x="34" y="96" width="76" height="74"/></g>
       <g class="frog" style="--c:#d9982b;--f:#b07b20"><use href="#frogsym" x="124" y="80" width="88" height="86"/></g>
       <g class="frog" style="--c:#cad942;--f:#a9b636"><use href="#frogsym" x="226" y="96" width="76" height="74"/></g>
@@ -144,54 +145,36 @@ section{padding:48px 0}
   </div>
 </section>
 
-<h2 class="sr">Our five pillars</h2>
-<ul class="pil">
-  <li style="--c:#688243"><b>Preserve.</b> Protect your memories.</li>
-  <li style="--c:#d9982b"><b>Discover.</b> Find your roots.</li>
-  <li style="--c:#cad942"><b>Experience.</b> Bring your history to life.</li>
-  <li style="--c:#c65c44"><b>Connect.</b> Bring generations together.</li>
-  <li style="--c:#8a6a8d"><b>Legacy.</b> Leave something meaningful behind.</li>
-</ul>
-
-<h2 class="sr">What we hold ourselves to</h2>
-<div class="say grid4">
-  <p class="st">Built for every age, ability and comfort with technology, from the very first sketch.</p>
-  <p class="st">We collect only what&rsquo;s needed. Being related to someone doesn&rsquo;t give anyone access to their information.</p>
-  <p class="st">Every family, every person and every story deserves respect, whatever the family looks like.</p>
-  <p class="st">Facts, family stories and theories stay clearly apart. We never quietly rewrite history.</p>
-</div>
-
-<h2 class="sr">Why we exist</h2>
+<h2 class="sr">Who we are</h2>
 <div class="say">
-  <p class="st big dark">Family history should be something the whole family shares, not a project one person carries alone.</p>
+  <p class="st big dark">Four Frogs Family began with something I built for my parents so they could explore our family history without needing me there to explain it.</p>
 </div>
 <div class="say two">
-  <p class="st">We turn the photos, papers and stories in shoeboxes, on phones and in one relative&rsquo;s memory into an archive every generation can open, understand and add to.</p>
+  <p class="st">Other families enjoyed it too, and what began as a family project needed to become something that could work for theirs as well.</p>
+  <p class="st">Family history is about more than the people on a family tree. The places they lived, the things they made, the communities they belonged to and the decisions they made along the way are all worth exploring.</p>
+</div>
+<div class="say">
   <div class="st frogrow">
     <div class="fr4" aria-hidden="true"><svg viewBox="0 0 64 62" style="--c:#688243;--f:#556b36" aria-hidden="true"><use href="#frogsym"/></svg><svg viewBox="0 0 64 62" style="--c:#d9982b;--f:#b07b20" aria-hidden="true"><use href="#frogsym"/></svg><svg viewBox="0 0 64 62" style="--c:#cad942;--f:#a9b636" aria-hidden="true"><use href="#frogsym"/></svg><svg viewBox="0 0 64 62" style="--c:#c65c44;--f:#a64a36" aria-hidden="true"><use href="#frogsym"/></svg></div>
-    <p>Four frogs: the generations of a family, and the people on our team.</p>
+    <p>The four frogs represent generations and different perspectives. I&rsquo;m Halley, the founder, and I direct the company&rsquo;s development with the help of AI tools.</p>
   </div>
 </div>
-
-<h2 class="sr">Made with every person in mind</h2>
 <div class="say">
-  <p class="st big lime">If the least confident person in the family can&rsquo;t use it on their own, it isn&rsquo;t finished.</p>
+  <p class="st big lime">There&rsquo;s still plenty to learn, particularly from people who approach history differently than we do.</p>
 </div>
 
 <div class="cta">
-  <a data-btn="about-archive" class="btn" href="/mustermann-vandersample/">Explore an example archive</a>
-  <a data-btn="about-waitlist" class="btn line" href="/your-family/#waitlist">Join the waitlist</a>
+  <a data-btn="about-waitlist" class="btn" href="/your-family/#waitlist">Join the waitlist</a>
+  <a class="btn line" href="/our-philosophy/">Our philosophy</a>
 </div>
-<p class="signoff">Halley Georgeson, Four Frogs Family</p>
-<p class="more"><a href="/our-philosophy/">Our philosophy</a></p>
 
 </div>
 </main>
 
 <footer class="band">
-  <a href="https://fourfrogs.family/"><svg width="30" height="29" viewBox="0 0 64 62" style="--c:#cad942;--f:#a9b636" aria-hidden="true"><use href="#frogsym"/></svg>Made by Four Frogs Family</a>
+  <a href="https://fourfrogs.family/"><svg width="30" height="29" viewBox="0 0 64 62" style="--c:#cad942;--f:#a9b636" aria-hidden="true"><use href="#frogsym"/></svg>Four Frogs Family</a>
 </footer>
-<script src="/ff-footer.js?v=0749e64b" defer></script>
+<script src="/ff-footer.js?v=0ad200bc" defer></script>
 <script src="/ff-buttons.js" data-endpoint="https://script.google.com/macros/s/AKfycbwFD29exRQ9k-Oqk-W1jYpea9bSLcPtEfwSwzsEL4YVQOd0YQrM9ILty4FtaCMsmJcw/exec"></script>
 </body>
 </html>

@@ -7,11 +7,11 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-<meta name="description" content="Your family has been the best for generations. Why Four Frogs Family exists, who we design for, and what we hold ourselves to." />
+<meta name="description" content="What we find interesting about family history, and what we believe about evidence, people, accessibility and privacy." />
 <link rel="canonical" href="https://fourfrogs.family/our-philosophy/" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Our Philosophy | Four Frogs Family" />
-<meta property="og:description" content="Your family has been the best for generations. Now you can find out how many." />
+<meta property="og:description" content="What we find interesting about family history, and what we believe about evidence, people, accessibility and privacy." />
 <meta property="og:url" content="https://fourfrogs.family/our-philosophy/" />
 <meta property="og:image" content="https://fourfrogs.family/site-preview.png" />
 <meta property="og:image:width" content="1200" />
@@ -33,13 +33,16 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--mustard);outline-of
 h1,h2,h3{margin:0;font-family:"Playfair Display",Georgia,serif;font-weight:700;line-height:1.15;color:var(--purple);text-wrap:balance}
 h1{font-size:48px}h2{font-size:30px}h3{font-size:24px}
 p{margin:0}
-.top{background:var(--purple)}
+.top{background:var(--purple);position:sticky;top:0;z-index:50}
+html{scroll-padding-top:72px}
+@media (max-height:500px){.top{position:static}html{scroll-padding-top:0!important}}
 .top .in{max-width:1080px;margin:0 auto;padding:6px max(3vw,16px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .brand{color:#f4eee2;text-decoration:none;font:700 19px "Grandstander",system-ui,sans-serif;word-spacing:.22em;display:flex;align-items:center;gap:8px;min-height:44px}
 .topnav{display:flex;gap:6px;flex-wrap:wrap}
 .topnav a{color:#f4eee2;text-decoration:none;font:600 15px Inter,system-ui,sans-serif;min-height:44px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px}
 .topnav a:hover{background:var(--deep)}
 .topnav a[aria-current]{background:var(--lime);color:var(--purple)}
+@media (max-width:899px){html{scroll-padding-top:104px}.top .in{padding:4px 8px;gap:0;row-gap:0}.brand{font-size:17px;min-height:40px}.topnav{flex-wrap:nowrap;overflow-x:auto;gap:0;justify-content:space-between;width:100%;scrollbar-width:none}.topnav::-webkit-scrollbar{display:none}.topnav a{flex:none;font-size:14px;min-height:40px;padding:0 7px;white-space:nowrap}}
 .wrap{max-width:1080px;margin:0 auto;padding:0 max(3vw,16px)}
 section{padding:48px 0}
 .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding-top:56px}
@@ -123,7 +126,7 @@ section{padding:48px 0}
   <nav class="topnav" aria-label="Main">
     <a href="/">Home</a>
     <a href="/about/">About us</a>
-    <a href="/mustermann-vandersample/">Example archive</a>
+    <a href="/our-philosophy/" aria-current="page">Our philosophy</a>
     <a href="/your-family/#waitlist">Join the waitlist</a>
   </nav>
 </div></header>
@@ -132,14 +135,14 @@ section{padding:48px 0}
 
 <section class="hero" aria-labelledby="h-top">
   <div>
-    <h1 id="h-top">Your family has been the best for generations.</h1>
-    <p class="lede">Now you can find out how many.</p>
+    <h1 id="h-top">Everyone&rsquo;s story is interesting.</h1>
+    <p class="lede">Some families just haven&rsquo;t found out why yet.</p>
   </div>
   <div class="frogs">
-    <svg viewBox="0 0 420 220" role="img" aria-label="Four frogs sitting together on a lavender branch">
+    <svg viewBox="-28 0 476 220" role="img" aria-label="Four frogs sitting together on a lavender branch">
       <path d="M8 178 C110 160 300 162 412 176" fill="none" stroke="#8a6a8d" stroke-width="14" stroke-linecap="round"/>
-      <path d="M330 168 q26 -22 46 -4 q-24 22 -46 4z" fill="#cad942"/>
-      <path d="M60 172 q-20 -24 -42 -10 q20 22 42 10z" fill="#688243"/>
+      <use href="/leaves.svg#leaf-tip-left" x="8" y="178"/>
+      <use href="/leaves.svg#leaf-tip-right" x="412" y="176"/>
       <g class="frog" style="--c:#688243;--f:#556b36"><use href="#frogsym" x="34" y="96" width="76" height="74"/></g>
       <g class="frog" style="--c:#d9982b;--f:#b07b20"><use href="#frogsym" x="124" y="80" width="88" height="86"/></g>
       <g class="frog" style="--c:#cad942;--f:#a9b636"><use href="#frogsym" x="226" y="96" width="76" height="74"/></g>
@@ -149,52 +152,39 @@ section{padding:48px 0}
 
 </section>
 
-<h2 class="sr">Every family has a family historian</h2>
+<h2 class="sr">What we believe</h2>
 <div class="say">
-  <p class="st big dark">Every family has a family historian. And every family historian has been asked to send a copy of the family tree. Again.</p>
-</div>
-<div class="say two">
-  <p class="st">The photos are in a shoebox. The documents are on an old computer. The stories are buried in the family group chat. And one aunt knows everyone in that photo from 1972.</p>
-  <p class="st">We bring it all together, for the whole family to enjoy, understand and add to.</p>
-</div>
-
-<h2 class="sr">Four generations and four colleagues</h2>
-<div class="say grid4">
-  <div class="st vis"><div class="gen"><svg viewBox="0 0 64 62" style="--c:#688243;--f:#556b36" aria-hidden="true"><use href="#frogsym"/></svg><svg viewBox="0 0 64 62" style="--c:#d9982b;--f:#b07b20" aria-hidden="true"><use href="#frogsym"/></svg><svg viewBox="0 0 64 62" style="--c:#cad942;--f:#a9b636" aria-hidden="true"><use href="#frogsym"/></svg><svg viewBox="0 0 64 62" style="--c:#c65c44;--f:#a64a36" aria-hidden="true"><use href="#frogsym"/></svg></div><p>Four generations: different interests, and different ways of learning.</p></div>
-  <div class="st vis"><div class="team"><svg viewBox="0 0 64 62" style="--c:#688243;--f:#556b36" aria-hidden="true"><use href="#frogsym"/></svg><svg viewBox="0 0 64 62" style="--c:#d9982b;--f:#b07b20" aria-hidden="true"><use href="#frogsym"/></svg><svg viewBox="0 0 64 62" style="--c:#cad942;--f:#a9b636" aria-hidden="true"><use href="#frogsym"/></svg><svg viewBox="0 0 64 62" style="--c:#c65c44;--f:#a64a36" aria-hidden="true"><use href="#frogsym"/></svg></div><p>Four colleagues: different perspectives at the table from the beginning.</p></div>
-</div>
-
-<h2 class="sr">Designed for everyone</h2>
-<div class="say">
-  <p class="st big lime">Designed for everyone. And when we say everyone, we mean everyone.</p>
+  <p class="st big dark">We like knowing things. Where people lived, what they did for a living, why they moved halfway across the world and who decided that a particular piece of furniture was worth taking with them. Sometimes the interesting question is why they only moved down the street.</p>
 </div>
 <div class="say grid4">
-  <p class="st">Accessibility is part of the design, not an upgrade. Making it easier to use is our job, not yours.</p>
-  <p class="st">We want to partner with organizations that bring perspectives and lived experiences we can&rsquo;t bring on our own.</p>
-</div>
-
-<h2 class="sr">Some things are worth keeping</h2>
-<div class="say two">
-  <p class="st">Some things are worth keeping: handwritten recipes, Grandpa&rsquo;s stories, the photos, the day you found out where your family came from.</p>
-  <p class="st">We want to make them easier to find, easier to share and harder to lose.</p>
+  <p class="st">We like knowing where our information came from, too. Sometimes we have an answer. Sometimes we have three answers. Sometimes we have a photograph and absolutely no idea who&rsquo;s in it. The things we don&rsquo;t know belong in the story just as much as the things we do.</p>
+  <p class="st">People are complicated. They make good decisions and terrible ones, occasionally on the same afternoon. We don&rsquo;t think someone needs to have lived an admirable life to have a history worth understanding. Nor do we think the difficult parts of someone&rsquo;s life should become entertainment. We&rsquo;re interested in the people who built the houses as well as the people who owned them.</p>
+  <p class="st">And family history isn&rsquo;t only about the people we&rsquo;re related to. Places, communities, friendships and traditions can be just as much a part of our heritage. We want to make history interesting to people who have spent forty years researching it and people who have never given it much thought. They don&rsquo;t necessarily want to know the same things. That&rsquo;s fine.</p>
+  <p class="st">We also don&rsquo;t think someone should have to be particularly good with technology to learn about their own family. We&rsquo;re building with different ages, abilities, languages and ways of learning in mind. There&rsquo;s still plenty for us to learn.</p>
 </div>
 <div class="say">
-  <p class="st">Showing where every fact comes from, keeping your family&rsquo;s information private, and letting you take it with you: these are commitments we hold ourselves to as we build.</p>
+  <p class="st">Not everything worth keeping needs to be shared. Being related to someone doesn&rsquo;t mean we&rsquo;re entitled to know everything about them. We believe people should have a say in what happens to their information and be able to keep a copy of their own history.</p>
+</div>
+<div class="say">
+  <p class="st big lime">A handwritten recipe might tell us very little about the history of the world. It might tell us quite a lot about a Tuesday in someone&rsquo;s house. We think both are worth knowing.</p>
+</div>
+<div class="say">
+  <p class="st big dark">We&rsquo;ll show you what we find interesting. What you find interesting is entirely up to you.</p>
 </div>
 
 <div class="cta">
-  <a data-btn="philosophy-archive" class="btn" href="/mustermann-vandersample/">Explore an example archive</a>
-  <a data-btn="philosophy-waitlist" class="btn line" href="/your-family/#waitlist">Join the waitlist</a>
+  <a data-btn="philosophy-waitlist" class="btn" href="/your-family/#waitlist">Join the waitlist</a>
+  <a class="btn line" href="/about/">About us</a>
 </div>
-<p class="signoff">Made with every generation in mind.</p>
+<p class="signoff">Made with every generation in mind.<br>Made with every person in mind.<br>Built for everywhere.</p>
 
 </div>
 </main>
 
 <footer class="band">
-  <a href="https://fourfrogs.family/"><svg width="30" height="29" viewBox="0 0 64 62" style="--c:#cad942;--f:#a9b636" aria-hidden="true"><use href="#frogsym"/></svg>Made by Four Frogs Family</a>
+  <a href="https://fourfrogs.family/"><svg width="30" height="29" viewBox="0 0 64 62" style="--c:#cad942;--f:#a9b636" aria-hidden="true"><use href="#frogsym"/></svg>Four Frogs Family</a>
 </footer>
-<script src="/ff-footer.js?v=0749e64b" defer></script>
+<script src="/ff-footer.js?v=0ad200bc" defer></script>
 <script src="/ff-buttons.js" data-endpoint="https://script.google.com/macros/s/AKfycbwFD29exRQ9k-Oqk-W1jYpea9bSLcPtEfwSwzsEL4YVQOd0YQrM9ILty4FtaCMsmJcw/exec"></script>
 </body>
 </html>

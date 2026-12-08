@@ -18,10 +18,8 @@ function doPost(e) {
     if (d.website) return reply_({ ok: true });            // bot trap filled: say ok, store nothing
     var email = clean_(d.email, MAX.email).toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return reply_({ ok: false, why: 'email' });
-    var row = {
-      name: clean_(d.name, MAX.name), who: clean_(d.who, MAX.who), relative: clean_(d.relative, MAX.relative),
-      heard: clean_(d.heard, MAX.heard), note: clean_(d.note, MAX.note), page: clean_(d.page, MAX.page)
-    };
+    // Email only since 7 Dec 2026 (Secret Counsel, founder brief): extra fields sent to the endpoint are ignored, not stored.
+    var row = { name: '', who: '', relative: '', heard: '', note: '', page: clean_(d.page, MAX.page) };
     if (WHO.indexOf(row.who) < 0) row.who = '';
 
     var lock = LockService.getScriptLock();
@@ -46,7 +44,7 @@ function doPost(e) {
             cur[7] = Number(cur[7] || 1) + 1;
             cur[8] = now;
             sh.getRange(r, 1, 1, 10).setValues([cur]);
-            return reply_({ ok: true, already: true });
+            return reply_({ ok: true });   // same answer as a new signup: never reveal who is on the list
           }
         }
       }

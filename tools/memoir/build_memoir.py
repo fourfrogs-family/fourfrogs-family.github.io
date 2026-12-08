@@ -34,14 +34,14 @@ i = s.index('const OV_WAVES = ['); j = s.index('];', i); s = s[:i] + 'const OV_W
 a = s.index('<button type="button" data-branch="mustermann"'); b = s.index('</button>', s.index('data-branch="tresample"')) + len('</button>')
 first = s[a:s.index('</button>', a) + len('</button>')].replace('data-branch="mustermann"', 'data-branch="halley"').replace('Mustermann', 'Halley')
 s = s[:a] + first + s[b:]   # one hidden button: the engine starts on its first branch button (hidden by memoir-css)
-rep('role="group" aria-label="Grandparent Branches">', 'role="group" aria-label="Whose life">\n      <span class="memoir-name">Halley Georgeson</span>')
+rep('role="group" aria-label="Grandparent Branches">', 'role="group" aria-label="Whose life">\n      <span class="memoir-name">Halley</span>')
 
 rep("if (!urlBranch && !saved && urlBranches.length < 2 && !urlParams.get('line') && !urlParams.get('stop')) {",
     "if (Object.keys(BRANCH_META).length > 1 && !urlBranch && !saved && urlBranches.length < 2 && !urlParams.get('line') && !urlParams.get('stop')) {   // one life: no 'All' overview to start on")
 
 # 2. head and banner
-rep('<title>Mustermann &amp; Vandersample Family Archive: StoryMap and Timeline</title>', '<title>Kind of… · Halley Georgeson</title>')
-s = re.sub(r'<meta property="og:title" content="[^"]*" />', '<meta property="og:title" content="Kind of… · Halley Georgeson" />', s, count=1)
+rep('<title>Mustermann &amp; Vandersample Family Archive: StoryMap and Timeline</title>', '<title>Kind of… · Halley</title>')
+s = re.sub(r'<meta property="og:title" content="[^"]*" />', '<meta property="og:title" content="Kind of… · Halley" />', s, count=1)
 s = re.sub(r'<meta property="og:description" content="[^"]*" />', '<meta property="og:description" content="A life on the Four Frogs Family timeline and map." />', s, count=1)
 s = re.sub(r'<meta property="og:url" content="[^"]*" />', '<meta property="og:url" content="https://fourfrogs.family/halley/" />', s, count=1)
 s = re.sub(r'<meta property="og:image" content="[^"]*" />', '<meta property="og:image" content="https://fourfrogs.family/site-preview.png" />', s, count=1)
@@ -53,7 +53,7 @@ if 'name="robots"' not in s:   # unlisted (founder's pick): never in search resu
 assert 'content="noindex, nofollow"' in s, 'noindex missing'
 
 # 3. header: the life, not a branch; sections are Map, Timeline, Roots
-s = re.sub(r'(<span id="branch-badge"[^>]*>)\s*MUSTERMANN BRANCH\s*', r'\1HALLEY GEORGESON', s, count=1)
+s = re.sub(r'(<span id="branch-badge"[^>]*>)\s*MUSTERMANN BRANCH\s*', r'\1HALLEY', s, count=1)
 s = re.sub(r'(<span id="branch-years"[^>]*>)\s*1644–2016\s*', r'\g<1>1985–now', s, count=1)
 nav0 = s.index('<nav class="site-nav" aria-label="Sections">'); nav1 = s.index('</nav>', nav0) + len('</nav>')
 s = s[:nav0] + ('<nav class="site-nav" aria-label="Sections">\n'
@@ -150,10 +150,10 @@ open('out/halley/storymap.html', 'w', encoding='utf-8').write(h)
 open('out/halley/index.html', 'w', encoding='utf-8').write('''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kind of… · Halley Georgeson</title>
+<title>Kind of… · Halley</title>
 <meta http-equiv="refresh" content="0; url=storymap.html">
 <script>location.replace('storymap.html' + location.search + location.hash);</script>
-</head><body><p><a href="storymap.html">Kind of… · Halley Georgeson</a></p></body></html>
+</head><body><p><a href="storymap.html">Kind of… · Halley</a></p></body></html>
 ''')
 src_dir = os.path.dirname(os.path.abspath(ENGINE))
 shutil.copyfile('under-the-hood.html', 'out/halley/under-the-hood.html')
