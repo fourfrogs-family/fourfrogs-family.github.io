@@ -5,7 +5,14 @@
  *
  * The page posts JSON as text/plain (no preflight). One row per email: joining again adds 1 to
  * "Times joined", fills only empty extras, and never makes a second row. A hidden field catches bots.
- * Nothing is emailed to the person. Deploy: Deploy > New deployment > Web app,
+ *
+ * Confirmation email (founder directive, 7 Dec 2026, 2:26 pm PT: transactional confirmations for successful NEW
+ * signups only; no promotions, no bulk or retrospective sends). Sent once, after the row is saved, with MailApp from
+ * the owner's account (halley@fourfrogs.family), display name "Four Frogs Family", replies to ribbit@. Branded HTML
+ * plus an equivalent plain-text part. A send failure never removes the signup; column K records the outcome.
+ * The page gets mail: 'sent' for a new signup whose email was accepted AND for a repeat (so it never reveals who is
+ * already on the list); mail: 'failed' only when a new signup's email couldn't be sent.
+ * Deploy: Deploy > New deployment > Web app,
  * Execute as: Me, Who has access: Anyone. Then send the /exec address to the site chat.
  */
 var DAILY_CAP = 400;                       // stops a flood; well above any real day
@@ -15,13 +22,14 @@ var WHO = ['Me', 'A relative', 'A museum or group', ''];
 function doPost(e) {
   try {
     var d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    if (d.website) return reply_({ ok: true });            // bot trap filled: say ok, store nothing
+    if (d.website) return reply_({ ok: true, mail: 'sent' });   // bot trap filled: same answer, store and send nothing
     var email = clean_(d.email, MAX.email).toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return reply_({ ok: false, why: 'email' });
     // Email only since 7 Dec 2026 (Secret Counsel, founder brief): extra fields sent to the endpoint are ignored, not stored.
     var row = { name: '', who: '', relative: '', heard: '', note: '', page: clean_(d.page, MAX.page) };
     if (WHO.indexOf(row.who) < 0) row.who = '';
 
+    var newRow = 0;
     var lock = LockService.getScriptLock();
     lock.waitLock(10000);
     try {
@@ -44,18 +52,39 @@ function doPost(e) {
             cur[7] = Number(cur[7] || 1) + 1;
             cur[8] = now;
             sh.getRange(r, 1, 1, 10).setValues([cur]);
-            return reply_({ ok: true });   // same answer as a new signup: never reveal who is on the list
+            return reply_({ ok: true, mail: 'sent' });   // same answer as a new signup: never reveal who is on the list; no second email
           }
         }
       }
-      sh.appendRow([now, email, row.name, row.who, row.relative, row.heard, row.note, 1, now, row.page]);
-      return reply_({ ok: true });
+      sh.appendRow([now, email, row.name, row.who, row.relative, row.heard, row.note, 1, now, row.page, 'sending']);
+      newRow = sh.getLastRow();
     } finally {
       lock.releaseLock();
     }
+    // The signup is saved. Now the confirmation, outside the lock; its outcome never undoes the signup.
+    var mail = 'sent';
+    try {
+      if (MailApp.getRemainingDailyQuota() < 5) throw new Error('quota');
+      var m = confirmation_();
+      MailApp.sendEmail({ to: email, subject: m.subject, body: m.text, htmlBody: m.html,
+        name: 'Four Frogs Family', replyTo: 'ribbit@fourfrogs.family' });
+      note_(sh, newRow, email, 'sent ' + Utilities.formatDate(new Date(), 'America/Los_Angeles', 'yyyy-MM-dd HH:mm'));
+    } catch (mErr) {
+      mail = 'failed';
+      note_(sh, newRow, email, 'failed: ' + String(mErr && mErr.message || mErr).slice(0, 80));
+    }
+    return reply_({ ok: true, mail: mail });
   } catch (err) {
     return reply_({ ok: false, why: 'error' });
   }
+}
+
+/** Writes the email outcome to column K of the new row (checks the email still matches, in case rows moved). */
+function note_(sh, r, email, text) {
+  try {
+    if (sh.getRange(1, 11).getValue() === '') sh.getRange(1, 11).setValue('Confirmation email');
+    if (String(sh.getRange(r, 2).getValue()).toLowerCase() === email) sh.getRange(r, 11).setValue(text);
+  } catch (e) {}
 }
 
 function doGet() { return reply_({ ok: true, service: 'Four Frogs waitlist' }); }
@@ -68,4 +97,60 @@ function clean_(v, max) {
 
 function reply_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/**
+ * The confirmation email (Marketing Frog's copy, 7 Dec 2026; Design Bible palette). One-column table layout with
+ * inline styles, so it reads the same in Gmail, Apple Mail and Outlook; no images, no tracking pixel, no external
+ * fonts; works with images off and in dark mode (colours are set on every cell). The plain-text part says the same.
+ */
+function confirmation_() {
+  var subject = "You're on the Four Frogs Family waitlist";
+  var paras = [
+    "You're on the list. Thanks for being interested in what we're building.",
+    "There's a lot to consider when building something for several generations of a family. They don't necessarily find the same things interesting, use technology the same way or want to know the same things. That's part of what makes this so interesting to build.",
+    "We'll be in touch from time to time with updates, opportunities to give feedback and news about when we're opening to customers.",
+    "In the meantime, if there's something you'd love to see us build, we'd be interested to hear about it. Just reply to this email."
+  ];
+  var why = "You're getting this email because this address was used to join the Four Frogs Family waitlist at fourfrogs.family. If that wasn't you, you can ignore it, or reply and we'll remove the address.";
+  var stop = "To stop hearing from us or to have your email deleted, reply to this email or write to ribbit@fourfrogs.family.";
+  var text = paras.join('\n\n') + '\n\nHalley, founder\nFour Frogs Family\n\nVisit Four Frogs Family: https://fourfrogs.family/\n\n' +
+    '--\n' + why + '\n' + stop + '\nPrivacy notice: https://fourfrogs.family/privacy/\n\nMade with every generation in mind.';
+  var P = '#351f38', CREAM = '#f8f5ee', INK = '#2a1a2c', MUTED = '#4a4250', LIME = '#cad942', LINE = '#e4dccf';
+  var font = "font-family:Georgia,'Times New Roman',serif;";
+  var sans = "font-family:Arial,Helvetica,sans-serif;";
+  var p = function (t) { return '<p style="margin:0 0 16px;' + font + 'font-size:18px;line-height:1.6;color:' + INK + ';">' + t + '</p>'; };
+  var html = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>' + subject + '</title></head>' +
+    '<body style="margin:0;padding:0;background:' + CREAM + ';">' +
+    '<div style="display:none;max-height:0;overflow:hidden;">Thanks for joining. Here is what happens next.</div>' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:' + CREAM + ';"><tr><td align="center" style="padding:24px 12px;">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background:#ffffff;border:1px solid ' + LINE + ';border-radius:12px;">' +
+    '<tr><td style="background:' + P + ';border-radius:12px 12px 0 0;padding:20px 28px;">' +
+      '<p style="margin:0;' + sans + 'font-size:22px;font-weight:bold;letter-spacing:1px;color:#f1e7cf;">Four Frogs Family</p></td></tr>' +
+    '<tr><td style="padding:28px 28px 8px;">' +
+      '<h1 style="margin:0 0 16px;' + font + 'font-size:26px;line-height:1.25;color:' + P + ';">You&rsquo;re on the list</h1>' +
+      p('Thanks for being interested in what we&rsquo;re building.') +
+      paras.slice(1).map(function (t) { return p(t.replace(/'/g, '&rsquo;')); }).join('') +
+      '<p style="margin:8px 0 24px;' + font + 'font-size:18px;line-height:1.5;color:' + INK + ';">Halley, founder<br>Four Frogs Family</p>' +
+      '<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="background:' + LIME + ';border:2px solid ' + P + ';border-radius:999px;">' +
+      '<a href="https://fourfrogs.family/" style="display:inline-block;padding:12px 28px;' + sans + 'font-size:17px;font-weight:bold;color:' + P + ';text-decoration:none;">Visit Four Frogs Family</a></td></tr></table>' +
+    '</td></tr>' +
+    '<tr><td style="padding:24px 28px 28px;border-top:1px solid ' + LINE + ';">' +
+      '<p style="margin:0 0 10px;' + sans + 'font-size:15px;line-height:1.5;color:' + MUTED + ';">' + why.replace(/'/g, '&rsquo;') + '</p>' +
+      '<p style="margin:0 0 10px;' + sans + 'font-size:15px;line-height:1.5;color:' + MUTED + ';">' + stop.replace('ribbit@fourfrogs.family', '<a href="mailto:ribbit@fourfrogs.family" style="color:' + P + ';">ribbit@fourfrogs.family</a>') + '</p>' +
+      '<p style="margin:0 0 10px;' + sans + 'font-size:15px;line-height:1.5;color:' + MUTED + ';"><a href="https://fourfrogs.family/privacy/" style="color:' + P + ';">Privacy notice</a></p>' +
+      '<p style="margin:0;' + sans + 'font-size:15px;line-height:1.5;color:' + MUTED + ';">Made with every generation in mind.</p>' +
+    '</td></tr></table></td></tr></table></body></html>';
+  return { subject: subject, text: text, html: html };
+}
+
+/** Run once from the editor (Run > authorizeMail_test) to grant the send-email permission and send ONE test
+ *  confirmation to the owner's own +test address. Not reachable from the web. */
+function authorizeMail_test() {
+  var me = Session.getEffectiveUser().getEmail();
+  var to = me.replace('@', '+wlconfirm@');
+  var m = confirmation_();
+  MailApp.sendEmail({ to: to, subject: '[Test] ' + m.subject, body: m.text, htmlBody: m.html, name: 'Four Frogs Family', replyTo: 'ribbit@fourfrogs.family' });
+  Logger.log('Sent a test to ' + to + '; quota left today: ' + MailApp.getRemainingDailyQuota());
 }
