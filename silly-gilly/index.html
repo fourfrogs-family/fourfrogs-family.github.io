@@ -80,6 +80,10 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 .yr{color:#2a1a2c;font-weight:600;text-decoration:none;background:linear-gradient(transparent 55%,#f5e27a 55%);padding:0 2px}
 .yr:hover,.yr:focus-visible{background:#f5e27a}
 .card{background:#fff;border:1px solid #e6dcc2;border-radius:12px;padding:12px 18px;display:flex;flex-direction:column;gap:6px}
+/* The object's card floats over the bottom of the window, so what a click did is always in view (Halley, 7 Dec 2026, 4:05 pm). */
+#objCard{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:40;width:min(560px,calc(100vw - 24px));box-sizing:border-box;box-shadow:0 10px 30px rgba(42,26,44,.35);border:2px solid #351f38}
+#objCard[hidden]{display:none}
+.sg-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .tag{margin:0;font-size:15px;font-weight:600;color:#4a2f4e}
 .card h2{margin:0;font-family:'Playfair Display',serif;font-size:24px;color:#351f38}
 .card p{margin:0}
@@ -200,7 +204,7 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 </svg>
 
 
-<div id="pianoTilt" style="position:absolute;left:0;top:0;width:260px;height:640px;transform:perspective(700px) rotateY(32deg);transform-origin:0 420px;transform-style:preserve-3d"><div class="deco" aria-hidden="true" style="left:4px;top:316px;width:122px;height:186px;">
+<div id="pianoTilt" style="position:absolute;left:0;top:0;width:260px;height:640px;"><div class="deco" aria-hidden="true" style="left:4px;top:316px;width:122px;height:186px;">
 <svg viewBox="0 0 122 186" aria-hidden="true" style="transform:scaleX(-1)"><polygon points="90,26 112,34 112,158 90,152" fill="#3f2719"></polygon><rect x="8" y="26" width="82" height="126" fill="#5a3826"></rect><polygon points="4,20 92,20 114,28 26,28" fill="#2b1a12"></polygon><rect x="4" y="20" width="88" height="8" fill="#3f2719"></rect><rect x="14" y="36" width="70" height="40" rx="2" fill="#6b4630"></rect><rect x="14" y="78" width="70" height="4" fill="#3f2719"></rect><polygon points="4,86 92,86 108,94 20,94" fill="#3f2719"></polygon><rect x="4" y="94" width="88" height="11" fill="#f8f5ee"></rect><g fill="#2b1a12"><rect x="12" y="94" width="4" height="7"></rect><rect x="20" y="94" width="4" height="7"></rect><rect x="32" y="94" width="4" height="7"></rect><rect x="40" y="94" width="4" height="7"></rect><rect x="48" y="94" width="4" height="7"></rect><rect x="60" y="94" width="4" height="7"></rect><rect x="68" y="94" width="4" height="7"></rect><rect x="80" y="94" width="4" height="7"></rect></g><g stroke="#c9bfae" stroke-width="0.6"><line x1="10" y1="94" x2="10" y2="105"></line><line x1="18" y1="94" x2="18" y2="105"></line><line x1="26" y1="94" x2="26" y2="105"></line><line x1="34" y1="94" x2="34" y2="105"></line><line x1="42" y1="94" x2="42" y2="105"></line><line x1="50" y1="94" x2="50" y2="105"></line><line x1="58" y1="94" x2="58" y2="105"></line><line x1="66" y1="94" x2="66" y2="105"></line><line x1="74" y1="94" x2="74" y2="105"></line><line x1="82" y1="94" x2="82" y2="105"></line></g><polygon points="92,94 108,94 108,104 92,105" fill="#2b1a12"></polygon><rect x="4" y="105" width="88" height="5" fill="#3f2719"></rect><rect x="12" y="150" width="70" height="8" fill="#3f2719"></rect><rect x="10" y="158" width="9" height="24" fill="#3f2719"></rect><rect x="76" y="158" width="9" height="24" fill="#3f2719"></rect><g fill="#c9b28a"><rect x="40" y="140" width="5" height="10" rx="1"></rect><rect x="50" y="140" width="5" height="10" rx="1"></rect></g><path d="M6 24 Q48 36 90 24" stroke="#cad942" stroke-width="2" fill="none"></path><g fill="#cad942"><circle cx="16" cy="28" r="3.5"></circle><circle cx="40" cy="31" r="3.5"></circle><circle cx="64" cy="31" r="3.5"></circle><circle cx="86" cy="28" r="3.5"></circle></g><polygon points="62,2 82,2 86,16 58,16" fill="#f1e7cf"></polygon><rect x="70" y="16" width="4" height="4" fill="#cad942"></rect></svg>
 </div>
 <button class="piece" aria-label="Sheet music" data-k="music" aria-pressed="false" style="left:54px;top:346px;width:44px;height:48px;animation-duration:6.2s;animation-delay:-3.6s;">
@@ -339,19 +343,19 @@ function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp
 
 /* ---------- stage ---------- */
 var O = {
-      urn: ['', '', 'We\u2019d never hurt your legacy.', 'About us', '/about/', '_blank'],
-      shelf: ['', '', '21 family stories, including \u201cTwo presents or none\u201d.', 'Bookshelf', '/mustermann-vandersample/discoveries.html?view=stories', '_blank'],
-      tv: ['', '', 'Tonight: boats racing across the ocean.', 'Crossings', '/mustermann-vandersample/discoveries.html?view=crossings', '_blank'],
-      cal: ['', '', 'Isabella Maes was baptised on Christmas Day {1795}. Grace Tresample was born on Christmas Day {1896}.', 'Calendar', '/mustermann-vandersample/calendar.html', '_blank'],
-      crab: ['', '', 'In {1963} someone was gifted a crab ashtray. It was regifted by Grandma\u2019s boyfriend in {1971}.', 'See an example family archive', '/mustermann-vandersample/', '_blank'],
-      wine: ['', '', 'Cheers to every generation.', 'Made with every generation in mind', '/about/', '_blank'],
-     potatoes: ['', '', 'Don\u2019t fall into the mashed potatoes!', 'Discoveries', '/mustermann-vandersample/discoveries.html', '_blank'],
-      mule: ['', '', 'The family mule.', 'A family\u2019s journeys', '/mustermann-vandersample/storymap.html', '_blank'],
-      present: ['', '', 'A soft one.', 'Make one for your family', '/your-family/', '_blank'],
-      llc: ['', '', '', 'Join the waitlist', 'https://fourfrogs.family/your-family/#waitlist', '_blank', 'You don\u2019t need to leave dinner abruptly to create an LLC. You just need Four Frogs.'],
-      music: ['', '', 'The dinner song.', 'Family stories', '/family-stories/', '_blank'],
+      urn: ['', '', 'We\u2019d never hurt your legacy.', 'About us', '/about/', ''],
+      shelf: ['', '', '21 family stories, including \u201cTwo presents or none\u201d.', 'Bookshelf', '/mustermann-vandersample/discoveries.html?view=stories', ''],
+      tv: ['', '', 'Tonight: boats racing across the ocean.', 'Crossings', '/mustermann-vandersample/discoveries.html?view=crossings', ''],
+      cal: ['', '', 'Isabella Maes was baptised on Christmas Day {1795}. Grace Tresample was born on Christmas Day {1896}.', 'Calendar', '/mustermann-vandersample/calendar.html', ''],
+      crab: ['', '', 'In {1963} someone was gifted a crab ashtray. It was regifted by Grandma\u2019s boyfriend in {1971}.', 'See an example family archive', '/mustermann-vandersample/', ''],
+      wine: ['', '', 'Cheers to every generation.', 'Our philosophy', '/our-philosophy/', ''],
+     potatoes: ['', '', 'Don\u2019t fall into the mashed potatoes!', 'Discoveries', '/mustermann-vandersample/discoveries.html', ''],
+      mule: ['', '', 'The family mule.', 'A family\u2019s journeys', '/mustermann-vandersample/storymap.html', ''],
+      present: ['', '', 'A soft one.', 'Join the waitlist', '/your-family/#waitlist', ''],
+      llc: ['', '', '', 'Join the waitlist', '/your-family/#waitlist', '', 'You don\u2019t need to leave dinner abruptly to create an LLC. You just need Four Frogs.'],
+      music: ['', '', 'The dinner song. Somebody always starts it, and nobody remembers all the words. Keep yours before the tune is lost.', 'Join the waitlist', '/your-family/#waitlist', ''],
       boxes: ['', '', 'From Anthony at Apple Tart Box.', 'Visit Apple Tart Box', 'https://linktr.ee/appletartbox', '_blank'],
-            spoon: ['', '', 'You had to be there.', 'How it was made', '/how-i-built-this/', '_blank'],
+            spoon: ['', '', 'You had to be there.', 'How it was made', '/how-i-built-this/', ''],
       snow: ['', '', 'It got everywhere.']
     };
 var stage=document.getElementById('stage'), wrap=document.getElementById('stageWrap');
@@ -362,16 +366,19 @@ var cur=null, card=document.getElementById('objCard');
 function showObj(k){
   var btns=stage.querySelectorAll('[data-k]');
   for(var i=0;i<btns.length;i++) btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-k')===k?'true':'false');
-  if(!k){card.hidden=true;card.innerHTML='';return;} card.hidden=false;
+  if(!k){card.hidden=true;card.innerHTML='';document.documentElement.style.scrollPaddingBottom='';document.body.style.paddingBottom='';return;} card.hidden=false;
   var f=O[k].slice(); var fb=window.FFButtons&&FFButtons['gilly-waitlist']; if(k==='llc'&&fb){ if(fb.on===false){f[3]='';} else { if(fb.t) f[3]=fb.t; if(fb.u&&/^(https:\/\/|\/(?!\/))/.test(fb.u)) f[4]=fb.u; } }
-  var h=(f[0]?'<p class="tag">'+esc(f[0])+'</p>':'')+(f[1]?'<h2>'+esc(f[1])+'</h2>':'')+(f[2]?'<p>'+esc(f[2]).replace(/\{(\d{4})\}/g,'<a class="yr" href="/mustermann-vandersample/storymap.html?view=timeline" target="_blank" rel="noopener">$1</a>')+'</p>':'');
+  var h=(f[0]?'<p class="tag">'+esc(f[0])+'</p>':'')+(f[1]?'<h2>'+esc(f[1])+'</h2>':'')+(f[2]?'<p>'+esc(f[2]).replace(/\{(\d{4})\}/g,'<a class="yr" href="/mustermann-vandersample/storymap.html?view=timeline">$1</a>')+'</p>':'');
   if(f[6]) h+='<p class="quote">'+esc(f[6])+'</p>';
   h+='<div class="row" style="margin-top:6px">';
   if(f[3]){ if(f[4]==='Wheel.dc.html') h+='<a class="btn dark" href="#wheelWrap">Open the family wheel</a>';
-    else h+='<a class="btn dark" href="'+esc(f[4])+'"'+(f[5]==='_blank'?' target="_blank" rel="noopener"':'')+'>'+esc(f[3])+'</a>'; }
+    else h+='<a class="btn dark" href="'+esc(f[4])+'"'+(f[5]==='_blank'?' target="_blank" rel="noopener"':'')+'>'+esc(f[3])+(f[5]==='_blank'?' <span aria-hidden="true">\u2197</span><span class="sg-sr">(opens in a new tab)</span>':'')+'</a>'; }
   h+='<button class="btn" type="button" id="objClose">Close</button></div>';
   card.innerHTML=h;
-  document.getElementById('objClose').onclick=function(){cur=null;showObj(null);};
+  /* keep focused links from hiding under the floating card (WCAG 2.4.11) */
+  document.documentElement.style.scrollPaddingBottom=(card.offsetHeight+30)+'px'; document.body.style.paddingBottom=(card.offsetHeight+30)+'px';
+  document.getElementById('objClose').onclick=function(){var k0=cur;cur=null;showObj(null);var pc=k0&&stage.querySelector('[data-k="'+k0+'"]');if(pc)pc.focus();};
+  if(!showObj._esc){showObj._esc=1; document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!card.hidden){var k0=cur;cur=null;showObj(null);var pc=k0&&stage.querySelector('[data-k="'+k0+'"]');if(pc)pc.focus();}});}
 }
 
 var NEWS=[["Gilly Gazette", "Sunday edition, 1954", "Died in the mashed potatoes", "Relatives say they first noticed something was wrong \u201caround dessert.\u201d How long he had been in there is still under investigation. The gravy was served anyway.", "LVIII", "Gravy served as scheduled"], ["Gilly Gazette", "Tuesday, 1985", "Jewels taken at gunpoint", "A downtown jeweler was held up by a well-dressed man who said please and thank you. His girlfriend says the whole thing is a misunderstanding.", "LXXI", "Suspect described as \u201cvery polite\u201d"], ["Gilly Gazette", "Moving day, 1892", "Mule refuses to move; family moves around it", "The family mule stopped in the middle of the road on moving day and would not budge. Three days later, the family built the house right there.", "XXI", "Movers baffled; mule unmoved"], ["Gilly Gazette", "Christmas week, 1986", "Vicious dog attacks reported in the neighborhood", "Residents say a pack of dogs is waiting in one family\u2019s backyard and goes after anyone who steps outside. The owner, a local grandmother, says the dogs are very friendly and people should stop going outside.", "XCII", "Owner says they\u2019re friendly"], ["Gilly Gazette", "Spring 1885", "Four frogs on the family platter", "The pewter platter has been handed down for five generations. Nobody knows who put the four frogs on it. Everybody knows who gets it next.", "XII", "Five generations, four frogs, one platter"], ["Gilly Gazette", "Late edition, 1986", "Grandmother brings home \u201cfriend from the library\u201d", "Family members describe the visitor as polite, well-read and suspiciously young. Grandma describes him as none of their business.", "XC", "Family says nothing; Grandma says less"]], mode='frogs', pi=0, car=document.getElementById('car'), lastFocus=null;
@@ -392,7 +399,7 @@ document.getElementById('carClose').onclick=closeCar;
 car.addEventListener('click',function(e){if(e.target===car) closeCar();});
 car.addEventListener('keydown',function(e){ if(e.key==='Escape') closeCar(); else if(e.key==='ArrowRight') document.getElementById('carNext').click(); else if(e.key==='ArrowLeft') document.getElementById('carPrev').click();
   else if(e.key==='Tab'){var f=car.querySelectorAll('button,a'); var a=f[0], z=f[f.length-1]; if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();} else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}});
-stage.addEventListener('click',function(e){var b=e.target.closest('[data-k]'); if(!b) return; var k=b.getAttribute('data-k'); if(k==='chand'||k==='door'||k==='fire') return; if(k==='wine'){var wb=document.getElementById('wineBtn'); wb.classList.add('pour'); clearTimeout(wb._t); wb._t=setTimeout(function(){wb.classList.remove('pour');},3200);} if(k==='photo'){openCar('frogs');return;} if(k==='paper'){openCar('news');return;} cur=(cur===k)?null:k; showObj(cur);});
+stage.addEventListener('click',function(e){var b=e.target.closest('[data-k]'); if(!b) return; var k=b.getAttribute('data-k'); if(k==='chand'||k==='door'||k==='fire') return; if(k==='wine'){var wb=document.getElementById('wineBtn'); wb.classList.add('pour'); clearTimeout(wb._t); wb._t=setTimeout(function(){wb.classList.remove('pour');},3200);} if(k==='photo'){openCar('frogs');return;} if(k==='paper'){openCar('news');return;} cur=(cur===k)?null:k; showObj(cur); if(cur&&e.detail===0){var f=card.querySelector('a,button'); if(f) f.focus({preventScroll:true});}});   /* by keyboard, focus goes to the card; Escape or Close returns it to the piece */
 var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 var snowEl=document.getElementById('snow');
 var urn=document.getElementById('urnBtn'), ash=document.getElementById('ash'), urnDown=false;
