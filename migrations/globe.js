@@ -403,7 +403,7 @@
     ids.forEach(function (id) { byId(id).route.forEach(function (stops) { stops.forEach(function (s) { span = Math.max(span, d3.geoDistance(byId(ids[0]).route[0][0], s)); }); }); });
     var want = span ? Math.min(4, 0.6 / span) : 1;
     if (want >= 1.5) { setZoom(want, true); autoZoomed = true; }
-    else if (autoZoomed) { autoZoomed = false; setZoom(1); }
+    else if (autoZoomed || zoomBack) { autoZoomed = false; setZoom(1); }   // also when a zoom-back is still pending (06)
   }
   function startTrip(ids) {
     clearTrip();
