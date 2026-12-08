@@ -48,9 +48,12 @@
     border: 1.5px solid #f1e7cf; color: #f1e7cf; text-decoration: none; font-size: 1.15rem;
   }
   a.home:hover, a.home:focus-visible { background: #f1e7cf; color: #351f38; outline: none; }
+  main { display: flex; flex-direction: column; align-items: center; }
+  a.home + a.home { margin-top: 12px; }
 </style>
 </head>
 <body>
+<main>
 
 <svg viewBox="0 0 200 150" role="img" aria-label="A frog hopping on a branch">
   <ellipse class="shadow" cx="100" cy="117" rx="26" ry="4" fill="#1a0f1c" opacity=".35"/>
@@ -72,6 +75,8 @@
 
 <h1>This page has hopped away.</h1>
 <a class="home" href="/">Go to the home page</a>
+<a class="home" href="/your-family/#waitlist">Join the waitlist</a>
 
+</main>
 </body>
 </html>
