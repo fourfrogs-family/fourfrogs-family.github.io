@@ -332,7 +332,7 @@
     var kd = a.querySelector('.kd');
     if (m.kind && m.kind.length) kd.textContent = m.kind.join(' · '); else kd.remove();
     // The drawn journey in words, for anyone who cannot see or follow the animation, and a plain statement that the line is illustrative
-    var MODE_WORDS = {foot: 'on foot', canoe: 'by canoe', sail: 'by sailing ship', steam: 'by steamship', train: 'by train', wagon: 'by wagon', car: 'by car', plane: 'by plane'};
+    var MODE_WORDS = {foot: 'on foot', canoe: 'by canoe', sail: 'by sailing ship', steam: 'by steamship', train: 'by train', wagon: 'by wagon', car: 'by car', plane: 'by plane', mark: 'as a plain marker'};
     var seen = [];
     (m.modes || []).forEach(function (line) { line.forEach(function (md) { if (seen.indexOf(md) < 0) seen.push(md); }); });
     var words = seen.map(function (md) { return MODE_WORDS[md] || md; });
@@ -364,7 +364,7 @@
     // every migration has a flat close-up map of its own, at /migrations/<id>/ (Halley, 7 Dec 2026, 7:47 pm PT)
     var more = document.createElement('p'), ml = document.createElement('a');
     more.className = 'more'; ml.href = new URL(m.id + '/', BASE).href; ml.textContent = 'See it close up';
-    more.appendChild(ml); a.appendChild(more);
+    more.appendChild(ml); if (m.closeup !== false) a.appendChild(more);   // closeup: false until that journey's close-up page is built
     return a;
   }
   function highlight(ids, placeId) {
