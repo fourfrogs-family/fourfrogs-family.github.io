@@ -41,13 +41,49 @@ window.FF_PLACES = {
   mombasa:    {name: "Mombasa", at: [39.67, -4.04]},
   kisumu:     {name: "Lake Victoria", at: [34.76, -0.09]},
   polynesia:  {name: "East Polynesia", at: [-151.5, -16.6]},
-  aotearoa:   {name: "Aotearoa New Zealand", at: [174.4, -36.6]}
+  aotearoa:   {name: "Aotearoa New Zealand", at: [174.4, -36.6]},
+  africa:     {name: "Africa", at: [33.0, 9.0]},
+  levant:     {name: "Sinai and the Levant", at: [35.5, 31.5]},
+  weurope:    {name: "Western Europe", at: [4.8, 44.3]},
+  seasia:     {name: "Southeast Asia", at: [101.5, 13.5]},
+  sulawesi:   {name: "Sulawesi", at: [120.2, -2.0]},
+  madjedbebe: {name: "Madjedbebe, Arnhem Land", at: [132.95, -12.5]},
+  chukotka:   {name: "Northeast Siberia", at: [172.0, 66.0]},
+  alaska:     {name: "Interior Alaska", at: [-147.7, 64.8]},
+  whitesands: {name: "White Sands, New Mexico", at: [-106.3, 32.8]}
 };
 
 /* route: lines drawn on the globe, as lists of [longitude, latitude] stops, with sea legs kept to open water.
    modes: how each stretch is shown moving (sail, steam, train, wagon, car, foot), one per stretch between stops.
    places: pins this migration belongs to. */
 window.FF_MIGRATIONS = [
+  {id: "out-of-africa", title: "Out of Africa", years: "Within the past 60,000 years", featured: true,
+   regions: ["Africa", "Asia", "Europe"], countries: ["Egypt", "Israel", "Iran", "India", "Thailand", "Turkey", "France"],
+   from: "Africa", to: "Asia and Europe",
+   text: "Our species, Homo sapiens, first evolved in Africa more than 300,000 years ago, and for most of that time lived only there. Groups left many times, but the main dispersal that led to people everywhere else happened within the past 60,000 years, through the Sinai and Arabian peninsulas. People reached western Europe by about 54,000 years ago, and the main movement into Asia came within the past 45,000 years.",
+   sources: [{label: "Natural History Museum, London", url: "https://www.nhm.ac.uk/discover/when-how-did-modern-humans-homo-sapiens-spread-out-of-africa.html"}],
+   places: ["africa", "levant", "weurope", "seasia"],
+   route: [[[33.0, 9.0], [32.6, 18.5], [32.3, 26], [33.6, 30.2], [35.5, 31.5]], [[35.5, 31.5], [36.8, 37.0], [30.5, 39.2], [23.5, 42.2], [14.5, 46.0], [4.8, 44.3]], [[35.5, 31.5], [44.0, 33.0], [52.0, 31.5], [62.0, 28.0], [72.0, 24.5], [82.0, 23.0], [92.0, 22.5], [97.5, 18.0], [101.5, 13.5]]],
+   modes: [["foot", "foot", "foot", "foot"], ["foot", "foot", "foot", "foot", "foot"], ["foot", "foot", "foot", "foot", "foot", "foot", "foot", "foot"]]},
+
+  {id: "first-australians", title: "First Peoples reach Australia", years: "At least 65,000 years ago", featured: true,
+   regions: ["Asia", "Oceania"], countries: ["Indonesia", "Papua New Guinea", "Australia"],
+   from: "Island Southeast Asia", to: "Australia",
+   text: "Aboriginal peoples have lived in Australia for at least 65,000 years, the world\u2019s oldest continuous living culture. Tools found at Madjedbebe, on Mirarr Country in Arnhem Land, set that date, in research done with the Mirarr Traditional Owners. The Australian Human Rights Commission says it confirms what Aboriginal people have always known. Exactly when and how people first arrived is unknown; a northern route through New Guinea, then joined to Australia by land, is thought more likely.",
+   sources: [{label: "Australian Human Rights Commission", url: "https://humanrights.gov.au/bringing-them-home/significance/historical-context-ancient-history.html"}, {label: "University of Wollongong", url: "https://www.uow.edu.au/media/2017/kakadu-site-dates-australias-human-history-back-to-at-least-65000-years-ago.php"}, {label: "Natural History Museum, London", url: "https://www.nhm.ac.uk/discover/when-how-did-modern-humans-homo-sapiens-spread-out-of-africa.html"}],
+   places: ["sulawesi", "madjedbebe"],
+   route: [[[120.2, -2.0], [122.9, -1.0], [124.0, -0.8], [126.6, -1.4], [129.2, -2.1], [130.7, -1.4], [134.5, -5.5], [137.0, -8.5], [135.0, -11.0], [132.95, -12.5]]],
+   modes: [["foot", "foot", "canoe", "canoe", "canoe", "foot", "foot", "foot", "foot"]]},
+
+  {id: "beringia", title: "Across Beringia into the Americas", years: "During the last ice age", featured: true,
+   regions: ["Asia", "Americas"], countries: ["Russia", "United States", "Canada"],
+   from: "Northeast Siberia", to: "Alaska and the Americas",
+   text: "About 25,000 years ago, in the last ice age, low seas uncovered Beringia, land joining Asia and North America; it was widest about 21,000 years ago. Genetic research suggests the ancestors of the first Americans lived there, cut off from Siberia, for thousands of years. Footprints at White Sands, New Mexico, about 23,000 to 21,000 years old, are the earliest known evidence of people in the Americas, and the routes south are still debated. The sea began to flood the land bridge around 10,000 years ago.",
+   sources: [{label: "U.S. National Park Service", url: "https://www.nps.gov/subjects/beringia/about.htm"}, {label: "Natural History Museum, London", url: "https://www.nhm.ac.uk/discover/when-how-did-modern-humans-homo-sapiens-spread-out-of-africa.html"}],
+   places: ["chukotka", "alaska", "whitesands"],
+   route: [[[172.0, 66.0], [-172.0, 65.5], [-163.0, 65.0], [-147.7, 64.8]], [[-163.0, 65.0], [-150.0, 61.5], [-136.0, 58.5], [-128.0, 52.0], [-123.0, 45.0], [-116.0, 37.5], [-106.3, 32.8]]],
+   modes: [["foot", "foot", "foot"], ["foot", "foot", "foot", "foot", "foot", "foot"]]},
+
   {id: "bantu", title: "The Bantu expansion", years: "From 6,000\u20134,000 years ago", featured: true,
    regions: ["Africa"], countries: ["Cameroon", "Democratic Republic of the Congo", "Tanzania", "Zambia", "Zimbabwe"],
    from: "West-central Africa", to: "Central, eastern and southern Africa",
@@ -66,7 +102,7 @@ window.FF_MIGRATIONS = [
    route: [[[114.8, -2.2], [113, -4.6], [106.0, -5.7], [105.3, -6.6], [100, -9], [75, -12], [55, -16], [49.6, -17.6]]],
    modes: [["canoe", "canoe", "canoe", "canoe", "canoe", "canoe", "canoe"]]},
 
-  {id: "freetown", title: "From Nova Scotia to Freetown", years: "1792", featured: true,
+  {id: "freetown", title: "From Nova Scotia to Freetown", years: "1792", featured: false,
    regions: ["Americas", "Africa"], countries: ["Canada", "Sierra Leone"],
    from: "Nova Scotia and New Brunswick", to: "Sierra Leone",
    text: "Black Loyalists were evacuated from the Thirteen Colonies after supporting Britain in the American Revolutionary War, but few received the land they were promised in Nova Scotia. In 1792, 1,196 of them sailed to Sierra Leone and founded Freetown. More than 500 Jamaican Maroons followed in 1800.",
