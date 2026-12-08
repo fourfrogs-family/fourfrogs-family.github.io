@@ -8,7 +8,10 @@
  * Nothing is emailed to the person. Deploy: Deploy > New deployment > Web app,
  * Execute as: Me, Who has access: Anyone. Then send the /exec address to the site chat.
  */
-var DAILY_CAP = 400;                       // stops a flood; well above any real day
+// No daily cap (founder approval, 8 Dec 2026, 10:16 am PT: the 400-a-day limit is removed so real signups are never
+// turned away). Abuse prevention that stays: the hidden bot field, email checks and length caps, one row per email
+// (a repeat adds no row), the script lock, and Google's own quotas (Workspace: 30 simultaneous runs per user,
+// 6 min per run). When the lock is busy the page is told 'busy' and retries; nothing is ever dropped silently.
 var MAX = { email: 254, name: 80, who: 40, relative: 40, heard: 80, note: 500, page: 120 };
 var WHO = ['Me', 'A relative', 'A museum or group', ''];
 
@@ -23,14 +26,8 @@ function doPost(e) {
     if (WHO.indexOf(row.who) < 0) row.who = '';
 
     var lock = LockService.getScriptLock();
-    lock.waitLock(10000);
+    if (!lock.tryLock(15000)) return reply_({ ok: false, why: 'busy' });   // the page retries; nothing was saved
     try {
-      var props = PropertiesService.getScriptProperties();
-      var today = Utilities.formatDate(new Date(), 'America/Los_Angeles', 'yyyy-MM-dd');
-      var n = props.getProperty('day') === today ? Number(props.getProperty('count') || 0) : 0;
-      if (n >= DAILY_CAP) return reply_({ ok: false, why: 'busy' });
-      props.setProperties({ day: today, count: String(n + 1) });
-
       var sh = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
       var now = new Date();
       var last = sh.getLastRow();

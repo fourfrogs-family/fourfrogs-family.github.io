@@ -150,43 +150,69 @@ html{scroll-padding-top:68px}
   const gos = f.querySelectorAll('button[type=submit]');
   let sending = false;
   const busy = (on) => { sending = on; gos.forEach(b => { b.disabled = on; b.textContent = on ? 'Joining\u2026' : 'Join the waitlist'; }); };
+  // Analytics (consent-based, ff-analytics.js): counts starts, attempts, success and safe error categories only.
+  // Never the email. Success looks the same for a new and a repeat signup, so it never reveals who is on the list.
+  const T = (n, p) => { if (window.FFAnalytics) window.FFAnalytics.track(n, p); };
+  let started = false;
+  email.addEventListener('input', () => { if (!started) { started = true; T('waitlist_form_start'); } }, { passive: true });
+  // One POST with a time limit. Joining twice is safe (the endpoint keeps one row per email and sends no second
+  // email), so a lost reply or a busy endpoint can be retried. Returns the endpoint's answer or { ok:false, why }.
+  const post = async (data) => {
+    const ac = window.AbortController ? new AbortController() : null;
+    const timer = ac && setTimeout(() => ac.abort(), 30000);
+    try {
+      const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data), signal: ac ? ac.signal : undefined });
+      if (!r.ok) return { ok: false, why: r.status === 429 || r.status >= 500 ? 'busy' : 'error' };
+      try { return await r.json(); } catch (e) { return { ok: false, why: 'response' }; }
+    } catch (e) {
+      return { ok: false, why: e && e.name === 'AbortError' ? 'timeout' : 'network' };
+    } finally { if (timer) clearTimeout(timer); }
+  };
+  const RETRY = ['busy', 'timeout', 'network', 'response', 'error'];
+  const wait = (ms) => new Promise(r => setTimeout(r, ms));
   f.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     if (sending) return;
+    T('waitlist_submit_attempt');
     const v = email.value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { say('Enter a valid email address.', true); email.focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { T('waitlist_error', { error_category: 'invalid_email' }); say('Enter a valid email address.', true); email.focus(); return; }
     if (!ENDPOINT) { say('This trial isn\u2019t connected yet. Please send us an email instead.', true); return; }
     const data = { email: v, website: f.website.value, page: location.pathname };
     busy(true); say('');
-    try {
-      const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) });
-      const j = await r.json();
-      if (j.ok) {
-        // 'sent' covers a new signup whose email was accepted for delivery and a repeat signup, so the page never
-        // reveals who is already on the list. 'failed' means the signup is saved but the confirmation couldn't be sent.
-        const done = document.createElement('div');
-        done.className = 'wl-done'; done.setAttribute('role', 'status'); done.tabIndex = -1;
-        const h = document.createElement('h2'); h.textContent = 'You\u2019re on the list.';
-        const p1 = document.createElement('p'); p1.textContent = 'Thanks for being interested in what we\u2019re building.';
-        const p2 = document.createElement('p');
-        // No mail field = an endpoint version without confirmation emails: say nothing about email.
-        p2.textContent = !j.mail ? 'We\u2019ll be in touch from time to time with updates.' : j.mail === 'failed'
-          ? 'Your signup is saved, but we couldn\u2019t send your confirmation email just now. You don\u2019t need to do anything else.'
-          : 'If this is your first time joining, check your email for a confirmation from Four Frogs Family. If you don\u2019t see it in a few minutes, check your spam or junk folder.';
-        const p3 = document.createElement('p'); const a = document.createElement('a'); a.href = '/'; a.textContent = 'Return to the homepage'; p3.append(a);
-        done.append(h, p1, p2, p3);
-        f.replaceWith(done); done.focus();
-        return;
-      }
-      say(j.why === 'email' ? 'Enter a valid email address.' : 'We couldn\u2019t add your email. Please try again or email ribbit@fourfrogs.family.', true);
-    } catch (e) {
-      say('We couldn\u2019t add your email. Please try again or email ribbit@fourfrogs.family.', true);
+    // Up to 3 tries, about 2 s then 5 s apart. The visitor is told while it retries, and never left without an answer.
+    let j = null;
+    for (let i = 0; i < 3; i++) {
+      if (i) { say('Still trying\u2026 please keep this page open.'); await wait(i === 1 ? 2000 : 5000); }
+      j = await post(data);
+      if (j.ok || !RETRY.includes(j.why)) break;
     }
+    if (j.ok) {
+      T('sign_up', { method: 'waitlist' });
+      // 'sent' covers a new signup whose email was accepted for delivery and a repeat signup, so the page never
+      // reveals who is already on the list. 'failed' means the signup is saved but the confirmation couldn't be sent.
+      const done = document.createElement('div');
+      done.className = 'wl-done'; done.setAttribute('role', 'status'); done.tabIndex = -1;
+      const h = document.createElement('h2'); h.textContent = 'You\u2019re on the list.';
+      const p1 = document.createElement('p'); p1.textContent = 'Thanks for being interested in what we\u2019re building.';
+      const p2 = document.createElement('p');
+      // No mail field = an endpoint version without confirmation emails: say nothing about email.
+      p2.textContent = !j.mail ? 'We\u2019ll be in touch from time to time with updates.' : j.mail === 'failed'
+        ? 'Your signup is saved, but we couldn\u2019t send your confirmation email just now. You don\u2019t need to do anything else.'
+        : 'If this is your first time joining, check your email for a confirmation from Four Frogs Family. If you don\u2019t see it in a few minutes, check your spam or junk folder.';
+      const p3 = document.createElement('p'); const a = document.createElement('a'); a.href = '/'; a.textContent = 'Return to the homepage'; p3.append(a);
+      done.append(h, p1, p2, p3);
+      f.replaceWith(done); done.focus();
+      return;
+    }
+    T('waitlist_error', { error_category: j.why === 'email' ? 'invalid_email' : (RETRY.includes(j.why) ? j.why : 'error') });
+    say(j.why === 'email' ? 'Enter a valid email address.'
+      : 'We couldn\u2019t confirm your signup just now. Please try again in a few minutes (you won\u2019t be added twice), or email ribbit@fourfrogs.family and we\u2019ll add you.', true);
     busy(false);
     email.focus();
   });
 }
 </script>
 <script src="/ff-footer.js?v=81721a2a" defer></script>
+<script src="/ff-analytics.js?v=431d53fc" defer></script>
 </body>
 </html>

@@ -289,3 +289,7 @@ import os
 os.makedirs('silly-gilly', exist_ok=True)
 open('silly-gilly/index.html', 'w', encoding='utf-8').write(out)
 print('wrote silly-gilly/index.html (13 stage objects, 8 people; footer v=%s)' % ffv)
+
+# Consent-based analytics tag on the approved pages (founder approval, 8 Dec 2026); the allowlist lives in ff-analytics.js.
+import subprocess as _sp, sys as _sys
+_sp.run([_sys.executable, "-I", "tools/analytics/install.py"], check=True)
