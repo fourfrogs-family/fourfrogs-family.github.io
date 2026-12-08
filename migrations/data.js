@@ -425,7 +425,7 @@ window.FF_MIGRATIONS = [
    places: ["turkey", "wgermany"],
    route: [[[28.98, 41.01], [23.3, 42.7], [20.46, 44.8], [16.0, 45.8], [14.5, 46.05], [11.58, 48.14], [9.5, 49.6]]],
    modes: [["train", "train", "train", "train", "train", "train"]]},
-  {id: "inca-cochabamba", title: "The Inca move peoples to Cochabamba", years: "Early 1500s", featured: false, separateView: true,
+  {id: "inca-cochabamba", closeup: false, title: "The Inca move peoples to Cochabamba", years: "Early 1500s", featured: false, separateView: true,
    kind: ["Forced by a state or by enslavement"], era: "1500 to 1800",
    regions: ["Americas"], countries: ["Bolivia"],
    from: "The Altiplano", to: "The Cochabamba valleys",
