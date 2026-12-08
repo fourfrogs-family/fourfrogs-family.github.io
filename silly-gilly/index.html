@@ -83,6 +83,7 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 /* The object's card floats over the bottom of the window, so what a click did is always in view (Halley, 7 Dec 2026, 4:05 pm). */
 #objCard{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:40;width:min(560px,calc(100vw - 24px));box-sizing:border-box;box-shadow:0 10px 30px rgba(42,26,44,.35);border:2px solid #351f38}
 #objCard[hidden]{display:none}
+.sg-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .tag{margin:0;font-size:15px;font-weight:600;color:#4a2f4e}
 .card h2{margin:0;font-family:'Playfair Display',serif;font-size:24px;color:#351f38}
 .card p{margin:0}
@@ -342,19 +343,19 @@ function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp
 
 /* ---------- stage ---------- */
 var O = {
-      urn: ['', '', 'We\u2019d never hurt your legacy.', 'About us', '/about/', '_blank'],
-      shelf: ['', '', '21 family stories, including \u201cTwo presents or none\u201d.', 'Bookshelf', '/mustermann-vandersample/discoveries.html?view=stories', '_blank'],
-      tv: ['', '', 'Tonight: boats racing across the ocean.', 'Crossings', '/mustermann-vandersample/discoveries.html?view=crossings', '_blank'],
-      cal: ['', '', 'Isabella Maes was baptised on Christmas Day {1795}. Grace Tresample was born on Christmas Day {1896}.', 'Calendar', '/mustermann-vandersample/calendar.html', '_blank'],
-      crab: ['', '', 'In {1963} someone was gifted a crab ashtray. It was regifted by Grandma\u2019s boyfriend in {1971}.', 'See an example family archive', '/mustermann-vandersample/', '_blank'],
-      wine: ['', '', 'Cheers to every generation.', 'Made with every generation in mind', '/about/', '_blank'],
-     potatoes: ['', '', 'Don\u2019t fall into the mashed potatoes!', 'Discoveries', '/mustermann-vandersample/discoveries.html', '_blank'],
-      mule: ['', '', 'The family mule.', 'A family\u2019s journeys', '/mustermann-vandersample/storymap.html', '_blank'],
-      present: ['', '', 'A soft one.', 'Make one for your family', '/your-family/', '_blank'],
-      llc: ['', '', '', 'Join the waitlist', 'https://fourfrogs.family/your-family/#waitlist', '_blank', 'You don\u2019t need to leave dinner abruptly to create an LLC. You just need Four Frogs.'],
-      music: ['', '', 'The dinner song. Somebody always starts it, and nobody remembers all the words. Keep yours before the tune is lost.', 'Join the waitlist', '/your-family/#waitlist', '_blank'],
+      urn: ['', '', 'We\u2019d never hurt your legacy.', 'About us', '/about/', ''],
+      shelf: ['', '', '21 family stories, including \u201cTwo presents or none\u201d.', 'Bookshelf', '/mustermann-vandersample/discoveries.html?view=stories', ''],
+      tv: ['', '', 'Tonight: boats racing across the ocean.', 'Crossings', '/mustermann-vandersample/discoveries.html?view=crossings', ''],
+      cal: ['', '', 'Isabella Maes was baptised on Christmas Day {1795}. Grace Tresample was born on Christmas Day {1896}.', 'Calendar', '/mustermann-vandersample/calendar.html', ''],
+      crab: ['', '', 'In {1963} someone was gifted a crab ashtray. It was regifted by Grandma\u2019s boyfriend in {1971}.', 'See an example family archive', '/mustermann-vandersample/', ''],
+      wine: ['', '', 'Cheers to every generation.', 'Our philosophy', '/our-philosophy/', ''],
+     potatoes: ['', '', 'Don\u2019t fall into the mashed potatoes!', 'Discoveries', '/mustermann-vandersample/discoveries.html', ''],
+      mule: ['', '', 'The family mule.', 'A family\u2019s journeys', '/mustermann-vandersample/storymap.html', ''],
+      present: ['', '', 'A soft one.', 'Join the waitlist', '/your-family/#waitlist', ''],
+      llc: ['', '', '', 'Join the waitlist', '/your-family/#waitlist', '', 'You don\u2019t need to leave dinner abruptly to create an LLC. You just need Four Frogs.'],
+      music: ['', '', 'The dinner song. Somebody always starts it, and nobody remembers all the words. Keep yours before the tune is lost.', 'Join the waitlist', '/your-family/#waitlist', ''],
       boxes: ['', '', 'From Anthony at Apple Tart Box.', 'Visit Apple Tart Box', 'https://linktr.ee/appletartbox', '_blank'],
-            spoon: ['', '', 'You had to be there.', 'How it was made', '/how-i-built-this/', '_blank'],
+            spoon: ['', '', 'You had to be there.', 'How it was made', '/how-i-built-this/', ''],
       snow: ['', '', 'It got everywhere.']
     };
 var stage=document.getElementById('stage'), wrap=document.getElementById('stageWrap');
@@ -367,11 +368,11 @@ function showObj(k){
   for(var i=0;i<btns.length;i++) btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-k')===k?'true':'false');
   if(!k){card.hidden=true;card.innerHTML='';return;} card.hidden=false;
   var f=O[k].slice(); var fb=window.FFButtons&&FFButtons['gilly-waitlist']; if(k==='llc'&&fb){ if(fb.on===false){f[3]='';} else { if(fb.t) f[3]=fb.t; if(fb.u&&/^(https:\/\/|\/(?!\/))/.test(fb.u)) f[4]=fb.u; } }
-  var h=(f[0]?'<p class="tag">'+esc(f[0])+'</p>':'')+(f[1]?'<h2>'+esc(f[1])+'</h2>':'')+(f[2]?'<p>'+esc(f[2]).replace(/\{(\d{4})\}/g,'<a class="yr" href="/mustermann-vandersample/storymap.html?view=timeline" target="_blank" rel="noopener">$1</a>')+'</p>':'');
+  var h=(f[0]?'<p class="tag">'+esc(f[0])+'</p>':'')+(f[1]?'<h2>'+esc(f[1])+'</h2>':'')+(f[2]?'<p>'+esc(f[2]).replace(/\{(\d{4})\}/g,'<a class="yr" href="/mustermann-vandersample/storymap.html?view=timeline">$1</a>')+'</p>':'');
   if(f[6]) h+='<p class="quote">'+esc(f[6])+'</p>';
   h+='<div class="row" style="margin-top:6px">';
   if(f[3]){ if(f[4]==='Wheel.dc.html') h+='<a class="btn dark" href="#wheelWrap">Open the family wheel</a>';
-    else h+='<a class="btn dark" href="'+esc(f[4])+'"'+(f[5]==='_blank'?' target="_blank" rel="noopener"':'')+'>'+esc(f[3])+'</a>'; }
+    else h+='<a class="btn dark" href="'+esc(f[4])+'"'+(f[5]==='_blank'?' target="_blank" rel="noopener"':'')+'>'+esc(f[3])+(f[5]==='_blank'?' <span aria-hidden="true">\u2197</span><span class="sg-sr">(opens in a new tab)</span>':'')+'</a>'; }
   h+='<button class="btn" type="button" id="objClose">Close</button></div>';
   card.innerHTML=h;
   document.getElementById('objClose').onclick=function(){cur=null;showObj(null);};
