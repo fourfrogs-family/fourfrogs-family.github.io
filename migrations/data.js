@@ -30,7 +30,7 @@ window.FF_PLACES = {
 window.FF_MIGRATIONS = [
   {id: "great-migration", title: "The Great Migration", years: "1910–1970",
    from: "The American South", to: "Chicago, Detroit, New York, Philadelphia",
-   text: "An estimated 6 million Black Americans left the South for cities in the Northeast, Midwest and West. The second wave, after 1940, was larger than the first.",
+   text: "An estimated 6 million Black Americans left the Jim Crow South for cities in the Northeast, Midwest and West. The second wave, after 1940, was larger than the first.",
    sources: [{label: "U.S. Census Bureau", url: "https://www.census.gov/dataviz/visualizations/020"}],
    places: ["south", "chicago", "detroit", "newyork", "philly"],
    route: [[[-90.2, 32.3], [-87.63, 41.88]], [[-90.2, 32.3], [-83.05, 42.33]], [[-90.2, 32.3], [-74.0, 40.71]], [[-90.2, 32.3], [-75.17, 39.95]]]},
@@ -58,8 +58,8 @@ window.FF_MIGRATIONS = [
 
   {id: "gold-mountain", title: "Gold Mountain", years: "1849–1851",
    from: "Hong Kong and southern China", to: "California",
-   text: "News of gold in California reached Hong Kong in 1849. By 1851, 25,000 Chinese emigrants had moved to California, which some called gam saan, Gold Mountain.",
-   sources: [{label: "Library of Congress", url: "https://www.loc.gov/classroom-materials/immigration/chinese/searching-for-the-gold-mountain/"}],
+   text: "News of gold in California reached Hong Kong in 1849. By 1851, 25,000 Chinese emigrants had moved to California, which some called gam saan, Gold Mountain. In 1882 the Chinese Exclusion Act began nearly a century of US laws limiting Asian immigration.",
+   sources: [{label: "Library of Congress", url: "https://www.loc.gov/classroom-materials/immigration/chinese/searching-for-the-gold-mountain/"}, {label: "Law Library of Congress", url: "https://blogs.loc.gov/law/2022/05/the-chinese-exclusion-act-part-1-the-history/"}],
    places: ["hongkong", "sanfran"],
    route: [[[114.17, 22.3], [-122.42, 37.77]]]},
 
@@ -72,22 +72,22 @@ window.FF_MIGRATIONS = [
 
   {id: "mimosa", title: "The Welsh in Patagonia", years: "1865",
    from: "Liverpool", to: "Chubut, Argentina",
-   text: "153 Welsh emigrants sailed from Liverpool on the Mimosa on 28 May 1865 and reached Patagonia that July. They settled the Chubut valley, the Camwy in Welsh, and dug canals from its river.",
+   text: "153 Welsh emigrants sailed from Liverpool on the Mimosa on 28 May 1865 and reached Patagonia that July. They settled the valley of the Chubut river, which they called the Camwy, and dug canals from it.",
    sources: [{label: "National Library of Wales", url: "https://www.library.wales/discover/digital-gallery/manuscripts/modern-period/manuscripts-relating-to-patagonia/"}, {label: "The National Archives (UK)", url: "https://blog.nationalarchives.gov.uk/150-years-welsh-colony-patagonia"}],
    places: ["liverpool", "chubut"],
    route: [[[-2.99, 53.41], [-65.04, -42.77], [-65.4, -43.3]]]},
 
   {id: "windrush", title: "Windrush", years: "1948",
    from: "Trinidad and Jamaica", to: "Tilbury, England",
-   text: "The Empire Windrush docked at Tilbury on 21 June 1948 with 1,027 passengers, after sailing from Trinidad and Jamaica. They came ashore the next day.",
-   sources: [{label: "The National Archives (UK)", url: "https://blog.nationalarchives.gov.uk/the-empire-windrush-passenger-list/"}],
+   text: "The Empire Windrush docked at Tilbury on 21 June 1948 with 1,027 passengers, after sailing from Trinidad and Jamaica. Britain was short of workers after the war, and many came to work in what they saw as the mother country.",
+   sources: [{label: "The National Archives (UK)", url: "https://blog.nationalarchives.gov.uk/the-empire-windrush-passenger-list/"}, {label: "TNA: postwar Caribbean migration", url: "https://www.nationalarchives.gov.uk/explore-the-collection/explore-by-time-period/postwar/postwar-caribbean-migration/"}],
    places: ["caribbean", "tilbury"],
    route: [[[-61.5, 10.65], [-76.79, 17.97], [0.36, 51.46]]]},
 
-  {id: "mauritius", title: "Indenture to Mauritius", years: "1849–1920s",
+  {id: "mauritius", title: "Indenture to Mauritius", years: "1834–1920",
    from: "India", to: "Port Louis, Mauritius",
-   text: "Almost half a million indentured labourers, most of them from India, passed through the Aapravasi Ghat depot in Port Louis. Many stayed in Mauritius for good.",
-   sources: [{label: "Encyclopaedia Britannica", url: "https://www.britannica.com/place/Aapravasi-Ghat"}],
+   text: "After slavery was abolished, Britain began indenture in 1834 as a contract labour system to replace enslaved workers. By 1920 almost half a million indentured labourers from India had arrived at the Aapravasi Ghat depot in Port Louis, most for the sugar plantations.",
+   sources: [{label: "UNESCO World Heritage nomination", url: "https://whc.unesco.org/document/152100"}, {label: "Encyclopaedia Britannica", url: "https://www.britannica.com/place/Aapravasi-Ghat"}],
    places: ["india", "mauritius"],
    route: [[[88.36, 22.57], [57.5, -20.16]]]},
 
