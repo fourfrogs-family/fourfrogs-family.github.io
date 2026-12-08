@@ -366,7 +366,7 @@ var cur=null, card=document.getElementById('objCard');
 function showObj(k){
   var btns=stage.querySelectorAll('[data-k]');
   for(var i=0;i<btns.length;i++) btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-k')===k?'true':'false');
-  if(!k){card.hidden=true;card.innerHTML='';return;} card.hidden=false;
+  if(!k){card.hidden=true;card.innerHTML='';document.documentElement.style.scrollPaddingBottom='';document.body.style.paddingBottom='';return;} card.hidden=false;
   var f=O[k].slice(); var fb=window.FFButtons&&FFButtons['gilly-waitlist']; if(k==='llc'&&fb){ if(fb.on===false){f[3]='';} else { if(fb.t) f[3]=fb.t; if(fb.u&&/^(https:\/\/|\/(?!\/))/.test(fb.u)) f[4]=fb.u; } }
   var h=(f[0]?'<p class="tag">'+esc(f[0])+'</p>':'')+(f[1]?'<h2>'+esc(f[1])+'</h2>':'')+(f[2]?'<p>'+esc(f[2]).replace(/\{(\d{4})\}/g,'<a class="yr" href="/mustermann-vandersample/storymap.html?view=timeline">$1</a>')+'</p>':'');
   if(f[6]) h+='<p class="quote">'+esc(f[6])+'</p>';
@@ -375,8 +375,10 @@ function showObj(k){
     else h+='<a class="btn dark" href="'+esc(f[4])+'"'+(f[5]==='_blank'?' target="_blank" rel="noopener"':'')+'>'+esc(f[3])+(f[5]==='_blank'?' <span aria-hidden="true">\u2197</span><span class="sg-sr">(opens in a new tab)</span>':'')+'</a>'; }
   h+='<button class="btn" type="button" id="objClose">Close</button></div>';
   card.innerHTML=h;
-  document.getElementById('objClose').onclick=function(){cur=null;showObj(null);};
-  if(!showObj._esc){showObj._esc=1; document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!card.hidden){cur=null;showObj(null);}});}
+  /* keep focused links from hiding under the floating card (WCAG 2.4.11) */
+  document.documentElement.style.scrollPaddingBottom=(card.offsetHeight+30)+'px'; document.body.style.paddingBottom=(card.offsetHeight+30)+'px';
+  document.getElementById('objClose').onclick=function(){var k0=cur;cur=null;showObj(null);var pc=k0&&stage.querySelector('[data-k="'+k0+'"]');if(pc)pc.focus();};
+  if(!showObj._esc){showObj._esc=1; document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!card.hidden){var k0=cur;cur=null;showObj(null);var pc=k0&&stage.querySelector('[data-k="'+k0+'"]');if(pc)pc.focus();}});}
 }
 
 var NEWS=[["Gilly Gazette", "Sunday edition, 1954", "Died in the mashed potatoes", "Relatives say they first noticed something was wrong \u201caround dessert.\u201d How long he had been in there is still under investigation. The gravy was served anyway.", "LVIII", "Gravy served as scheduled"], ["Gilly Gazette", "Tuesday, 1985", "Jewels taken at gunpoint", "A downtown jeweler was held up by a well-dressed man who said please and thank you. His girlfriend says the whole thing is a misunderstanding.", "LXXI", "Suspect described as \u201cvery polite\u201d"], ["Gilly Gazette", "Moving day, 1892", "Mule refuses to move; family moves around it", "The family mule stopped in the middle of the road on moving day and would not budge. Three days later, the family built the house right there.", "XXI", "Movers baffled; mule unmoved"], ["Gilly Gazette", "Christmas week, 1986", "Vicious dog attacks reported in the neighborhood", "Residents say a pack of dogs is waiting in one family\u2019s backyard and goes after anyone who steps outside. The owner, a local grandmother, says the dogs are very friendly and people should stop going outside.", "XCII", "Owner says they\u2019re friendly"], ["Gilly Gazette", "Spring 1885", "Four frogs on the family platter", "The pewter platter has been handed down for five generations. Nobody knows who put the four frogs on it. Everybody knows who gets it next.", "XII", "Five generations, four frogs, one platter"], ["Gilly Gazette", "Late edition, 1986", "Grandmother brings home \u201cfriend from the library\u201d", "Family members describe the visitor as polite, well-read and suspiciously young. Grandma describes him as none of their business.", "XC", "Family says nothing; Grandma says less"]], mode='frogs', pi=0, car=document.getElementById('car'), lastFocus=null;
@@ -397,7 +399,7 @@ document.getElementById('carClose').onclick=closeCar;
 car.addEventListener('click',function(e){if(e.target===car) closeCar();});
 car.addEventListener('keydown',function(e){ if(e.key==='Escape') closeCar(); else if(e.key==='ArrowRight') document.getElementById('carNext').click(); else if(e.key==='ArrowLeft') document.getElementById('carPrev').click();
   else if(e.key==='Tab'){var f=car.querySelectorAll('button,a'); var a=f[0], z=f[f.length-1]; if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();} else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}});
-stage.addEventListener('click',function(e){var b=e.target.closest('[data-k]'); if(!b) return; var k=b.getAttribute('data-k'); if(k==='chand'||k==='door'||k==='fire') return; if(k==='wine'){var wb=document.getElementById('wineBtn'); wb.classList.add('pour'); clearTimeout(wb._t); wb._t=setTimeout(function(){wb.classList.remove('pour');},3200);} if(k==='photo'){openCar('frogs');return;} if(k==='paper'){openCar('news');return;} cur=(cur===k)?null:k; showObj(cur);});
+stage.addEventListener('click',function(e){var b=e.target.closest('[data-k]'); if(!b) return; var k=b.getAttribute('data-k'); if(k==='chand'||k==='door'||k==='fire') return; if(k==='wine'){var wb=document.getElementById('wineBtn'); wb.classList.add('pour'); clearTimeout(wb._t); wb._t=setTimeout(function(){wb.classList.remove('pour');},3200);} if(k==='photo'){openCar('frogs');return;} if(k==='paper'){openCar('news');return;} cur=(cur===k)?null:k; showObj(cur); if(cur&&e.detail===0){var f=card.querySelector('a,button'); if(f) f.focus({preventScroll:true});}});   /* by keyboard, focus goes to the card; Escape or Close returns it to the piece */
 var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 var snowEl=document.getElementById('snow');
 var urn=document.getElementById('urnBtn'), ash=document.getElementById('ash'), urnDown=false;
