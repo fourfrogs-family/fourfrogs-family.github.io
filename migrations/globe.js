@@ -233,7 +233,7 @@
     syncPause();
   });
   if (surprise) surprise.addEventListener('click', function () {
-    var pool = M.filter(function (m) { return shownIds[m.id] && !(selected && selected.length === 1 && selected[0] === m.id); });
+    var pool = M.filter(function (m) { return shownIds[m.id] && !m.separateView && !(selected && selected.length === 1 && selected[0] === m.id); });
     if (!pool.length) return;
     chooseMigration(pool[Math.floor(Math.random() * pool.length)].id, true);
   });
@@ -248,7 +248,14 @@
   regions.sort(); countries.sort(function (a, b) { return a.localeCompare(b); });
   function opt(parent, value, label) { var o = document.createElement('option'); o.value = value; o.textContent = label; parent.appendChild(o); }
   function count(f) { return M.filter(f).length; }
+  // Forced journeys have their own view (Halley, 7 Dec 8:07 pm PT): an entry marked separateView appears only when
+  // someone picks the Forced filter, never in highlights, All, a region, an era or the dice button.
+  var FORCED = 'k:Forced by a state or by enslavement';
   function test(v) {
+    var f = rawTest(v);
+    return v === FORCED ? f : function (m) { return !m.separateView && f(m); };
+  }
+  function rawTest(v) {
     if (v === 'all') return function () { return true; };
     if (v.indexOf('r:') === 0) return function (m) { return (m.regions || []).indexOf(v.slice(2)) >= 0; };
     if (v.indexOf('k:') === 0) return function (m) { return (m.kind || []).indexOf(v.slice(2)) >= 0; };
@@ -258,7 +265,7 @@
   }
   if (showSel) {
     opt(showSel, 'feat', 'Highlights (' + count(test('feat')) + ')');
-    opt(showSel, 'all', 'All migrations (' + M.length + ')');
+    opt(showSel, 'all', 'All migrations (' + count(test('all')) + ')');
     var gr = document.createElement('optgroup'); gr.label = 'Region'; showSel.appendChild(gr);
     regions.forEach(function (r) { opt(gr, 'r:' + r, r + ' (' + count(test('r:' + r)) + ')'); });
     // Kind of move and era, so the set can be read by what happened to people and when (Council, 7 Dec 2026)
@@ -271,7 +278,7 @@
     // Regions only, no countries (Halley, 7 Dec 5:39 pm PT); picking one turns the globe to face it
     showSel.addEventListener('change', function () { applyFilter(showSel.value); faceRegion(showSel.value); });
   }
-  if (showAll) { showAll.textContent = 'Show all ' + M.length; showAll.addEventListener('click', function () { if (showSel) { showSel.value = 'all'; showSel.focus(); } applyFilter('all'); }); }
+  if (showAll) { showAll.textContent = 'Show all ' + count(test('all')); showAll.addEventListener('click', function () { if (showSel) { showSel.value = 'all'; showSel.focus(); } applyFilter('all'); }); }
   var REGION_AT = {Africa: [20, 2], Americas: [-75, 8], Asia: [95, 28], Europe: [14, 50], 'Middle East': [45, 30], Oceania: [150, -22]};
   function faceRegion(v) {
     var at = v.indexOf('r:') === 0 && REGION_AT[v.slice(2)];

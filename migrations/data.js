@@ -86,6 +86,7 @@ window.FF_PLACES = {
    places: pins this migration belongs to.
    kind: what kind of move this was, in plain words; a journey can be more than one kind. era: the broad period. Both are filters and are shown on the card,
          so that a forced move is never presented as the same thing as a chosen one (Council, 7 Dec 2026).
+   separateView: true keeps a forced journey out of highlights, All, regions, eras and the dice button; it is shown only under the Forced filter (Halley, 7 Dec 2026).
    image: each entry's id is its facts ID. rating and checkedBy are filled in by Research Desk, which verifies every image and caption fact before a build. */
 window.FF_MIGRATIONS = [
   {id: "out-of-africa", title: "Out of Africa", years: "Within the past 60,000 years", featured: true,
@@ -356,7 +357,7 @@ window.FF_MIGRATIONS = [
    places: ["turkey", "wgermany"],
    route: [[[28.98, 41.01], [23.3, 42.7], [20.46, 44.8], [16.0, 45.8], [14.5, 46.05], [11.58, 48.14], [9.5, 49.6]]],
    modes: [["train", "train", "train", "train", "train", "train"]]},
-  {id: "inca-cochabamba", title: "The Inca move peoples to Cochabamba", years: "Early 1500s", featured: false,
+  {id: "inca-cochabamba", title: "The Inca move peoples to Cochabamba", years: "Early 1500s", featured: false, separateView: true,
    kind: ["Forced by a state or by enslavement"], era: "1500 to 1800",
    regions: ["Americas"], countries: ["Bolivia"],
    from: "The Altiplano", to: "The Cochabamba valleys",
