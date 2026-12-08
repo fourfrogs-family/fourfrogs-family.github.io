@@ -436,10 +436,11 @@
       var a = proj(back.pt), b = proj(ahead.pt), xy = proj(here.pt);
       var dx = b[0] - a[0], dy = b[1] - a[1], left = dx < 0;
       var tilt = Math.atan2(dy, Math.abs(dx) || 1e-6) * 180 / Math.PI;
-      tilt = Math.max(-28, Math.min(28, tilt)) * (left ? -1 : 1);
+      tilt = mode === 'foot' ? 0 : Math.max(-28, Math.min(28, tilt)) * (left ? -1 : 1);   // walkers stay upright
+      var k = mode === 'foot' ? 1.35 : 1;
       var sea = mode === 'sail' || mode === 'steam' || mode === 'plane';
       var bob = trip.done ? -11 : (sea ? Math.sin(t / 260 + n) * 1.1 : Math.abs(Math.sin(t / 110 + n)) * -0.9);
-      L.car.setAttribute('transform', 'translate(' + xy[0].toFixed(1) + ' ' + (xy[1] + bob).toFixed(1) + ') rotate(' + tilt.toFixed(1) + ') scale(' + (left ? -1 : 1) + ' 1)');
+      L.car.setAttribute('transform', 'translate(' + xy[0].toFixed(1) + ' ' + (xy[1] + bob).toFixed(1) + ') rotate(' + tilt.toFixed(1) + ') scale(' + (left ? -k : k) + ' ' + k + ')');
     });
   }
 
