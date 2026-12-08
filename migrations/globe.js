@@ -290,6 +290,16 @@
     var sp = a.querySelectorAll('.ft span');
     sp[0].textContent = m.from; sp[3].textContent = m.to;
     a.querySelector('.tx').textContent = m.text;
+    if (m.image) {   // Halley's picks, self-hosted; credit and licence shown with every picture
+      var fig = document.createElement('figure'), im = document.createElement('img'), fc = document.createElement('figcaption');
+      im.src = new URL(m.image.file, BASE).href; im.alt = m.image.alt; im.width = m.image.w; im.height = m.image.h; im.loading = 'lazy';
+      fc.appendChild(document.createTextNode(m.image.caption + ' ' + m.image.credit + '. '));
+      var la = document.createElement('a'); la.href = m.image.licenceUrl; la.textContent = m.image.licence; fc.appendChild(la);
+      fc.appendChild(document.createTextNode(', '));
+      var sa = document.createElement('a'); sa.href = m.image.source; sa.textContent = 'Wikimedia Commons'; fc.appendChild(sa);
+      fig.appendChild(im); fig.appendChild(fc);
+      a.insertBefore(fig, a.querySelector('.tx'));
+    }
     var src = a.querySelector('.src');
     src.textContent = m.sources.length > 1 ? 'Sources: ' : 'Source: ';
     m.sources.forEach(function (s, i) {
