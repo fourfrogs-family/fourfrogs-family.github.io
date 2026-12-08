@@ -65,7 +65,11 @@ window.FF_PLACES = {
   eurorussia: {name: "European Russia", at: [37.6, 55.75]},
   siberia:    {name: "Siberia", at: [104.3, 52.3]},
   turkey:     {name: "Turkey", at: [28.98, 41.01]},
-  wgermany:   {name: "West Germany", at: [9.5, 49.6]}
+  wgermany:   {name: "West Germany", at: [9.5, 49.6]},
+  altiplano:  {name: "Altiplano (high plateau)", at: [-68.4, -17.2]},
+  cochabamba: {name: "Cochabamba valleys", at: [-66.16, -17.39]},
+  bahia:      {name: "Brazil\u2019s northeast coast", at: [-38.5, -12.97]},
+  minas:      {name: "Minas Gerais", at: [-43.5, -20.39]}
 };
 
 /* route: lines drawn on the globe, as lists of [longitude, latitude] stops, with sea legs kept to open water.
@@ -304,4 +308,21 @@ window.FF_MIGRATIONS = [
    places: ["turkey", "wgermany"],
    route: [[[28.98, 41.01], [23.3, 42.7], [20.46, 44.8], [16.0, 45.8], [14.5, 46.05], [11.58, 48.14], [9.5, 49.6]]],
    modes: [["train", "train", "train", "train", "train", "train"]]},
+  {id: "inca-cochabamba", title: "The Inca move peoples to Cochabamba", years: "Early 1500s", featured: false,
+   regions: ["Americas"], countries: ["Bolivia"],
+   from: "The Altiplano", to: "The Cochabamba valleys",
+   text: "The Inca state used forced resettlement, called mitma, moving some members of an ethnic group from their home territory to distant lands, to secure loyalty and, from the Inca point of view, make better use of land. In the early 1500s Huayna Capac turned the Cochabamba valleys into state maize farms to feed the army. Colonial testimonies speak of 14,000 people from different nations, mainly Aymara from the high plateau; some were resettled for good, others came in yearly turns as labour tax.",
+   sources: [{label: "Britannica", url: "https://www.britannica.com/topic/mitma"}, {label: "University of Pennsylvania, Dispossessions in the Americas", url: "https://dia.upenn.edu/en/content/BOL0006Y/"}],
+   places: ["altiplano", "cochabamba"],
+   route: [[[-68.4, -17.2], [-67.4, -17.6], [-66.16, -17.39]]],
+   modes: [["foot", "foot"]]},
+
+  {id: "minas-gold", title: "From the sugar coast to the gold mines", years: "17th century", featured: false,
+   regions: ["Americas"], countries: ["Brazil"],
+   from: "Brazil\u2019s northeast", to: "Minas Gerais",
+   text: "As sugar cane production in Brazil\u2019s northeast declined in the 17th century, much of the population moved south to Minas Gerais to work in its gold and diamond mines. In the 19th century coffee drew thousands more job seekers to the southeast, and from the 1960s industry brought a mass exodus from the countryside to the big cities.",
+   sources: [{label: "Federal Agency for Civic Education (bpb), in German", url: "https://www.bpb.de/themen/migration-integration/regionalprofile/suedamerika/57513/historische-entwicklung/"}],
+   places: ["bahia", "minas"],
+   route: [[[-38.5, -12.97], [-40.5, -15.5], [-42.3, -18.0], [-43.5, -20.39]]],
+   modes: [["foot", "foot", "foot"]]},
 ];
