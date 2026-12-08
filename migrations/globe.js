@@ -248,18 +248,24 @@
     opt(showSel, 'all', 'All migrations (' + M.length + ')');
     var gr = document.createElement('optgroup'); gr.label = 'Region'; showSel.appendChild(gr);
     regions.forEach(function (r) { opt(gr, 'r:' + r, r + ' (' + count(test('r:' + r)) + ')'); });
-    var gc = document.createElement('optgroup'); gc.label = 'Country'; showSel.appendChild(gc);
-    countries.forEach(function (c) { opt(gc, 'c:' + c, c + ' (' + count(test('c:' + c)) + ')'); });
-    showSel.addEventListener('change', function () { applyFilter(showSel.value); });
+    // Regions only, no countries (Halley, 7 Dec 5:39 pm PT); picking one turns the globe to face it
+    showSel.addEventListener('change', function () { applyFilter(showSel.value); faceRegion(showSel.value); });
   }
   if (showAll) { showAll.textContent = 'Show all ' + M.length; showAll.addEventListener('click', function () { if (showSel) { showSel.value = 'all'; showSel.focus(); } applyFilter('all'); }); }
+  var REGION_AT = {Africa: [20, 2], Americas: [-75, 8], Asia: [95, 28], Europe: [14, 50], 'Middle East': [45, 30], Oceania: [150, -22]};
+  function faceRegion(v) {
+    var at = v.indexOf('r:') === 0 && REGION_AT[v.slice(2)];
+    if (!at) return;
+    stopSpin(); vel = [0, 0]; if (trip) trip.follow = false;
+    goTo(at);
+  }
   function applyFilter(v) {
     var f = test(v);
     shownIds = {};
     M.forEach(function (m) { if (f(m)) shownIds[m.id] = true; });
     syncPins();
     Array.prototype.forEach.call(list.querySelectorAll('li'), function (li) { li.hidden = !shownIds[li.firstChild.dataset.id]; });
-    if (showAll) showAll.hidden = v === 'all';
+    if (showAll) showAll.setAttribute('aria-pressed', v === 'all' ? 'true' : 'false');
     var st = document.getElementById('fstatus');
     if (st && showSel) st.textContent = 'Showing ' + Object.keys(shownIds).length + ' migrations';
     if (selected && selected.some(function (id) { return !shownIds[id]; })) { clearTrip(); highlight([], null); card.hidden = true; }
