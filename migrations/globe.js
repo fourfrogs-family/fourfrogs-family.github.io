@@ -361,6 +361,10 @@
       link.href = s.url; link.textContent = s.label;
       src.appendChild(link);
     });
+    // every migration has a flat close-up map of its own, at /migrations/<id>/ (Halley, 7 Dec 2026, 7:47 pm PT)
+    var more = document.createElement('p'), ml = document.createElement('a');
+    more.className = 'more'; ml.href = new URL(m.id + '/', BASE).href; ml.textContent = 'See it close up';
+    more.appendChild(ml); a.appendChild(more);
     return a;
   }
   function highlight(ids, placeId) {
