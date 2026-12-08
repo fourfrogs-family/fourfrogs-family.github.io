@@ -288,9 +288,11 @@
     var KINDS = ['Settling new lands', 'For work or land', 'Recruited or contract labour', 'Escaping hunger, violence or persecution', 'Indenture', 'Forced by a state or by enslavement'];
     var ERAS = ['Deep past', 'Ancient and medieval, to 1500', '1500 to 1800', 'The 1800s', 'The 1900s'];
     var gk = document.createElement('optgroup'); gk.label = 'Kind of move'; showSel.appendChild(gk);
-    KINDS.forEach(function (k) { if (count(test('k:' + k))) opt(gk, 'k:' + k, k + ' (' + count(test('k:' + k)) + ')'); });
+    KINDS.forEach(function (k) { if ('k:' + k === FORCED) return; if (count(test('k:' + k))) opt(gk, 'k:' + k, k + ' (' + count(test('k:' + k)) + ')'); });
     var ge = document.createElement('optgroup'); ge.label = 'Era'; showSel.appendChild(ge);
     ERAS.forEach(function (e) { if (count(test('e:' + e))) opt(ge, 'e:' + e, e + ' (' + count(test('e:' + e)) + ')'); });
+    // The forced view sits last in the menu, after Era (Halley, 7 Dec 2026, 9:13 pm PT)
+    if (count(test(FORCED))) { var gf = document.createElement('optgroup'); gf.label = 'Forced journeys'; showSel.appendChild(gf); opt(gf, FORCED, FORCED.slice(2) + ' (' + count(test(FORCED)) + ')'); }
     // Regions only, no countries (Halley, 7 Dec 5:39 pm PT); picking one turns the globe to face it
     showSel.addEventListener('change', function () { applyFilter(showSel.value); faceRegion(showSel.value); });
   }
