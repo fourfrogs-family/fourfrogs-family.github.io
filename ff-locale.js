@@ -111,6 +111,7 @@
   function close(back) { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); document.removeEventListener('keydown', onKey, true); document.removeEventListener('pointerdown', onOut, true); if (back) btn.focus(); }
   function onKey(e) { if (e.key === 'Escape') { e.preventDefault(); close(true); } }
   function onOut(e) { if (!host.contains(e.target)) close(false); }
+  host.addEventListener('focusout', function (e) { if (!panel.hidden && e.relatedTarget && !host.contains(e.relatedTarget)) close(false); });   // focus never ends up under the panel (06 Low, 8 Dec)
 
   btn.addEventListener('click', function () { panel.hidden ? open() : close(true); });
   host.querySelector('.ffl-done').addEventListener('click', function () { close(true); });
