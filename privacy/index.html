@@ -121,6 +121,14 @@ section{padding:48px 0}
 .by{margin-top:12px;font-size:17px;color:var(--soft)}
 .story ul{margin:14px 0 0;padding-left:1.2em}.story li{font-size:19px;line-height:1.65;color:var(--soft)}.story li+li{margin-top:10px}.story a{color:var(--deep);font-weight:600}.story h2{margin-top:8px}
 .priv section{padding:22px 0}
+.ga-ctl{margin:14px 0 4px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:14px}
+.ga-now{font-size:17px!important;margin:0 0 10px!important}
+.ga-btns{display:flex;flex-wrap:wrap;gap:8px}
+.ga-b{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--purple);background:var(--lime);color:var(--purple);font:600 16px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.ga-b.ga-off{background:transparent}
+.ga-b[disabled]{opacity:.55;cursor:default}
+.ga-b:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}
+.story code{font-size:.9em}
 </style>
 </head>
 <body>
@@ -139,7 +147,7 @@ section{padding:48px 0}
 <div class="wrap">
 <section class="story" aria-labelledby="h-top" style="padding-top:48px">
   <h1 id="h-top">Privacy notice</h1>
-  <p class="by">Interim notice, effective 7 December 2026</p>
+  <p class="by">Interim notice, effective 8 December 2026</p>
 </section>
 
 <section class="story" aria-labelledby="h-who">
@@ -164,9 +172,26 @@ section{padding:48px 0}
     <li>GitHub hosts our pages and Cloudflare delivers them. Like any web host, they see your device&rsquo;s internet (IP) address and basic browser details so they can send you the page.</li>
     <li>We count visits with Cloudflare&rsquo;s web analytics, which doesn&rsquo;t use cookies.</li>
     <li>Some pages load their button wording from Google, so Google also sees your IP address. A few older pages load fonts from Google Fonts, and some map pages load map pictures and code from other providers (Esri, and public code libraries such as unpkg and jsDelivr).</li>
-    <li>Our pages don&rsquo;t set cookies of their own and don&rsquo;t show ads.</li>
+    <li>Our pages don&rsquo;t show ads. The only cookies are Google Analytics cookies, and only if you allow them (see below).</li>
     <li>If you pick a language or a country on our homepage, your browser remembers it on your device (in its local storage) so you don&rsquo;t have to pick again. It isn&rsquo;t sent to us. Choose &ldquo;Forget&rdquo; to remove it.</li>
   </ul>
+</section>
+
+<section class="story" id="analytics" aria-labelledby="h-ga">
+  <h2 id="h-ga">Google Analytics, only if you allow it</h2>
+  <div class="ga-ctl" id="ga-ctl" hidden>
+    <p class="ga-now" id="ga-now" role="status" aria-live="polite"></p>
+    <div class="ga-btns"><button type="button" class="ga-b" id="ga-yes">Allow analytics</button><button type="button" class="ga-b ga-off" id="ga-no">Turn analytics off</button></div>
+  </div>
+  <ul>
+    <li><b>What it&rsquo;s for:</b> to learn which of our public pages help people, which countries and regions visitors come from, which links and buttons they use, which campaign links brought them, whether the waitlist form works, and whether pages fail to load. Our own waitlist records, not Google Analytics, remain our record of who has joined.</li>
+    <li><b>Only with your OK:</b> nothing is sent to Google Analytics until you choose &ldquo;Allow&rdquo;. If you choose &ldquo;No thanks&rdquo;, or your browser sends a Global Privacy Control or Do Not Track signal, it never loads.</li>
+    <li><b>Only on our public pages:</b> the home, waitlist, philosophy, privacy, migrations, Silly Gilly and help pages. Never on family archives (public or unlisted), memoirs, sign-in, invitation, support-question or admin pages.</li>
+    <li><b>What it records:</b> the page address (without anything after a &ldquo;?&rdquo; or &ldquo;#&rdquo;, except campaign tags that start with <code>utm_</code>), the page title, the website that sent you there (just its name), your approximate area and device type, and short labels for what happened, like &ldquo;waitlist button clicked&rdquo; or &ldquo;signup succeeded&rdquo;. If you choose a language or a country on the homepage, that choice is counted too. It never records your email, anything you type, or whether you were already on the waitlist.</li>
+    <li><b>Cookies:</b> Google Analytics sets cookies on this site (named <code>_ga</code>) holding a random ID, kept up to 13 months. Your choice itself is kept in your browser&rsquo;s local storage, not a cookie, and we ask again after 12 months.</li>
+    <li><b>No advertising:</b> Google signals, ad personalization and advertising features are off, and we don&rsquo;t link Google Analytics to advertising accounts or follow you across other sites. Google acts as our service provider, keeps event details for up to 14 months, and may process them in the United States.</li>
+  </ul>
+  <noscript><p style="margin-top:14px">With JavaScript off, Google Analytics can&rsquo;t run.</p></noscript>
 </section>
 
 <section class="story" aria-labelledby="h-keep">
@@ -181,7 +206,7 @@ section{padding:48px 0}
 
 <section class="story" aria-labelledby="h-dnt">
   <h2 id="h-dnt">Do Not Track and Global Privacy Control</h2>
-  <p style="margin-top:14px">Our site does not change its behavior in response to Do Not Track or Global Privacy Control signals. We don&rsquo;t use advertising cookies.</p>
+  <p style="margin-top:14px">If your browser sends a Global Privacy Control or Do Not Track signal, we treat it as &ldquo;No thanks&rdquo; to Google Analytics and don&rsquo;t ask. We don&rsquo;t use advertising cookies.</p>
 </section>
 
 <section class="story" aria-labelledby="h-kids">
@@ -204,6 +229,26 @@ section{padding:48px 0}
 <footer class="band">
   <a href="https://fourfrogs.family/"><svg width="30" height="29" viewBox="0 0 64 62" style="--c:#cad942;--f:#a9b636" aria-hidden="true"><use href="#frogsym"/></svg>Four Frogs Family</a>
 </footer>
+<script>
+{
+  // The analytics switch for this page (ff-analytics.js does the work). Shown only when that file has loaded.
+  const box = document.getElementById('ga-ctl'), now = document.getElementById('ga-now');
+  const yes = document.getElementById('ga-yes'), no = document.getElementById('ga-no');
+  const show = () => {
+    const A = window.FFAnalytics; if (!A) return;
+    box.hidden = false;
+    const s = A.state();
+    if (A.refusedBySignal()) { now.textContent = 'Analytics is off: your browser asks sites not to track you, so we don\u2019t.'; yes.hidden = no.hidden = true; return; }
+    now.textContent = s === 'granted' ? 'Analytics is on in this browser.' : s === 'denied' ? 'Analytics is off in this browser.' : 'You haven\u2019t chosen yet, so analytics is off.';
+    yes.disabled = s === 'granted'; no.disabled = s === 'denied';
+  };
+  yes.addEventListener('click', () => { window.FFAnalytics.choose('granted'); show(); yes.disabled ? no.focus() : 0; });
+  no.addEventListener('click', () => { window.FFAnalytics.choose('denied'); show(); yes.focus(); });
+  const go = () => { show(); if (window.FFAnalytics) window.FFAnalytics.onChange(show); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(go, 0)); else setTimeout(go, 0);
+}
+</script>
 <script src="/ff-footer.js?v=81721a2a" defer></script>
+<script src="/ff-analytics.js?v=3f2e2250" defer></script>
 </body>
 </html>

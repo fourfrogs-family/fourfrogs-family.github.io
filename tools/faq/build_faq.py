@@ -191,3 +191,7 @@ def main():
     print('pages', n, 'questions', len(PUB), 'held', len(BANK) - len(PUB), 'footer', FOOT_TAG)
 
 main()
+
+# Consent-based analytics tag on the approved pages (founder approval, 8 Dec 2026); the allowlist lives in ff-analytics.js.
+import subprocess as _sp, sys as _sys
+_sp.run([_sys.executable, "-I", "tools/analytics/install.py"], check=True)

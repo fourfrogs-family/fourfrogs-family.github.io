@@ -115,9 +115,12 @@
 
   btn.addEventListener('click', function () { panel.hidden ? open() : close(true); });
   host.querySelector('.ffl-done').addEventListener('click', function () { close(true); });
-  host.querySelector('.ffl-clear').addEventListener('click', function () { prefs = { lang: 'en', region: '' }; save(prefs); fillRegions(); render(); selL.focus(); });
-  selL.addEventListener('change', function () { prefs.lang = selL.value; save(prefs); fillRegions(); render(); });
-  selR.addEventListener('change', function () { prefs.region = selR.value; save(prefs); render(); });
+  // A voluntary choice is announced as a page event (no data leaves the page here). ff-analytics.js counts it only
+  // with the visitor's analytics consent, language and country as separate events (founder approval, 8 Dec 2026).
+  function tell(type, value) { try { document.dispatchEvent(new CustomEvent('ff:locale', { detail: { type: type, value: value } })); } catch (e) {} }
+  host.querySelector('.ffl-clear').addEventListener('click', function () { prefs = { lang: 'en', region: '' }; save(prefs); fillRegions(); render(); selL.focus(); tell('clear'); });
+  selL.addEventListener('change', function () { prefs.lang = selL.value; save(prefs); fillRegions(); render(); tell('language', selL.value); });
+  selR.addEventListener('change', function () { prefs.region = selR.value; save(prefs); render(); tell('country', selR.value); });
 
   fillRegions(); render();
 })();
