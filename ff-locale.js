@@ -100,7 +100,7 @@
   function fillRegions() {
     var codes = Object.keys(NAMES).sort(function (a, b) { return NAMES[a].localeCompare(NAMES[b], 'en'); });
     selR.innerHTML = '<option value="">Not chosen</option>' + codes.map(function (c) {
-      return '<option value="' + c + '">' + esc(regionLabel(c, prefs.lang)) + '</option>';
+      return '<option value="' + c + '"' + (localName(c, prefs.lang) ? ' lang="' + prefs.lang + '"' : '') + '>' + esc(regionLabel(c, prefs.lang)) + '</option>';
     }).join('');
     selR.value = prefs.region;
   }
@@ -113,11 +113,10 @@
       ? 'Our pages are in English. No translations are ready yet.'
       : 'No pages are in <b lang="' + l[0] + '">' + esc(l[3] ? FSI + l[1] + PDI : l[1]) + '</b> yet, so they stay in English. We’ll keep your choice.');
     noteR.innerHTML = '<span class="ffl-k">Service</span>' + (prefs.region
-      ? 'We haven’t opened in any country yet, including ' + esc(NAMES[prefs.region]) + '. You can join the waitlist from anywhere.'
+      ? 'We haven’t opened in any country yet. That includes your choice, ' + esc(NAMES[prefs.region]) + '. You can join the waitlist from anywhere.'
       : 'We haven’t opened in any country yet. You can join the waitlist from anywhere.');
     var sum = l[3] ? FSI + l[1] + PDI : l[1];
-    host.querySelector('.ffl-sum').textContent = sum + (prefs.region ? ' · ' + NAMES[prefs.region] : '');
-    host.querySelector('.ffl-sum').setAttribute('lang', l[0]);
+    host.querySelector('.ffl-sum').innerHTML = '<span lang="' + l[0] + '">' + esc(sum) + '</span>' + (prefs.region ? ' · <span lang="en">' + esc(NAMES[prefs.region]) + '</span>' : '');
   }
 
   function open() { panel.hidden = false; btn.setAttribute('aria-expanded', 'true'); selL.focus(); document.addEventListener('keydown', onKey, true); document.addEventListener('pointerdown', onOut, true); }
