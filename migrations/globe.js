@@ -33,6 +33,22 @@
   var pinsG = el('g', {class: 'g-pins'}, svg);
   var carsG = el('g', {class: 'g-cars', 'aria-hidden': 'true'}, svg);
   var gratGeo = d3.geoGraticule10();
+  // Place name on hover. Our own label, set below the pin, so it never covers the pin or a vehicle resting on it (the browser's own tooltip did)
+  var labG = el('g', {class: 'g-lab', 'aria-hidden': 'true', display: 'none'}, svg), labBox = el('rect', {rx: 4}, labG), labTx = el('text', {'text-anchor': 'middle'}, labG), labFor = null;
+  function placeLab() {
+    var g = labFor && pinEls[labFor];
+    if (!g || g.getAttribute('display') === 'none') { labG.setAttribute('display', 'none'); return; }
+    labG.removeAttribute('display');
+    var xy = proj(P[labFor].at), w = labTx.getComputedTextLength() + 12, x = Math.max(w / 2 + 2, Math.min(398 - w / 2, xy[0]));
+    // Below the pin, or above the space a resting vehicle takes: whichever covers fewer other pins
+    function hits(y) { var n = y < 2 || y > 380 ? 99 : 0; Object.keys(P).forEach(function (id) { if (id === labFor || pinEls[id].getAttribute('display') === 'none') return; var q = proj(P[id].at); if (Math.abs(q[0] - x) < w / 2 + 6 && q[1] > y - 6 && q[1] < y + 24) n++; }); return n; }
+    var yb = xy[1] + 13, ya = xy[1] - 50, y = hits(ya) < hits(yb) ? ya : yb;
+    labBox.setAttribute('x', (x - w / 2).toFixed(1)); labBox.setAttribute('y', y.toFixed(1)); labBox.setAttribute('width', w.toFixed(1)); labBox.setAttribute('height', 18);
+    labTx.setAttribute('x', x.toFixed(1)); labTx.setAttribute('y', (y + 13).toFixed(1));
+  }
+  function showLab(id) { if (id === labFor) return; labFor = id; if (id) labTx.textContent = P[id].name; placeLab(); }
+  svg.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') showLab(nearestPin(e.clientX, e.clientY)); });   // the closest pin, as a tap picks it
+  svg.addEventListener('pointerleave', function () { showLab(null); });
 
   // Routes: one path per migration (MultiLineString of great-circle legs)
   var routeEls = {};
@@ -46,7 +62,6 @@
     var g = el('g', {class: 'g-pin', 'data-place': id}, pinsG);
     el('circle', {r: 26, class: 'g-hit'}, g);
     el('circle', {r: 5.5, class: 'g-dot'}, g);
-    var t = el('title', {}, g); t.textContent = P[id].name;
     pinEls[id] = g;
   });
 
@@ -65,6 +80,7 @@
       g.setAttribute('transform', 'translate(' + xy[0].toFixed(1) + ' ' + xy[1].toFixed(1) + ')');
     });
     drawTrip(centre);
+    placeLab();
   }
 
   // Animation loop: auto-turn until the visitor touches it, glide to a selection, coast after a drag
