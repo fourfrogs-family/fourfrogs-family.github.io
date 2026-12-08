@@ -33,6 +33,22 @@
   var pinsG = el('g', {class: 'g-pins'}, svg);
   var carsG = el('g', {class: 'g-cars', 'aria-hidden': 'true'}, svg);
   var gratGeo = d3.geoGraticule10();
+  // Place name on hover. Our own label, set below the pin, so it never covers the pin or a vehicle resting on it (the browser's own tooltip did)
+  var labG = el('g', {class: 'g-lab', 'aria-hidden': 'true', display: 'none'}, svg), labBox = el('rect', {rx: 4}, labG), labTx = el('text', {'text-anchor': 'middle'}, labG), labFor = null;
+  function placeLab() {
+    var g = labFor && pinEls[labFor];
+    if (!g || g.getAttribute('display') === 'none') { labG.setAttribute('display', 'none'); return; }
+    labG.removeAttribute('display');
+    var xy = proj(P[labFor].at), w = labTx.getComputedTextLength() + 12, x = Math.max(w / 2 + 2, Math.min(398 - w / 2, xy[0]));
+    // Below the pin, or above the space a resting vehicle takes: whichever covers fewer other pins
+    function hits(y) { var n = y < 2 || y > 380 ? 99 : 0; Object.keys(P).forEach(function (id) { if (id === labFor || pinEls[id].getAttribute('display') === 'none') return; var q = proj(P[id].at); if (Math.abs(q[0] - x) < w / 2 + 6 && q[1] > y - 6 && q[1] < y + 24) n++; }); return n; }
+    var yb = xy[1] + 13, ya = xy[1] - 50, y = hits(ya) < hits(yb) ? ya : yb;
+    labBox.setAttribute('x', (x - w / 2).toFixed(1)); labBox.setAttribute('y', y.toFixed(1)); labBox.setAttribute('width', w.toFixed(1)); labBox.setAttribute('height', 18);
+    labTx.setAttribute('x', x.toFixed(1)); labTx.setAttribute('y', (y + 13).toFixed(1));
+  }
+  function showLab(id) { if (id === labFor) return; labFor = id; if (id) labTx.textContent = P[id].name; placeLab(); }
+  svg.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') showLab(nearestPin(e.clientX, e.clientY)); });   // the closest pin, as a tap picks it
+  svg.addEventListener('pointerleave', function () { showLab(null); });
 
   // Routes: one path per migration (MultiLineString of great-circle legs)
   var routeEls = {};
@@ -46,7 +62,6 @@
     var g = el('g', {class: 'g-pin', 'data-place': id}, pinsG);
     el('circle', {r: 26, class: 'g-hit'}, g);
     el('circle', {r: 5.5, class: 'g-dot'}, g);
-    var t = el('title', {}, g); t.textContent = P[id].name;
     pinEls[id] = g;
   });
 
@@ -65,6 +80,7 @@
       g.setAttribute('transform', 'translate(' + xy[0].toFixed(1) + ' ' + xy[1].toFixed(1) + ')');
     });
     drawTrip(centre);
+    placeLab();
   }
 
   // Animation loop: auto-turn until the visitor touches it, glide to a selection, coast after a drag
@@ -233,7 +249,7 @@
     syncPause();
   });
   if (surprise) surprise.addEventListener('click', function () {
-    var pool = M.filter(function (m) { return shownIds[m.id] && !(selected && selected.length === 1 && selected[0] === m.id); });
+    var pool = M.filter(function (m) { return shownIds[m.id] && !m.separateView && !(selected && selected.length === 1 && selected[0] === m.id); });
     if (!pool.length) return;
     chooseMigration(pool[Math.floor(Math.random() * pool.length)].id, true);
   });
@@ -248,21 +264,37 @@
   regions.sort(); countries.sort(function (a, b) { return a.localeCompare(b); });
   function opt(parent, value, label) { var o = document.createElement('option'); o.value = value; o.textContent = label; parent.appendChild(o); }
   function count(f) { return M.filter(f).length; }
+  // Forced journeys have their own view (Halley, 7 Dec 8:07 pm PT): an entry marked separateView appears only when
+  // someone picks the Forced filter, never in highlights, All, a region, an era or the dice button.
+  var FORCED = 'k:Forced by a state or by enslavement';
   function test(v) {
+    var f = rawTest(v);
+    return v === FORCED ? f : function (m) { return !m.separateView && f(m); };
+  }
+  function rawTest(v) {
     if (v === 'all') return function () { return true; };
     if (v.indexOf('r:') === 0) return function (m) { return (m.regions || []).indexOf(v.slice(2)) >= 0; };
+    if (v.indexOf('k:') === 0) return function (m) { return (m.kind || []).indexOf(v.slice(2)) >= 0; };
+    if (v.indexOf('e:') === 0) return function (m) { return m.era === v.slice(2); };
     if (v.indexOf('c:') === 0) return function (m) { return (m.countries || []).indexOf(v.slice(2)) >= 0; };
     return function (m) { return m.featured; };
   }
   if (showSel) {
     opt(showSel, 'feat', 'Highlights (' + count(test('feat')) + ')');
-    opt(showSel, 'all', 'All migrations (' + M.length + ')');
+    opt(showSel, 'all', 'All migrations (' + count(test('all')) + ')');
     var gr = document.createElement('optgroup'); gr.label = 'Region'; showSel.appendChild(gr);
     regions.forEach(function (r) { opt(gr, 'r:' + r, r + ' (' + count(test('r:' + r)) + ')'); });
+    // Kind of move and era, so the set can be read by what happened to people and when (Council, 7 Dec 2026)
+    var KINDS = ['Settling new lands', 'For work or land', 'Recruited or contract labour', 'Escaping hunger, violence or persecution', 'Indenture', 'Forced by a state or by enslavement'];
+    var ERAS = ['Deep past', 'Ancient and medieval, to 1500', '1500 to 1800', 'The 1800s', 'The 1900s'];
+    var gk = document.createElement('optgroup'); gk.label = 'Kind of move'; showSel.appendChild(gk);
+    KINDS.forEach(function (k) { if (count(test('k:' + k))) opt(gk, 'k:' + k, k + ' (' + count(test('k:' + k)) + ')'); });
+    var ge = document.createElement('optgroup'); ge.label = 'Era'; showSel.appendChild(ge);
+    ERAS.forEach(function (e) { if (count(test('e:' + e))) opt(ge, 'e:' + e, e + ' (' + count(test('e:' + e)) + ')'); });
     // Regions only, no countries (Halley, 7 Dec 5:39 pm PT); picking one turns the globe to face it
     showSel.addEventListener('change', function () { applyFilter(showSel.value); faceRegion(showSel.value); });
   }
-  if (showAll) { showAll.textContent = 'Show all ' + M.length; showAll.addEventListener('click', function () { if (showSel) { showSel.value = 'all'; showSel.focus(); } applyFilter('all'); }); }
+  if (showAll) { showAll.textContent = 'Show all ' + count(test('all')); showAll.addEventListener('click', function () { if (showSel) { showSel.value = 'all'; showSel.focus(); } applyFilter('all'); }); }
   var REGION_AT = {Africa: [20, 2], Americas: [-75, 8], Asia: [95, 28], Europe: [14, 50], 'Middle East': [45, 30], Oceania: [150, -22]};
   function faceRegion(v) {
     var at = v.indexOf('r:') === 0 && REGION_AT[v.slice(2)];
@@ -294,9 +326,18 @@
   function block(m) {
     var a = document.createElement('article');
     a.className = 'mig';
-    a.innerHTML = '<h2></h2><p class="yr"></p><p class="ft"></p><p class="tx"></p><p class="src"></p>';
+    a.innerHTML = '<h2></h2><p class="yr"></p><p class="kd"></p><p class="ft"></p><p class="tx"></p><p class="how"></p><p class="src"></p>';
     a.querySelector('h2').textContent = m.title;
     a.querySelector('.yr').textContent = m.years;
+    var kd = a.querySelector('.kd');
+    if (m.kind && m.kind.length) kd.textContent = m.kind.join(' · '); else kd.remove();
+    // The drawn journey in words, for anyone who cannot see or follow the animation, and a plain statement that the line is illustrative
+    var MODE_WORDS = {foot: 'on foot', canoe: 'by canoe', sail: 'by sailing ship', steam: 'by steamship', train: 'by train', wagon: 'by wagon', car: 'by car', plane: 'by plane'};
+    var seen = [];
+    (m.modes || []).forEach(function (line) { line.forEach(function (md) { if (seen.indexOf(md) < 0) seen.push(md); }); });
+    var words = seen.map(function (md) { return MODE_WORDS[md] || md; });
+    var said = words.length > 1 ? words.slice(0, -1).join(', ') + ' and ' + words[words.length - 1] : words[0];
+    a.querySelector('.how').textContent = 'On the globe this journey is shown ' + said + '. The line shows the general direction, not a recorded route.';
     a.querySelector('.ft').innerHTML = '<span></span> <span aria-hidden="true">→</span><span class="sr"> to </span> <span></span>';
     var sp = a.querySelectorAll('.ft span');
     sp[0].textContent = m.from; sp[3].textContent = m.to;
@@ -310,6 +351,7 @@
       var sa = document.createElement('a'); sa.href = m.image.source; sa.textContent = 'Wikimedia Commons'; fc.appendChild(sa);
       fig.appendChild(im); fig.appendChild(fc);
       a.insertBefore(fig, a.querySelector('.tx'));
+      if (m.image.context) { var cx = document.createElement('p'); cx.className = 'ctx'; cx.textContent = m.image.context; a.insertBefore(cx, a.querySelector('.tx')); }   // what the picture shows, in words checked by Research; beside the caption, not in it
     }
     var src = a.querySelector('.src');
     src.textContent = m.sources.length > 1 ? 'Sources: ' : 'Source: ';
@@ -373,6 +415,12 @@
 
   // ---- Journeys: each route line is a list of stops, each stretch between stops has a mode ----
   var trip = null;
+  var PACE = {slow: 1.7, medium: 1, fast: 0.55}, pace = 'medium';   // Slow / Medium / Fast, the same three words as the other maps
+  var speedSel = document.getElementById('speed');
+  if (speedSel) speedSel.addEventListener('change', function () {
+    var was = PACE[pace]; pace = PACE[speedSel.value] ? speedSel.value : 'medium';
+    if (trip && !trip.done) { var k = PACE[pace] / was; trip.dur *= k; trip.elapsed *= k; }
+  });
   var SPEED = 3000;   // ms per radian of travel (about 6,400 km)
   function ease(x) { return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
   function prepLine(stops, modes) {
@@ -431,7 +479,7 @@
     // the camera follows the longest line of the first migration
     var first = lines.filter(function (L) { return L.m.id === ids[0]; });
     var lead = first.reduce(function (a, b) { return b.len > a.len ? b : a; });
-    trip = {lines: lines, lead: lead, longest: longest, elapsed: 0, dur: Math.max(3200, Math.min(12000, 1800 + SPEED * longest)),
+    trip = {lines: lines, lead: lead, longest: longest, elapsed: 0, dur: Math.max(3200, Math.min(12000, 1800 + SPEED * longest)) * PACE[pace],
             follow: true, paused: false, done: false, yrs: years(byId(ids[0]))};
     target = null; vel = [0, 0];
     if (yearEl) { yearEl.hidden = !trip.yrs; if (trip.yrs) yearEl.textContent = trip.yrs[0]; }
@@ -477,7 +525,8 @@
       tilt = mode === 'foot' ? 0 : Math.max(-28, Math.min(28, tilt)) * (left ? -1 : 1);   // walkers stay upright
       var k = mode === 'foot' ? 1.35 : 1;
       var sea = mode === 'sail' || mode === 'steam' || mode === 'plane';
-      var bob = trip.done ? -11 : (sea ? Math.sin(t / 260 + n) * 1.1 : Math.abs(Math.sin(t / 110 + n)) * -0.9);
+      var sober = (L.m.kind || []).some(function (k) { return k === 'Indenture' || k.indexOf('Forced') === 0; });   // no playful bounce on a forced journey
+      var bob = trip.done ? -11 : sober ? 0 : (sea ? Math.sin(t / 260 + n) * 1.1 : Math.abs(Math.sin(t / 110 + n)) * -0.9);
       L.car.setAttribute('transform', 'translate(' + xy[0].toFixed(1) + ' ' + (xy[1] + bob).toFixed(1) + ') rotate(' + tilt.toFixed(1) + ') scale(' + (left ? -k : k) + ' ' + k + ')');
     });
   }
