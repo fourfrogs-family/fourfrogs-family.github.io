@@ -13,4 +13,6 @@ exclude:
   - buttons-trial.html
   - silly-gilly/answers-trial.html
   - tour
+  # About page off the site (founder, 7 Dec 2026, 8:20 pm PT). Her text stays in the repository.
+  - about
 include: []
