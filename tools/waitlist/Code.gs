@@ -15,7 +15,13 @@
  * Deploy: Deploy > New deployment > Web app,
  * Execute as: Me, Who has access: Anyone. Then send the /exec address to the site chat.
  */
-var DAILY_CAP = 400;                       // stops a flood; well above any real day
+// No daily signup cap (founder approval, 8 Dec 2026, 10:16 am PT; ship separately from analytics, 11:47 am PT): every
+// valid signup is saved. Abuse prevention that stays: the hidden bot field, email checks and length caps, one row per
+// email (a repeat adds no row and sends no email), the script lock, and Google's quotas (Workspace: 1,500 email
+// recipients a day, 30 simultaneous runs per user, 6 min per run). A busy lock answers 'busy' and the page retries.
+// Confirmation emails have their own daily cap (06 + C7 release condition): above it the signup is still saved,
+// no email goes out, column K says "skipped: daily cap" and the page is told mail: 'failed'.
+var MAIL_CAP = 300;                        // confirmation emails per Los Angeles day; signups are never capped
 var MAX = { email: 254, name: 80, who: 40, relative: 40, heard: 80, note: 500, page: 120 };
 var WHO = ['Me', 'A relative', 'A museum or group', ''];
 
@@ -31,14 +37,9 @@ function doPost(e) {
 
     var newRow = 0;
     var lock = LockService.getScriptLock();
-    lock.waitLock(10000);
+    if (!lock.tryLock(15000)) return reply_({ ok: false, why: 'busy' });   // nothing saved; the page retries
+    var mailOk = false;
     try {
-      var props = PropertiesService.getScriptProperties();
-      var today = Utilities.formatDate(new Date(), 'America/Los_Angeles', 'yyyy-MM-dd');
-      var n = props.getProperty('day') === today ? Number(props.getProperty('count') || 0) : 0;
-      if (n >= DAILY_CAP) return reply_({ ok: false, why: 'busy' });
-      props.setProperties({ day: today, count: String(n + 1) });
-
       var sh = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
       var now = new Date();
       var last = sh.getLastRow();
@@ -52,16 +53,24 @@ function doPost(e) {
             cur[7] = Number(cur[7] || 1) + 1;
             cur[8] = now;
             sh.getRange(r, 1, 1, 10).setValues([cur]);
-            return reply_({ ok: true, mail: 'sent' });   // same answer as a new signup: never reveal who is on the list; no second email
+            // Same answer as a new signup would get right now, so the reply never reveals who is on the list: 'sent'
+            // while today's confirmation cap has room, 'failed' once it is used up. No second email either way.
+            return reply_({ ok: true, mail: capFull_() ? 'failed' : 'sent' });
           }
         }
       }
       sh.appendRow([now, email, row.name, row.who, row.relative, row.heard, row.note, 1, now, row.page, 'sending']);
       newRow = sh.getLastRow();
+      // Count this confirmation against today's cap (inside the lock, so two signups can't both take the last slot).
+      var props = PropertiesService.getScriptProperties();
+      var today = Utilities.formatDate(now, 'America/Los_Angeles', 'yyyy-MM-dd');
+      var sent = props.getProperty('mailDay') === today ? Number(props.getProperty('mailCount') || 0) : 0;
+      if (sent < MAIL_CAP) { props.setProperties({ mailDay: today, mailCount: String(sent + 1) }); mailOk = true; }
     } finally {
       lock.releaseLock();
     }
     // The signup is saved. Now the confirmation, outside the lock; its outcome never undoes the signup.
+    if (!mailOk) { note_(sh, newRow, email, 'skipped: daily cap'); return reply_({ ok: true, mail: 'failed' }); }
     var mail = 'sent';
     try {
       if (MailApp.getRemainingDailyQuota() < 5) throw new Error('quota');
@@ -77,6 +86,13 @@ function doPost(e) {
   } catch (err) {
     return reply_({ ok: false, why: 'error' });
   }
+}
+
+/** True once today's confirmation-email cap is used up (Los Angeles day). */
+function capFull_() {
+  var props = PropertiesService.getScriptProperties();
+  var today = Utilities.formatDate(new Date(), 'America/Los_Angeles', 'yyyy-MM-dd');
+  return props.getProperty('mailDay') === today && Number(props.getProperty('mailCount') || 0) >= MAIL_CAP;
 }
 
 /** Writes the email outcome to column K of the new row (checks the email still matches, in case rows moved). */
