@@ -442,7 +442,7 @@ window.FF_MIGRATIONS = [
    sources: [{label: "Brown University Library", url: "https://library.brown.edu/create/fivecenturiesofchange/?p=55"}, {label: "Federal Agency for Civic Education (bpb), in German", url: "https://www.bpb.de/themen/migration-integration/regionalprofile/suedamerika/57513/historische-entwicklung/"}],
    places: ["bahia", "minas"],
    route: [[[-38.5, -12.97], [-40.5, -15.5], [-42.3, -18.0], [-43.5, -20.39]]],
-   modes: [["foot", "foot", "foot"]]},
+   modes: [["mark", "mark", "mark"]]},
   {id: "south-america-first", title: "Reaching South America", years: "Date still debated", featured: true,
    kind: ["Settling new lands"], era: "Deep past",
    regions: ["Americas"], countries: ["Mexico", "Panama", "Colombia", "Peru", "Chile"],
