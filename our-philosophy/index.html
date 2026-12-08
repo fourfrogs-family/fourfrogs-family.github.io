@@ -116,6 +116,23 @@ section{padding:48px 0}
 .team svg{width:48px;height:46px}
 .st.vis{display:grid;align-content:start}
 @media (max-width:760px){.lede{font-size:24px}}
+
+/* Design pass, 7 Dec 2026 (founder, 8:20 pm PT: "take another design pass the philosophy page layout"; "more compact design, always"). Same founder-approved words. Reading text in plain type at a readable width; serif kept for the three statements. */
+.hero{padding:40px 0 20px;gap:28px}
+.hero .frogs{max-width:360px;justify-self:end}
+.lead{font:600 26px/1.4 "Playfair Display",Georgia,serif;color:var(--purple);max-width:40em;margin:8px 0 0;padding:0 0 24px;border-bottom:1px solid var(--line);text-wrap:pretty}
+.beliefs{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 40px;margin-top:24px}
+.b{font-size:18px;line-height:1.6;color:var(--ink);padding-top:12px;border-top:4px solid var(--c);max-width:34em}
+.b.wide{grid-column:1/-1;max-width:none;background:#fff;border:1px solid var(--line);border-top:4px solid var(--c);border-radius:14px;padding:16px 20px}
+.pull{margin:28px 0 0;background:var(--lime);border-radius:18px;padding:24px 28px}
+.pull p{font:600 24px/1.4 "Playfair Display",Georgia,serif;color:var(--purple);text-align:center;max-width:36em;margin:0 auto;text-wrap:balance}
+.close{margin:16px 0 48px;background:var(--purple);color:#f4eee2;border-radius:18px;padding:26px 28px;text-align:center}
+.close .last{font:600 24px/1.4 "Playfair Display",Georgia,serif;color:#f4eee2;max-width:32em;margin:0 auto;text-wrap:balance}
+.btn.lime{background:var(--lime);color:var(--purple);margin-top:18px}
+.btn.lime:hover{background:#f4eee2;color:var(--purple)}
+.close .signoff{color:#e9dfee;margin:16px 0 0;font-size:15px}
+@media (max-width:760px){.hero{padding:20px 0 4px;gap:4px}.hero .frogs{max-width:240px;justify-self:start;margin-top:-8px}.lead{font-size:21px;padding-bottom:18px}.beliefs{grid-template-columns:1fr;gap:18px}.b{font-size:17px}.b.wide{padding:14px 16px}.pull{padding:18px}.pull p,.close .last{font-size:20px}.close{padding:22px 18px;margin-bottom:32px}}
+@media (max-width:480px){.close .btn{width:100%}}
 </style>
 </head>
 <body>
@@ -152,30 +169,20 @@ section{padding:48px 0}
 </section>
 
 <h2 class="sr">What we believe</h2>
-<div class="say">
-  <p class="st big dark">We like knowing things. Where people lived, what they did for a living, why they moved halfway across the world and who decided that a particular piece of furniture was worth taking with them. Sometimes the interesting question is why they only moved down the street.</p>
+<p class="lead">We like knowing things. Where people lived, what they did for a living, why they moved halfway across the world and who decided that a particular piece of furniture was worth taking with them. Sometimes the interesting question is why they only moved down the street.</p>
+<div class="beliefs">
+  <p class="b" style="--c:var(--green)">We like knowing where our information came from, too. Sometimes we have an answer. Sometimes we have three answers. Sometimes we have a photograph and absolutely no idea who&rsquo;s in it. The things we don&rsquo;t know belong in the story just as much as the things we do.</p>
+  <p class="b" style="--c:var(--mustard)">People are complicated. They make good decisions and terrible ones, occasionally on the same afternoon. We don&rsquo;t think someone needs to have lived an admirable life to have a history worth understanding. Nor do we think the difficult parts of someone&rsquo;s life should become entertainment. We&rsquo;re interested in the people who built the houses as well as the people who owned them.</p>
+  <p class="b" style="--c:var(--lime)">And family history isn&rsquo;t only about the people we&rsquo;re related to. Places, communities, friendships and traditions can be just as much a part of our heritage. We want to make history interesting to people who have spent forty years researching it and people who have never given it much thought. They don&rsquo;t necessarily want to know the same things. That&rsquo;s fine.</p>
+  <p class="b" style="--c:var(--orange)">We also don&rsquo;t think someone should have to be particularly good with technology to learn about their own family. We&rsquo;re building with different ages, abilities, languages and ways of learning in mind. There&rsquo;s still plenty for us to learn.</p>
+  <p class="b wide" style="--c:var(--lav)">Not everything worth keeping needs to be shared. Being related to someone doesn&rsquo;t mean we&rsquo;re entitled to know everything about them. We believe people should have a say in what happens to their information and be able to keep a copy of their own history.</p>
 </div>
-<div class="say grid4">
-  <p class="st">We like knowing where our information came from, too. Sometimes we have an answer. Sometimes we have three answers. Sometimes we have a photograph and absolutely no idea who&rsquo;s in it. The things we don&rsquo;t know belong in the story just as much as the things we do.</p>
-  <p class="st">People are complicated. They make good decisions and terrible ones, occasionally on the same afternoon. We don&rsquo;t think someone needs to have lived an admirable life to have a history worth understanding. Nor do we think the difficult parts of someone&rsquo;s life should become entertainment. We&rsquo;re interested in the people who built the houses as well as the people who owned them.</p>
-  <p class="st">And family history isn&rsquo;t only about the people we&rsquo;re related to. Places, communities, friendships and traditions can be just as much a part of our heritage. We want to make history interesting to people who have spent forty years researching it and people who have never given it much thought. They don&rsquo;t necessarily want to know the same things. That&rsquo;s fine.</p>
-  <p class="st">We also don&rsquo;t think someone should have to be particularly good with technology to learn about their own family. We&rsquo;re building with different ages, abilities, languages and ways of learning in mind. There&rsquo;s still plenty for us to learn.</p>
+<blockquote class="pull"><p>A handwritten recipe might tell us very little about the history of the world. It might tell us quite a lot about a Tuesday in someone&rsquo;s house. We think both are worth knowing.</p></blockquote>
+<div class="close">
+  <p class="last">We&rsquo;ll show you what we find interesting. What you find interesting is entirely up to you.</p>
+  <a data-btn="philosophy-waitlist" class="btn lime" href="/your-family/#waitlist">Join the waitlist</a>
+  <p class="signoff">Made with every generation in mind.<br>Made with every person in mind.<br>Built for everywhere.</p>
 </div>
-<div class="say">
-  <p class="st">Not everything worth keeping needs to be shared. Being related to someone doesn&rsquo;t mean we&rsquo;re entitled to know everything about them. We believe people should have a say in what happens to their information and be able to keep a copy of their own history.</p>
-</div>
-<div class="say">
-  <p class="st big lime">A handwritten recipe might tell us very little about the history of the world. It might tell us quite a lot about a Tuesday in someone&rsquo;s house. We think both are worth knowing.</p>
-</div>
-<div class="say">
-  <p class="st big dark">We&rsquo;ll show you what we find interesting. What you find interesting is entirely up to you.</p>
-</div>
-
-<div class="cta">
-  <a data-btn="philosophy-waitlist" class="btn" href="/your-family/#waitlist">Join the waitlist</a>
-</div>
-<p class="signoff">Made with every generation in mind.<br>Made with every person in mind.<br>Built for everywhere.</p>
-
 </div>
 </main>
 
