@@ -205,7 +205,8 @@
       var aim = Math.max(-lim, Math.min(lim, Math.atan2(dy, Math.abs(dx) || 1e-6) * 180 / Math.PI));
       L.tilt += (aim - L.tilt) * Math.min(1, step / 160 || 1);
       var left = L.face < 0, tilt = L.tilt * (left ? -1 : 1), k = 1.15;
-      var bob = trip.done ? -12 : (sea ? Math.sin(t / 260 + L.n) * 1.1 : -Math.abs(Math.sin(t / 110 + L.n)) * 0.9);
+      // a forced or indentured journey moves without the playful bob, as on the globe
+      var bob = trip.done ? -12 : j.sober ? 0 : (sea ? Math.sin(t / 260 + L.n) * 1.1 : -Math.abs(Math.sin(t / 110 + L.n)) * 0.9);
       L.car.setAttribute('transform', 'translate(' + xy[0].toFixed(1) + ' ' + (xy[1] + bob - 4).toFixed(1) + ') rotate(' + tilt.toFixed(1) + ') scale(' + (left ? -k : k) + ' ' + k + ')');
     });
   }
