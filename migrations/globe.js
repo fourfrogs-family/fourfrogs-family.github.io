@@ -175,7 +175,11 @@
   // Zoom: wheel or trackpad pinch, two-finger pinch, + and - buttons and keys
   function setZoom(z) { zoom = Math.max(ZMIN, Math.min(ZMAX, z)); syncZoom(); draw(); }
   var zin = document.getElementById('zoomin'), zout = document.getElementById('zoomout');
-  function syncZoom() { if (zin) zin.disabled = zoom >= ZMAX - 1e-6; if (zout) zout.disabled = zoom <= ZMIN + 1e-6; }
+  // aria-disabled, not disabled, so focus stays on the button at the limit (06)
+  function syncZoom() {
+    if (zin) zin.setAttribute('aria-disabled', zoom >= ZMAX - 1e-6 ? 'true' : 'false');
+    if (zout) zout.setAttribute('aria-disabled', zoom <= ZMIN + 1e-6 ? 'true' : 'false');
+  }
   if (zin) zin.addEventListener('click', function () { stopSpin(); setZoom(zoom * 1.6); });
   if (zout) zout.addEventListener('click', function () { setZoom(zoom / 1.6); });
   svg.addEventListener('wheel', function (e) {
@@ -248,7 +252,7 @@
     countries.forEach(function (c) { opt(gc, 'c:' + c, c + ' (' + count(test('c:' + c)) + ')'); });
     showSel.addEventListener('change', function () { applyFilter(showSel.value); });
   }
-  if (showAll) { showAll.textContent = 'Show all ' + M.length; showAll.addEventListener('click', function () { if (showSel) showSel.value = 'all'; applyFilter('all'); }); }
+  if (showAll) { showAll.textContent = 'Show all ' + M.length; showAll.addEventListener('click', function () { if (showSel) { showSel.value = 'all'; showSel.focus(); } applyFilter('all'); }); }
   function applyFilter(v) {
     var f = test(v);
     shownIds = {};
@@ -256,6 +260,8 @@
     syncPins();
     Array.prototype.forEach.call(list.querySelectorAll('li'), function (li) { li.hidden = !shownIds[li.firstChild.dataset.id]; });
     if (showAll) showAll.hidden = v === 'all';
+    var st = document.getElementById('fstatus');
+    if (st && showSel) st.textContent = 'Showing ' + Object.keys(shownIds).length + ' migrations';
     if (selected && selected.some(function (id) { return !shownIds[id]; })) { clearTrip(); highlight([], null); card.hidden = true; }
     draw();
   }

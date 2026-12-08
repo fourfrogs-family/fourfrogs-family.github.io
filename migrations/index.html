@@ -60,7 +60,7 @@ main{max-width:1080px;margin:0 auto;padding:16px max(3vw,16px) 24px;display:grid
 .ctl{flex:none;display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:999px;background:rgba(248,245,238,.92);border:1px solid var(--line)}
 .ctl button{width:44px;height:44px;border-radius:50%;border:2px solid var(--purple);background:var(--cream);color:var(--purple);display:grid;place-items:center;cursor:pointer;padding:0;font:700 24px/1 Inter,system-ui,sans-serif}
 .ctl button:hover{background:#fff}
-.ctl button:disabled{opacity:.4;cursor:default}
+.ctl button[aria-disabled="true"]{opacity:.4;cursor:default}
 #pause svg{width:18px;height:18px;fill:currentColor}
 #pause .ic-play,#pause[data-paused="yes"] .ic-pause{display:none}
 #pause[data-paused="yes"] .ic-play{display:block}
@@ -140,6 +140,7 @@ main{max-width:1080px;margin:0 auto;padding:16px max(3vw,16px) 24px;display:grid
     <div id="card" aria-live="polite" hidden></div>
     <h2 class="sr">Migrations</h2>
     <div class="filt"><label for="show">Show</label><select id="show"></select><button id="showall" type="button"></button><button id="surprise" type="button">Surprise me</button></div>
+    <p id="fstatus" class="sr" role="status"></p>
     <ul id="mlist"></ul>
     <p class="teach">Something doesn&rsquo;t look right? Something missing? <a id="teach" href="mailto:ribbit@fourfrogs.family?subject=Migrations%20globe">Teach us at ribbit@fourfrogs.family</a></p>
   </div>
