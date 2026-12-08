@@ -267,9 +267,10 @@
   // Forced journeys have their own view (Halley, 7 Dec 8:07 pm PT): an entry marked separateView appears only when
   // someone picks the Forced filter, never in highlights, All, a region, an era or the dice button.
   var FORCED = 'k:Forced by a state or by enslavement';
+  var FORCED_VIEW = false;   // Halley, 7 Dec 2026, 9:05 pm PT: hide the forced-journeys view for now. The entries stay in data.js; set true to bring the view back
   function test(v) {
     var f = rawTest(v);
-    return v === FORCED ? f : function (m) { return !m.separateView && f(m); };
+    return FORCED_VIEW && v === FORCED ? f : function (m) { return !m.separateView && f(m); };
   }
   function rawTest(v) {
     if (v === 'all') return function () { return true; };
@@ -288,7 +289,7 @@
     var KINDS = ['Settling new lands', 'For work or land', 'Recruited or contract labour', 'Escaping hunger, violence or persecution', 'Indenture', 'Forced by a state or by enslavement'];
     var ERAS = ['Deep past', 'Ancient and medieval, to 1500', '1500 to 1800', 'The 1800s', 'The 1900s'];
     var gk = document.createElement('optgroup'); gk.label = 'Kind of move'; showSel.appendChild(gk);
-    KINDS.forEach(function (k) { if (count(test('k:' + k))) opt(gk, 'k:' + k, k + ' (' + count(test('k:' + k)) + ')'); });
+    KINDS.forEach(function (k) { if (!FORCED_VIEW && 'k:' + k === FORCED) return; if (count(test('k:' + k))) opt(gk, 'k:' + k, k + ' (' + count(test('k:' + k)) + ')'); });
     var ge = document.createElement('optgroup'); ge.label = 'Era'; showSel.appendChild(ge);
     ERAS.forEach(function (e) { if (count(test('e:' + e))) opt(ge, 'e:' + e, e + ' (' + count(test('e:' + e)) + ')'); });
     // Regions only, no countries (Halley, 7 Dec 5:39 pm PT); picking one turns the globe to face it
