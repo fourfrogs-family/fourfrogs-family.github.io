@@ -43,7 +43,7 @@
     padding: 24px;
     box-sizing: border-box;
   }
-  .tree { width: min(620px, 94vw); height: auto; display: block; overflow: visible; }
+  .tree { width: min(620px, 94vw, calc((100vh - 300px) * 1.42)); min-width: min(260px, 94vw); height: auto; display: block; overflow: visible; }
   h1 {
     margin: 24px 0 0;
     font-family: "Grandstander", Georgia, "Iowan Old Style", "Times New Roman", serif;
@@ -85,6 +85,7 @@
   main { flex: 1 0 auto; justify-content: center; padding: 0 24px 24px; box-sizing: border-box; }
   .ffcf { align-self: stretch; width: 100%; margin-top: 0 !important; }
   .ffl-wrap { align-self: stretch; display: flex; justify-content: flex-end; padding: 0 16px; margin: -12px 0 4px; min-height: 44px; }
+  @media (min-width: 601px) { .ffl-wrap { position: absolute; top: 12px; right: 0; margin: 0; z-index: 10; } }   /* keeps the waitlist button in the first view (founder, 8 Dec 2026) */
 
 
 /* Wordmark: FROGS carries the emphasis, and the middle word turns slowly through "frog" in other languages (founder direction, 7 Dec 2026, 9:20 pm PT). Screen readers hear "Four Frogs Family" only. No flashing: a soft fade every 3 s, two rounds then it settles on FROGS, a Pause button, and no motion for reduced-motion visitors. */
@@ -98,7 +99,10 @@
 .wm-frog .fw:lang(ja),.wm-frog .fw:lang(ta),.wm-frog .fw:lang(ar){font-family:system-ui,"Noto Sans","Noto Sans JP","Noto Sans Tamil","Noto Sans Arabic",sans-serif;font-weight:700;letter-spacing:0;line-height:1}
 .wm-break{display:none}
 @media (max-width:600px){.wm-break{display:block;flex-basis:100%;height:0}}
-.wm-pause{margin:6px auto 0;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(244,238,226,.5);background:transparent;color:#f4eee2;font:500 14px Inter,system-ui,sans-serif;cursor:pointer}
+.wm-wrap{position:relative;width:100%}
+.wm-frog{cursor:pointer}
+.wm-pause{position:absolute;left:50%;top:100%;transform:translateX(-50%);z-index:3;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(244,238,226,.5);background:#351f38;color:#f4eee2;font:500 14px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.wm-pause:not(:focus){clip:rect(0 0 0 0);clip-path:inset(50%);width:1px;height:1px;min-height:0;padding:0;overflow:hidden;border:0}
 .wm-pause:hover{border-color:#cad942}
 .wm-pause:focus-visible{outline:3px solid #d9982b;outline-offset:3px}
 @media (prefers-reduced-motion: reduce){.wm-frog{transition:none}}
@@ -167,8 +171,7 @@
   </g></g>
 </svg>
 
-<h1 class="wordmark"><span class="sr">Four Frogs Family</span><span class="wm" aria-hidden="true"><span class="wm-side wm-four">Four</span> <span class="wm-frog"><span class="fw on" lang="en">FROGS</span><span class="fw" lang="en">FROG</span><span class="fw" lang="es">RANA</span><span class="fw" lang="cs">ŽÁBA</span><span class="fw" lang="nl">KIKKER</span><span class="fw" lang="fr">GRENOUILLE</span><span class="fw" lang="ja">カエル</span><span class="fw" lang="ta">தவளை</span><span class="fw" lang="tl">PALAKA</span><span class="fw" lang="ar" dir="rtl">ضفدع</span></span><span class="wm-break"></span> <span class="wm-side wm-fam">Family</span></span></h1>
-<button type="button" class="wm-pause" hidden>Pause the frog word</button>
+<div class="wm-wrap"><h1 class="wordmark"><span class="sr">Four Frogs Family</span><span class="wm" aria-hidden="true"><span class="wm-side wm-four">Four</span> <span class="wm-frog"><span class="fw on" lang="en">FROGS</span><span class="fw" lang="en">FROG</span><span class="fw" lang="es">RANA</span><span class="fw" lang="cs">ŽÁBA</span><span class="fw" lang="nl">KIKKER</span><span class="fw" lang="fr">GRENOUILLE</span><span class="fw" lang="ja">カエル</span><span class="fw" lang="ta">தவளை</span><span class="fw" lang="tl">PALAKA</span><span class="fw" lang="ar" dir="rtl">ضفدع</span></span><span class="wm-break"></span> <span class="wm-side wm-fam">Family</span></span></h1><button type="button" class="wm-pause" hidden>Pause the frog word</button></div>
 <p class="value tagline">Everyone&rsquo;s story is interesting.</p>
 <div class="ctas">
   <a data-btn="home-waitlist" class="cta primary big" href="/your-family/#waitlist">Join the waitlist</a>
@@ -239,7 +242,7 @@
 })();
 </script>
 
-<script src="/ff-locale.js?v=a676df40" defer></script>
+<script src="/ff-locale.js?v=b15a1b76" defer></script>
 <script src="/ff-footer.js?v=81721a2a" defer></script>
 <script src="/ff-buttons.js" data-endpoint="https://script.google.com/macros/s/AKfycbwFD29exRQ9k-Oqk-W1jYpea9bSLcPtEfwSwzsEL4YVQOd0YQrM9ILty4FtaCMsmJcw/exec"></script>
 
@@ -261,26 +264,41 @@
     var w = slot.getBoundingClientRect().width;
     if (w > room) slot.style.fontSize = (1.14 * room / w).toFixed(3) + 'em';
   }
+  var pending = null;
   function show(n) {
+    clearTimeout(pending);
     slot.classList.add('out');
-    setTimeout(function () {
+    pending = setTimeout(function () {
+      pending = null;
       words[i].classList.remove('on'); i = n; words[i].classList.add('on'); fit();
       slot.classList.remove('out');
     }, FADE);
   }
-  function stop(settle) { clearInterval(timer); timer = null; if (settle) { show(0); if (document.activeElement === btn) { paused = true; btn.textContent = 'Play the frog word'; } else { btn.hidden = true; } } }   // keep focus where it is (06 Low, 8 Dec)
+  function rest() {   // stop at once on FROGS, fully visible: no half-faded word left behind
+    clearInterval(timer); timer = null; clearTimeout(pending); pending = null;
+    words[i].classList.remove('on'); i = 0; words[0].classList.add('on'); fit(); slot.classList.remove('out');
+  }
+  function settle() {   // after two rounds the word stays on FROGS
+    rest(); paused = true; done = true;
+    if (document.activeElement === btn) btn.textContent = 'Play the frog word';   // keep focus where it is (06 Low, 8 Dec)
+    else btn.hidden = true;
+  }
   function tick() {
     var n = (i + 1) % words.length;
-    if (n === 0 && ++rounds >= 2) { stop(true); return; }
+    if (n === 0 && ++rounds >= 2) { settle(); return; }
     show(n);
   }
   function start() { if (!timer) timer = setInterval(tick, STEP); }
-  btn.hidden = false;
-  btn.addEventListener('click', function () {
+  var done = false;
+  function toggle() {
     paused = !paused;
+    btn.hidden = false;
     btn.textContent = paused ? 'Play the frog word' : 'Pause the frog word';
-    if (paused) { stop(false); if (i !== 0) show(0); } else { start(); }
-  });
+    if (paused) rest(); else { if (done) { done = false; rounds = 1; } start(); }
+  }
+  btn.hidden = false;
+  btn.addEventListener('click', toggle);
+  slot.addEventListener('click', toggle);   // a click or tap on the word itself pauses it (founder, 8 Dec 2026)
   window.addEventListener('resize', fit);
   start();
 })();
