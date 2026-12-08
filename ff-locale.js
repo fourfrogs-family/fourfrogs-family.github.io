@@ -21,13 +21,15 @@
     ['fr', 'Français', 'French'], ['de', 'Deutsch', 'German'], ['el', 'Ελληνικά', 'Greek'],
     ['gu', 'ગુજરાતી', 'Gujarati'], ['ht', 'Kreyòl ayisyen', 'Haitian Creole'], ['haw', 'ʻŌlelo Hawaiʻi', 'Hawaiian'], ['he', 'עברית', 'Hebrew', 'rtl'], ['hi', 'हिन्दी', 'Hindi'], ['hmn', 'Hmoob', 'Hmong'],
     ['id', 'Bahasa Indonesia', 'Indonesian'], ['ga', 'Gaeilge', 'Irish'], ['it', 'Italiano', 'Italian'],
-    ['ja', '日本語', 'Japanese'], ['ko', '한국어', 'Korean'], ['mi', 'Te Reo Māori', 'Māori'], ['nv', 'Diné bizaad', 'Navajo'], ['nb', 'Norsk bokmål', 'Norwegian Bokmål'],
+    ['ja', '日本語', 'Japanese'], ['ko', '한국어', 'Korean'], ['mi', 'Te reo Māori', 'Māori'], ['nv', 'Diné bizaad', 'Navajo'], ['nb', 'Norsk bokmål', 'Norwegian Bokmål'],
     ['fa', 'فارسی', 'Persian', 'rtl'], ['pl', 'Polski', 'Polish'], ['pt', 'Português', 'Portuguese'],
     ['pa', 'ਪੰਜਾਬੀ', 'Punjabi (Gurmukhi)'], ['pa-Arab', 'پنجابی', 'Punjabi (Shahmukhi)', 'rtl'], ['ru', 'Русский', 'Russian'], ['gd', 'Gàidhlig', 'Scottish Gaelic'], ['so', 'Soomaali', 'Somali'], ['es', 'Español', 'Spanish'],
     ['sw', 'Kiswahili', 'Swahili'], ['sv', 'Svenska', 'Swedish'], ['ta', 'தமிழ்', 'Tamil'],
     ['tr', 'Türkçe', 'Turkish'], ['uk', 'Українська', 'Ukrainian'], ['ur', 'اردو', 'Urdu', 'rtl'],
-    ['vi', 'Tiếng Việt', 'Vietnamese'], ['cy', 'Cymraeg', 'Welsh'], ['yi', 'ייִדיש', 'Yiddish', 'rtl'], ['yo', 'Èdè Yorùbá', 'Yoruba']
-  ];
+    ['vi', 'Tiếng Việt', 'Vietnamese'], ['cy', 'Cymraeg', 'Welsh'], ['yi', 'ייִדיש', 'Yiddish', 'rtl'], ['yo', 'Èdè Yorùbá', 'Yoruba'],
+    ['hy', 'Հայերեն', 'Armenian'], ['hr', 'Hrvatski', 'Croatian'], ['hu', 'Magyar', 'Hungarian'], ['km', 'ខ្មែរ', 'Khmer'], ['lo', 'ລາວ', 'Lao'],
+    ['lt', 'Lietuvių', 'Lithuanian'], ['ro', 'Română', 'Romanian'], ['sr', 'Српски', 'Serbian'], ['sk', 'Slovenčina', 'Slovak'], ['th', 'ไทย', 'Thai']
+  ].sort(function (a, b) { return a[2].localeCompare(b[2], 'en'); });
   var AVAILABLE = ['en'];   // languages the site's pages actually exist in
 
   // ISO 3166-1 codes (plus XK). English names below; the browser adds the name in the chosen language.
@@ -40,7 +42,7 @@
   function save(p) { try { if (p.lang === 'en' && !p.region) localStorage.removeItem(KEY); else localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) {} }
   function localName(code, inLang) {   // the country's name in the chosen language, if the browser knows it
     if (inLang === 'en' || !window.Intl || !Intl.DisplayNames) return '';
-    try { var n = new Intl.DisplayNames([inLang], { type: 'region', fallback: 'none' }).of(code); return n && n !== NAMES[code] && n !== code ? n : ''; } catch (e) { return ''; }
+    try { var n = new Intl.DisplayNames([inLang], { type: 'region', style: 'short', fallback: 'none' }).of(code); return n && n !== NAMES[code] && n !== code ? n : ''; } catch (e) { return ''; }
   }
   function regionLabel(code, inLang) { var l = localName(code, inLang); return l ? FSI + l + PDI + ' (' + NAMES[code] + ')' : NAMES[code]; }
 
