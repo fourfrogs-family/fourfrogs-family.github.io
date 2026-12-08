@@ -173,7 +173,18 @@
     return best;
   }
   // Zoom: wheel or trackpad pinch, two-finger pinch, + and - buttons and keys
-  function setZoom(z) { zoom = Math.max(ZMIN, Math.min(ZMAX, z)); syncZoom(); draw(); }
+  var zoomBack = null;
+  function setZoom(z, auto) { clearTimeout(zoomBack); zoomBack = null; if (!auto) autoZoomed = false; zoom = Math.max(ZMIN, Math.min(ZMAX, z)); syncZoom(); draw(); }
+  // A couple of seconds after a zoomed-in journey ends, ease back out to the whole globe (Halley, 7 Dec 6:55 pm PT).
+  // Any zoom by hand, or a new journey, cancels it.
+  function zoomOutSoon() {
+    clearTimeout(zoomBack);
+    zoomBack = setTimeout(function step() {
+      if (zoom <= 1.01) { zoom = 1; zoomBack = null; syncZoom(); draw(); return; }
+      zoom = 1 + (zoom - 1) * 0.9; syncZoom(); draw();
+      zoomBack = setTimeout(step, 16);
+    }, 2000);
+  }
   var zin = document.getElementById('zoomin'), zout = document.getElementById('zoomout');
   // aria-disabled, not disabled, so focus stays on the button at the limit (06)
   function syncZoom() {
@@ -391,7 +402,7 @@
     var span = 0;
     ids.forEach(function (id) { byId(id).route.forEach(function (stops) { stops.forEach(function (s) { span = Math.max(span, d3.geoDistance(byId(ids[0]).route[0][0], s)); }); }); });
     var want = span ? Math.min(4, 0.6 / span) : 1;
-    if (want >= 1.5) { autoZoomed = true; setZoom(want); }
+    if (want >= 1.5) { setZoom(want, true); autoZoomed = true; }
     else if (autoZoomed) { autoZoomed = false; setZoom(1); }
   }
   function startTrip(ids) {
@@ -433,6 +444,7 @@
     trip.lines.forEach(function (L) { routeEls[L.m.id].el.classList.remove('ghost'); L.trail.remove(); L.trail = null; });
     if (yearEl && trip.yrs) yearEl.textContent = trip.yrs[1];
     if (still.matches) clearTrip();
+    else if (autoZoomed) { autoZoomed = false; zoomOutSoon(); }
     syncPause();
   }
   function clearTrip() {
