@@ -16,6 +16,7 @@
   var path = d3.geoPath(proj);
   var rot = [20, -22];             // start over the Atlantic
   var target = null, spin = !still.matches, vel = [0, 0], selected = null, landGeo = null;
+  var zoom = 1, ZMIN = 1, ZMAX = 8;
 
   function el(name, attrs, parent) {
     var e = document.createElementNS(NS, name);
@@ -49,7 +50,7 @@
   });
 
   function draw() {
-    proj.rotate([rot[0], rot[1]]);
+    proj.rotate([rot[0], rot[1]]).scale(R * zoom);
     sphere.setAttribute('d', path({type: 'Sphere'}));
     grat.setAttribute('d', path(gratGeo));
     if (landGeo) land.setAttribute('d', path(landGeo));
@@ -126,15 +127,21 @@
   }
 
   // Dragging (mouse, touch, pen). A press that barely moves is a tap on a pin.
-  var start = null, prev = null, prevT = 0;
+  var start = null, prev = null, prevT = 0, pts = new Map(), pinch0 = null;
+  function spread() { var a = Array.from(pts.values()); return Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); }
   svg.addEventListener('pointerdown', function (e) {
+    pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 2) { pinch0 = {d: spread(), z: zoom}; dragging = false; }
     stopSpin(); target = null; vel = [0, 0]; if (trip) trip.follow = false;
-    start = prev = [e.clientX, e.clientY]; prevT = e.timeStamp; dragging = true;
+    start = prev = [e.clientX, e.clientY]; prevT = e.timeStamp; dragging = pts.size < 2;
     svg.setPointerCapture(e.pointerId);
   });
   svg.addEventListener('pointermove', function (e) {
+    if (pts.has(e.pointerId)) pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 2 && pinch0) { setZoom(pinch0.z * spread() / pinch0.d); return; }
     if (!dragging) return;
-    var s = 90 / (svg.getBoundingClientRect().width / 2);  // degrees per pixel
+    if (pts.size > 1) return;
+    var s = 90 / (svg.getBoundingClientRect().width / 2) / zoom;  // degrees per pixel
     var dx = e.clientX - prev[0], dy = e.clientY - prev[1], dt = Math.max(1, e.timeStamp - prevT);
     rot[0] += dx * s; rot[1] = clampLat(rot[1] - dy * s);
     vel = still.matches ? [0, 0] : [dx * s / dt, -dy * s / dt];
@@ -142,21 +149,46 @@
     draw();
   });
   function end(e) {
+    pts.delete(e.pointerId);
+    if (pts.size < 2) pinch0 = null;
     if (!dragging) return;
     dragging = false;
     var far = Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 6;
     if (far) return;
     vel = [0, 0];
-    var hit = document.elementFromPoint(e.clientX, e.clientY);
-    var pin = hit && hit.closest && hit.closest('.g-pin');
-    if (pin) choosePlace(pin.getAttribute('data-place'));
+    var pid = nearestPin(e.clientX, e.clientY);
+    if (pid) choosePlace(pid);
   }
+  // A tap picks the closest visible pin centre, so pins that sit close together can each be reached
+  function nearestPin(cx, cy) {
+    var box = svg.getBoundingClientRect(), k = 400 / box.width, best = null, bd = 22;
+    var x = (cx - box.left) * k, y = (cy - box.top) * k, centre = [-rot[0], -rot[1]];
+    Object.keys(P).forEach(function (id) {
+      if (pinEls[id].getAttribute('display') === 'none') return;
+      if (d3.geoDistance(P[id].at, centre) > Math.PI / 2 - 0.02) return;
+      var xy = proj(P[id].at), dd = Math.hypot(xy[0] - x, xy[1] - y);
+      if (dd < bd) { bd = dd; best = id; }
+    });
+    return best;
+  }
+  // Zoom: wheel or trackpad pinch, two-finger pinch, + and - buttons and keys
+  function setZoom(z) { zoom = Math.max(ZMIN, Math.min(ZMAX, z)); syncZoom(); draw(); }
+  var zin = document.getElementById('zoomin'), zout = document.getElementById('zoomout');
+  function syncZoom() { if (zin) zin.disabled = zoom >= ZMAX - 1e-6; if (zout) zout.disabled = zoom <= ZMIN + 1e-6; }
+  if (zin) zin.addEventListener('click', function () { stopSpin(); setZoom(zoom * 1.6); });
+  if (zout) zout.addEventListener('click', function () { setZoom(zoom / 1.6); });
+  svg.addEventListener('wheel', function (e) {
+    e.preventDefault(); stopSpin();
+    setZoom(zoom * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)));
+  }, {passive: false});
   svg.addEventListener('pointerup', end);
-  svg.addEventListener('pointercancel', function () { dragging = false; });
+  svg.addEventListener('pointercancel', function (e) { dragging = false; pts.delete(e.pointerId); pinch0 = null; });
 
   // Keyboard on the globe itself
   svg.addEventListener('keydown', function (e) {
-    var k = e.key, step = e.shiftKey ? 30 : 10;
+    var k = e.key, step = (e.shiftKey ? 30 : 10) / zoom;
+    if (k === '+' || k === '=') { setZoom(zoom * 1.6); e.preventDefault(); return; }
+    if (k === '-' || k === '_') { setZoom(zoom / 1.6); e.preventDefault(); return; }
     if (k === 'ArrowLeft') rot[0] -= step; else if (k === 'ArrowRight') rot[0] += step;
     else if (k === 'ArrowUp') rot[1] = clampLat(rot[1] - step); else if (k === 'ArrowDown') rot[1] = clampLat(rot[1] + step);
     else return;
@@ -333,12 +365,13 @@
       var tilt = Math.atan2(dy, Math.abs(dx) || 1e-6) * 180 / Math.PI;
       tilt = Math.max(-28, Math.min(28, tilt)) * (left ? -1 : 1);
       var sea = mode === 'sail' || mode === 'steam';
-      var bob = trip.done ? 0 : (sea ? Math.sin(t / 260 + n) * 1.1 : Math.abs(Math.sin(t / 110 + n)) * -0.9);
+      var bob = trip.done ? -11 : (sea ? Math.sin(t / 260 + n) * 1.1 : Math.abs(Math.sin(t / 110 + n)) * -0.9);
       L.car.setAttribute('transform', 'translate(' + xy[0].toFixed(1) + ' ' + (xy[1] + bob).toFixed(1) + ') rotate(' + tilt.toFixed(1) + ') scale(' + (left ? -1 : 1) + ' 1)');
     });
   }
 
   syncPause();
+  syncZoom();
   draw();
   requestAnimationFrame(frame);
   fetch(new URL('land-110m.json', BASE)).then(function (r) { return r.json(); }).then(function (g) { landGeo = g; draw(); });
