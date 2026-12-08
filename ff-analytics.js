@@ -17,11 +17,15 @@
    Pages call window.FFAnalytics.track(name, params) for their own events; calls before consent are dropped, not queued.
    Events (all names fixed here; see the README in tools/analytics/):
      page_view (automatic), cta_click {cta_id}, outbound_click {link_domain}, email_click,
-     waitlist_form_start, waitlist_submit_attempt, sign_up {method:'waitlist'}, waitlist_error {error_category},
-     language_select {language}, country_select {country}, preference_clear, site_error {error_category}. */
+     waitlist_form_start, waitlist_submit_attempt, waitlist_signup, waitlist_error {error_category},
+     language_selected {language}, country_selected {country}, preference_clear, site_error {error_category}.
+   Proposed, awaiting Marketing + Product & Experience definitions: demo_start, demo_complete, institutional_interest. */
 (function () {
   if (window.FFAnalytics) return;
-  var ID = 'G-NY44GRYRX8', KEY = 'ff-analytics', VERSION = 1, MAX_AGE_DAYS = 365;
+  // ACTIVATION GATE (founder handoff, 8 Dec 2026, 11:18 am PT): production collection stays OFF until Counsel clears it,
+  // the deferred GA settings are done and the founder authorizes activation. While false: no bar, no switch, no gtag.js.
+  var ACTIVE = false;
+  var ID = 'G-NY44GRYRX8', KEY = 'ff-analytics', INTERNAL = 'ff-analytics-internal', VERSION = 1, MAX_AGE_DAYS = 365;
   var HOST = 'fourfrogs.family';
   // Explicit allowlist of approved public marketing pages. Anything not matched here is never measured.
   var ALLOW = [
@@ -38,7 +42,7 @@
   function norm(p) { return String(p || '/').replace(/index\.html$/, ''); }
   function allowed(p) { p = norm(p); for (var i = 0; i < ALLOW.length; i++) if (ALLOW[i].test(p)) return true; return false; }
   var onSite = location.protocol === 'https:' && location.hostname === HOST;
-  var measured = onSite && allowed(location.pathname);
+  var measured = ACTIVE && onSite && allowed(location.pathname);
   var refused = navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1';
 
   function read() {
@@ -53,6 +57,13 @@
     try { localStorage.setItem(KEY, JSON.stringify({ v: VERSION, choice: choice, t: new Date().toISOString().slice(0, 10) })); } catch (e) {}
   }
   function state() { return refused ? 'denied' : read(); }
+  // Internal traffic: our own visits carry traffic_type=internal, which GA's "Internal Traffic" data filter drops.
+  // Turn on in a browser with #ff-internal=on on any measured page (#ff-internal=off to stop). Nothing personal.
+  try {
+    var m = /[#&]ff-internal=(on|off)\b/.exec(location.hash);
+    if (m) { if (m[1] === 'on') localStorage.setItem(INTERNAL, '1'); else localStorage.removeItem(INTERNAL); history.replaceState(null, '', location.pathname + location.search); }
+  } catch (e) {}
+  function internal() { try { return localStorage.getItem(INTERNAL) === '1'; } catch (e) { return false; } }
 
   // ---------- Sending (only after consent, only on allowlisted pages) ----------
   var started = false, errors = 0;
@@ -76,14 +87,20 @@
     window['ga-disable-' + ID] = false;
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
-    gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
+    // Everything defaults to denied; only analytics_storage is granted, and only because the visitor just chose Allow.
+    // (gtag.js is not even requested before that, so there are no cookieless pings either.)
+    gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', functionality_storage: 'denied', personalization_storage: 'denied', security_storage: 'denied' });
+    gtag('consent', 'update', { analytics_storage: 'granted' });
     gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: false, ads_data_redaction: true, url_passthrough: false });
     gtag('js', new Date());
-    gtag('config', ID, {
+    var cfg = {
       page_location: cleanLocation(), page_referrer: cleanReferrer(), page_title: document.title.slice(0, 100),
       allow_google_signals: false, allow_ad_personalization_signals: false,
-      cookie_expires: 60 * 60 * 24 * 390, cookie_flags: 'SameSite=Lax;Secure'
-    });
+      // Fixed lifetime: the cookie is set once for 13 months and NOT renewed by later visits (cookie_update false).
+      cookie_expires: 60 * 60 * 24 * 395, cookie_update: false, cookie_flags: 'SameSite=Lax;Secure'
+    };
+    if (internal()) cfg.traffic_type = 'internal';
+    gtag('config', ID, cfg);
     var s = document.createElement('script');
     s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID;
     document.head.appendChild(s);
@@ -183,8 +200,8 @@
   }
   function onLocale(e) {
     var d = e.detail || {};
-    if (d.type === 'language') track('language_select', { language: d.value });
-    else if (d.type === 'country') track('country_select', { country: d.value || 'not-chosen' });
+    if (d.type === 'language') track('language_selected', { language: d.value });
+    else if (d.type === 'country') track('country_selected', { country: d.value || 'not-chosen' });
     else if (d.type === 'clear') track('preference_clear');
   }
   function onError(e) {
@@ -200,11 +217,13 @@
     state: state,            // 'granted' | 'denied' | null (not asked yet)
     refusedBySignal: function () { return refused; },
     measured: function () { return measured; },
+    active: function () { return ACTIVE; },
     choose: choose,
     onChange: function (f) { listeners.push(f); }
   };
 
   function init() {
+    if (!ACTIVE) return;   // activation gate: nothing on the page at all
     addFooterLink();
     if (window.MutationObserver) new MutationObserver(function () { addFooterLink(); }).observe(document.body, { childList: true, subtree: false });
     if (!measured) return;

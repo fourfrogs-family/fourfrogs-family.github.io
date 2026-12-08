@@ -235,7 +235,7 @@ section{padding:48px 0}
   const box = document.getElementById('ga-ctl'), now = document.getElementById('ga-now');
   const yes = document.getElementById('ga-yes'), no = document.getElementById('ga-no');
   const show = () => {
-    const A = window.FFAnalytics; if (!A) return;
+    const A = window.FFAnalytics; if (!A || !A.active()) return;
     box.hidden = false;
     const s = A.state();
     if (A.refusedBySignal()) { now.textContent = 'Analytics is off: your browser asks sites not to track you, so we don\u2019t.'; yes.hidden = no.hidden = true; return; }
@@ -249,6 +249,6 @@ section{padding:48px 0}
 }
 </script>
 <script src="/ff-footer.js?v=81721a2a" defer></script>
-<script src="/ff-analytics.js?v=431d53fc" defer></script>
+<script src="/ff-analytics.js?v=f5ed3c25" defer></script>
 </body>
 </html>

@@ -187,7 +187,7 @@ html{scroll-padding-top:68px}
       if (j.ok || !RETRY.includes(j.why)) break;
     }
     if (j.ok) {
-      T('sign_up', { method: 'waitlist' });
+      T('waitlist_signup');   // only on the endpoint's ok: a completed signup (new or repeat look the same)
       // 'sent' covers a new signup whose email was accepted for delivery and a repeat signup, so the page never
       // reveals who is already on the list. 'failed' means the signup is saved but the confirmation couldn't be sent.
       const done = document.createElement('div');
@@ -213,6 +213,6 @@ html{scroll-padding-top:68px}
 }
 </script>
 <script src="/ff-footer.js?v=81721a2a" defer></script>
-<script src="/ff-analytics.js?v=431d53fc" defer></script>
+<script src="/ff-analytics.js?v=f5ed3c25" defer></script>
 </body>
 </html>
