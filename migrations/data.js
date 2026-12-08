@@ -302,7 +302,7 @@ window.FF_MIGRATIONS = [
    kind: ["For work or land"], era: "The 1800s",
    regions: ["Europe", "Americas"], countries: ["Italy", "Spain", "Argentina"],
    from: "Italy and Spain", to: "Buenos Aires",
-   text: "Between 1870 and 1930 about six million Europeans arrived in Argentina. From 1881 to the First World War 4.2 million came, about 2 million of them Italians and 1.4 million Spanish, with about 300,000 in the peak year, 1912. More than a third of those who came between 1881 and 1910 went home again. By 1914 half the people of Buenos Aires had been born abroad.",
+   text: "Between 1870 and 1930 about six million Europeans arrived in Argentina. Argentina’s government recruited settlers, offering free lodging, free rail travel inland and access to public land under an 1876 law. From 1881 to the First World War 4.2 million came, about 2 million of them Italians and 1.4 million Spanish, with about 300,000 in the peak year, 1912. More than a third of those who came between 1881 and 1910 went home again. By 1914 half the people of Buenos Aires had been born abroad.",
    sources: [{label: "Federal Agency for Civic Education (bpb), in German", url: "https://www.bpb.de/themen/migration-integration/laenderprofile/203783/historische-entwicklung-der-ein-und-auswanderung/"}],
    places: ["italy", "spain", "buenosaires"],
    route: [[[8.93, 44.41], [8.6, 43.4], [7.4, 40.4], [1.0, 37.2], [-3.0, 36.0], [-5.6, 35.95], [-10.0, 35.0]], [[-8.72, 42.24], [-9.5, 42.2], [-10.0, 35.0]], [[-10.0, 35.0], [-20.0, 20.0], [-30.0, 0.0], [-36.0, -15.0], [-48.0, -30.0], [-52.0, -35.2], [-56.0, -35.4], [-58.38, -34.6]]],
