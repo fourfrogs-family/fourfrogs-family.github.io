@@ -230,7 +230,6 @@ window.FF_MIGRATIONS = [
    from: "Kobe", to: "Santos, Brazil",
    text: "The Kasato-maru carried the first 781 contracted Japanese emigrants to Brazil. It sailed from Kobe on 28 April 1908 and reached the port of Santos on 18 June.",
    sources: [{label: "National Diet Library, Japan", url: "https://ndl.go.jp/brasil/e/column/kasatomaru.html"}, {label: "NDL: the voyage", url: "https://ndl.go.jp/brasil/e/s2/s2_2.html"}],
-   image: {"file": "img/kasato-maru.png", "w": 500, "h": 331, "alt": "A steamship with Kasato Maru painted on its bow lies at a quay beside cranes, with a very large crowd on the dock.", "caption": "The Kasato-maru docked at warehouse 14, Port of Santos, 1908.", "credit": "Museu Hist\u00f3rico da Imigra\u00e7\u00e3o Japonesa no Brasil", "licence": "Public domain", "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/", "source": "https://commons.wikimedia.org/wiki/File:Kasato_Maru_docked_at_warehouse_14_in_Port_of_Santos_1908.png"},
    places: ["kobe", "santos"],
    route: [[[135.2, 34.69], [135.1, 33.9], [134.5, 33.0], [128, 29], [121, 20.5], [110, 10], [104.5, 1.0], [103.2, 1.0], [102.7, 1.7], [102.2, 2.2], [101.2, 2.8], [100.2, 3.5], [99.5, 4.5], [97, 6], [94, 6], [70, -15], [35, -36], [18.0, -35.4], [-10, -30], [-46.33, -23.96]]],
    modes: [["steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam"]]},
