@@ -82,7 +82,7 @@
 
   // labels sit in pixels so they stay readable at every zoom; town names show once there is room
   function drawLabels() {
-    labelsG.textContent = '';
+    labelsG.textContent = ''; var towns = [];
     var z = view.s / minS;
     (B.labels || []).forEach(function (l) {
       if (W < 500 && / sm/.test(' ' + l.cls)) return;
@@ -91,6 +91,47 @@
       if (l.cls === 'town') el('circle', { class: 'j-town', cx: p[0], cy: p[1], r: 3 }, labelsG);
       var t = el('text', { class: 'j-lab ' + l.cls, x: p[0] + dx, y: p[1] + dy, 'text-anchor': l.cls === 'town' ? (side === 'l' ? 'end' : side === 'r' ? 'start' : 'middle') : 'middle' }, labelsG);
       t.textContent = l.t;
+      if (l.cls === 'town') towns.push({ t: t, p: p, l: l });
+      // a name that would run off the map turns to the other side of its dot; if neither side has room it sits
+      // under the dot, centred and kept inside, on two lines if it must (phones)
+      var w = t.getComputedTextLength(), an = t.getAttribute('text-anchor'), fitR = p[0] + 9 + w <= W - 4, fitL = p[0] - 9 - w >= 4;
+      if (l.cls === 'town' && an !== 'middle' && !(an === 'start' ? fitR : fitL)) {
+        if (an === 'start' ? fitL : fitR) { t.setAttribute('text-anchor', an === 'start' ? 'end' : 'start'); t.setAttribute('x', p[0] + (an === 'start' ? -9 : 9)); }
+        else { t.setAttribute('text-anchor', 'middle'); t.setAttribute('y', p[1] + 17); an = 'middle'; }
+      }
+      if (t.getAttribute('text-anchor') === 'middle') {
+        if (w > W - 8) {
+          var words = l.t.split(' '), best = 1, bd = 1e9;
+          for (var k = 1; k < words.length; k++) { var d = Math.abs(words.slice(0, k).join(' ').length - words.slice(k).join(' ').length); if (d < bd) { bd = d; best = k; } }
+          var y0 = +t.getAttribute('y'); t.textContent = '';
+          [words.slice(0, best).join(' '), words.slice(best).join(' ')].forEach(function (ln, n) { var ts = el('tspan', { x: 0, dy: n ? 15 : 0 }, t); ts.textContent = ln; });
+          w = 0; Array.prototype.forEach.call(t.childNodes, function (ts) { w = Math.max(w, ts.getComputedTextLength()); });
+          var cx = Math.max(4 + w / 2, Math.min(W - 4 - w / 2, p[0])); Array.prototype.forEach.call(t.childNodes, function (ts) { ts.setAttribute('x', cx); });
+          t.setAttribute('y', y0);
+        } else t.setAttribute('x', Math.max(4 + w / 2, Math.min(W - 4 - w / 2, +t.getAttribute('x'))));
+      }
+    });
+    // names must not sit on each other: names on the picked route go first; a name that finds no free spot on
+    // either side or underneath waits until there is room (zoom in, or pick its route)
+    var keep = [], rel = function (o) { return sel && sel.some(function (id) { var j = byId(id); return j.from === o.l.t || j.to === o.l.t; }); };
+    towns.sort(function (a, b) { return (rel(b) ? 1 : 0) - (rel(a) ? 1 : 0); });
+    function box(t) { var r = t.getBBox(); return [r.x - 1, r.y, r.x + r.width + 1, r.y + r.height]; }
+    function free(b) { return b[0] >= 2 && b[2] <= W - 2 && b[1] >= 0 && b[3] <= H && !keep.some(function (o) { return b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]; }); }
+    function put(t, p, how) {
+      var w = 0; t.textContent = t.dataset.full; t.setAttribute('y', p[1] + 4);
+      if (how === 'b') { t.setAttribute('text-anchor', 'middle'); t.setAttribute('y', p[1] + 17); w = t.getComputedTextLength(); t.setAttribute('x', Math.max(4 + w / 2, Math.min(W - 4 - w / 2, p[0]))); }
+      else { t.setAttribute('text-anchor', how === 'l' ? 'end' : 'start'); t.setAttribute('x', p[0] + (how === 'l' ? -9 : 9)); }
+    }
+    towns.forEach(function (o) { keep.push([o.p[0] - 3, o.p[1] - 3, o.p[0] + 3, o.p[1] + 3]); });
+    pins.forEach(function (pn) { if (!pn.ids.some(function (id) { return shown[id]; })) return; var q = S(pn.at); keep.push([q[0] - 6, q[1] - 6, q[0] + 6, q[1] + 6]); });
+    towns.forEach(function (o) {
+      var t = o.t, wrapped = t.childNodes.length > 1;
+      if (wrapped) { var wb = box(t); if (free(wb) || rel(o)) keep.push(wb); else t.remove(); return; }
+      t.dataset.full = t.textContent;
+      var first = t.getAttribute('text-anchor') === 'end' ? 'l' : t.getAttribute('text-anchor') === 'middle' ? 'b' : 'r';
+      var tries = [first].concat(['r', 'l', 'b'].filter(function (x) { return x !== first; }));
+      for (var i = 0; i < tries.length; i++) { put(t, o.p, tries[i]); var b = box(t); if (free(b)) { keep.push(b); return; } }
+      if (rel(o)) { put(t, o.p, first); keep.push(box(t)); } else t.remove();
     });
   }
   function draw() {

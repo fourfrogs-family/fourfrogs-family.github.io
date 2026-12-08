@@ -484,7 +484,7 @@ window.FF_MIGRATIONS = [
    route: [[[27.5, 50.5], [21.0, 52.2], [13.4, 52.5], [9.99, 53.55], [8.3, 54.2], [3.5, 53.3], [1.6, 51.0], [-2.0, 49.9], [-6.5, 49.0], [-30.0, 47.5], [-52.0, 42.5], [-73.9, 40.55]]],
    modes: [["train", "train", "train", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam"]]},
 
-  {id: "transatlantic-slave-trade", closeup: false, title: "The transatlantic slave trade", years: "1501–1866", featured: false, separateView: true,
+  {id: "transatlantic-slave-trade", title: "The transatlantic slave trade", years: "1501–1866", featured: false, separateView: true,
    kind: ["Forced by a state or by enslavement"], era: "1500 to 1800",
    regions: ["Africa", "Americas"], countries: ["Angola", "Benin", "Nigeria", "Senegal", "Brazil", "Jamaica", "Cuba", "United States"],
    from: "West and West Central Africa", to: "Brazil, the Caribbean and North America",
@@ -494,7 +494,7 @@ window.FF_MIGRATIONS = [
    route: [[[13.2, -8.8], [-38.5, -12.97]], [[13.2, -8.8], [-30, -20], [-43.2, -22.9]], [[2.08, 6.36], [2, 3], [-30, -9], [-38.5, -12.97]], [[7.17, 4.45], [5, 2], [-15, 2], [-35, 9], [-60.3, 14.4], [-70, 16], [-76.8, 17.97]], [[2.08, 6.36], [2, 3], [-15, 2], [-35, 10], [-60, 20], [-72, 21.6], [-78, 23.2], [-82.4, 23.4], [-82.4, 23.1]], [[-17.4, 14.67], [-50, 26], [-75, 31.5], [-79.93, 32.78]]],
    modes: [["mark"], ["mark", "mark"], ["mark", "mark", "mark"], ["mark", "mark", "mark", "mark", "mark", "mark"], ["mark", "mark", "mark", "mark", "mark", "mark", "mark", "mark"], ["mark", "mark", "mark"]]},
 
-  {id: "trail-of-tears", closeup: false, title: "Indian Removal and the Trail of Tears", years: "1830–1850", featured: false, separateView: true,
+  {id: "trail-of-tears", title: "Indian Removal and the Trail of Tears", years: "1830–1850", featured: false, separateView: true,
    kind: ["Forced by a state or by enslavement"], era: "The 1800s",
    regions: ["Americas"], countries: ["United States"],
    from: "Homelands in the Southeast", to: "Indian Territory, present-day Oklahoma",
@@ -504,7 +504,7 @@ window.FF_MIGRATIONS = [
    route: [[[-84.76, 35.29], [-94.97, 35.92]], [[-86.3, 32.4], [-94.97, 35.92]], [[-89.5, 33.0], [-94.97, 35.92]], [[-81.5, 28.5], [-85.5, 31.2], [-94.97, 35.92]]],
    modes: [["mark"], ["mark"], ["mark"], ["mark", "mark"]]},
 
-  {id: "partition-1947", closeup: false, title: "The Partition of India", years: "1947–1948", featured: false, separateView: true,
+  {id: "partition-1947", title: "The Partition of India", years: "1947–1948", featured: false, separateView: true,
    kind: ["Forced by a state or by enslavement"], era: "The 1900s",
    regions: ["Asia"], countries: ["India", "Pakistan", "Bangladesh"],
    from: "Punjab, Sindh and Bengal", to: "Across the new borders, in both directions",
@@ -514,7 +514,7 @@ window.FF_MIGRATIONS = [
    route: [[[74.34, 31.55], [74.87, 31.63], [77.21, 28.61]], [[77.21, 28.61], [74.87, 31.63], [74.34, 31.55]], [[67.0, 24.86], [72.88, 19.08]], [[72.88, 19.08], [67.0, 24.86]], [[90.41, 23.81], [88.36, 22.57]], [[88.36, 22.57], [90.41, 23.81]]],
    modes: [["mark", "mark"], ["mark", "mark"], ["mark"], ["mark"], ["mark"], ["mark"]]},
 
-  {id: "nubia-aswan", closeup: false, title: "Nubians moved for the Aswan High Dam", years: "1963–1964", featured: false, separateView: true,
+  {id: "nubia-aswan", title: "Nubians moved for the Aswan High Dam", years: "1963–1964", featured: false, separateView: true,
    kind: ["Forced by a state or by enslavement"], era: "The 1900s",
    regions: ["Africa"], countries: ["Egypt", "Sudan"],
    from: "Nubia, along the Nile", to: "Kom Ombo, Egypt, and Khashm el-Girba, Sudan",
@@ -524,7 +524,7 @@ window.FF_MIGRATIONS = [
    route: [[[31.63, 22.34], [32.95, 24.47]], [[31.35, 21.8], [35.6, 15.32]]],
    modes: [["mark"], ["mark"]]},
 
-  {id: "koreans-1937", closeup: false, title: "Koreans deported from the Soviet Far East", years: "1937", featured: false, separateView: true,
+  {id: "koreans-1937", title: "Koreans deported from the Soviet Far East", years: "1937", featured: false, separateView: true,
    kind: ["Forced by a state or by enslavement"], era: "The 1900s",
    regions: ["Asia", "Europe"], countries: ["Russia", "Kazakhstan", "Uzbekistan"],
    from: "The Soviet Far East", to: "Kazakhstan and Uzbekistan",
@@ -534,7 +534,7 @@ window.FF_MIGRATIONS = [
    route: [[[131.89, 43.12], [104.3, 52.3], [77.98, 45.25]], [[131.89, 43.12], [104.3, 52.3], [77.98, 45.25], [69.24, 41.3]]],
    modes: [["mark", "mark"], ["mark", "mark", "mark"]]},
 
-  {id: "austronesian", closeup: false, title: "The Austronesian expansion", years: "About 5,000 to 3,000 years ago", featured: false,
+  {id: "austronesian", title: "The Austronesian expansion", years: "About 5,000 to 3,000 years ago", featured: false,
    kind: ["Settling new lands"], era: "Ancient and medieval, to 1500",
    regions: ["Asia", "Oceania"], countries: ["Taiwan", "Philippines", "Indonesia", "Timor-Leste", "Papua New Guinea", "Samoa"],
    from: "Taiwan", to: "Island Southeast Asia and the Pacific, as far as Samoa",
@@ -544,7 +544,7 @@ window.FF_MIGRATIONS = [
    route: [[[121.0, 23.7], [122.6, 22.5], [123.5, 17], [126.6, 13], [127.6, 6], [126, 1.5], [125.5, -1], [125.2, -5], [125.8, -7.6], [125.7, -8.9]], [[147.0, -2.1], [156, -3], [168, -8], [178, -11], [-172.1, -13.8]]],
    modes: [["canoe", "canoe", "canoe", "canoe", "canoe", "canoe", "canoe", "canoe", "canoe"], ["canoe", "canoe", "canoe", "canoe"]]},
 
-  {id: "early-inuit", closeup: false, title: "Ancestors of the Inuit cross the Arctic", years: "About 900 to the 1400s", featured: false,
+  {id: "early-inuit", title: "Ancestors of the Inuit cross the Arctic", years: "About 900 to the 1400s", featured: false,
    kind: ["Settling new lands"], era: "Ancient and medieval, to 1500",
    regions: ["Americas"], countries: ["United States", "Canada", "Greenland"],
    from: "Northern Alaska", to: "Arctic Canada and Greenland",
@@ -554,7 +554,7 @@ window.FF_MIGRATIONS = [
    route: [[[-156.8, 71.3], [-95.0, 68.0], [-69.2, 77.5]]],
    modes: [["mark", "mark"]]},
 
-  {id: "roma", closeup: false, title: "Roma, from India into Europe", years: "About 1,500 to 900 years ago", featured: false,
+  {id: "roma", title: "Roma, from India into Europe", years: "About 1,500 to 900 years ago", featured: false,
    kind: [], era: "Ancient and medieval, to 1500",
    regions: ["Asia", "Europe"], countries: ["India", "Bulgaria", "Spain"],
    from: "Northwestern India", to: "The Balkans, then across Europe",
@@ -564,7 +564,7 @@ window.FF_MIGRATIONS = [
    route: [[[73.0, 28.0], [23.3, 42.7], [-3.7, 40.4]]],
    modes: [["mark", "mark"]]},
 
-  {id: "nanyang", closeup: false, title: "Chinese migration to Southeast Asia", years: "1820s–1920s", featured: false,
+  {id: "nanyang", title: "Chinese migration to Southeast Asia", years: "1820s–1920s", featured: false,
    kind: ["For work or land"], era: "The 1800s",
    regions: ["Asia"], countries: ["China", "Singapore", "Malaysia", "Indonesia", "Thailand"],
    from: "Shantou and Xiamen", to: "Singapore, Penang, Batavia and Bangkok",
@@ -574,7 +574,7 @@ window.FF_MIGRATIONS = [
    route: [[[116.68, 23.35], [117, 22.6], [112.5, 14], [107, 7], [104.7, 1.4], [103.85, 1.29]], [[118.09, 24.48], [119, 23.6], [113, 14], [108.5, 5], [108.8, -1.5], [108.4, -4.6], [106.9, -5.5], [106.8, -6.2]], [[116.68, 23.35], [117, 22.6], [112.5, 14], [107, 7.5], [103, 8.5], [101, 11.5], [100.6, 12.8], [100.5, 13.75]], [[103.85, 1.29], [103.4, 1.1], [101, 2.7], [99.9, 4.8], [100.33, 5.41]]],
    modes: [["sail", "sail", "sail", "sail", "sail"], ["sail", "sail", "sail", "sail", "sail", "sail", "sail"], ["sail", "sail", "sail", "sail", "sail", "sail", "sail"], ["sail", "sail", "sail", "sail"]]},
 
-  {id: "polynesia-east", closeup: false, title: "Polynesian voyaging to Hawaiʻi and Rapa Nui", years: "About 1025–1290", featured: false,
+  {id: "polynesia-east", title: "Polynesian voyaging to Hawaiʻi and Rapa Nui", years: "About 1025–1290", featured: false,
    kind: ["Settling new lands"], era: "Ancient and medieval, to 1500",
    regions: ["Oceania"], countries: ["Samoa", "French Polynesia", "United States", "Chile"],
    from: "Samoa and the Society Islands", to: "Hawaiʻi and Rapa Nui",
@@ -584,7 +584,7 @@ window.FF_MIGRATIONS = [
    route: [[[-172.1, -13.8], [-149.8, -17.5]], [[-149.8, -17.5], [-155.6, 19.9]], [[-149.8, -17.5], [-109.4, -27.1]]],
    modes: [["canoe"], ["canoe"], ["canoe"]]},
 
-  {id: "huguenots", closeup: false, title: "Huguenots leave France", years: "After 1685", featured: false,
+  {id: "huguenots", title: "Huguenots leave France", years: "After 1685", featured: false,
    kind: ["Escaping hunger, violence or persecution"], era: "1500 to 1800",
    regions: ["Europe", "Africa"], countries: ["France", "Netherlands", "Germany", "Switzerland", "United Kingdom", "Ireland", "South Africa"],
    from: "France", to: "The Netherlands, Prussia, Switzerland, England, Ireland and the Cape",
@@ -594,7 +594,7 @@ window.FF_MIGRATIONS = [
    route: [[[2.35, 48.86], [4.9, 52.37]], [[2.35, 48.86], [13.4, 52.52]], [[2.35, 48.86], [6.15, 46.2]], [[2.35, 48.86], [-0.13, 51.51]], [[-0.13, 51.51], [-6.26, 53.35]], [[4.9, 52.37], [3, 52.6], [-6, 48.5], [-12, 40], [-19, 20], [-15, 0], [5, -25], [18.1, -34.2], [18.9, -33.9]]],
    modes: [["mark"], ["mark"], ["mark"], ["mark"], ["mark"], ["mark", "mark", "mark", "mark", "mark", "mark", "mark", "mark"]]},
 
-  {id: "vietnam-boats", closeup: false, title: "Vietnamese refugees by sea", years: "1975–1995", featured: false,
+  {id: "vietnam-boats", title: "Vietnamese refugees by sea", years: "1975–1995", featured: false,
    kind: ["Escaping hunger, violence or persecution"], era: "The 1900s",
    regions: ["Asia", "Americas"], countries: ["Viet Nam", "Malaysia", "Hong Kong", "United States", "Canada", "France", "Australia"],
    from: "Southern Viet Nam", to: "Malaysia and Hong Kong, then the United States, Canada, France and Australia",
@@ -604,7 +604,7 @@ window.FF_MIGRATIONS = [
    route: [[[107.08, 10.35], [105.5, 7.5], [103.06, 5.62]], [[107.08, 10.35], [110.5, 13], [114, 21], [114.17, 22.3]], [[114.17, 22.3], [150, 40], [-160, 45], [-118.24, 34.05]]],
    modes: [["mark", "mark"], ["mark", "mark", "mark"], ["mark", "mark", "mark"]]},
 
-  {id: "hadhrami", closeup: false, title: "Hadhrami traders and workers across the Indian Ocean", years: "Over many centuries", featured: false,
+  {id: "hadhrami", title: "Hadhrami traders and workers across the Indian Ocean", years: "Over many centuries", featured: false,
    kind: ["For work or land"], era: "The 1900s",
    regions: ["Middle East", "Africa", "Asia"], countries: ["Yemen", "Tanzania", "Kenya", "Indonesia", "Singapore", "Saudi Arabia"],
    from: "Hadramawt, Yemen", to: "Zanzibar, Mombasa, Java, Singapore and Jeddah",
@@ -614,7 +614,7 @@ window.FF_MIGRATIONS = [
    route: [[[49.12, 14.54], [53.5, 13], [52.5, 5], [45, -2], [40.6, -4.3], [39.67, -4.04]], [[49.12, 14.54], [53.5, 13], [52.5, 5], [45, -3], [40.5, -6.2], [39.19, -6.16]], [[49.12, 14.54], [60, 12], [78, 5.5], [81, 4.5], [96, 6.6], [99.5, 4.2], [101.2, 2.6], [103.4, 1.1], [103.85, 1.29]], [[49.12, 14.54], [60, 12], [78, 5.5], [81, 4.5], [96, -2], [103, -7.6], [105.1, -6.6], [106.2, -5.5], [106.8, -5.5], [106.8, -6.2]], [[49.12, 14.54], [49.2, 13.6], [46, 12.2], [43.4, 12.5], [41, 16.5], [38.6, 20.5], [39.2, 21.5]]],
    modes: [["sail", "sail", "sail", "sail", "sail"], ["sail", "sail", "sail", "sail", "sail"], ["sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail"], ["sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail"], ["sail", "sail", "sail", "sail", "sail", "sail"]]},
 
-  {id: "sogdians", closeup: false, title: "Sogdian merchants on the Silk Roads", years: "From the 300s to the 900s", featured: false,
+  {id: "sogdians", title: "Sogdian merchants on the Silk Roads", years: "From the 300s to the 900s", featured: false,
    kind: ["For work or land"], era: "Ancient and medieval, to 1500",
    regions: ["Asia"], countries: ["Uzbekistan", "Tajikistan", "China"],
    from: "Samarkand and Bukhara", to: "Dunhuang, Wuwei and Chang’an",
