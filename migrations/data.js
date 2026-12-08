@@ -50,11 +50,26 @@ window.FF_PLACES = {
   madjedbebe: {name: "Madjedbebe, Arnhem Land", at: [132.95, -12.5]},
   chukotka:   {name: "Northeast Siberia", at: [172.0, 66.0]},
   alaska:     {name: "Interior Alaska", at: [-147.7, 64.8]},
-  whitesands: {name: "White Sands, New Mexico", at: [-106.3, 32.8]}
+  whitesands: {name: "White Sands, New Mexico", at: [-106.3, 32.8]},
+  italy:      {name: "Genoa, Italy", at: [8.93, 44.41]},
+  spain:      {name: "Galicia, Spain", at: [-8.72, 42.24]},
+  buenosaires: {name: "Buenos Aires", at: [-58.38, -34.6]},
+  lebanon:    {name: "Mount Lebanon and Syria", at: [35.5, 33.89]},
+  saopaulo:   {name: "S\u00e3o Paulo", at: [-46.63, -23.55]},
+  hormuz:     {name: "Hormuz", at: [56.45, 27.1]},
+  diu:        {name: "Diu", at: [70.98, 20.71]},
+  gujarat:    {name: "Gujarat", at: [72.9, 20.6]},
+  kerala:     {name: "Kerala", at: [76.27, 9.93]},
+  uae:        {name: "United Arab Emirates", at: [55.3, 25.27]},
+  riyadh:     {name: "Saudi Arabia", at: [46.7, 24.7]},
+  eurorussia: {name: "European Russia", at: [37.6, 55.75]},
+  siberia:    {name: "Siberia", at: [104.3, 52.3]},
+  turkey:     {name: "Turkey", at: [28.98, 41.01]},
+  wgermany:   {name: "West Germany", at: [9.5, 49.6]}
 };
 
 /* route: lines drawn on the globe, as lists of [longitude, latitude] stops, with sea legs kept to open water.
-   modes: how each stretch is shown moving (sail, steam, train, wagon, car, foot), one per stretch between stops.
+   modes: how each stretch is shown moving (sail, steam, canoe, train, wagon, car, plane, foot), one per stretch between stops.
    places: pins this migration belongs to. */
 window.FF_MIGRATIONS = [
   {id: "out-of-africa", title: "Out of Africa", years: "Within the past 60,000 years", featured: true,
@@ -235,5 +250,58 @@ window.FF_MIGRATIONS = [
    sources: [{label: "Library of Congress", url: "https://blogs.loc.gov/maps/2023/12/climate-migrants-of-the-1930s-dust-bowl/"}],
    places: ["oklahoma", "sanjoaquin"],
    route: [[[-97.52, 35.47], [-117.02, 34.9], [-119.02, 35.37]]],
-   modes: [["car", "car"]]}
+   modes: [["car", "car"]]},
+  {id: "argentina", title: "Italians and Spaniards to Argentina", years: "1870\u20131930", featured: false,
+   regions: ["Europe", "Americas"], countries: ["Italy", "Spain", "Argentina"],
+   from: "Italy and Spain", to: "Buenos Aires",
+   text: "Between 1870 and 1930 about six million Europeans arrived in Argentina. From 1881 to the First World War 4.2 million came, about 2 million of them Italians and 1.4 million Spanish, with about 300,000 in the peak year, 1912. More than a third of those who came between 1881 and 1910 went home again. By 1914 half the people of Buenos Aires had been born abroad.",
+   sources: [{label: "Federal Agency for Civic Education (bpb), in German", url: "https://www.bpb.de/themen/migration-integration/laenderprofile/203783/historische-entwicklung-der-ein-und-auswanderung/"}],
+   places: ["italy", "spain", "buenosaires"],
+   route: [[[8.93, 44.41], [8.6, 43.4], [7.4, 40.4], [1.0, 37.2], [-3.0, 36.0], [-5.6, 35.95], [-10.0, 35.0]], [[-8.72, 42.24], [-9.5, 42.2], [-10.0, 35.0]], [[-10.0, 35.0], [-20.0, 20.0], [-30.0, 0.0], [-36.0, -15.0], [-48.0, -30.0], [-52.0, -35.2], [-56.0, -35.4], [-58.38, -34.6]]],
+   modes: [["steam", "steam", "steam", "steam", "steam", "steam"], ["steam", "steam"], ["steam", "steam", "steam", "steam", "steam", "steam", "steam"]]},
+
+  {id: "lebanon-brazil", title: "From Lebanon and Syria to Brazil", years: "From about 1880", featured: false,
+   regions: ["Middle East", "Americas"], countries: ["Lebanon", "Syria", "Brazil"],
+   from: "Mount Lebanon and Syria", to: "S\u00e3o Paulo and Rio de Janeiro",
+   text: "From about 1880 to the mid-20th century, Syrians and Lebanese, mostly Christians, came to Brazil; by 1920, 58,000 had officially entered. Rather than farm work, many became peddlers, called mascates, and built a merchant class whose shops still line Rua 25 de Mar\u00e7o in S\u00e3o Paulo and the Saara district of Rio de Janeiro.",
+   sources: [{label: "Goethe-Institut", url: "https://www.goethe.de/prj/ruy/en/dos/diaspora-et-exile/27094346.html"}],
+   places: ["lebanon", "saopaulo"],
+   route: [[[35.5, 33.89], [32.0, 33.6], [25.0, 34.0], [15.6, 36.2], [11.7, 37.4], [1.0, 37.2], [-3.0, 36.0], [-5.6, 35.95], [-12.0, 33.0], [-22.0, 15.0], [-30.0, -2.0], [-40.0, -22.0], [-42.5, -24.0], [-46.33, -24.1], [-46.63, -23.55]]],
+   modes: [["steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "train"]]},
+
+  {id: "parsis", title: "Zoroastrians sail from Iran to India", years: "8th\u201310th century", featured: false,
+   regions: ["Middle East", "Asia"], countries: ["Iran", "India"],
+   from: "Iran, by way of Hormuz", to: "Diu and Gujarat",
+   text: "Zoroastrians left Iran to escape religious persecution. Tradition holds that they settled first at Hormuz, on the Persian Gulf, then sailed for India, arriving in the 8th century, though it may have been as late as the 10th. They landed at Diu and settled in Gujarat, where they lived for about 800 years as a small farming community. In India they are known as Parsis.",
+   sources: [{label: "Britannica", url: "https://www.britannica.com/topic/Parsi"}],
+   places: ["hormuz", "diu", "gujarat"],
+   route: [[[56.45, 26.85], [56.7, 26.3], [57.8, 25.2], [59.5, 24.3], [64.0, 23.4], [69.0, 21.3], [70.98, 20.71], [72.9, 20.6]]],
+   modes: [["sail", "sail", "sail", "sail", "sail", "sail", "foot"]]},
+
+  {id: "kerala-gulf", title: "From Kerala to the Gulf", years: "From the 1970s", featured: false,
+   regions: ["Asia", "Middle East"], countries: ["India", "United Arab Emirates", "Saudi Arabia"],
+   from: "Kerala, India", to: "The Gulf states",
+   text: "Emigration from Kerala sped up at the start of the 1970s, and the Gulf countries have been the main destination ever since. In 2008 about 2.19 million Keralites lived abroad, 88.5 percent of them in a Gulf country, most in the United Arab Emirates, then Saudi Arabia.",
+   sources: [{label: "Middle East Institute", url: "https://www.mei.edu/publications/kerala-emigrants-gulf"}],
+   places: ["kerala", "uae", "riyadh"],
+   route: [[[76.27, 9.93], [55.3, 25.27]], [[76.27, 9.93], [46.7, 24.7]]],
+   modes: [["plane"], ["plane"]]},
+
+  {id: "siberia", title: "Settlers on the Trans-Siberian Railway", years: "1892\u20131914", featured: false,
+   regions: ["Europe", "Asia"], countries: ["Russia"],
+   from: "European Russia", to: "Siberia",
+   text: "From 1892 to 1914 the Russian government paid for more than a million people to move from European Russia to Siberia, as the Trans-Siberian Railway, begun in 1891, was built east. After the 1905 revolution Pyotr Stolypin pushed settlement further. About a million Indigenous Siberians already lived there, and the settlers met resistance.",
+   sources: [{label: "EBSCO Research Starters", url: "https://www.ebsco.com/research-starters/history/completion-trans-siberian-railroad"}],
+   places: ["eurorussia", "siberia"],
+   route: [[[37.6, 55.75], [50.1, 53.2], [61.4, 55.15], [73.4, 55.0], [82.9, 55.0], [92.9, 56.0], [104.3, 52.3]]],
+   modes: [["train", "train", "train", "train", "train", "train"]]},
+
+  {id: "turkey-germany", title: "Turkish workers to West Germany", years: "1961\u20131973", featured: false,
+   regions: ["Middle East", "Europe"], countries: ["Turkey", "Germany"],
+   from: "Turkey", to: "West Germany",
+   text: "On 30 October 1961 West Germany and Turkey signed an agreement to recruit workers. About 870,000 came before recruitment stopped in 1973, and about half a million went back in the same years. By 1980, 1.4 million Turkish citizens lived in West Germany.",
+   sources: [{label: "Federal Agency for Civic Education (bpb), in German", url: "https://www.bpb.de/kurz-knapp/hintergrund-aktuell/342651/vor-60-jahren-anwerbeabkommen-zwischen-der-bundesrepublik-deutschland-und-der-tuerkei/"}],
+   places: ["turkey", "wgermany"],
+   route: [[[28.98, 41.01], [23.3, 42.7], [20.46, 44.8], [16.0, 45.8], [14.5, 46.05], [11.58, 48.14], [9.5, 49.6]]],
+   modes: [["train", "train", "train", "train", "train", "train"]]},
 ];
