@@ -425,7 +425,7 @@ window.FF_MIGRATIONS = [
    places: ["turkey", "wgermany"],
    route: [[[28.98, 41.01], [23.3, 42.7], [20.46, 44.8], [16.0, 45.8], [14.5, 46.05], [11.58, 48.14], [9.5, 49.6]]],
    modes: [["train", "train", "train", "train", "train", "train"]]},
-  {id: "inca-cochabamba", closeup: false, title: "The Inca move peoples to Cochabamba", years: "Early 1500s", featured: false, separateView: true,
+  {id: "inca-cochabamba", title: "The Inca move peoples to Cochabamba", years: "Early 1500s", featured: false, separateView: true,
    kind: ["Forced by a state or by enslavement"], era: "1500 to 1800",
    regions: ["Americas"], countries: ["Bolivia"],
    from: "The Altiplano", to: "The Cochabamba valleys",
@@ -484,7 +484,7 @@ window.FF_MIGRATIONS = [
    route: [[[27.5, 50.5], [21.0, 52.2], [13.4, 52.5], [9.99, 53.55], [8.3, 54.2], [3.5, 53.3], [1.6, 51.0], [-2.0, 49.9], [-6.5, 49.0], [-30.0, 47.5], [-52.0, 42.5], [-73.9, 40.55]]],
    modes: [["train", "train", "train", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam"]]},
 
-  {id: "transatlantic-slave-trade", closeup: false, title: "The transatlantic slave trade", years: "1501–1866", featured: false, separateView: true,
+  {id: "transatlantic-slave-trade", title: "The transatlantic slave trade", years: "1501–1866", featured: false, separateView: true,
    kind: ["Forced by a state or by enslavement"], era: "1500 to 1800",
    regions: ["Africa", "Americas"], countries: ["Angola", "Benin", "Nigeria", "Senegal", "Brazil", "Jamaica", "Cuba", "United States"],
    from: "West and West Central Africa", to: "Brazil, the Caribbean and North America",
@@ -494,7 +494,7 @@ window.FF_MIGRATIONS = [
    route: [[[13.2, -8.8], [-38.5, -12.97]], [[13.2, -8.8], [-30, -20], [-43.2, -22.9]], [[2.08, 6.36], [2, 3], [-30, -9], [-38.5, -12.97]], [[7.17, 4.45], [5, 2], [-15, 2], [-35, 9], [-60.3, 14.4], [-70, 16], [-76.8, 17.97]], [[2.08, 6.36], [2, 3], [-15, 2], [-35, 10], [-60, 20], [-72, 21.6], [-78, 23.2], [-82.4, 23.4], [-82.4, 23.1]], [[-17.4, 14.67], [-50, 26], [-75, 31.5], [-79.93, 32.78]]],
    modes: [["mark"], ["mark", "mark"], ["mark", "mark", "mark"], ["mark", "mark", "mark", "mark", "mark", "mark"], ["mark", "mark", "mark", "mark", "mark", "mark", "mark", "mark"], ["mark", "mark", "mark"]]},
 
-  {id: "trail-of-tears", closeup: false, title: "Indian Removal and the Trail of Tears", years: "1830–1850", featured: false, separateView: true,
+  {id: "trail-of-tears", title: "Indian Removal and the Trail of Tears", years: "1830–1850", featured: false, separateView: true,
    kind: ["Forced by a state or by enslavement"], era: "The 1800s",
    regions: ["Americas"], countries: ["United States"],
    from: "Homelands in the Southeast", to: "Indian Territory, present-day Oklahoma",
@@ -504,7 +504,7 @@ window.FF_MIGRATIONS = [
    route: [[[-84.76, 35.29], [-94.97, 35.92]], [[-86.3, 32.4], [-94.97, 35.92]], [[-89.5, 33.0], [-94.97, 35.92]], [[-81.5, 28.5], [-85.5, 31.2], [-94.97, 35.92]]],
    modes: [["mark"], ["mark"], ["mark"], ["mark", "mark"]]},
 
-  {id: "partition-1947", closeup: false, title: "The Partition of India", years: "1947–1948", featured: false, separateView: true,
+  {id: "partition-1947", title: "The Partition of India", years: "1947–1948", featured: false, separateView: true,
    kind: ["Forced by a state or by enslavement"], era: "The 1900s",
    regions: ["Asia"], countries: ["India", "Pakistan", "Bangladesh"],
    from: "Punjab, Sindh and Bengal", to: "Across the new borders, in both directions",
@@ -514,7 +514,7 @@ window.FF_MIGRATIONS = [
    route: [[[74.34, 31.55], [74.87, 31.63], [77.21, 28.61]], [[77.21, 28.61], [74.87, 31.63], [74.34, 31.55]], [[67.0, 24.86], [72.88, 19.08]], [[72.88, 19.08], [67.0, 24.86]], [[90.41, 23.81], [88.36, 22.57]], [[88.36, 22.57], [90.41, 23.81]]],
    modes: [["mark", "mark"], ["mark", "mark"], ["mark"], ["mark"], ["mark"], ["mark"]]},
 
-  {id: "nubia-aswan", closeup: false, title: "Nubians moved for the Aswan High Dam", years: "1963–1964", featured: false, separateView: true,
+  {id: "nubia-aswan", title: "Nubians moved for the Aswan High Dam", years: "1963–1964", featured: false, separateView: true,
    kind: ["Forced by a state or by enslavement"], era: "The 1900s",
    regions: ["Africa"], countries: ["Egypt", "Sudan"],
    from: "Nubia, along the Nile", to: "Kom Ombo, Egypt, and Khashm el-Girba, Sudan",
@@ -524,7 +524,7 @@ window.FF_MIGRATIONS = [
    route: [[[31.63, 22.34], [32.95, 24.47]], [[31.35, 21.8], [35.6, 15.32]]],
    modes: [["mark"], ["mark"]]},
 
-  {id: "koreans-1937", closeup: false, title: "Koreans deported from the Soviet Far East", years: "1937", featured: false, separateView: true,
+  {id: "koreans-1937", title: "Koreans deported from the Soviet Far East", years: "1937", featured: false, separateView: true,
    kind: ["Forced by a state or by enslavement"], era: "The 1900s",
    regions: ["Asia", "Europe"], countries: ["Russia", "Kazakhstan", "Uzbekistan"],
    from: "The Soviet Far East", to: "Kazakhstan and Uzbekistan",
