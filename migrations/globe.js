@@ -375,8 +375,18 @@
     var y = (m.years.match(/\d{4}/g) || []).map(Number);   // "1845–1855" ticks; "1908" and "1930s" stay still
     return y.length > 1 ? y : null;
   }
+  // Short journeys (a valley, a few hundred km) get a closer look; long ones go back to the whole globe
+  var autoZoomed = false;
+  function fitZoom(ids) {
+    var span = 0;
+    ids.forEach(function (id) { byId(id).route.forEach(function (stops) { stops.forEach(function (s) { span = Math.max(span, d3.geoDistance(byId(ids[0]).route[0][0], s)); }); }); });
+    var want = span ? Math.min(4, 0.6 / span) : 1;
+    if (want >= 1.5) { autoZoomed = true; setZoom(want); }
+    else if (autoZoomed) { autoZoomed = false; setZoom(1); }
+  }
   function startTrip(ids) {
     clearTrip();
+    fitZoom(ids);
     if (still.matches) return false;
     var lines = [];
     ids.forEach(function (id) {

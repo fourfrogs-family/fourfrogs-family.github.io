@@ -69,7 +69,16 @@ window.FF_PLACES = {
   altiplano:  {name: "Altiplano (high plateau)", at: [-68.4, -17.2]},
   cochabamba: {name: "Cochabamba valleys", at: [-66.16, -17.39]},
   bahia:      {name: "Brazil\u2019s northeast coast", at: [-38.5, -12.97]},
-  minas:      {name: "Minas Gerais", at: [-43.5, -20.39]}
+  minas:      {name: "Minas Gerais", at: [-43.5, -20.39]},
+  monteverde: {name: "Monte Verde, Chile", at: [-73.2, -41.5]},
+  robe:       {name: "Robe, South Australia", at: [139.76, -37.16]},
+  ararat:     {name: "Ararat", at: [142.93, -37.28]},
+  ballarat:   {name: "Ballarat", at: [143.85, -37.56]},
+  bendigo:    {name: "Bendigo", at: [144.28, -36.76]},
+  caucasus:   {name: "The Caucasus", at: [41.6, 41.7]},
+  halifax:    {name: "Halifax", at: [-63.57, 44.65]},
+  saskatchewan: {name: "Saskatchewan", at: [-102.5, 51.2]},
+  pale:       {name: "Pale of Settlement, Russian Empire", at: [27.5, 50.5]}
 };
 
 /* route: lines drawn on the globe, as lists of [longitude, latitude] stops, with sea legs kept to open water.
@@ -130,7 +139,7 @@ window.FF_MIGRATIONS = [
    route: [[[-63.57, 44.65], [-55, 41], [-35, 28], [-20, 13], [-13.4, 8.5]]],
    modes: [["sail", "sail", "sail", "sail"]]},
 
-  {id: "witwatersrand", title: "To the gold mines of the Witwatersrand", years: "From 1886", featured: true,
+  {id: "witwatersrand", title: "To the gold mines of the Witwatersrand", years: "From 1886", featured: false,
    regions: ["Africa"], countries: ["Mozambique", "Malawi", "South Africa"],
    from: "Mozambique, Malawi and across southern Africa", to: "Johannesburg",
    text: "Gold mining on the Witwatersrand grew from 1886, and the mines drew migrant workers from across southern Africa, above all from Mozambique. By 1907 the recruiting body WNLA, known as Wenela, had brought 100,082 workers, 47,656 of them from Mozambique.",
@@ -325,4 +334,39 @@ window.FF_MIGRATIONS = [
    places: ["bahia", "minas"],
    route: [[[-38.5, -12.97], [-40.5, -15.5], [-42.3, -18.0], [-43.5, -20.39]]],
    modes: [["foot", "foot", "foot"]]},
+  {id: "south-america-first", title: "Reaching South America", years: "Date still debated", featured: true,
+   regions: ["Americas"], countries: ["Mexico", "Panama", "Colombia", "Peru", "Chile"],
+   from: "North America", to: "The far south of Chile",
+   text: "People reached South America from the north. Most archaeologists think the first Americans came in waves, by land and by sea, and one idea is that some travelled by boat down the Pacific coast, along the \u201ckelp highway\u201d. Monte Verde, in southern Chile, was long dated to about 14,500 years ago. A 2026 study argues it is less than 8,000 years old, and one of the site\u2019s original excavators disputes that, so the date of the first arrival is still open.",
+   sources: [{label: "National Geographic", url: "https://www.nationalgeographic.com/history/article/monte-verde-redated"}],
+   places: ["whitesands", "monteverde"],
+   route: [[[-106.3, 32.8], [-105.0, 24.0], [-99.0, 18.0], [-92.0, 15.5], [-92.6, 14.3], [-88.0, 11.5], [-84.5, 7.5], [-80.6, 4.5], [-80.9, 0.0], [-82.0, -5.0], [-79.5, -9.5], [-77.2, -12.1], [-71.5, -17.2], [-69.3, -22.0], [-69.9, -28.0], [-71.6, -35.0], [-72.6, -39.5], [-73.2, -41.5]]],
+   modes: [["foot", "foot", "foot", "foot", "canoe", "canoe", "canoe", "canoe", "canoe", "canoe", "canoe", "foot", "foot", "foot", "foot", "foot", "foot"]]},
+
+  {id: "robe-walk", title: "Walking from Robe to the goldfields", years: "1857\u20131863", featured: false,
+   regions: ["Oceania", "Asia"], countries: ["Australia", "China"],
+   from: "Robe, South Australia", to: "The Victorian goldfields",
+   text: "Between 1851 and 1871 gold drew people from across the world and Australia\u2019s population quadrupled, from 430,000 to 1.7 million. In 1855 Victoria put a \u00a310 tax on every Chinese passenger landed, the only nationality taxed. So ships landed at the small port of Robe in South Australia instead, and between 1857 and 1863 more than 17,000 Chinese miners walked from there to the Victorian goldfields. Ballarat was 540 km away, three to five weeks on foot in good conditions. Walkers from Robe founded the town of Ararat in 1857.",
+   sources: [{label: "Victorian Collections", url: "https://victoriancollections.net.au/stories/many-roads-stories-of-the-chinese-on-the-goldfields/walking-to-the-diggings"}, {label: "National Museum of Australia", url: "https://nma.gov.au/defining-moments/resources/gold-rushes"}],
+   places: ["robe", "ararat", "ballarat", "bendigo"],
+   route: [[[139.76, -37.16], [141.3, -37.2], [142.93, -37.28], [143.85, -37.56]], [[142.93, -37.28], [144.28, -36.76]]],
+   modes: [["foot", "foot", "foot"], ["foot"]]},
+
+  {id: "doukhobors", title: "The Doukhobors sail to Canada", years: "1899", featured: false,
+   regions: ["Europe", "Americas"], countries: ["Russia", "Canada"],
+   from: "The Caucasus, Russian Empire", to: "Saskatchewan",
+   text: "The Doukhobors were religious pacifists who refused military service and oaths. Resettled in the Caucasus, they publicly burned their weapons in 1895 and were persecuted for it. The steamship Lake Huron brought the first of them into Halifax harbour on 20 January 1899, and by the end of that year about 7,500 had come. They went on to Saint John and then west by train to free land in what is now Saskatchewan. Leo Tolstoy helped pay for the voyage with the proceeds of his novel Resurrection, and Quakers sent money and supplies.",
+   sources: [{label: "The Canadian Encyclopedia", url: "https://thecanadianencyclopedia.ca/en/article/the-doukhobors-arrive-in-canada-feature"}, {label: "The Canadian Encyclopedia: Doukhobors", url: "https://thecanadianencyclopedia.ca/en/article/doukhobors"}],
+   places: ["caucasus", "halifax", "saskatchewan"],
+   route: [[[41.6, 41.7], [35.0, 42.6], [29.6, 41.7], [28.0, 40.7], [25.6, 39.6], [24.5, 36.6], [22.0, 35.6], [15.6, 36.2], [11.7, 37.4], [1.0, 37.2], [-3.0, 36.0], [-5.6, 35.95], [-12.0, 36.5], [-40.0, 42.0], [-60.0, 43.5], [-63.57, 44.65], [-64.6, 45.95], [-66.06, 45.27], [-71.2, 46.8], [-79.4, 46.3], [-89.2, 48.4], [-97.1, 49.9], [-102.5, 51.2]]],
+   modes: [["steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "train", "train", "train", "train", "train", "train", "train"]]},
+
+  {id: "pale", title: "Jewish families leave the Russian Empire", years: "From 1881", featured: false,
+   regions: ["Europe", "Americas"], countries: ["Russia", "Ukraine", "Belarus", "Lithuania", "Poland", "United States"],
+   from: "The Pale of Settlement", to: "The United States",
+   text: "After Tsar Alexander II was assassinated in March 1881, pogroms followed, with Jews made scapegoats. Laws of May 1882 confined Jews to the Pale of Settlement, expelled them from some cities, capped their places in schools and universities and barred them from the law and local government. Emigration had begun in the 1870s; over the next half century it brought two and a half million Jews to America.",
+   sources: [{label: "Jewish Virtual Library", url: "https://www.jewishvirtuallibrary.org/jsource/loc/czars1.html"}],
+   places: ["pale", "newyork"],
+   route: [[[27.5, 50.5], [21.0, 52.2], [13.4, 52.5], [9.99, 53.55], [8.3, 54.2], [3.5, 53.3], [1.6, 51.0], [-2.0, 49.9], [-6.5, 49.0], [-30.0, 47.5], [-52.0, 42.5], [-73.9, 40.55]]],
+   modes: [["train", "train", "train", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam"]]},
 ];
