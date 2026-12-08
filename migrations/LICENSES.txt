@@ -15,3 +15,9 @@ d3-geo-lite.js
 land-110m.json
   Natural Earth 1:110m land (public domain, naturalearthdata.com), via world-atlas 2.0.2 (ISC, Mike Bostock),
   converted to GeoJSON with coordinates rounded to 0.1 degree.
+
+<id>/data.js (the close-up maps, one folder per migration)
+  Land: Natural Earth 1:50m land (public domain, naturalearthdata.com), via world-atlas 2.0.2 (ISC, Mike Bostock),
+  clipped and flattened per map. Text, dates, places, routes and sources come from this folder's data.js.
+journeys.js, journeys.css
+  Four Frogs Family's own flat journey-map engine (also used by the family archives' journey maps).
