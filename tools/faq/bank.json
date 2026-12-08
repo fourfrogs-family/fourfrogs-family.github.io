@@ -1,0 +1,947 @@
+[
+ {
+  "id": "01",
+  "q": "What is Four Frogs Family?",
+  "topic": "Getting started",
+  "rev": "P",
+  "a": "We're building a place to bring together photographs, records, memories and the history around them. Because family history is about more than names on a tree.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "02",
+  "q": "Is Four Frogs Family available yet?",
+  "topic": "Getting started",
+  "rev": "V",
+  "a": "Not for customer archives yet. You can explore the public pages and any examples linked from them. They're there to show what we're making, not to take your family information.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "03",
+  "q": "Do I need a family tree?",
+  "topic": "Getting started",
+  "rev": "P",
+  "a": "Not to begin. A photograph, an old letter, one name or a story somebody always tells is a perfectly good place to start.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "04",
+  "q": "Do I need to be a genealogist?",
+  "topic": "Getting started",
+  "rev": "P",
+  "a": "No. You can begin by paying attention to what you already have and what you'd like to know. Research experience is welcome, not required.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "05",
+  "q": "Can I explore without joining?",
+  "topic": "Getting started",
+  "rev": "V",
+  "a": "Yes. You can read our public pages without joining the waitlist. Public examples are separate from customer archives.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "06",
+  "q": "When will you launch?",
+  "topic": "Waitlist and early access",
+  "rev": "V",
+  "a": "We haven't announced a launch date. When we have confirmed news, we'll say so plainly.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "07",
+  "q": "How much will it cost?",
+  "topic": "Waitlist and early access",
+  "rev": "V",
+  "a": "We're still working out what Four Frogs Family should cost. We'd quite like you to be pleasantly surprised.\n\nWe want to keep our prices as low as possible, so we're taking the time to understand what it costs to build, maintain and care for your family archive.\n\nJoining the waitlist is free and comes with no obligation.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "08",
+  "q": "What is the waitlist for?",
+  "topic": "Waitlist and early access",
+  "rev": "V",
+  "a": "It lets us share occasional updates, opportunities to give feedback and confirmed news about opening. It isn't a purchase or a reservation.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "09",
+  "q": "Does joining mean I have to buy anything?",
+  "topic": "Waitlist and early access",
+  "rev": "V",
+  "a": "No. Joining the waitlist is free and comes with no obligation. It doesn't reserve or purchase an archive.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "10",
+  "q": "Can I change my waitlist details?",
+  "topic": "Waitlist and early access",
+  "rev": "V",
+  "a": "For now, email ribbit@fourfrogs.family from the address you joined with and tell us what needs changing. Please don't include passwords or sign-in codes.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "11",
+  "q": "Can I leave the waitlist?",
+  "topic": "Waitlist and early access",
+  "rev": "V",
+  "a": "Yes. Email ribbit@fourfrogs.family from the address you used to join and ask to be removed. Our privacy notice explains what happens to your information.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "12",
+  "q": "Will I get an invitation?",
+  "topic": "Waitlist and early access",
+  "rev": "V",
+  "a": "Being on the waitlist keeps you informed, but it doesn't guarantee an invitation or a place in a future opening.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "13",
+  "q": "What should I collect first?",
+  "topic": "Getting your history together",
+  "rev": "P",
+  "a": "Start with whatever catches your attention: photographs, letters, records, recipes or a story someone remembers. Keep the originals safe and jot down what you know about each item.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "14",
+  "q": "What if I don't know who's in a photograph?",
+  "topic": "Getting your history together",
+  "rev": "P",
+  "a": "Keep it anyway. Write down where it came from and anything you're reasonably sure of. 'We think this is Aunt May' is more useful than pretending to know.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "15",
+  "q": "What if I only have a few records?",
+  "topic": "Getting your history together",
+  "rev": "P",
+  "a": "A few records are still worth keeping. One postcard can raise an excellent question.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "16",
+  "q": "Should I scan everything now?",
+  "topic": "Getting your history together",
+  "rev": "P",
+  "a": "There's no need to turn the house upside down. Start with items that matter most or are at risk of damage. Keep the physical originals and the original digital files.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "17",
+  "q": "Can I include stories without documents?",
+  "topic": "Stories and research",
+  "rev": "V",
+  "a": "Absolutely as part of your own preparations. Memories are valuable. Note who told the story and, where you can, when they told it. A remembered story and a documented fact aren't the same thing—and both can be worth preserving.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "18",
+  "q": "What if two people remember things differently?",
+  "topic": "Stories and research",
+  "rev": "P",
+  "a": "Write down both accounts and who remembers each one. Differences can be part of the history. We shouldn't quietly turn one recollection into a proven fact.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "19",
+  "q": "What if I find something upsetting?",
+  "topic": "Privacy and your choices",
+  "rev": "P",
+  "a": "You can decide what to explore and when. A difficult discovery deserves evidence and context, not a dramatic headline.",
+  "whi": true,
+  "publish": true
+ },
+ {
+  "id": "20",
+  "q": "What if I find a mistake?",
+  "topic": "Stories and research",
+  "rev": "V",
+  "a": "Tell us what doesn't look right and what you know about it. Corrections should make the record clearer without erasing the evidence behind an earlier version.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "21",
+  "q": "Will you research my family for me?",
+  "topic": "Stories and research",
+  "rev": "U",
+  "a": "",
+  "whi": false,
+  "publish": false
+ },
+ {
+  "id": "22",
+  "q": "Can I use records from another website?",
+  "topic": "Stories and research",
+  "rev": "P",
+  "a": "Keep a note of where you found the record. Before copying, uploading or sharing it, check the site's terms and any rights that apply. A link or citation may be the better choice.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "23",
+  "q": "Who can see my family information?",
+  "topic": "Privacy and your choices",
+  "rev": "H",
+  "a": "",
+  "whi": false,
+  "publish": false
+ },
+ {
+  "id": "24",
+  "q": "Does paying for an archive give somebody access?",
+  "topic": "Privacy and your choices",
+  "rev": "H",
+  "a": "",
+  "whi": false,
+  "publish": false
+ },
+ {
+  "id": "25",
+  "q": "What if information about me appears in someone else’s archive?",
+  "topic": "Privacy and your choices",
+  "rev": "V",
+  "a": "If you have a concern about information relating to you, contact ribbit@fourfrogs.family. Please don't send identity documents or sensitive family details in an ordinary first message. We'll explain a safe next step.",
+  "whi": true,
+  "publish": true
+ },
+ {
+  "id": "26",
+  "q": "Can I correct or remove information about myself?",
+  "topic": "Privacy and your choices",
+  "rev": "V",
+  "a": "You can contact us with a concern about information relating to you. What can be corrected or removed depends on the information and the rights involved; we'll explain the applicable process rather than promise an automatic deletion.",
+  "whi": true,
+  "publish": true
+ },
+ {
+  "id": "27",
+  "q": "Can I download my information or leave?",
+  "topic": "Privacy and your choices",
+  "rev": "H",
+  "a": "",
+  "whi": false,
+  "publish": false
+ },
+ {
+  "id": "28",
+  "q": "Do you use AI?",
+  "topic": "Privacy and your choices",
+  "rev": "H",
+  "a": "",
+  "whi": false,
+  "publish": false
+ },
+ {
+  "id": "29",
+  "q": "Is Four Frogs Family available in my country?",
+  "topic": "Accessibility and availability",
+  "rev": "V",
+  "a": "We're designing with people in different places in mind, but we haven't confirmed customer availability country by country. A waitlist signup is not a promise that a service will launch in your region.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "30",
+  "q": "Can I change the language?",
+  "topic": "Accessibility and availability",
+  "rev": "V",
+  "a": "Language options and the pages they cover may differ while we're building. We'll show available choices on the page rather than imply that every language is ready.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "31",
+  "q": "Can I use a screen reader?",
+  "topic": "Accessibility and availability",
+  "rev": "V",
+  "a": "Accessibility matters to us. We won't claim compatibility for a particular screen reader or device until that experience has been tested. If a public page isn't usable for you, please tell us what happened and which device or software you used, if you're comfortable sharing.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "32",
+  "q": "Can someone help me use the site?",
+  "topic": "Accessibility and availability",
+  "rev": "V",
+  "a": "You can contact us with a question about the public site. Please don't share passwords, sign-in codes or somebody else's private records. We'll be clear about what assistance is actually available.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "33",
+  "q": "What if I can't use a mouse or don't want to type much?",
+  "topic": "Accessibility and availability",
+  "rev": "V",
+  "a": "We're reviewing keyboard use and ways to make common tasks easier without lots of typing. We won't advertise a particular alternative until it's available and tested.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "34",
+  "q": "What if my internet connection is slow?",
+  "topic": "Accessibility and availability",
+  "rev": "V",
+  "a": "We're designing for different connection speeds, but we haven't verified every page on every connection. If a page doesn't load for you, tell us which one and what happened.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "35",
+  "q": "What if a page won't load?",
+  "topic": "Technical help",
+  "rev": "V",
+  "a": "Try the page again if it's safe to do so. If the problem continues, tell us the page address, your device or browser if you know it, and what happened. Never send a password or sign-in code.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "36",
+  "q": "What if I lose access to my account?",
+  "topic": "Technical help",
+  "rev": "V",
+  "a": "Use only the recovery instructions shown by the sign-in service. Never send your sign-in code to somebody claiming they can recover an account for you. We will publish verified recovery steps when customer accounts are available.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "37",
+  "q": "What if an upload stops halfway?",
+  "topic": "Technical help",
+  "rev": "H",
+  "a": "",
+  "whi": false,
+  "publish": false
+ },
+ {
+  "id": "38",
+  "q": "What if I delete something by accident?",
+  "topic": "Technical help",
+  "rev": "H",
+  "a": "",
+  "whi": false,
+  "publish": false
+ },
+ {
+  "id": "39",
+  "q": "What if a relative doesn't want to participate?",
+  "topic": "Privacy and your choices",
+  "rev": "V",
+  "a": "They should be able to say no. Family history may be shared, but participation is a choice. We'll explain the actual invitation and access controls when they're available.",
+  "whi": true,
+  "publish": true
+ },
+ {
+  "id": "40",
+  "q": "What if my family doesn't fit a typical family tree?",
+  "topic": "Privacy and your choices",
+  "rev": "V",
+  "a": "Many families don't. Adoption, chosen relationships, different households and complicated histories are all part of how people belong to one another. The records should reflect what we know without assigning relationships on someone's behalf.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "41",
+  "q": "What if someone dies?",
+  "topic": "Privacy and your choices",
+  "rev": "V",
+  "a": "There is no need to make every decision about their history at once. Preserving memories, deciding what can be shared and managing an account are different matters. We'll explain actual account responsibilities before archives open.",
+  "whi": true,
+  "publish": true
+ },
+ {
+  "id": "42",
+  "q": "What if Four Frogs Family closes?",
+  "topic": "Privacy and your choices",
+  "rev": "H",
+  "a": "",
+  "whi": false,
+  "publish": false
+ },
+ {
+  "id": "43",
+  "q": "Can our cemetery, church or museum participate?",
+  "topic": "Organizations and professionals",
+  "rev": "V",
+  "a": "We're interested in the records, collections and stories that organizations look after. You can contact us about your work; it isn't an offer of an existing partnership service.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "44",
+  "q": "Can professional genealogists use Four Frogs Family?",
+  "topic": "Organizations and professionals",
+  "rev": "V",
+  "a": "We're designing with researchers and historians in mind, but the professional service, permissions and terms haven't been confirmed. Please don't send client records through a general inquiry.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "45",
+  "q": "Can I suggest an idea?",
+  "topic": "Contact and feedback",
+  "rev": "V",
+  "a": "Yes—tell us what you're trying to do, or what you'd like to understand better. A useful suggestion often begins with 'I couldn't find…' or 'I'd love to know…' Email ribbit@fourfrogs.family.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "46",
+  "q": "Can I ask something that isn't listed here?",
+  "topic": "Contact and feedback",
+  "rev": "V",
+  "a": "Of course. Email ribbit@fourfrogs.family. Please don't include passwords, codes, payment details or private family documents in an ordinary message. We can't promise a particular reply time.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M01",
+  "q": "Who started Four Frogs Family?",
+  "topic": "Getting started",
+  "rev": "P",
+  "a": "It began with something our founder, Halley, built for her parents so they could explore their family history without needing her beside them to explain it. Other families enjoyed it too. The project grew from there.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M03",
+  "q": "How is this different from a genealogy website?",
+  "topic": "Getting started",
+  "rev": "V",
+  "a": "A family tree is part of the picture. We're interested in the photographs, stories, places, records and everyday life around it, too. For now, explore our example; we'll describe the customer features when they're ready.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M04",
+  "q": "Can I see what an archive might look like?",
+  "topic": "Getting started",
+  "rev": "V",
+  "a": "Yes, where the site links to our fictional example family. Its people and family records are invented to demonstrate the experience; any real historical setting is only context.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M05",
+  "q": "How much time do I need?",
+  "topic": "Getting started",
+  "rev": "P",
+  "a": "Enough to start with one thing. Five minutes spent writing down who gave you a photograph can save an excellent mystery later.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M06",
+  "q": "Should I begin with myself or an ancestor?",
+  "topic": "Getting started",
+  "rev": "P",
+  "a": "Whichever interests you. You might start with what you remember, a grandparent's story or one name you've always wondered about.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M07",
+  "q": "Can I work on just one side of the family?",
+  "topic": "Getting started",
+  "rev": "P",
+  "a": "Of course. You don't need to tackle everyone at once to prepare your notes and records.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M08",
+  "q": "Can I take a phone picture of an old photograph?",
+  "topic": "Getting your history together",
+  "rev": "P",
+  "a": "Yes, for your own reference. Put the photograph on a flat surface in good light, avoid glare and capture the edges. Keep the original safe. Upload availability is a separate matter.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M09",
+  "q": "Should I photograph the back of a picture?",
+  "topic": "Getting your history together",
+  "rev": "V",
+  "a": "Please do. Names, dates, studio stamps and even a puzzling scribble are part of its story. Keep both sides together when you photograph or scan your pictures.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M10",
+  "q": "What if there are several people in one photograph?",
+  "topic": "Getting your history together",
+  "rev": "P",
+  "a": "Record the names you know and where each person is standing or sitting. If you're guessing about somebody, say so.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M11",
+  "q": "What if I don't know when a photo was taken?",
+  "topic": "Getting your history together",
+  "rev": "P",
+  "a": "An approximate date is better than a made-up exact one. Note what supports your estimate—clothes, a house, a birthday cake or someone else's recollection.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M12",
+  "q": "Should I take apart an old album?",
+  "topic": "Getting your history together",
+  "rev": "P",
+  "a": "Not just to make a digital copy. Album order, captions and the pages themselves can tell a story. Keep it together unless a qualified conservator advises otherwise.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M13",
+  "q": "What about negatives and slides?",
+  "topic": "Getting your history together",
+  "rev": "P",
+  "a": "Keep them with whatever labels or sleeves they came in. Record what's on each group before reorganizing. If you're uncertain how to clean or scan them safely, seek conservation guidance.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M14",
+  "q": "What if I have several copies of the same photograph?",
+  "topic": "Getting your history together",
+  "rev": "P",
+  "a": "Keep track of where each came from. Two copies can have different notes on the back—and one may be clearer than another.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M15",
+  "q": "Should I restore a damaged picture first?",
+  "topic": "Getting your history together",
+  "rev": "P",
+  "a": "Preserve an untouched copy before making edits. A restored image can make details easier to see, but it shouldn't silently replace the original.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M16",
+  "q": "Do recipes count as family history?",
+  "topic": "Everyday memories",
+  "rev": "P",
+  "a": "Very much so. The recipe is interesting; the handwriting, substitutions and person who always made it can be even more interesting.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M17",
+  "q": "What about family sayings and jokes?",
+  "topic": "Everyday memories",
+  "rev": "P",
+  "a": "Write them down. Include who used to say them and when. A strange little expression can carry quite a bit of history.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M18",
+  "q": "Can I preserve a family tradition?",
+  "topic": "Everyday memories",
+  "rev": "P",
+  "a": "Start by describing what people actually did, who took part and how it changed. Traditions don't have to be ancient to matter.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M19",
+  "q": "Are childhood memories worth recording?",
+  "topic": "Everyday memories",
+  "rev": "P",
+  "a": "Yes. The walk to school, the view from a bedroom window and the rule about muddy shoes all tell us about a life.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M20",
+  "q": "What about letters and handwriting?",
+  "topic": "Everyday memories",
+  "rev": "P",
+  "a": "Keep the original if you can. A readable transcription helps, but the handwriting, envelope and postmark can hold details the typed words don't.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M21",
+  "q": "Can I include music people loved?",
+  "topic": "Everyday memories",
+  "rev": "P",
+  "a": "Record the songs, instruments and occasions you remember. Before uploading recordings, sheet music or commercial tracks, check the rights and permissions.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M22",
+  "q": "What if I only know what someone did for work?",
+  "topic": "Everyday memories",
+  "rev": "P",
+  "a": "That's a fine beginning. Where did they work? What did the job involve? How did the town change around it? Let the evidence guide the next question.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M23",
+  "q": "Do school memories belong?",
+  "topic": "Everyday memories",
+  "rev": "P",
+  "a": "They can. Report cards, class photographs and memories of classmates may offer clues about a place and a time. Be thoughtful about living people's privacy.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M24",
+  "q": "What about pets?",
+  "topic": "Everyday memories",
+  "rev": "P",
+  "a": "Of course. A dog in every family photograph is practically demanding an entry. Record what you know rather than inventing a biography for it.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M25",
+  "q": "Are ordinary routines interesting enough?",
+  "topic": "Everyday memories",
+  "rev": "P",
+  "a": "That's often where the best details hide. How did people get water, catch the bus, make dinner or spend a Sunday?",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M26",
+  "q": "Can an object tell a family story?",
+  "topic": "Objects and heirlooms",
+  "rev": "P",
+  "a": "Yes. A quilt, tool, cookbook, medal or piece of furniture may connect people to a place, a skill or an occasion. Note what you know about its history.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M27",
+  "q": "How should I photograph an heirloom?",
+  "topic": "Objects and heirlooms",
+  "rev": "P",
+  "a": "Take a clear picture of the whole object and close-ups of labels, marks, repairs or inscriptions. Record its size and who provided the information.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M28",
+  "q": "What if I don't know where an heirloom came from?",
+  "topic": "Objects and heirlooms",
+  "rev": "P",
+  "a": "That's worth recording too. Keep the family story about it separate from anything you can document.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M29",
+  "q": "Can I explore the town where my family lived?",
+  "topic": "Exploring history",
+  "rev": "V",
+  "a": "You can start now with maps, local histories, newspapers and photographs. We're building experiences that connect family details with the places around them; available features will be labeled when ready.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M30",
+  "q": "What can occupations tell us?",
+  "topic": "Exploring history",
+  "rev": "P",
+  "a": "A job can lead to questions about workplaces, wages, working conditions, neighbors and the people whose work rarely appeared in official records.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M31",
+  "q": "Can I learn about everyday life in another century?",
+  "topic": "Exploring history",
+  "rev": "P",
+  "a": "That's one of our favorite questions. Good local history helps us understand the setting; it doesn't tell us exactly what one ancestor thought or did.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M32",
+  "q": "Why show migrations on a globe?",
+  "topic": "Exploring history",
+  "rev": "V",
+  "a": "Let's see where curiosity takes us. People moved, communities changed and histories crossed borders. The places recorded in a source and the route we infer between them are not always the same.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M33",
+  "q": "What if I know a place but not the route?",
+  "topic": "Exploring history",
+  "rev": "P",
+  "a": "Keep the place and mark the journey as uncertain. A line on a map shouldn't look more certain than the records that support it.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M34",
+  "q": "Can I plan a visit to an ancestral place?",
+  "topic": "Exploring history",
+  "rev": "V",
+  "a": "You can research places and their history while planning a trip. We haven't announced a heritage travel-planning service.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M35",
+  "q": "What's a family timeline good for?",
+  "topic": "Exploring history",
+  "rev": "V",
+  "a": "It helps put events in order—and sometimes places a family story beside something happening in the wider world. Not every event has an exact date.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M36",
+  "q": "What is a discovery?",
+  "topic": "Exploring history",
+  "rev": "V",
+  "a": "Sometimes it's a new record. Sometimes it's a question a familiar photograph suddenly raises. We use 'Discoveries' for things worth exploring, not for claims that every mystery has been solved.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M37",
+  "q": "Can my siblings help?",
+  "topic": "Participation and sharing",
+  "rev": "V",
+  "a": "You can begin by asking what each person knows or remembers. Customer invitations and editing permissions will be explained when they're ready.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M38",
+  "q": "What if my grandparent isn't comfortable with technology?",
+  "topic": "Participation and sharing",
+  "rev": "V",
+  "a": "Start with a conversation, a photograph or a printed question. Nobody should need to master a new tool just to share what they remember. Our actual accessible participation options still need verification.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M39",
+  "q": "Can grandchildren contribute?",
+  "topic": "Participation and sharing",
+  "rev": "H",
+  "a": "",
+  "whi": false,
+  "publish": false
+ },
+ {
+  "id": "M40",
+  "q": "Can a friend share a memory?",
+  "topic": "Participation and sharing",
+  "rev": "V",
+  "a": "A friend may remember something family members never knew. Get permission before sharing their words or private information; future contribution controls are still being defined.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M41",
+  "q": "Can someone abroad take part?",
+  "topic": "Participation and sharing",
+  "rev": "V",
+  "a": "Distance shouldn't make a memory less valuable. We haven't confirmed invitation availability in every country or language.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M42",
+  "q": "Can I contribute just one thing?",
+  "topic": "Participation and sharing",
+  "rev": "V",
+  "a": "One careful contribution is worthwhile. We'll verify exactly how occasional contributors can submit something when archives open.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M43",
+  "q": "Can I invite relatives?",
+  "topic": "Participation and sharing",
+  "rev": "V",
+  "a": "Invitations are part of our plans, but we'll explain the available controls, permissions and regional limits when they're ready. Please don't send us other people's contact details through general support.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M44",
+  "q": "Could we use this at a family reunion?",
+  "topic": "Participation and sharing",
+  "rev": "V",
+  "a": "A reunion is a good opportunity to gather stories, identify photographs and ask what people want preserved. We haven't announced a dedicated reunion feature.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M45",
+  "q": "Can we record birthdays and anniversaries?",
+  "topic": "Celebrations and continuing stories",
+  "rev": "V",
+  "a": "You can record dates and the stories behind them in your own notes now. We'll describe the calendar's customer features and privacy options when they're available.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M46",
+  "q": "What about weddings, graduations and achievements?",
+  "topic": "Celebrations and continuing stories",
+  "rev": "P",
+  "a": "They're part of family history, alongside quieter occasions and ordinary days. Ask what people would like remembered—and what they'd rather keep private.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M47",
+  "q": "Can I record my own life story?",
+  "topic": "Celebrations and continuing stories",
+  "rev": "P",
+  "a": "You don't have to wait to become somebody's ancestor. Start with a memory, a place, a job or the people who shaped your days.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M48",
+  "q": "Can I keep adding memories as life happens?",
+  "topic": "Celebrations and continuing stories",
+  "rev": "V",
+  "a": "Life doesn't stop becoming history. Keep your own notes and files in order; we'll confirm ongoing archive editing features before launch.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M49",
+  "q": "What if I want to leave advice or a message?",
+  "topic": "Celebrations and continuing stories",
+  "rev": "V",
+  "a": "A letter or recorded message can mean a great deal. Consider who it's for, whether they want it and how you'd like it kept. We haven't announced a dedicated future-message service.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M50",
+  "q": "Can I bring an existing family tree?",
+  "topic": "Stories and research",
+  "rev": "V",
+  "a": "Keep the original tree and its source notes. Import and reconciliation features haven't been verified for customer archives yet.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M51",
+  "q": "What if a record has the wrong date?",
+  "topic": "Stories and research",
+  "rev": "P",
+  "a": "Keep the record, note the inconsistency and look for other evidence. A date in a document isn't automatically the last word.",
+  "whi": true,
+  "publish": true
+ },
+ {
+  "id": "M52",
+  "q": "Why do sources matter?",
+  "topic": "Stories and research",
+  "rev": "P",
+  "a": "They help someone else understand where a statement came from—and make it possible to ask a better question when new evidence appears.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M53",
+  "q": "What if a name is written in another language or script?",
+  "topic": "Stories and research",
+  "rev": "P",
+  "a": "Keep the original spelling or script where you can. Transliterations and translated names can be useful, but shouldn't quietly replace the recorded form.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M54",
+  "q": "Can I print something for a relative?",
+  "topic": "Printing and keeping copies",
+  "rev": "V",
+  "a": "Printing is useful, especially when a screen isn't. We haven't confirmed customer print and export options; for now, keep your own source files organized.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M55",
+  "q": "Will there be larger print or listening options?",
+  "topic": "Printing and keeping copies",
+  "rev": "V",
+  "a": "Readable text and different ways to use the experience matter. We'll identify specific options when they're implemented and tested, rather than treating a design intention as a finished feature.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M56",
+  "q": "Can one person sponsor a relative?",
+  "topic": "Waitlist and early access",
+  "rev": "H",
+  "a": "",
+  "whi": false,
+  "publish": false
+ },
+ {
+  "id": "M57",
+  "q": "Can I give a membership as a gift?",
+  "topic": "Waitlist and early access",
+  "rev": "H",
+  "a": "",
+  "whi": false,
+  "publish": false
+ },
+ {
+  "id": "M58",
+  "q": "Can a historical society or library talk to you?",
+  "topic": "Organizations and professionals",
+  "rev": "V",
+  "a": "Yes. We'd like to understand what collections you're looking after and what would actually be useful. Contact us without sending confidential or restricted records.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M59",
+  "q": "Can schools or community groups use this?",
+  "topic": "Organizations and professionals",
+  "rev": "V",
+  "a": "We're interested in learning from educators and community groups, but we haven't announced classroom accounts or a group program.",
+  "whi": false,
+  "publish": true
+ },
+ {
+  "id": "M60",
+  "q": "What if an answer doesn't sound right?",
+  "topic": "Contact and feedback",
+  "rev": "V",
+  "a": "Something doesn't look right? Something missing? Teach us. Tell us which answer you're reading and what you'd change. We will review suggestions; they won't become verified facts automatically.",
+  "whi": false,
+  "publish": true
+ }
+]
