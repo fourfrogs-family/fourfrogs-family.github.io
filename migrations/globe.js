@@ -364,7 +364,7 @@
     // every migration has a flat close-up map of its own, at /migrations/<id>/ (Halley, 7 Dec 2026, 7:47 pm PT)
     var more = document.createElement('p'), ml = document.createElement('a');
     more.className = 'more'; ml.href = new URL(m.id + '/', BASE).href; ml.textContent = 'See it close up';
-    more.appendChild(ml); a.appendChild(more);
+    more.appendChild(ml); if (m.closeup !== false) a.appendChild(more);   // closeup: false until that journey's close-up page is built
     return a;
   }
   function highlight(ids, placeId) {
