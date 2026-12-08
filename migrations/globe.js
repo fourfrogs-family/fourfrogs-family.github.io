@@ -335,6 +335,7 @@
       var sa = document.createElement('a'); sa.href = m.image.source; sa.textContent = 'Wikimedia Commons'; fc.appendChild(sa);
       fig.appendChild(im); fig.appendChild(fc);
       a.insertBefore(fig, a.querySelector('.tx'));
+      if (m.image.context) { var cx = document.createElement('p'); cx.className = 'ctx'; cx.textContent = m.image.context; a.insertBefore(cx, a.querySelector('.tx')); }   // what the picture shows, in words checked by Research; beside the caption, not in it
     }
     var src = a.querySelector('.src');
     src.textContent = m.sources.length > 1 ? 'Sources: ' : 'Source: ';
