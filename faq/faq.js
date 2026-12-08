@@ -2,7 +2,7 @@
    search runs on the page, and "Email us" opens the visitor's own email app. */
 (function () {
   var html = document.documentElement;
-  var lt = document.querySelector('.lt');
+  var lt = document.querySelector('.lt-btn');
   if (lt) {
     lt.hidden = false;
     lt.addEventListener('click', function () {
@@ -19,6 +19,7 @@
     var res = document.getElementById('results'), browse = document.getElementById('browse');
     var list = res.querySelector('ul'), count = res.querySelector('.count');
     form.hidden = false;
+    if (window.innerWidth < 640) input.placeholder = 'Search questions';   // the long example doesn't fit a phone
     function norm(s) { return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[‘’]/g, "'"); }
     idx.forEach(function (x) { x.n = norm(x.t + ' ' + x.k); });
     function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }

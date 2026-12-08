@@ -69,7 +69,7 @@ for q in PUB:
     assert q['topic'] in TSLUG, q['topic']
 
 def summary(a):
-    first = re.split(r'(?<=[.?!])\s', a.strip(), 1)[0]
+    first = re.split(r'(?<=[.?!])\s', a.strip(), maxsplit=1)[0]
     return first
 
 def linkify(text):
@@ -98,12 +98,12 @@ def page(title, desc, body, sub, canonical):
 <body class="faq">
 <a class="skip" href="#main">Skip to the questions</a>
 <header class="top"><a class="mark" href="/">Four Frogs Family</a>
-<div class="top-r"><button type="button" class="lt" aria-pressed="false" hidden><span aria-hidden="true">A+</span> Larger text</button><a class="home" href="/">Home</a></div></header>
-<div class="sub">%s</div>
+<div class="top-r"><button type="button" class="lt-btn" aria-pressed="false" hidden><span aria-hidden="true">A+</span><span class="ltt"> Larger text</span></button><a class="home" href="/">Home</a></div></header>
+<nav class="sub" aria-label="Help">%s</nav>
 <main id="main" class="wrap">
 %s
-</main>
 <p class="bigger">Your family is part of something bigger.</p>
+</main>
 <script src="/faq/faq.js?v=JSV" defer></script>
 <script src="/ff-footer.js?v=%s" defer></script>
 </body>
@@ -111,14 +111,14 @@ def page(title, desc, body, sub, canonical):
 ''' % (esc(title), esc(desc), canonical, sub, body, FOOT_TAG)
 
 def card(href, title, text, h='h3'):
-    return '<li><a class="card" href="%s"><%s>%s</%s><span>%s</span></a></li>' % (href, h, esc(title), h, esc(text), h)
+    return '<li><a class="card" href="%s"><%s>%s</%s><span>%s</span></a></li>' % (href, h, esc(title), h, esc(text))
 
 def fallback():
     return ('<section class="help" aria-labelledby="help-h"><h2 id="help-h">Still looking for something specific?</h2>'
             '<a class="btn" href="/faq/ask/">Send us a question</a></section>')
 
 def back(href, label, printable=False):
-    s = '<a class="back" href="%s"><span aria-hidden="true">\u2190</span> %s</a>' % (href, esc(label))
+    s = '<a class="back" href="%s"><span aria-hidden="true">\u2190</span> <span class="bt">%s</span></a>' % (href, esc(label))
     if printable:
         s += '<button type="button" class="print" hidden>Print this guide</button>'
     return s
