@@ -132,4 +132,5 @@ html{scroll-padding-top:72px}
 .band a{color:#f4eee2;text-decoration:none;font:700 19px "Grandstander",system-ui,sans-serif;word-spacing:.22em}
 .head .back{flex-basis:100%;margin:0;font:600 15px Inter,system-ui,sans-serif}.head .back a{display:inline-flex;align-items:center;min-height:44px}
 @media (min-width:861px){.j-stage{top:68px}}
+@media (max-width:860px){.j-stage{position:static}}  /* the site header is sticky on phones; the map scrolls into view below it when a route is picked */
 .teach{margin:2px 0 0;font-size:14px;color:var(--soft)}.teach a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
