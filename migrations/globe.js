@@ -332,7 +332,7 @@
     var kd = a.querySelector('.kd');
     if (m.kind && m.kind.length) kd.textContent = m.kind.join(' · '); else kd.remove();
     // The drawn journey in words, for anyone who cannot see or follow the animation, and a plain statement that the line is illustrative
-    var MODE_WORDS = {foot: 'on foot', canoe: 'by canoe', sail: 'by sailing ship', steam: 'by steamship', train: 'by train', wagon: 'by wagon', car: 'by car', plane: 'by plane'};
+    var MODE_WORDS = {foot: 'on foot', canoe: 'by canoe', sail: 'by sailing ship', steam: 'by steamship', train: 'by train', wagon: 'by wagon', car: 'by car', plane: 'by plane', mark: 'as a plain marker'};
     var seen = [];
     (m.modes || []).forEach(function (line) { line.forEach(function (md) { if (seen.indexOf(md) < 0) seen.push(md); }); });
     var words = seen.map(function (md) { return MODE_WORDS[md] || md; });
