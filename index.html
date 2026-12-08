@@ -168,7 +168,7 @@
 </svg>
 
 <h1 class="wordmark"><span class="sr">Four Frogs Family</span><span class="wm" aria-hidden="true"><span class="wm-side wm-four">Four</span> <span class="wm-frog"><span class="fw on" lang="en">FROGS</span><span class="fw" lang="en">FROG</span><span class="fw" lang="es">RANA</span><span class="fw" lang="cs">ŽÁBA</span><span class="fw" lang="nl">KIKKER</span><span class="fw" lang="fr">GRENOUILLE</span><span class="fw" lang="ja">カエル</span><span class="fw" lang="ta">தவளை</span><span class="fw" lang="tl">PALAKA</span><span class="fw" lang="ar" dir="rtl">ضفدع</span></span><span class="wm-break"></span> <span class="wm-side wm-fam">Family</span></span></h1>
-<button type="button" class="wm-pause" hidden aria-pressed="false">Pause the frog word</button>
+<button type="button" class="wm-pause" hidden>Pause the frog word</button>
 <p class="value tagline">Everyone&rsquo;s story is interesting.</p>
 <div class="ctas">
   <a data-btn="home-waitlist" class="cta primary big" href="/your-family/#waitlist">Join the waitlist</a>
@@ -268,7 +268,7 @@
       slot.classList.remove('out');
     }, FADE);
   }
-  function stop(settle) { clearInterval(timer); timer = null; if (settle) { show(0); btn.hidden = true; } }
+  function stop(settle) { clearInterval(timer); timer = null; if (settle) { show(0); if (document.activeElement === btn) { paused = true; btn.textContent = 'Play the frog word'; } else { btn.hidden = true; } } }   // keep focus where it is (06 Low, 8 Dec)
   function tick() {
     var n = (i + 1) % words.length;
     if (n === 0 && ++rounds >= 2) { stop(true); return; }
@@ -278,7 +278,6 @@
   btn.hidden = false;
   btn.addEventListener('click', function () {
     paused = !paused;
-    btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
     btn.textContent = paused ? 'Play the frog word' : 'Pause the frog word';
     if (paused) { stop(false); if (i !== 0) show(0); } else { start(); }
   });
