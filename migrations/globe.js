@@ -1,4 +1,7 @@
 /* Migrations globe: drag or use arrow keys to turn it, pick a pin or a migration in the list.
+   Picking one plays the journey: a ship, train, wagon, car or walker moves along the route while the globe
+   follows and the years tick by (Halley, 7 Dec 2026, 4:22 pm PT). Pause, replay, and with reduced motion
+   the whole route shows at once with nothing moving.
    Self-hosted: d3-geo-lite.js and land-110m.json sit beside this file. Honours prefers-reduced-motion. */
 (function () {
   var BASE = (document.currentScript && document.currentScript.src) || location.href;
@@ -24,7 +27,9 @@
   var grat = el('path', {class: 'g-grat'}, svg);
   var land = el('path', {class: 'g-land'}, svg);
   var routesG = el('g', {class: 'g-routes'}, svg);
+  var trailsG = el('g', {class: 'g-trails'}, svg);
   var pinsG = el('g', {class: 'g-pins'}, svg);
+  var carsG = el('g', {class: 'g-cars', 'aria-hidden': 'true'}, svg);
   var gratGeo = d3.geoGraticule10();
 
   // Routes: one path per migration (MultiLineString of great-circle legs)
@@ -57,6 +62,7 @@
       g.removeAttribute('display');
       g.setAttribute('transform', 'translate(' + xy[0].toFixed(1) + ' ' + xy[1].toFixed(1) + ')');
     });
+    drawTrip(centre);
   }
 
   // Animation loop: auto-turn until the visitor touches it, glide to a selection, coast after a drag
@@ -64,6 +70,18 @@
   function frame(t) {
     var dt = last ? Math.min(t - last, 50) : 16; last = t;
     var moved = false;
+    if (trip && !trip.paused && !trip.done) {
+      trip.elapsed += dt;
+      var lead = tripPoint(trip.lead, ease(Math.min(1, trip.elapsed / trip.dur)));
+      if (trip.follow && !dragging) {
+        var fl = ((-lead[0] - rot[0] + 540) % 360) - 180, fp = clampLat(-lead[1]) - rot[1], kf = Math.min(1, dt / 380);
+        rot[0] += fl * kf; rot[1] += fp * kf;
+      }
+      if (trip.elapsed >= trip.dur) finishTrip();
+      draw();
+      requestAnimationFrame(frame);
+      return;
+    }
     if (target) {
       var dl = ((target[0] - rot[0] + 540) % 360) - 180, dp = target[1] - rot[1];
       if (Math.abs(dl) < 0.3 && Math.abs(dp) < 0.3) { rot = target.slice(); target = null; }
@@ -81,19 +99,26 @@
   function clampLat(v) { return Math.max(-70, Math.min(70, v)); }
   var pauseBtn = document.getElementById('pause');
   function stopSpin() { spin = false; syncPause(); }
+  var replayBtn = document.getElementById('replay');
+  var yearEl = document.getElementById('year');
   function syncPause() {
     if (!pauseBtn) return;
     pauseBtn.hidden = still.matches;
-    pauseBtn.dataset.paused = spin ? 'no' : 'yes';
-    pauseBtn.setAttribute('aria-label', spin ? 'Pause the globe' : 'Spin the globe');
+    var running = trip && !trip.done;
+    var moving = running ? !trip.paused : spin;
+    pauseBtn.dataset.paused = moving ? 'no' : 'yes';
+    pauseBtn.setAttribute('aria-label', running ? (moving ? 'Pause the journey' : 'Play the journey') : (moving ? 'Pause the globe' : 'Spin the globe'));
+    if (replayBtn) replayBtn.hidden = still.matches || !selected || !selected.length;
   }
   if (pauseBtn) pauseBtn.addEventListener('click', function () {
+    if (trip && !trip.done) { trip.paused = !trip.paused; if (!trip.paused) trip.follow = true; syncPause(); return; }
     spin = !spin && !still.matches; target = null; vel = [0, 0]; syncPause();
   });
+  if (replayBtn) replayBtn.addEventListener('click', function () { if (selected && selected.length) startTrip(selected); });
   // Moving content stops as soon as someone reaches for the page (WCAG 2.2.2)
   document.addEventListener('focusin', function (e) { if (e.target !== pauseBtn) stopSpin(); });
   svg.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') stopSpin(); });
-  still.addEventListener && still.addEventListener('change', function () { if (still.matches) { spin = false; vel = [0, 0]; } syncPause(); });
+  still.addEventListener && still.addEventListener('change', function () { if (still.matches) { spin = false; vel = [0, 0]; if (trip) { finishTrip(); draw(); } } syncPause(); });
 
   function goTo(lonlat) {
     var r = [-lonlat[0], clampLat(-lonlat[1])];
@@ -103,7 +128,7 @@
   // Dragging (mouse, touch, pen). A press that barely moves is a tap on a pin.
   var start = null, prev = null, prevT = 0;
   svg.addEventListener('pointerdown', function (e) {
-    stopSpin(); target = null; vel = [0, 0];
+    stopSpin(); target = null; vel = [0, 0]; if (trip) trip.follow = false;
     start = prev = [e.clientX, e.clientY]; prevT = e.timeStamp; dragging = true;
     svg.setPointerCapture(e.pointerId);
   });
@@ -135,7 +160,7 @@
     if (k === 'ArrowLeft') rot[0] -= step; else if (k === 'ArrowRight') rot[0] += step;
     else if (k === 'ArrowUp') rot[1] = clampLat(rot[1] - step); else if (k === 'ArrowDown') rot[1] = clampLat(rot[1] + step);
     else return;
-    e.preventDefault(); stopSpin(); target = null; vel = [0, 0]; draw();
+    e.preventDefault(); stopSpin(); target = null; vel = [0, 0]; if (trip) trip.follow = false; draw();
   });
 
   // The list (keyboard and screen-reader route to everything on the globe)
@@ -183,7 +208,7 @@
     });
     Array.prototype.forEach.call(list.querySelectorAll('button'), function (b) {
       b.setAttribute('aria-pressed', ids.length === 1 && ids[0] === b.dataset.id ? 'true' : 'false');
-    });
+    });  syncPause();
   }
   function show(nodes, title) {
     card.innerHTML = '';
@@ -200,19 +225,117 @@
     var m = byId(id); stopSpin(); teachAbout(m.title);
     highlight([id], null);
     show([block(m)]);
-    goTo(mid(m));
+    if (!startTrip([id])) goTo(mid(m));
   }
   function choosePlace(pid) {
     var ms = M.filter(function (m) { return m.places.indexOf(pid) >= 0; });
     stopSpin(); teachAbout(P[pid].name);
     highlight(ms.map(function (m) { return m.id; }), pid);
     show(ms.map(block), P[pid].name);
-    goTo(P[pid].at);
+    if (!startTrip(ms.map(function (m) { return m.id; }))) goTo(P[pid].at);
   }
   // Centre of a migration: the midpoint of its first leg, from start to finish
   function mid(m) {
     var leg = m.route[0];
     return d3.geoInterpolate(leg[0], leg[leg.length - 1])(0.5);
+  }
+
+  // ---- Journeys: each route line is a list of stops, each stretch between stops has a mode ----
+  var trip = null;
+  var SPEED = 3000;   // ms per radian of travel (about 6,400 km)
+  function ease(x) { return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
+  function prepLine(stops, modes) {
+    var cum = [0], legs = [];
+    for (var i = 0; i < stops.length - 1; i++) {
+      legs.push(d3.geoInterpolate(stops[i], stops[i + 1]));
+      cum.push(cum[i] + d3.geoDistance(stops[i], stops[i + 1]));
+    }
+    return {stops: stops, modes: modes, legs: legs, cum: cum, len: cum[cum.length - 1]};
+  }
+  // Where a line is at distance d (radians from its start): point, stretch index
+  function along(L, d) {
+    d = Math.max(0, Math.min(L.len, d));
+    for (var i = 0; i < L.legs.length; i++) {
+      var a = L.cum[i], b = L.cum[i + 1];
+      if (d <= b || i === L.legs.length - 1) return {pt: L.legs[i](b > a ? (d - a) / (b - a) : 1), i: i};
+    }
+  }
+  function tripPoint(L, f) { return along(L, f * trip.longest - L.off).pt; }
+  function years(m) {
+    var y = (m.years.match(/\d{4}/g) || []).map(Number);   // "1845–1855" ticks; "1908" and "1930s" stay still
+    return y.length > 1 ? y : null;
+  }
+  function startTrip(ids) {
+    clearTrip();
+    if (still.matches) return false;
+    var lines = [];
+    ids.forEach(function (id) {
+      var m = byId(id);
+      m.route.forEach(function (stops, li) {
+        var L = prepLine(stops, (m.modes && m.modes[li]) || []);
+        L.trail = el('path', {class: 'g-trail'}, trailsG);
+        L.car = el('g', {class: 'g-car'}, carsG);
+        L.use = el('use', {x: -12, y: -10}, L.car);
+        L.mode = null; L.m = m; L.off = 0;
+        // a branch sets off when the line it leaves from reaches the fork
+        lines.forEach(function (P0) {
+          if (P0.m !== m) return;
+          P0.stops.forEach(function (st, k) { if (st[0] === stops[0][0] && st[1] === stops[0][1] && k) L.off = P0.off + P0.cum[k]; });
+        });
+        lines.push(L);
+        routeEls[id].el.classList.add('ghost');
+      });
+    });
+    var longest = Math.max.apply(null, lines.map(function (L) { return L.off + L.len; }));
+    // the camera follows the longest line of the first migration
+    var first = lines.filter(function (L) { return L.m.id === ids[0]; });
+    var lead = first.reduce(function (a, b) { return b.len > a.len ? b : a; });
+    trip = {lines: lines, lead: lead, longest: longest, elapsed: 0, dur: Math.max(3200, Math.min(12000, 1800 + SPEED * longest)),
+            follow: true, paused: false, done: false, yrs: years(byId(ids[0]))};
+    target = null; vel = [0, 0];
+    if (yearEl) { yearEl.hidden = !trip.yrs; if (trip.yrs) yearEl.textContent = trip.yrs[0]; }
+    syncPause();
+    return true;
+  }
+  function finishTrip() {
+    if (!trip) return;
+    trip.elapsed = trip.dur; trip.done = true;
+    trip.lines.forEach(function (L) { routeEls[L.m.id].el.classList.remove('ghost'); L.trail.remove(); L.trail = null; });
+    if (yearEl && trip.yrs) yearEl.textContent = trip.yrs[1];
+    if (still.matches) clearTrip();
+    syncPause();
+  }
+  function clearTrip() {
+    if (!trip) return;
+    trip.lines.forEach(function (L) { if (L.trail) L.trail.remove(); L.car.remove(); routeEls[L.m.id].el.classList.remove('ghost'); });
+    trip = null;
+    if (yearEl) yearEl.hidden = true;
+  }
+  function drawTrip(centre) {
+    if (!trip) return;
+    var f = ease(Math.min(1, trip.elapsed / trip.dur)), d = f * trip.longest;
+    if (yearEl && trip.yrs && !trip.done) yearEl.textContent = Math.round(trip.yrs[0] + (trip.yrs[1] - trip.yrs[0]) * f);
+    var t = trip.elapsed;
+    trip.lines.forEach(function (L, n) {
+      var dl = d - L.off;
+      if (dl < 0) { L.car.setAttribute('display', 'none'); if (L.trail) L.trail.setAttribute('d', ''); return; }
+      var here = along(L, dl), ahead = along(L, Math.min(L.len, dl + 0.01)), back = along(L, Math.max(0, dl - 0.01));
+      if (L.trail) {
+        var pts = L.stops.slice(0, here.i + 1).concat([here.pt]);
+        L.trail.setAttribute('d', path({type: 'LineString', coordinates: pts}) || '');
+      }
+      var mode = L.modes[here.i] || 'foot';
+      if (mode !== L.mode) { L.use.setAttribute('href', '#v-' + mode); L.mode = mode; }
+      if (d3.geoDistance(here.pt, centre) > Math.PI / 2 - 0.03) { L.car.setAttribute('display', 'none'); return; }
+      L.car.removeAttribute('display');
+      var a = proj(back.pt), b = proj(ahead.pt), xy = proj(here.pt);
+      var dx = b[0] - a[0], dy = b[1] - a[1], left = dx < 0;
+      var tilt = Math.atan2(dy, Math.abs(dx) || 1e-6) * 180 / Math.PI;
+      tilt = Math.max(-28, Math.min(28, tilt)) * (left ? -1 : 1);
+      var sea = mode === 'sail' || mode === 'steam';
+      var bob = trip.done ? 0 : (sea ? Math.sin(t / 260 + n) * 1.1 : Math.abs(Math.sin(t / 110 + n)) * -0.9);
+      L.car.setAttribute('transform', 'translate(' + xy[0].toFixed(1) + ' ' + (xy[1] + bob).toFixed(1) + ') rotate(' + tilt.toFixed(1) + ') scale(' + (left ? -1 : 1) + ' 1)');
+    });
   }
 
   syncPause();
