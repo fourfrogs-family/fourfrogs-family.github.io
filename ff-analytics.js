@@ -123,7 +123,16 @@
     '@media print{.ffa-bar{display:none}}';
   var bar = null;
   function css() { if (document.getElementById('ffa-css')) return; var s = document.createElement('style'); s.id = 'ffa-css'; s.textContent = CSS; document.head.appendChild(s); }
-  function hideBar() { if (bar) { bar.remove(); bar = null; } }
+  // While the bar shows, the page gets room below it so nothing focused or scrolled to ends up hidden under it
+  // (WCAG 2.4.11, 06 QC on PR 53). The bar is the first thing in the page, so it is also the first Tab stop.
+  var ro = null, padB = '', spB = '';
+  function room() { if (!bar) return; var h = Math.ceil(bar.getBoundingClientRect().height) + 16 + 'px'; document.body.style.paddingBottom = h; document.documentElement.style.scrollPaddingBottom = h; }
+  function hideBar() {
+    if (!bar) return;
+    if (ro) { ro.disconnect(); ro = null; } window.removeEventListener('resize', room);
+    document.body.style.paddingBottom = padB; document.documentElement.style.scrollPaddingBottom = spB;
+    bar.remove(); bar = null;
+  }
   function showBar() {
     if (bar || !measured || refused) return;
     css();
@@ -134,7 +143,10 @@
       '<div class="ffa-btns"><button type="button" class="ffa-b ffa-yes">Allow</button><button type="button" class="ffa-b ffa-no">No thanks</button></div>';
     bar.querySelector('.ffa-yes').addEventListener('click', function () { choose('granted'); });
     bar.querySelector('.ffa-no').addEventListener('click', function () { choose('denied'); });
-    document.body.appendChild(bar);
+    document.body.insertBefore(bar, document.body.firstChild);
+    padB = document.body.style.paddingBottom; spB = document.documentElement.style.scrollPaddingBottom;
+    room();
+    if (window.ResizeObserver) { ro = new ResizeObserver(room); ro.observe(bar); } else window.addEventListener('resize', room);
   }
   var listeners = [];
   function choose(choice) {
