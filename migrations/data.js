@@ -84,9 +84,12 @@ window.FF_PLACES = {
 /* route: lines drawn on the globe, as lists of [longitude, latitude] stops, with sea legs kept to open water.
    modes: how each stretch is shown moving (sail, steam, canoe, train, wagon, car, plane, foot), one per stretch between stops.
    places: pins this migration belongs to.
+   kind: what kind of move this was, in plain words; a journey can be more than one kind. era: the broad period. Both are filters and are shown on the card,
+         so that a forced move is never presented as the same thing as a chosen one (Council, 7 Dec 2026).
    image: each entry's id is its facts ID. rating and checkedBy are filled in by Research Desk, which verifies every image and caption fact before a build. */
 window.FF_MIGRATIONS = [
   {id: "out-of-africa", title: "Out of Africa", years: "Within the past 60,000 years", featured: true,
+   kind: ["Settling new lands"], era: "Deep past",
    regions: ["Africa", "Asia", "Europe"], countries: ["Egypt", "Israel", "Iran", "India", "Thailand", "Turkey", "France"],
    from: "Africa", to: "Asia and Europe",
    text: "Our species, Homo sapiens, first evolved in Africa more than 300,000 years ago, and for most of that time lived only there. Groups left many times, but the main dispersal that led to people everywhere else happened within the past 60,000 years, through the Sinai and Arabian peninsulas. People reached western Europe by about 54,000 years ago, and the main movement into Asia came within the past 45,000 years.",
@@ -96,6 +99,7 @@ window.FF_MIGRATIONS = [
    modes: [["foot", "foot", "foot", "foot"], ["foot", "foot", "foot", "foot", "foot"], ["foot", "foot", "foot", "foot", "foot", "foot", "foot", "foot"]]},
 
   {id: "first-australians", title: "First Peoples reach Australia", years: "At least 65,000 years ago", featured: true,
+   kind: ["Settling new lands"], era: "Deep past",
    regions: ["Asia", "Oceania"], countries: ["Indonesia", "Papua New Guinea", "Australia"],
    from: "Island Southeast Asia", to: "Australia",
    text: "Aboriginal peoples have lived in Australia for at least 65,000 years, the world\u2019s oldest continuous living culture. Tools found at Madjedbebe, on Mirarr land near Kakadu in the Northern Territory, point to that date, in research done with the Mirarr Traditional Owners. The Australian Human Rights Commission says it confirms what Aboriginal people have always known. Exactly when and how people first arrived is unknown; a northern route through New Guinea, then joined to Australia by land, is thought more likely.",
@@ -105,6 +109,7 @@ window.FF_MIGRATIONS = [
    modes: [["foot", "foot", "canoe", "canoe", "canoe", "foot", "foot", "foot", "foot"]]},
 
   {id: "beringia", title: "Across Beringia into the Americas", years: "During the last ice age", featured: true,
+   kind: ["Settling new lands"], era: "Deep past",
    regions: ["Asia", "Americas"], countries: ["Russia", "United States", "Canada"],
    from: "Northeast Siberia", to: "Alaska and the Americas",
    text: "About 25,000 years ago, in the last ice age, low seas uncovered Beringia, land joining Asia and North America; it was widest about 21,000 years ago. Genetic research suggests the ancestors of the first Americans lived there, cut off from Siberia, for thousands of years. Footprints at White Sands, New Mexico, about 23,000 to 21,000 years old, are the earliest known evidence of people in the Americas. The sea began to flood the land bridge around 10,000 years ago.",
@@ -114,6 +119,7 @@ window.FF_MIGRATIONS = [
    modes: [["foot", "foot", "foot"], ["foot", "foot", "foot", "foot", "foot", "foot"]]},
 
   {id: "bantu", title: "The Bantu expansion", years: "From 6,000\u20134,000 years ago", featured: true,
+   kind: ["Settling new lands"], era: "Ancient and medieval, to 1500",
    regions: ["Africa"], countries: ["Cameroon", "Democratic Republic of the Congo", "Tanzania", "Zambia", "Zimbabwe"],
    from: "West-central Africa", to: "Central, eastern and southern Africa",
    text: "Beginning between 6,000 and 4,000 years ago, communities speaking early Bantu languages spread from west-central Africa, first through the Congo rainforest, then to the savannas further east and south. Today about 350 million people speak more than 500 Bantu languages.",
@@ -123,6 +129,7 @@ window.FF_MIGRATIONS = [
    modes: [["foot", "foot", "foot", "foot"], ["foot", "foot"]]},
 
   {id: "madagascar", title: "Across the Indian Ocean to Madagascar", years: "About 1,500 years ago", featured: true,
+   kind: ["Settling new lands"], era: "Ancient and medieval, to 1500",
    regions: ["Asia", "Africa"], countries: ["Indonesia", "Madagascar"],
    from: "Southern Borneo", to: "Madagascar",
    text: "Seafarers from Indonesia crossed the Indian Ocean and, with people from East Africa, became the ancestors of the Malagasy, a roughly even mix of the two. The Malagasy language is closest to Ma\u2019anyan, spoken in southern Borneo. Archaeology suggests settlement about 1,500 years ago.",
@@ -132,6 +139,7 @@ window.FF_MIGRATIONS = [
    modes: [["canoe", "canoe", "canoe", "canoe", "canoe", "canoe", "canoe"]]},
 
   {id: "freetown", title: "From Nova Scotia to Freetown", years: "1792", featured: false,
+   kind: ["For work or land"], era: "1500 to 1800",
    regions: ["Americas", "Africa"], countries: ["Canada", "Sierra Leone"],
    from: "Nova Scotia and New Brunswick", to: "Sierra Leone",
    text: "Black Loyalists were evacuated from the Thirteen Colonies after supporting Britain in the American Revolutionary War, but few received the land they were promised in Nova Scotia. In 1792, 1,196 of them sailed to Sierra Leone and founded Freetown. More than 500 Jamaican Maroons followed in 1800.",
@@ -141,6 +149,7 @@ window.FF_MIGRATIONS = [
    modes: [["sail", "sail", "sail", "sail"]]},
 
   {id: "witwatersrand", title: "To the gold mines of the Witwatersrand", years: "From 1886", featured: false,
+   kind: ["Recruited or contract labour"], era: "The 1800s",
    regions: ["Africa"], countries: ["Mozambique", "Malawi", "South Africa"],
    from: "Mozambique, Malawi and across southern Africa", to: "Johannesburg",
    text: "Gold mining on the Witwatersrand grew from 1886, and the mines drew migrant workers from across southern Africa, above all from Mozambique. By 1907 the recruiting body WNLA, known as Wenela, had brought 100,082 workers, 47,656 of them from Mozambique.",
@@ -150,6 +159,7 @@ window.FF_MIGRATIONS = [
    modes: [["train"], ["train", "train"]]},
 
   {id: "burkina", title: "From Burkina Faso to the cocoa farms", years: "After the Second World War", featured: false,
+   kind: ["For work or land"], era: "The 1900s",
    regions: ["Africa"], countries: ["Burkina Faso", "C\u00f4te d\u2019Ivoire", "Ghana"],
    from: "Burkina Faso", to: "C\u00f4te d\u2019Ivoire and Ghana",
    text: "Moving for work has been part of life in the region for over a thousand years. Under French rule young men were sent south as forced labour. After that ended with the Second World War, many, often Mossi, kept going south for work, above all to the coffee and cocoa plantations of C\u00f4te d\u2019Ivoire and also to Ghana, usually coming home after a while. By 2000, two to three million Burkinab\u00e8 lived in C\u00f4te d\u2019Ivoire.",
@@ -159,6 +169,7 @@ window.FF_MIGRATIONS = [
    modes: [["train", "train"], ["foot"]]},
 
   {id: "uganda-railway", title: "Building the Uganda Railway", years: "About 1896\u20131901", featured: false,
+   kind: ["Recruited or contract labour"], era: "The 1800s",
    regions: ["Asia", "Africa"], countries: ["India", "Pakistan", "Kenya"],
    from: "Punjab, British India", to: "Mombasa to Lake Victoria",
    text: "About 32,000 workers from British India, most of them Sikhs from Punjab, came to build the railway from Mombasa to Lake Victoria. 2,493 died in East Africa. About 6,724 stayed when the work was done.",
@@ -168,6 +179,7 @@ window.FF_MIGRATIONS = [
    modes: [["train", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "train"]]},
 
   {id: "aotearoa", title: "Voyaging to Aotearoa", years: "1250\u20131300", featured: true,
+   kind: ["Settling new lands"], era: "Ancient and medieval, to 1500",
    regions: ["Oceania"], countries: ["New Zealand"],
    from: "East Polynesia (Hawaiki)", to: "Aotearoa New Zealand",
    text: "The first people to reach Aotearoa New Zealand came from East Polynesia between 1250 and 1300 CE, though the date is debated. M\u0101ori traditions tell of ancestors arriving by waka (canoe) from Hawaiki.",
@@ -177,6 +189,7 @@ window.FF_MIGRATIONS = [
    modes: [["canoe", "canoe", "canoe"]]},
 
   {id: "great-migration", title: "The Great Migration", years: "1910–1970", featured: true,
+   kind: ["Escaping hunger, violence or persecution", "For work or land"], era: "The 1900s",
    regions: ["Americas"], countries: ["United States"],
    from: "The American South", to: "Chicago, Detroit, New York, Philadelphia",
    text: "An estimated 6 million Black Americans left the Jim Crow South for cities in the Northeast, Midwest and West. The second wave, after 1940, was larger than the first.",
@@ -187,6 +200,7 @@ window.FF_MIGRATIONS = [
    modes: [["train"], ["train"], ["train"], ["train"]]},
 
   {id: "irish-famine", title: "Leaving Ireland in the famine years", years: "1845–1855", featured: false,
+   kind: ["Escaping hunger, violence or persecution"], era: "The 1800s",
    regions: ["Europe", "Americas"], countries: ["Ireland", "United States"],
    from: "Ireland", to: "The United States",
    text: "Within five years of the 1845 potato blight, about a million Irish had died and half a million had arrived in America. In the 1840s the Irish were nearly half of all immigrants to the United States.",
@@ -197,6 +211,7 @@ window.FF_MIGRATIONS = [
    modes: [["foot", "sail", "sail", "sail"]]},
 
   {id: "german-texas", title: "Germans to the Texas Hill Country", years: "1844–1847", featured: false,
+   kind: ["For work or land"], era: "The 1800s",
    regions: ["Europe", "Americas"], countries: ["Germany", "United States"],
    from: "Germany", to: "New Braunfels and Fredericksburg, Texas",
    text: "The Adelsverein, a society of German nobles founded in 1842, brought 7,380 emigrants to Texas in three years. Thousands landed at Indian Point, later Indianola, and many went on to New Braunfels and Fredericksburg.",
@@ -207,6 +222,7 @@ window.FF_MIGRATIONS = [
    modes: [["wagon", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "wagon"], ["wagon"]]},
 
   {id: "swedes-midwest", title: "Swedes to the Upper Midwest", years: "1840s–1923", featured: false,
+   kind: ["For work or land"], era: "The 1800s",
    regions: ["Europe", "Americas"], countries: ["Sweden", "United States"],
    from: "Sweden", to: "Minnesota, Illinois and the Midwest",
    text: "About 1.3 million Swedes moved to the United States. Crop failures drove a peak in 1868–69, and over 46,000 left in 1887 alone. By 1910 Chicago had more than 100,000 Swedish Americans.",
@@ -217,6 +233,7 @@ window.FF_MIGRATIONS = [
    modes: [["train", "steam", "steam", "steam", "steam", "steam", "train", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "train"], ["train"]]},
 
   {id: "gold-mountain", title: "Gold Mountain", years: "1849–1851", featured: false,
+   kind: ["For work or land"], era: "The 1800s",
    regions: ["Asia", "Americas"], countries: ["China", "United States"],
    from: "Hong Kong and southern China", to: "California",
    text: "News of gold in California reached Hong Kong in 1849. By 1851, 25,000 Chinese emigrants had moved to California, which some called gam saan, Gold Mountain. In 1882 the Chinese Exclusion Act began nearly a century of US laws limiting Asian immigration.",
@@ -227,6 +244,7 @@ window.FF_MIGRATIONS = [
    modes: [["sail", "sail", "sail", "sail", "sail", "sail"]]},
 
   {id: "kasato-maru", title: "Japan to Brazil on the Kasato-maru", years: "1908", featured: true,
+   kind: ["Recruited or contract labour"], era: "The 1900s",
    regions: ["Asia", "Americas"], countries: ["Japan", "Brazil"],
    from: "Kobe", to: "Santos, Brazil",
    text: "The Kasato-maru carried the first 781 contracted Japanese emigrants to Brazil. It sailed from Kobe on 28 April 1908 and reached the port of Santos on 18 June.",
@@ -237,6 +255,7 @@ window.FF_MIGRATIONS = [
    modes: [["steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam"]]},
 
   {id: "mimosa", title: "The Welsh in Patagonia", years: "1865", featured: false,
+   kind: ["For work or land"], era: "The 1800s",
    regions: ["Europe", "Americas"], countries: ["United Kingdom", "Argentina"],
    from: "Liverpool", to: "Chubut, Argentina",
    text: "153 Welsh emigrants sailed from Liverpool on the Mimosa on 28 May 1865 and reached Patagonia that July. They settled the valley of the Chubut river, which they called the Camwy, and dug canals from it.",
@@ -247,6 +266,7 @@ window.FF_MIGRATIONS = [
    modes: [["sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "foot"]]},
 
   {id: "windrush", title: "Windrush", years: "1948", featured: true,
+   kind: ["For work or land"], era: "The 1900s",
    regions: ["Americas", "Europe"], countries: ["Trinidad and Tobago", "Jamaica", "United Kingdom"],
    from: "Trinidad and Jamaica", to: "Tilbury, England",
    text: "The Empire Windrush docked at Tilbury on 21 June 1948 with 1,027 passengers, after sailing from Trinidad and Jamaica. Britain was short of workers after the war, and many came to work in what they saw as the mother country.",
@@ -257,6 +277,7 @@ window.FF_MIGRATIONS = [
    modes: [["steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam"]]},
 
   {id: "mauritius", title: "Indenture to Mauritius", years: "1834–1920", featured: false,
+   kind: ["Indenture"], era: "The 1800s",
    regions: ["Asia", "Africa"], countries: ["India", "Mauritius"],
    from: "India", to: "Port Louis, Mauritius",
    text: "After slavery was abolished, Britain began indenture in 1834 as a contract labour system to replace enslaved workers. By 1920 almost half a million indentured labourers from India had arrived at the Aapravasi Ghat depot in Port Louis, most for the sugar plantations.",
@@ -267,6 +288,7 @@ window.FF_MIGRATIONS = [
    modes: [["sail", "sail", "sail", "sail"]]},
 
   {id: "dust-bowl", title: "Dust Bowl to California", years: "1930s", featured: false,
+   kind: ["For work or land"], era: "The 1900s",
    regions: ["Americas"], countries: ["United States"],
    from: "Oklahoma and the southern Plains", to: "California",
    text: "Nearly half a million people left Oklahoma, and about half of them ended up in California. Many drove Route 66, and most headed for the San Joaquin Valley.",
@@ -276,6 +298,7 @@ window.FF_MIGRATIONS = [
    route: [[[-97.52, 35.47], [-117.02, 34.9], [-119.02, 35.37]]],
    modes: [["car", "car"]]},
   {id: "argentina", title: "Italians and Spaniards to Argentina", years: "1870\u20131930", featured: false,
+   kind: ["For work or land"], era: "The 1800s",
    regions: ["Europe", "Americas"], countries: ["Italy", "Spain", "Argentina"],
    from: "Italy and Spain", to: "Buenos Aires",
    text: "Between 1870 and 1930 about six million Europeans arrived in Argentina. From 1881 to the First World War 4.2 million came, about 2 million of them Italians and 1.4 million Spanish, with about 300,000 in the peak year, 1912. More than a third of those who came between 1881 and 1910 went home again. By 1914 half the people of Buenos Aires had been born abroad.",
@@ -285,6 +308,7 @@ window.FF_MIGRATIONS = [
    modes: [["steam", "steam", "steam", "steam", "steam", "steam"], ["steam", "steam"], ["steam", "steam", "steam", "steam", "steam", "steam", "steam"]]},
 
   {id: "lebanon-brazil", title: "From Lebanon and Syria to Brazil", years: "From about 1880", featured: false,
+   kind: ["For work or land"], era: "The 1800s",
    regions: ["Middle East", "Americas"], countries: ["Lebanon", "Syria", "Brazil"],
    from: "Mount Lebanon and Syria", to: "S\u00e3o Paulo and Rio de Janeiro",
    text: "From about 1880 to the mid-20th century, Syrians and Lebanese, mostly Christians, came to Brazil; by 1920, 58,000 had officially entered. Rather than farm work, many became street vendors and built a merchant class whose shops still line Rua 25 de Mar\u00e7o in S\u00e3o Paulo and the Saara district of Rio de Janeiro.",
@@ -294,6 +318,7 @@ window.FF_MIGRATIONS = [
    modes: [["steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "train"]]},
 
   {id: "parsis", title: "Zoroastrians sail from Iran to India", years: "8th\u201310th century", featured: false,
+   kind: ["Escaping hunger, violence or persecution"], era: "Ancient and medieval, to 1500",
    regions: ["Middle East", "Asia"], countries: ["Iran", "India"],
    from: "Iran, by way of Hormuz", to: "Diu and Gujarat",
    text: "Zoroastrians left Iran to escape religious persecution. Tradition holds that they settled first at Hormuz, on the Persian Gulf, then sailed for India, arriving in the 8th century, though it may have been as late as the 10th. They landed at Diu and settled in Gujarat, where they lived for about 800 years as a small farming community. In India they are known as Parsis.",
@@ -303,6 +328,7 @@ window.FF_MIGRATIONS = [
    modes: [["sail", "sail", "sail", "sail", "sail", "sail", "foot"]]},
 
   {id: "kerala-gulf", title: "From Kerala to the Gulf", years: "From the 1970s", featured: false,
+   kind: ["For work or land"], era: "The 1900s",
    regions: ["Asia", "Middle East"], countries: ["India", "United Arab Emirates", "Saudi Arabia"],
    from: "Kerala, India", to: "The Gulf states",
    text: "Emigration from Kerala sped up at the start of the 1970s, and the Gulf countries have been the main destination ever since. In 2008 about 2.19 million Keralites lived abroad, 88.5 percent of them in a Gulf country, most in the United Arab Emirates, then Saudi Arabia.",
@@ -312,6 +338,7 @@ window.FF_MIGRATIONS = [
    modes: [["plane"], ["plane"]]},
 
   {id: "siberia", title: "Settlers on the Trans-Siberian Railway", years: "1892\u20131914", featured: false,
+   kind: ["For work or land"], era: "The 1800s",
    regions: ["Europe", "Asia"], countries: ["Russia"],
    from: "European Russia", to: "Siberia",
    text: "From 1892 to 1914 the Russian government paid for more than a million people to move from European Russia to Siberia, as the Trans-Siberian Railway, begun in 1891, was built east. After the 1905 revolution Pyotr Stolypin pushed settlement further. About a million Indigenous Siberians already lived there, and their reactions were mixed. Descendants of religious minorities who had settled in Siberia centuries earlier resisted the newcomers.",
@@ -321,6 +348,7 @@ window.FF_MIGRATIONS = [
    modes: [["train", "train", "train", "train", "train", "train"]]},
 
   {id: "turkey-germany", title: "Turkish workers to West Germany", years: "1961\u20131973", featured: false,
+   kind: ["Recruited or contract labour"], era: "The 1900s",
    regions: ["Middle East", "Europe"], countries: ["Turkey", "Germany"],
    from: "Turkey", to: "West Germany",
    text: "On 30 October 1961 West Germany and Turkey signed an agreement to recruit workers. About 870,000 came before recruitment stopped in 1973, and about half a million went back in the same years. By 1980, 1.4 million Turkish citizens lived in West Germany.",
@@ -329,6 +357,7 @@ window.FF_MIGRATIONS = [
    route: [[[28.98, 41.01], [23.3, 42.7], [20.46, 44.8], [16.0, 45.8], [14.5, 46.05], [11.58, 48.14], [9.5, 49.6]]],
    modes: [["train", "train", "train", "train", "train", "train"]]},
   {id: "inca-cochabamba", title: "The Inca move peoples to Cochabamba", years: "Early 1500s", featured: false,
+   kind: ["Forced by a state or by enslavement"], era: "1500 to 1800",
    regions: ["Americas"], countries: ["Bolivia"],
    from: "The Altiplano", to: "The Cochabamba valleys",
    text: "The Inca state used forced resettlement, called mitma, moving some members of an ethnic group from their home territory to distant lands, so as, from the Inca point of view, to secure loyalty and make better use of land. In the early 1500s Huayna Capac turned the Cochabamba valleys into state maize farms to feed the army. Colonial testimonies speak of 14,000 people from different nations, mainly Aymara from the high plateau; some were resettled for good, others came in yearly turns as labour tax.",
@@ -338,6 +367,7 @@ window.FF_MIGRATIONS = [
    modes: [["foot", "foot"]]},
 
   {id: "minas-gold", title: "From the sugar coast to the gold mines", years: "From the 1690s", featured: false,
+   kind: ["For work or land", "Forced by a state or by enslavement"], era: "1500 to 1800",
    regions: ["Americas"], countries: ["Brazil"],
    from: "Across Brazil, Europe and, by force, Africa", to: "Minas Gerais",
    text: "Gold was found in Minas Gerais between 1693 and 1695, and settlers came from all over Brazil and from Europe. Sugar planters left the coast for the mines with the people they enslaved, and more enslaved Africans were brought to the mines by force, legally and illegally. By 1701 about 30,000 people were mining, and sugar fell from 95 percent of Brazil\u2019s exports in 1650 to 47 percent in 1750. Later, coffee drew thousands of job seekers to the southeast, and from the 1960s industry brought a mass exodus from the countryside to the big cities.",
@@ -346,6 +376,7 @@ window.FF_MIGRATIONS = [
    route: [[[-38.5, -12.97], [-40.5, -15.5], [-42.3, -18.0], [-43.5, -20.39]]],
    modes: [["foot", "foot", "foot"]]},
   {id: "south-america-first", title: "Reaching South America", years: "Date still debated", featured: true,
+   kind: ["Settling new lands"], era: "Deep past",
    regions: ["Americas"], countries: ["Mexico", "Panama", "Colombia", "Peru", "Chile"],
    from: "North America", to: "The far south of Chile",
    text: "Most archaeologists think the first Americans came in waves, by land and by sea, and one idea is that some travelled by boat down the Pacific coast, along the \u201ckelp highway\u201d. Monte Verde, in southern Chile, was long dated to about 14,500 years ago. A 2026 study argues it is less than 8,000 years old, and one of the site\u2019s original excavators disputes that, so the date of the first arrival is still open.",
@@ -355,6 +386,7 @@ window.FF_MIGRATIONS = [
    modes: [["foot", "foot", "foot", "foot", "canoe", "canoe", "canoe", "canoe", "canoe", "canoe", "canoe", "foot", "foot", "foot", "foot", "foot", "foot"]]},
 
   {id: "robe-walk", title: "Walking from Robe to the goldfields", years: "1857\u20131863", featured: false,
+   kind: ["For work or land"], era: "The 1800s",
    regions: ["Oceania", "Asia"], countries: ["Australia", "China"],
    from: "Robe, South Australia", to: "The Victorian goldfields",
    text: "Between 1851 and 1871 gold drew people from across the world and Australia\u2019s population quadrupled, from 430,000 to 1.7 million. In 1855 Victoria put a \u00a310 tax on every Chinese passenger landed, the only nationality taxed. So ships landed at the small port of Robe in South Australia instead, and between 1857 and 1863 more than 17,000 Chinese miners walked from there to the Victorian goldfields. Ballarat was 540 km away, three to five weeks on foot in good conditions. Walkers from Robe founded the town of Ararat in 1857.",
@@ -364,6 +396,7 @@ window.FF_MIGRATIONS = [
    modes: [["foot", "foot", "foot"], ["foot"]]},
 
   {id: "doukhobors", title: "The Doukhobors sail to Canada", years: "1899", featured: false,
+   kind: ["Escaping hunger, violence or persecution"], era: "The 1800s",
    regions: ["Europe", "Americas"], countries: ["Russia", "Canada"],
    from: "The Caucasus, Russian Empire", to: "Saskatchewan",
    text: "The Doukhobors were religious pacifists who refused military service and oaths. Resettled in the Caucasus, they publicly burned their weapons in 1895 and were persecuted for it. The steamship Lake Huron brought the first of them into Halifax harbour on 20 January 1899, and by the end of that year about 7,500 had come. They went on to Saint John and then west by train to free land in what is now Saskatchewan. Leo Tolstoy helped pay for the voyage with the proceeds of his novel Resurrection, and Quakers sent money and supplies.",
@@ -373,6 +406,7 @@ window.FF_MIGRATIONS = [
    modes: [["steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "train", "train", "train", "train", "train", "train", "train"]]},
 
   {id: "pale", title: "Jewish families leave the Russian Empire", years: "From 1881", featured: false,
+   kind: ["Escaping hunger, violence or persecution"], era: "The 1800s",
    regions: ["Europe", "Americas"], countries: ["Russia", "Ukraine", "Belarus", "Lithuania", "Poland", "United States"],
    from: "The Pale of Settlement", to: "The United States",
    text: "After Tsar Alexander II was assassinated in March 1881, pogroms followed, with Jews made scapegoats. Laws of May 1882 confined Jews to the Pale of Settlement, expelled them from some cities, capped their places in schools and universities and barred them from the law and local government. Emigration had begun in the 1870s; over the next half century it brought two and a half million Jews to America. Between 1880 and 1914 the port of Hamburg was a transit point for hundreds of thousands of Eastern European Jews.",

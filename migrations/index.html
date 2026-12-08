@@ -80,6 +80,12 @@ main{max-width:1080px;margin:0 auto;padding:16px max(3vw,16px) 24px;display:grid
 .mig p{margin:4px 0 0}
 .mig .yr{font-weight:600;color:var(--deep);font-size:15px}
 .mig .ft{color:var(--soft);font-size:15px}
+.mig .kd{font-size:15px;font-weight:600;color:var(--purple)}
+.mig .how{font-size:15px;color:var(--soft);margin-top:8px}
+.note{margin:4px 0 0;font-size:15px;color:var(--soft)}
+.filt .spd{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.filt #speed{flex:0 0 auto}
+.filt #show{flex:1 1 140px;min-width:0}
 .mig .tx{margin-top:8px}
 .mig figure{margin:10px 0 0}
 .mig figure img{display:block;max-width:100%;width:auto;height:auto;max-height:230px;border-radius:10px;border:1px solid var(--line)}
@@ -145,11 +151,12 @@ main{max-width:1080px;margin:0 auto;padding:16px max(3vw,16px) 24px;display:grid
     <svg id="globe" viewBox="0 0 400 400" tabindex="0" role="img" aria-roledescription="globe" aria-label="Globe of historical migrations. Arrow keys turn it, plus and minus zoom. Every migration on it is also in the list."></svg>
   </div>
   <div class="side">
-    <div class="filt"><label for="show">Show</label><select id="show"></select><button id="showall" type="button"></button></div>
+    <div class="filt"><label for="show">Show</label><select id="show"></select><button id="showall" type="button"></button><span class="spd"><label for="speed">Speed</label><select id="speed"><option value="slow">Slow</option><option value="medium" selected>Medium</option><option value="fast">Fast</option></select></span></div>
     <div id="card" aria-live="polite" hidden></div>
     <h2 class="sr">Migrations</h2>
     <p id="fstatus" class="sr" role="status"></p>
     <ul id="mlist"></ul>
+    <p class="note">These are selected examples, not a complete history of how people have moved. Lines show the general direction of travel. Exact routes, dates and borders are often uncertain, and some of these journeys were forced.</p>
     <p class="teach">Something doesn&rsquo;t look right? Something missing? <a id="teach" href="mailto:ribbit@fourfrogs.family?subject=Migrations%20globe">Teach us at ribbit@fourfrogs.family</a></p>
   </div>
 </main>

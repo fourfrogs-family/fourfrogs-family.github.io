@@ -251,6 +251,8 @@
   function test(v) {
     if (v === 'all') return function () { return true; };
     if (v.indexOf('r:') === 0) return function (m) { return (m.regions || []).indexOf(v.slice(2)) >= 0; };
+    if (v.indexOf('k:') === 0) return function (m) { return (m.kind || []).indexOf(v.slice(2)) >= 0; };
+    if (v.indexOf('e:') === 0) return function (m) { return m.era === v.slice(2); };
     if (v.indexOf('c:') === 0) return function (m) { return (m.countries || []).indexOf(v.slice(2)) >= 0; };
     return function (m) { return m.featured; };
   }
@@ -259,6 +261,13 @@
     opt(showSel, 'all', 'All migrations (' + M.length + ')');
     var gr = document.createElement('optgroup'); gr.label = 'Region'; showSel.appendChild(gr);
     regions.forEach(function (r) { opt(gr, 'r:' + r, r + ' (' + count(test('r:' + r)) + ')'); });
+    // Kind of move and era, so the set can be read by what happened to people and when (Council, 7 Dec 2026)
+    var KINDS = ['Settling new lands', 'For work or land', 'Recruited or contract labour', 'Escaping hunger, violence or persecution', 'Indenture', 'Forced by a state or by enslavement'];
+    var ERAS = ['Deep past', 'Ancient and medieval, to 1500', '1500 to 1800', 'The 1800s', 'The 1900s'];
+    var gk = document.createElement('optgroup'); gk.label = 'Kind of move'; showSel.appendChild(gk);
+    KINDS.forEach(function (k) { if (count(test('k:' + k))) opt(gk, 'k:' + k, k + ' (' + count(test('k:' + k)) + ')'); });
+    var ge = document.createElement('optgroup'); ge.label = 'Era'; showSel.appendChild(ge);
+    ERAS.forEach(function (e) { if (count(test('e:' + e))) opt(ge, 'e:' + e, e + ' (' + count(test('e:' + e)) + ')'); });
     // Regions only, no countries (Halley, 7 Dec 5:39 pm PT); picking one turns the globe to face it
     showSel.addEventListener('change', function () { applyFilter(showSel.value); faceRegion(showSel.value); });
   }
@@ -294,9 +303,18 @@
   function block(m) {
     var a = document.createElement('article');
     a.className = 'mig';
-    a.innerHTML = '<h2></h2><p class="yr"></p><p class="ft"></p><p class="tx"></p><p class="src"></p>';
+    a.innerHTML = '<h2></h2><p class="yr"></p><p class="kd"></p><p class="ft"></p><p class="tx"></p><p class="how"></p><p class="src"></p>';
     a.querySelector('h2').textContent = m.title;
     a.querySelector('.yr').textContent = m.years;
+    var kd = a.querySelector('.kd');
+    if (m.kind && m.kind.length) kd.textContent = m.kind.join(' · '); else kd.remove();
+    // The drawn journey in words, for anyone who cannot see or follow the animation, and a plain statement that the line is illustrative
+    var MODE_WORDS = {foot: 'on foot', canoe: 'by canoe', sail: 'by sailing ship', steam: 'by steamship', train: 'by train', wagon: 'by wagon', car: 'by car', plane: 'by plane'};
+    var seen = [];
+    (m.modes || []).forEach(function (line) { line.forEach(function (md) { if (seen.indexOf(md) < 0) seen.push(md); }); });
+    var words = seen.map(function (md) { return MODE_WORDS[md] || md; });
+    var said = words.length > 1 ? words.slice(0, -1).join(', ') + ' and ' + words[words.length - 1] : words[0];
+    a.querySelector('.how').textContent = 'On the globe this journey is shown ' + said + '. The line shows the general direction, not a recorded route.';
     a.querySelector('.ft').innerHTML = '<span></span> <span aria-hidden="true">→</span><span class="sr"> to </span> <span></span>';
     var sp = a.querySelectorAll('.ft span');
     sp[0].textContent = m.from; sp[3].textContent = m.to;
@@ -373,6 +391,12 @@
 
   // ---- Journeys: each route line is a list of stops, each stretch between stops has a mode ----
   var trip = null;
+  var PACE = {slow: 1.7, medium: 1, fast: 0.55}, pace = 'medium';   // Slow / Medium / Fast, the same three words as the other maps
+  var speedSel = document.getElementById('speed');
+  if (speedSel) speedSel.addEventListener('change', function () {
+    var was = PACE[pace]; pace = PACE[speedSel.value] ? speedSel.value : 'medium';
+    if (trip && !trip.done) { var k = PACE[pace] / was; trip.dur *= k; trip.elapsed *= k; }
+  });
   var SPEED = 3000;   // ms per radian of travel (about 6,400 km)
   function ease(x) { return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
   function prepLine(stops, modes) {
@@ -431,7 +455,7 @@
     // the camera follows the longest line of the first migration
     var first = lines.filter(function (L) { return L.m.id === ids[0]; });
     var lead = first.reduce(function (a, b) { return b.len > a.len ? b : a; });
-    trip = {lines: lines, lead: lead, longest: longest, elapsed: 0, dur: Math.max(3200, Math.min(12000, 1800 + SPEED * longest)),
+    trip = {lines: lines, lead: lead, longest: longest, elapsed: 0, dur: Math.max(3200, Math.min(12000, 1800 + SPEED * longest)) * PACE[pace],
             follow: true, paused: false, done: false, yrs: years(byId(ids[0]))};
     target = null; vel = [0, 0];
     if (yearEl) { yearEl.hidden = !trip.yrs; if (trip.yrs) yearEl.textContent = trip.yrs[0]; }
@@ -477,7 +501,8 @@
       tilt = mode === 'foot' ? 0 : Math.max(-28, Math.min(28, tilt)) * (left ? -1 : 1);   // walkers stay upright
       var k = mode === 'foot' ? 1.35 : 1;
       var sea = mode === 'sail' || mode === 'steam' || mode === 'plane';
-      var bob = trip.done ? -11 : (sea ? Math.sin(t / 260 + n) * 1.1 : Math.abs(Math.sin(t / 110 + n)) * -0.9);
+      var sober = (L.m.kind || []).some(function (k) { return k === 'Indenture' || k.indexOf('Forced') === 0; });   // no playful bounce on a forced journey
+      var bob = trip.done ? -11 : sober ? 0 : (sea ? Math.sin(t / 260 + n) * 1.1 : Math.abs(Math.sin(t / 110 + n)) * -0.9);
       L.car.setAttribute('transform', 'translate(' + xy[0].toFixed(1) + ' ' + (xy[1] + bob).toFixed(1) + ') rotate(' + tilt.toFixed(1) + ') scale(' + (left ? -k : k) + ' ' + k + ')');
     });
   }
