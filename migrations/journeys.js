@@ -171,7 +171,7 @@
 
   // ---------- journeys ----------
   var sel = null, trip = null, tour = null, shown = {};
-  // Slow, Normal, Fast (the old Crossings page had them; "Slow is for reading", founder, 3 Dec 2026). Slow doubles every
+  // Slow, Medium (stored as "normal"), Fast (the old Crossings page had them; "Slow is for reading", founder, 3 Dec 2026). Slow doubles every
   // journey and the reading pause after it; Fast halves them. Remembered on this device only.
   var SPEED = { slow: [2, 1.6], normal: [1, 1], fast: [0.5, 0.5] }, speed = 'normal';
   try { var sv = localStorage.getItem('ff-journey-speed'); if (SPEED[sv]) speed = sv; } catch (e) {}
@@ -199,6 +199,9 @@
       while (k0 < L.j.pts.length - 1 && Math.abs(L.j.pts[k0][0] - p0[0]) < (R[L.j.id].len * 0.05)) k0++;
       var dx0 = L.j.pts[k0][0] - p0[0]; if (!dx0) dx0 = pz[0] - p0[0]; L.face = dx0 < 0 ? -1 : 1;
       L.tilt = 0; L.pend = null; L.t = 0;
+      // legs: runs of one way of travel (wagon, then train...), so a short leg is not over in a blink
+      var cum = R[L.j.id].cum; L.legs = [];
+      for (var i = 0; i < L.j.modes.length; i++) { var lg = L.legs[L.legs.length - 1]; if (lg && lg.m === L.j.modes[i]) lg.d1 = cum[i + 1]; else L.legs.push({ m: L.j.modes[i], d0: cum[i], d1: cum[i + 1] }); }
     });
     var longest = Math.max.apply(null, lines.map(function (L) { return L.len; }));
     var px = longest * (ZOOM ? fitBox(unionBox(ids), 40).s : view.s);   // how far it travels on screen
@@ -231,7 +234,7 @@
     card.style.setProperty('--p', f.toFixed(3));
     if (yearEl && trip.yrs && !trip.done) yearEl.textContent = Math.round(trip.yrs[0] + (trip.yrs[1] - trip.yrs[0]) * f);
     trip.lines.forEach(function (L) {
-      var j = L.j, dl = d * L.len / trip.longest, win = 18 / view.s, here = along(j, dl), a = along(j, Math.max(0, dl - win)), b = along(j, Math.min(L.len, dl + win));
+      var j = L.j, dl = legDist(L, f), win = 18 / view.s, here = along(j, dl), a = along(j, Math.max(0, dl - win)), b = along(j, Math.min(L.len, dl + win));
       if (L.trail) { var pp = 'M' + j.pts.slice(0, here.i + 1).concat([here.pt]).map(function (p) { var q = S(p); return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join('L'); L.trail.setAttribute('d', pp); L.cas.setAttribute('d', pp); }
       var mode = j.modes[here.i] || 'foot';
       if (mode !== L.mode) { L.use.setAttribute('href', '#v-' + mode); L.mode = mode; }
@@ -250,6 +253,15 @@
       var bob = trip.done ? -12 : j.sober ? 0 : (sea ? Math.sin(t / 260 + L.n) * 1.1 : -Math.abs(Math.sin(t / 110 + L.n)) * 0.9);
       L.car.setAttribute('transform', 'translate(' + xy[0].toFixed(1) + ' ' + (xy[1] + bob - 4).toFixed(1) + ') rotate(' + tilt.toFixed(1) + ') scale(' + (left ? -k : k) + ' ' + k + ')');
     });
+  }
+  // where a vehicle is at a point in the trip: each leg gets its share of the time by length, but never less than
+  // about 2.4 seconds (1.8 s at Fast, 4.8 s at Slow), so the wagon from Sand Lick to Berea can be watched at every speed
+  // (founder, 9 Dec 2026). The long legs give up the time.
+  function legDist(L, f) {
+    var lg = L.legs; if (!lg || lg.length < 2) return f * L.len;
+    var minT = Math.max(1800, 2400 * SPEED[speed][0]), minS = Math.min(0.8 / lg.length, minT / trip.dur);
+    var sh = lg.map(function (g) { return Math.max((g.d1 - g.d0) / L.len, minS); }), tot = sh.reduce(function (a, b) { return a + b; }, 0), c = 0;
+    for (var i = 0; i < lg.length; i++) { var w = sh[i] / tot; if (f <= c + w || i === lg.length - 1) return lg[i].d0 + Math.min(1, (f - c) / w) * (lg[i].d1 - lg[i].d0); c += w; }
   }
   function unionBox(ids) {
     var b = [1e9, 1e9, -1e9, -1e9];
