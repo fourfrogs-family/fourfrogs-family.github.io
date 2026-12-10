@@ -42,7 +42,7 @@ FEATURED = [   # (label, bank id, summary) from the founder handoff
     ('Should I photograph the back?', 'M09', 'Please do. Names, dates, and studio stamps tell its story.'),
     ('Why show migrations on a globe?', 'M32', 'Let\u2019s see where curiosity takes us across borders and time.'),
     ('Can I start with one name?', 'M06', 'Start with what you already have and what you\u2019d like to know.'),
-    ('How much will it cost?', '07', 'Joining the waitlist is free and comes with no obligation.'),
+    ('How much will it cost?', '07', None),   # None: show the full answer (founder, 10 Dec: same answer everywhere)
 ]
 
 def slug(s):
@@ -62,13 +62,16 @@ for q in PUB:
     q['q'] = curly(q['q']); q['a'] = curly(q['a'])
     q['slug'] = slug(q['q'])
     q['url'] = '/faq/q/%s/' % q['slug']
+    if 'sum' in q: q['sum'] = curly(q['sum'])
 assert len({q['slug'] for q in PUB}) == len(PUB), 'duplicate slugs'
 BYID = {q['id']: q for q in PUB}
 TSLUG = {t: slug(t) for t, _ in TOPICS}
 for q in PUB:
     assert q['topic'] in TSLUG, q['topic']
 
-def summary(a):
+def summary(a, q=None):
+    if q and q.get('sum'):   # a card that must repeat the whole answer
+        return q['sum']
     first = re.split(r'(?<=[.?!])\s', a.strip(), maxsplit=1)[0]
     return first
 
@@ -134,26 +137,26 @@ def main():
             if os.path.isdir(p): shutil.rmtree(p)
             elif name.endswith('.html'): os.remove(p)
     # landing
-    index = [{'t': q['q'], 's': summary(q['a']), 'u': q['url'], 'k': q['topic'] + ' ' + q['a']} for q in PUB]
-    feat = ''.join(card(BYID[i]['url'], lab, s) for lab, i, s in FEATURED)
+    index = [{'t': q['q'], 's': summary(q['a'], q), 'u': q['url'], 'k': q['topic'] + ' ' + q['a']} for q in PUB]
+    feat = ''.join(card(BYID[i]['url'], lab, s or summary(BYID[i]['a'], BYID[i])) for lab, i, s in FEATURED)
     topics = ''.join('<li><a class="pill" href="/faq/%s/">%s</a></li>' % (TSLUG[t], esc(t)) for t, _ in TOPICS)
     body = ('<h1>How can we help?</h1>'
-            '<p class="lede">Curious about Four Frogs Family? Looking after a box of photographs? Or just wondering where to begin? Start here.</p>'
+            '<p class="lede">Find answers about the waitlist, using this site, and looking after family photos, records, and stories.</p>'
             '<section id="results" class="results" aria-labelledby="res-h" hidden><h2 id="res-h">Matching questions</h2><p class="count" aria-live="polite"></p><ul class="cards one"></ul></section>'
             '<div id="browse">'
             '<section aria-labelledby="feat-h"><h2 id="feat-h">Questions people ask first</h2><ul class="cards three">%s</ul></section>'
             '<section aria-labelledby="top-h"><h2 id="top-h">Browse by topic</h2><ul class="pills">%s</ul></section>'
             '</div>%s'
             '<script type="application/json" id="faq-index">%s</script>') % (feat, topics, fallback(), json.dumps(index, ensure_ascii=False).replace('</', '<\\/'))
-    sub = ('<form class="search" role="search" hidden><label for="q">Search questions</label>'
-           '<input id="q" type="search" placeholder="Try \u201cold photographs\u201d, \u201cwaitlist\u201d, \u201cfamily tree\u201d or \u201cprivacy\u201d" autocomplete="off"></form>'
+    sub = ('<form class="search" role="search" hidden><label for="q">Search help</label>'
+           '<input id="q" type="search" placeholder="Try \u2018old photos\u2019 or \u2018waitlist\u2019" autocomplete="off"></form>'
            '<a class="pill whi" href="/faq/what-happens-if/">What happens if\u2026</a>')
-    write(os.path.join(OUT, 'index.html'), page('Help and questions | Four Frogs Family', 'Answers about Four Frogs Family, the waitlist, and looking after family photographs, records and stories.', body, sub, '/faq/'))
+    write(os.path.join(OUT, 'index.html'), page('Help and questions | Four Frogs Family', 'Find answers about the waitlist, using this site, and looking after family photos, records, and stories.', body, sub, '/faq/'))
     # topics and the What happens if page
     groups = [(t, d, TSLUG[t], [q for q in PUB if q['topic'] == t]) for t, d in TOPICS]
     groups.append((WHI[0], WHI[1], 'what-happens-if', [q for q in PUB if q['whi']]))
     for t, d, s, qs in groups:
-        body = '<h1>%s</h1><p class="lede">%s</p><ul class="cards two">%s</ul>%s' % (esc(t), esc(d), ''.join(card(q['url'], q['q'], summary(q['a']), 'h2') for q in qs), fallback())
+        body = '<h1>%s</h1><p class="lede">%s</p><ul class="cards two">%s</ul>%s' % (esc(t), esc(d), ''.join(card(q['url'], q['q'], summary(q['a'], q), 'h2') for q in qs), fallback())
         write(os.path.join(OUT, s, 'index.html'), page('%s | Help | Four Frogs Family' % t.rstrip('\u2026'), d, body, back('/faq/', 'Back to all questions'), '/faq/%s/' % s))
     # articles
     for q in PUB:
@@ -161,21 +164,21 @@ def main():
         k = same.index(next((x for x in same if PUB.index(x) > PUB.index(q)), same[0])) if same else 0
         rel = (same[k:] + same[:k])[:2]
         body = ('<article class="answer"><p class="kicker"><a href="/faq/%s/">%s</a></p><h1>%s</h1>%s'
-                '<p class="teach"><a href="/faq/ask/">Something doesn\u2019t look right? Something missing? Teach us.</a></p></article>'
+                '<p class="teach"><a href="/faq/ask/">Suggest a correction</a></p></article>'
                 '<section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Related questions</h2><ul class="cards two">%s</ul></section>') % (
-            TSLUG[q['topic']], esc(q['topic']), esc(q['q']), paras(q['a']), ''.join(card(x['url'], x['q'], summary(x['a'])) for x in rel))
-        write(os.path.join(OUT, 'q', q['slug'], 'index.html'), page('%s | Help | Four Frogs Family' % q['q'], summary(q['a']), body, back('/faq/%s/' % TSLUG[q['topic']], 'Back to %s' % q['topic'], True), q['url']))
+            TSLUG[q['topic']], esc(q['topic']), esc(q['q']), paras(q['a']), ''.join(card(x['url'], x['q'], summary(x['a'], x)) for x in rel))
+        write(os.path.join(OUT, 'q', q['slug'], 'index.html'), page('%s | Help | Four Frogs Family' % q['q'], summary(q['a'], q), body, back('/faq/%s/' % TSLUG[q['topic']], 'Back to %s' % q['topic'], True), q['url']))
     # ask
     opts = ''.join('<option>%s</option>' % esc(t) for t, _ in TOPICS)
-    body = ('<section class="ask"><h1>Send us a question</h1><p class="lede">A real person on our team reads every note and replies by email. No account is required.</p>'
+    body = ('<section class="ask"><h1>Send us a question</h1><p class="lede">Send us a question about the site or waitlist. Leave out passwords, sign-in codes, payment details, and private family records.</p>'
             '<form id="ask" class="askf" action="mailto:%s" method="get" novalidate>'
             '<p><label for="ask-topic">What do you need help with?</label><select id="ask-topic" name="topic">%s</select></p>'
             '<p><label for="ask-name">Your name (optional)</label><input id="ask-name" name="name" type="text" autocomplete="name"></p>'
             '<p><label for="ask-email">Email address where we can reply</label><input id="ask-email" name="email" type="email" autocomplete="email"></p>'
             '<p><label for="ask-msg">Tell us what happened or what you need</label><textarea id="ask-msg" name="message" rows="6"></textarea></p>'
-            '<div class="reassure"><p>You do not need an account to ask for a name or photo to be removed, or to ask about a relative who has died. Please do not include passwords, sign-in codes, or sensitive private files.</p></div>'
-            '<p class="act"><button type="submit" class="btn">Email us</button></p>'
-            '<p class="addr">This opens your own email app with your note filled in. Or write to us directly at <a href="mailto:%s">%s</a>.</p>'
+            '<div class="reassure"><p>You do not need an account to ask for a name or photo to be removed, or to ask about a relative who has died.</p></div>'
+            '<p class="act"><button type="submit" class="btn">Open email draft</button></p>'
+            '<p class="addr">This opens a draft in your own email app with your note filled in. Nothing is sent until you send it there. Or write to us directly at <a href="mailto:%s">%s</a>.</p>'
             '</form></section>') % (EMAIL, opts, EMAIL, EMAIL)
     write(os.path.join(OUT, 'ask', 'index.html'), page('Send us a question | Four Frogs Family', 'Email a question to the Four Frogs Family team. No account is required.', body, back('/faq/', 'Back to all questions'), '/faq/ask/'))
     # version tags for the shared css/js
