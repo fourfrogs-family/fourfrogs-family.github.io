@@ -153,7 +153,7 @@ window.FF_PLACES = {
    places: pins this migration belongs to. modes: one per stretch of each line; "mark" is a plain marker, used for every forced journey (no vehicle, nothing playful) and wherever the way of travel is not in the sources.
    kind: what kind of move this was, in plain words; a journey can be more than one kind. era: the broad period. Both are filters and are shown on the card,
          so that a forced move is never presented as the same thing as a chosen one (Council, 7 Dec 2026).
-   separateView: true keeps a forced journey out of highlights, All, regions, eras and the dice button; it is shown only under the Forced filter (Halley, 7 Dec 2026).
+   separateView: true now only keeps a forced journey out of the dice button; since 9 Dec 2026 (Halley) it shows under All, its region, era and kind like any other entry.
    closeup: false hides the "See it close up" link until the close-up page /migrations/<id>/ exists; the maps build removes it.
    image: each entry's id is its facts ID. rating and checkedBy are filled in by Research Desk, which verifies every image and caption fact before a build. */
 window.FF_MIGRATIONS = [
