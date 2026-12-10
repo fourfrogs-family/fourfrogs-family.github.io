@@ -264,14 +264,9 @@
   regions.sort(); countries.sort(function (a, b) { return a.localeCompare(b); });
   function opt(parent, value, label) { var o = document.createElement('option'); o.value = value; o.textContent = label; parent.appendChild(o); }
   function count(f) { return M.filter(f).length; }
-  // Forced journeys have their own view (Halley, 7 Dec 8:07 pm PT): an entry marked separateView appears only when
-  // someone picks the Forced filter, never in highlights, All, a region, an era or the dice button.
-  var FORCED = 'k:Forced by a state or by enslavement';
+  // Forced journeys are no longer hidden (Halley, 9 Dec 2026, 10:48 pm PT): every route shows under All, its region, its era and its kind.
+  // They are still never a highlight, and the dice button still skips entries marked separateView, so nobody lands on one by surprise.
   function test(v) {
-    var f = rawTest(v);
-    return v === FORCED ? f : function (m) { return !m.separateView && f(m); };
-  }
-  function rawTest(v) {
     if (v === 'all') return function () { return true; };
     if (v.indexOf('r:') === 0) return function (m) { return (m.regions || []).indexOf(v.slice(2)) >= 0; };
     if (v.indexOf('k:') === 0) return function (m) { return (m.kind || []).indexOf(v.slice(2)) >= 0; };
