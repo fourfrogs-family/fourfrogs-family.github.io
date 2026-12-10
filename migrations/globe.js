@@ -228,6 +228,7 @@
   });
 
   // The list (keyboard and screen-reader route to everything on the globe)
+  var cameFrom = null;   // where the page was scrolled to when a journey was picked from the list, for "Back to the list"
   M.forEach(function (m) {
     var li = document.createElement('li');
     var b = document.createElement('button');
@@ -235,7 +236,7 @@
     b.innerHTML = '<span class="t"></span><span class="y"></span>';
     b.querySelector('.t').textContent = m.title;
     b.querySelector('.y').textContent = m.years;
-    b.addEventListener('click', function () { chooseMigration(m.id, true); });
+    b.addEventListener('click', function () { cameFrom = {y: window.scrollY}; chooseMigration(m.id, true); });
     li.appendChild(b); list.appendChild(li);
   });
 
@@ -264,14 +265,9 @@
   regions.sort(); countries.sort(function (a, b) { return a.localeCompare(b); });
   function opt(parent, value, label) { var o = document.createElement('option'); o.value = value; o.textContent = label; parent.appendChild(o); }
   function count(f) { return M.filter(f).length; }
-  // Forced journeys have their own view (Halley, 7 Dec 8:07 pm PT): an entry marked separateView appears only when
-  // someone picks the Forced filter, never in highlights, All, a region, an era or the dice button.
-  var FORCED = 'k:Forced by a state or by enslavement';
+  // Forced journeys are no longer hidden (Halley, 9 Dec 2026, 10:48 pm PT): every route shows under All, its region, its era and its kind.
+  // They are still never a highlight, and the dice button still skips entries marked separateView, so nobody lands on one by surprise.
   function test(v) {
-    var f = rawTest(v);
-    return v === FORCED ? f : function (m) { return !m.separateView && f(m); };
-  }
-  function rawTest(v) {
     if (v === 'all') return function () { return true; };
     if (v.indexOf('r:') === 0) return function (m) { return (m.regions || []).indexOf(v.slice(2)) >= 0; };
     if (v.indexOf('k:') === 0) return function (m) { return (m.kind || []).indexOf(v.slice(2)) >= 0; };
@@ -365,6 +361,7 @@
     // every migration has a flat close-up map of its own, at /migrations/<id>/ (Halley, 7 Dec 2026, 7:47 pm PT)
     var more = document.createElement('p'), ml = document.createElement('a');
     more.className = 'more'; ml.href = new URL(m.id + '/', BASE).href; ml.textContent = 'See it close up';
+    ml.addEventListener('click', function () { try { sessionStorage.setItem('ff-globe-return', JSON.stringify({id: m.id, y: window.scrollY, show: showSel ? showSel.value : 'feat'})); } catch (er) {} });
     more.appendChild(ml); if (m.closeup !== false) a.appendChild(more);   // closeup: false until that journey's close-up page is built
     return a;
   }
@@ -384,6 +381,7 @@
     syncPins();
     syncPause();
   }
+  var quietShow = false;   // true while a returning visit is put back where it was, so the card does not scroll the page
   function show(nodes, title) {
     card.innerHTML = '';
     if (title) { var p = document.createElement('p'); p.className = 'place'; p.textContent = title; card.appendChild(p); }
@@ -391,7 +389,7 @@
     card.hidden = false;
     card.style.setProperty('--p', still.matches ? 1 : 0);
     var r = card.getBoundingClientRect();
-    if (r.top < 0 || r.top > innerHeight - 80) card.scrollIntoView({block: 'start', behavior: still.matches ? 'auto' : 'smooth'});
+    if (!quietShow && (r.top < 0 || r.top > innerHeight - 80)) card.scrollIntoView({block: 'start', behavior: still.matches ? 'auto' : 'smooth'});
   }
   // The "Teach us" email names what the visitor was looking at
   var teach = document.getElementById('teach');
@@ -400,9 +398,36 @@
   }
   function chooseMigration(id, fromList) {
     var m = byId(id); stopSpin(); teachAbout(m.title);
+    if (!fromList) cameFrom = null;
     highlight([id], null);
-    show([block(m)]);
+    var node = block(m); node.insertBefore(navRow(id), node.querySelector('.more'));
+    show([node]);
     if (!startTrip([id])) goTo(mid(m));
+  }
+  // Under every journey: the way back to the list, and the next journey in the list as it is filtered now (Halley, 9 Dec 2026)
+  function shownOrder() { return M.filter(function (m) { return shownIds[m.id]; }).map(function (m) { return m.id; }); }
+  function listButton(id) { return list.querySelector('button[data-id="' + id + '"]'); }
+  function navRow(id) {
+    var p = document.createElement('p'); p.className = 'nav';
+    var back = document.createElement('button'); back.type = 'button'; back.className = 'nav-back'; back.textContent = '\u2190 Back to the list';
+    back.addEventListener('click', function () {
+      var b = listButton(id), auto = still.matches ? 'auto' : 'smooth';
+      if (cameFrom) window.scrollTo({top: cameFrom.y, behavior: auto}); else if (b) b.scrollIntoView({block: 'center', behavior: auto});
+      if (b) b.focus({preventScroll: true});
+    });
+    p.appendChild(back);
+    var ids = shownOrder(), i = ids.indexOf(id);
+    if (ids.length > 1) {
+      var nid = ids[(i + 1) % ids.length], next = document.createElement('button');
+      next.type = 'button'; next.className = 'nav-next'; next.textContent = 'Next journey \u2192';
+      next.setAttribute('aria-label', 'Next journey: ' + byId(nid).title);
+      next.addEventListener('click', function () {
+        var keep = cameFrom; chooseMigration(nid, true); cameFrom = keep;
+        var nb = card.querySelector('.nav-next'); if (nb) nb.focus({preventScroll: true});
+      });
+      p.appendChild(next);
+    }
+    return p;
   }
   function choosePlace(pid) {
     var ms = M.filter(function (m) { return shownIds[m.id] && m.places[0] === pid; });
@@ -422,8 +447,12 @@
   var trip = null;
   var PACE = {slow: 1.7, medium: 1, fast: 0.55}, pace = 'medium';   // Slow / Medium / Fast, the same three words as the other maps
   var speedSel = document.getElementById('speed');
+  // One speed preference for the globe and the close-up maps: localStorage 'ff-journey-speed' = slow | normal | fast (the close-ups' key and words; Medium here is "normal" there)
+  var SPEED_KEY = 'ff-journey-speed';
+  try { var sv = localStorage.getItem(SPEED_KEY); sv = sv === 'normal' ? 'medium' : sv; if (PACE[sv]) { pace = sv; if (speedSel) speedSel.value = sv; } } catch (er) {}
   if (speedSel) speedSel.addEventListener('change', function () {
     var was = PACE[pace]; pace = PACE[speedSel.value] ? speedSel.value : 'medium';
+    try { localStorage.setItem(SPEED_KEY, pace === 'medium' ? 'normal' : pace); } catch (er) {}
     if (trip && !trip.done) { var k = PACE[pace] / was; trip.dur *= k; trip.elapsed *= k; }
   });
   var SPEED = 3000;   // ms per radian of travel (about 6,400 km)
@@ -540,6 +569,20 @@
   syncPause();
   syncZoom();
   draw();
+  // Coming back from a close-up map: the same filter, the same journey open, the same place on the page, and focus on the link that was used
+  try {
+    var ret = JSON.parse(sessionStorage.getItem('ff-globe-return') || 'null'); sessionStorage.removeItem('ff-globe-return');
+    if (ret && byId(ret.id)) {
+      if (showSel && ret.show && showSel.querySelector('option[value="' + ret.show.replace(/"/g, '') + '"]')) { showSel.value = ret.show; applyFilter(ret.show); }
+      if (shownIds[ret.id]) {
+        quietShow = true; chooseMigration(ret.id, false); quietShow = false; finishTrip(); draw();
+        requestAnimationFrame(function () {
+          window.scrollTo(0, ret.y || 0);
+          var back = card.querySelector('.more a') || listButton(ret.id); if (back) back.focus({preventScroll: true});
+        });
+      }
+    }
+  } catch (er) {}
   requestAnimationFrame(frame);
   fetch(new URL('land-110m.json', BASE)).then(function (r) { return r.json(); }).then(function (g) { landGeo = g; draw(); });
 })();
