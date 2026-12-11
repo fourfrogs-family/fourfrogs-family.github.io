@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="W00-title W00-desc">
+  <title id="W00-title">W00 - Generic Sea Vessel (multi-decade sea legs)</title>
+  <desc id="W00-desc">Neutral seagoing hull with a midship deckhouse, no sails or masts and no funnel. Redrawn by the globe builder from Gem Design's original picture of 11 Dec 2026, on the founder's 11 Dec direction.</desc>
+  <g fill="#1E352F">
+    <rect x="23" y="26" width="17" height="6" />
+    <rect x="25" y="28" width="4" height="2" fill="#FFFFFF" />
+    <rect x="30" y="28" width="3" height="2" fill="#FFFFFF" />
+    <rect x="34" y="28" width="4" height="2" fill="#FFFFFF" />
+    <rect x="19" y="32" width="25" height="5.5" />
+    <path d="M 6.5 35.5 L 15 36 L 17.5 37.5 L 46.5 37.5 L 49 36 L 58 35 L 54.5 45.5 L 10.5 45.5 Z" />
+    <rect x="31" y="36.6" width="7" height="0.9" fill="#FFFFFF" />
+    <path d="M 5 49.5 Q 13 47.6 21 48.6 T 37 49 T 58 49.2" fill="none" stroke="#1E352F" stroke-width="1.5" />
+  </g>
+</svg>
