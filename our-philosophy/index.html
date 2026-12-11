@@ -29,7 +29,9 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--cream);color:var(--ink);font:400 17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
 a{color:var(--deep)}a:hover{color:var(--purple)}
 a,button{touch-action:manipulation}
-a:focus-visible,button:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--purple);outline-offset:3px}
+/* Focus ring: purple on light backgrounds (mustard was 2.3:1 on cream, under 3:1; 06 B-20, 11 Dec 2026); mustard stays on purple areas. */
+.top :focus-visible,.band :focus-visible,.middle :focus-visible,.st.dark :focus-visible{outline-color:var(--mustard)}
 h1,h2,h3{margin:0;font-family:"Playfair Display",Georgia,serif;font-weight:700;line-height:1.15;color:var(--purple);text-wrap:balance}
 h1{font-size:48px}h2{font-size:30px}h3{font-size:24px}
 p{margin:0}
