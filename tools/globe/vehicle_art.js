@@ -12,8 +12,7 @@ const MAP = {
   w15: 'W15',   // freetown
   w22: 'W22',   // gold-mountain
   w23: 'W23',   // mimosa (sea leg)
-  w12: 'W12',   // parsis (sea leg; analogy only)
-  w13: 'W13',   // hadhrami
+  w13: 'W13',   // hadhrami, and the parsis sea leg (Research Desk, handbook f8bbcf7)
   w24: 'W24',   // kasato-maru
   w25: 'W25'    // doukhobors (Lake Huron voyage)
 };

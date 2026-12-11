@@ -237,7 +237,7 @@ window.FF_MIGRATIONS = [
    sources: [{label: "Migration Policy Institute", url: "https://www.migrationpolicy.org/article/burkina-faso-testing-tradition-circular-migration"}],
    places: ["burkina", "civoire", "ghana"],
    route: [[[-1.52, 12.37], [-4.3, 9.6], [-5.6, 7.0]], [[-1.52, 12.37], [-1.62, 6.69]]],
-   modes: [["train", "train"], ["foot"]]},
+   modes: [["mark", "mark"], ["mark"]]},
 
   {id: "uganda-railway", title: "Building the Uganda Railway", years: "About 1896\u20131901", featured: false,
    kind: ["Recruited or contract labour"], era: "The 1800s",
@@ -290,7 +290,7 @@ window.FF_MIGRATIONS = [
    image: {"file": "img/german-texas.jpg", "w": 500, "h": 371, "alt": "Painting of log cabins under large trees, with a covered wagon, horses, a rider and farm animals in the yard.", "caption": "Log cabin near New Braunfels, painted before 1873 by a German-Texan artist who arrived as a boy in 1845.", "credit": "Carl von Iwonski (1830\u20131912), a German-Texan artist who arrived as a boy in 1845", "licence": "Public domain", "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/", "source": "https://commons.wikimedia.org/wiki/File:Iwonski-Cabin.jpg", "rating": "Probable", "checkedBy": "Research Desk, 7 Dec 2026"},
    places: ["germany", "texas"],
    route: [[[8.23, 50.04], [8.8, 53.08], [8.4, 53.75], [7, 54.1], [2.6, 52.3], [1.5, 51.0], [-5.5, 49.3], [-40, 33], [-79.6, 24.0], [-84.5, 23.9], [-90, 26.0], [-96.5, 28.5], [-98.12, 29.7]], [[-96.5, 28.5], [-98.87, 30.27]]],
-   modes: [["wagon", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "wagon"], ["wagon"]]},
+   modes: [["mark", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "wagon"], ["wagon"]]},
 
   {id: "swedes-midwest", title: "Swedes to the Upper Midwest", years: "1840s–1923", featured: false,
    kind: ["For work or land", "Escaping hunger, violence or persecution"], era: "The 1800s",
@@ -400,7 +400,7 @@ window.FF_MIGRATIONS = [
    places: ["hormuz", "diu", "gujarat"],
    route: [[[56.45, 26.85], [56.7, 26.3], [57.8, 25.2], [59.5, 24.3], [64.0, 23.4], [69.0, 21.3], [70.98, 20.71], [72.9, 20.6]]],
    modes: [["sail", "sail", "sail", "sail", "sail", "sail", "mark"]],
-   art: {sail: "w12"}},
+   art: {sail: "w13"}},
 
   {id: "kerala-gulf", title: "From Kerala to the Gulf", years: "From the 1970s", featured: false,
    kind: ["For work or land"], era: "The 1900s",
@@ -410,7 +410,7 @@ window.FF_MIGRATIONS = [
    sources: [{label: "Middle East Institute", url: "https://www.mei.edu/publications/kerala-emigrants-gulf"}, {label: "Centre for Development Studies, Kerala Migration Survey 2011", url: "https://opendocs.ids.ac.uk/opendocs/bitstream/20.500.12413/3188/1/WP450.pdf"}],
    places: ["kerala", "uae", "riyadh"],
    route: [[[76.27, 9.93], [55.3, 25.27]], [[76.27, 9.93], [46.7, 24.7]]],
-   modes: [["plane"], ["plane"]]},
+   modes: [["mark"], ["mark"]]},
 
   {id: "siberia", title: "Settlers on the Trans-Siberian Railway", years: "1892\u20131914", featured: false,
    kind: ["For work or land"], era: "The 1800s",
