@@ -134,7 +134,7 @@ function confirmation_() {
   ];
   var why = "You're getting this email because this address was used to join the Four Frogs Family waitlist at fourfrogs.family. If that wasn't you, you can ignore it, or reply and we'll remove the address.";
   var stop = "To stop hearing from us or to have your email deleted, reply to this email or write to ribbit@fourfrogs.family.";
-  var text = paras.join('\n\n') + '\n\nHalley, founder\nFour Frogs Family\n\nVisit Four Frogs Family: https://fourfrogs.family/\n\n' +
+  var text = paras.join('\n\n') + '\n\nHalley\nFour Frogs Family\n\nVisit Four Frogs Family: https://fourfrogs.family/\n\n' +
     '--\n' + why + '\n' + stop + '\nPrivacy notice: https://fourfrogs.family/privacy/\n\nMade with every generation in mind.';
   var P = '#351f38', CREAM = '#f8f5ee', INK = '#2a1a2c', MUTED = '#4a4250', LIME = '#cad942', LINE = '#e4dccf';
   var font = "font-family:Georgia,'Times New Roman',serif;";
@@ -152,7 +152,7 @@ function confirmation_() {
       '<h1 style="margin:0 0 16px;' + font + 'font-size:26px;line-height:1.25;color:' + P + ';">You&rsquo;re on the list</h1>' +
       p('Thanks for being interested in what we&rsquo;re building.') +
       paras.slice(1).map(function (t) { return p(t.replace(/'/g, '&rsquo;')); }).join('') +
-      '<p style="margin:8px 0 24px;' + font + 'font-size:18px;line-height:1.5;color:' + INK + ';">Halley, founder<br>Four Frogs Family</p>' +
+      '<p style="margin:8px 0 24px;' + font + 'font-size:18px;line-height:1.5;color:' + INK + ';">Halley<br>Four Frogs Family</p>' +
       '<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="background:' + LIME + ';border:2px solid ' + P + ';border-radius:999px;">' +
       '<a href="https://fourfrogs.family/" style="display:inline-block;padding:12px 28px;' + sans + 'font-size:17px;font-weight:bold;color:' + P + ';text-decoration:none;">Visit Four Frogs Family</a></td></tr></table>' +
     '</td></tr>' +
