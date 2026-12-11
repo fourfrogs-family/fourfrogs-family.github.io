@@ -150,6 +150,7 @@ window.FF_PLACES = {
 
 /* route: lines drawn on the globe, as lists of [longitude, latitude] stops, with sea legs kept to open water.
    modes: how each stretch is shown moving (sail, steam, ship, canoe, train, wagon, car, plane, foot; "ship" is a ship with no funnel smoke, for a vessel that was not a steamship), one per stretch between stops.
+   art: optional. Which drawing a mode uses on this journey, where Research Desk verified a more exact one (Gem Design asset id, lower case). Without it the general drawing for the mode is used.
    places: pins this migration belongs to. modes: one per stretch of each line; "mark" is a plain marker, used for every forced journey (no vehicle, nothing playful) and wherever the way of travel is not in the sources.
    kind: what kind of move this was, in plain words; a journey can be more than one kind. era: the broad period. Both are filters and are shown on the card,
          so that a forced move is never presented as the same thing as a chosen one (Council, 7 Dec 2026).
@@ -215,7 +216,8 @@ window.FF_MIGRATIONS = [
    sources: [{label: "Parks Canada", url: "https://parks.canada.ca/culture/designation/evenement-event/migrations-sierra-leone"}],
    places: ["novascotia", "freetown"],
    route: [[[-63.57, 44.65], [-55, 41], [-35, 28], [-20, 13], [-13.4, 8.5]]],
-   modes: [["sail", "sail", "sail", "sail"]]},
+   modes: [["sail", "sail", "sail", "sail"]],
+   art: {sail: "w15"}},
 
   {id: "witwatersrand", title: "To the gold mines of the Witwatersrand", years: "From 1886", featured: false,
    kind: ["Recruited or contract labour"], era: "The 1800s",
@@ -235,7 +237,7 @@ window.FF_MIGRATIONS = [
    sources: [{label: "Migration Policy Institute", url: "https://www.migrationpolicy.org/article/burkina-faso-testing-tradition-circular-migration"}],
    places: ["burkina", "civoire", "ghana"],
    route: [[[-1.52, 12.37], [-4.3, 9.6], [-5.6, 7.0]], [[-1.52, 12.37], [-1.62, 6.69]]],
-   modes: [["train", "train"], ["foot"]]},
+   modes: [["mark", "mark"], ["mark"]]},
 
   {id: "uganda-railway", title: "Building the Uganda Railway", years: "About 1896\u20131901", featured: false,
    kind: ["Recruited or contract labour"], era: "The 1800s",
@@ -288,7 +290,7 @@ window.FF_MIGRATIONS = [
    image: {"file": "img/german-texas.jpg", "w": 500, "h": 371, "alt": "Painting of log cabins under large trees, with a covered wagon, horses, a rider and farm animals in the yard.", "caption": "Log cabin near New Braunfels, painted before 1873 by a German-Texan artist who arrived as a boy in 1845.", "credit": "Carl von Iwonski (1830\u20131912), a German-Texan artist who arrived as a boy in 1845", "licence": "Public domain", "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/", "source": "https://commons.wikimedia.org/wiki/File:Iwonski-Cabin.jpg", "rating": "Probable", "checkedBy": "Research Desk, 7 Dec 2026"},
    places: ["germany", "texas"],
    route: [[[8.23, 50.04], [8.8, 53.08], [8.4, 53.75], [7, 54.1], [2.6, 52.3], [1.5, 51.0], [-5.5, 49.3], [-40, 33], [-79.6, 24.0], [-84.5, 23.9], [-90, 26.0], [-96.5, 28.5], [-98.12, 29.7]], [[-96.5, 28.5], [-98.87, 30.27]]],
-   modes: [["wagon", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "wagon"], ["wagon"]]},
+   modes: [["mark", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "wagon"], ["wagon"]]},
 
   {id: "swedes-midwest", title: "Swedes to the Upper Midwest", years: "1840s–1923", featured: false,
    kind: ["For work or land", "Escaping hunger, violence or persecution"], era: "The 1800s",
@@ -310,7 +312,8 @@ window.FF_MIGRATIONS = [
    image: {"file": "img/gold-mountain.jpg", "w": 500, "h": 529, "alt": "Early portrait photograph of a Chinese man in a pale buttoned jacket, his long braid drawn over his shoulder.", "caption": "A Cantonese miner in California, 1853.", "credit": "Isaac Wallis Baker (Oakland Museum of California)", "licence": "Public domain", "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/", "source": "https://commons.wikimedia.org/wiki/File:Cantonese_Man_from_California.jpg", "rating": "Probable", "checkedBy": "Research Desk, 7 Dec 2026"},
    places: ["hongkong", "sanfran"],
    route: [[[114.17, 22.3], [116, 21], [122.5, 20.5], [145, 33], [180, 40], [-150, 40], [-122.6, 37.75]]],
-   modes: [["sail", "sail", "sail", "sail", "sail", "sail"]]},
+   modes: [["sail", "sail", "sail", "sail", "sail", "sail"]],
+   art: {sail: "w22"}},
 
   {id: "kasato-maru", title: "Japan to Brazil on the Kasato-maru", years: "1908", featured: true,
    kind: ["Recruited or contract labour"], era: "The 1900s",
@@ -321,7 +324,8 @@ window.FF_MIGRATIONS = [
    image: {"file": "img/kasato-maru.jpg", "w": 449, "h": 299, "alt": "The stern of a steamship with KASATO-MARU painted across it, tied up at a quay beside a warehouse and railway tracks. A figure stands on the quay.", "caption": "The Kasato-maru at a quay, described at its source as the port of Santos. The date of the photograph is not confirmed.", "credit": "Brazilian Institute of Geography and Statistics (IBGE)", "licence": "Public domain", "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/", "source": "https://commons.wikimedia.org/wiki/File:Kasato-maru.jpg", "rating": "Possible for the 1908 arrival; the caption describes the ship only", "checkedBy": "Research Desk, 7 Dec 2026"},
    places: ["kobe", "santos"],
    route: [[[135.2, 34.69], [135.1, 33.9], [134.5, 33.0], [128, 29], [121, 20.5], [110, 10], [104.5, 1.0], [103.2, 1.0], [102.7, 1.7], [102.2, 2.2], [101.2, 2.8], [100.2, 3.5], [99.5, 4.5], [97, 6], [94, 6], [70, -15], [35, -36], [18.0, -35.4], [-10, -30], [-46.33, -23.96]]],
-   modes: [["steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam"]]},
+   modes: [["steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam"]],
+   art: {steam: "w24"}},
 
   {id: "mimosa", title: "The Welsh in Patagonia", years: "1865", featured: false,
    kind: ["For work or land"], era: "The 1800s",
@@ -332,7 +336,8 @@ window.FF_MIGRATIONS = [
    image: {"file": "img/mimosa.jpg", "w": 500, "h": 717, "alt": "Portrait of a woman holding a baby on her lap, with a small child standing on each side.", "caption": "Catherine Davies and her children, before sailing on the Mimosa, about 1865.", "credit": "Unknown photographer (People's Collection Wales)", "licence": "Public domain", "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/", "source": "https://commons.wikimedia.org/wiki/File:Catherine_Davies_and_her_children,_who_emigrated_to_Patagonia_on_the_%27Mimosa%27.jpg", "rating": "Probable", "checkedBy": "Research Desk, 7 Dec 2026"},
    places: ["liverpool", "chubut"],
    route: [[[-2.99, 53.41], [-3.6, 53.7], [-4.8, 53.6], [-5.4, 53.0], [-5.7, 51.9], [-12, 45], [-24, 15], [-30, -5], [-42, -28], [-60, -41], [-62.5, -43.4], [-64.4, -43.0], [-65.4, -43.3]]],
-   modes: [["sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "mark"]]},
+   modes: [["sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "mark"]],
+   art: {sail: "w23"}},
 
   {id: "windrush", title: "Windrush", years: "1948", featured: true,
    kind: ["For work or land"], era: "The 1900s",
@@ -394,7 +399,8 @@ window.FF_MIGRATIONS = [
    sources: [{label: "Britannica", url: "https://www.britannica.com/topic/Parsi"}],
    places: ["hormuz", "diu", "gujarat"],
    route: [[[56.45, 26.85], [56.7, 26.3], [57.8, 25.2], [59.5, 24.3], [64.0, 23.4], [69.0, 21.3], [70.98, 20.71], [72.9, 20.6]]],
-   modes: [["sail", "sail", "sail", "sail", "sail", "sail", "mark"]]},
+   modes: [["sail", "sail", "sail", "sail", "sail", "sail", "mark"]],
+   art: {sail: "w13"}},
 
   {id: "kerala-gulf", title: "From Kerala to the Gulf", years: "From the 1970s", featured: false,
    kind: ["For work or land"], era: "The 1900s",
@@ -404,7 +410,7 @@ window.FF_MIGRATIONS = [
    sources: [{label: "Middle East Institute", url: "https://www.mei.edu/publications/kerala-emigrants-gulf"}, {label: "Centre for Development Studies, Kerala Migration Survey 2011", url: "https://opendocs.ids.ac.uk/opendocs/bitstream/20.500.12413/3188/1/WP450.pdf"}],
    places: ["kerala", "uae", "riyadh"],
    route: [[[76.27, 9.93], [55.3, 25.27]], [[76.27, 9.93], [46.7, 24.7]]],
-   modes: [["plane"], ["plane"]]},
+   modes: [["mark"], ["mark"]]},
 
   {id: "siberia", title: "Settlers on the Trans-Siberian Railway", years: "1892\u20131914", featured: false,
    kind: ["For work or land"], era: "The 1800s",
@@ -472,7 +478,8 @@ window.FF_MIGRATIONS = [
    sources: [{label: "The Canadian Encyclopedia", url: "https://thecanadianencyclopedia.ca/en/article/the-doukhobors-arrive-in-canada-feature"}, {label: "The Canadian Encyclopedia: Doukhobors", url: "https://thecanadianencyclopedia.ca/en/article/doukhobors"}],
    places: ["caucasus", "halifax", "saskatchewan"],
    route: [[[41.6, 41.7], [35.0, 42.6], [29.6, 41.7], [28.0, 40.7], [25.6, 39.6], [24.5, 36.6], [22.0, 35.6], [15.6, 36.2], [11.7, 37.4], [1.0, 37.2], [-3.0, 36.0], [-5.6, 35.95], [-12.0, 36.5], [-40.0, 42.0], [-60.0, 43.5], [-63.57, 44.65], [-64.6, 45.95], [-66.06, 45.27], [-71.2, 46.8], [-79.4, 46.3], [-89.2, 48.4], [-97.1, 49.9], [-102.5, 51.2]]],
-   modes: [["steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "train", "train", "train", "train", "train", "train", "train"]]},
+   modes: [["steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "train", "train", "train", "train", "train", "train", "train"]],
+   art: {steam: "w25"}},
 
   {id: "pale", title: "Jewish families leave the Russian Empire", years: "From 1881", featured: false,
    kind: ["Escaping hunger, violence or persecution"], era: "The 1800s",
@@ -612,7 +619,8 @@ window.FF_MIGRATIONS = [
    sources: [{label: "COMPAS, University of Oxford", url: "https://www.compas.ox.ac.uk/article/the-hadramis-of-the-indian-ocean-a-diaspora-and-its-networks"}],
    places: ["mukalla", "zanzibar", "mombasa", "singapore", "batavia", "jeddah"],
    route: [[[49.12, 14.54], [53.5, 13], [52.5, 5], [45, -2], [40.6, -4.3], [39.67, -4.04]], [[49.12, 14.54], [53.5, 13], [52.5, 5], [45, -3], [40.5, -6.2], [39.19, -6.16]], [[49.12, 14.54], [60, 12], [78, 5.5], [81, 4.5], [96, 6.6], [99.5, 4.2], [101.2, 2.6], [103.4, 1.1], [103.85, 1.29]], [[49.12, 14.54], [60, 12], [78, 5.5], [81, 4.5], [96, -2], [103, -7.6], [105.1, -6.6], [106.2, -5.5], [106.8, -5.5], [106.8, -6.2]], [[49.12, 14.54], [49.2, 13.6], [46, 12.2], [43.4, 12.5], [41, 16.5], [38.6, 20.5], [39.2, 21.5]]],
-   modes: [["sail", "sail", "sail", "sail", "sail"], ["sail", "sail", "sail", "sail", "sail"], ["sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail"], ["sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail"], ["sail", "sail", "sail", "sail", "sail", "sail"]]},
+   modes: [["sail", "sail", "sail", "sail", "sail"], ["sail", "sail", "sail", "sail", "sail"], ["sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail"], ["sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail"], ["sail", "sail", "sail", "sail", "sail", "sail"]],
+   art: {sail: "w13"}},
 
   {id: "sogdians", title: "Sogdian merchants on the Silk Roads", years: "From the 300s to the 900s", featured: false,
    kind: ["For work or land"], era: "Ancient and medieval, to 1500",
