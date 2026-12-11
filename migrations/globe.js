@@ -554,7 +554,7 @@
         L.trail.setAttribute('d', path({type: 'LineString', coordinates: pts}) || '');
       }
       var mode = L.modes[here.i] || 'foot';
-      if (mode !== L.mode) { L.use.setAttribute('href', '#v-' + mode); L.mode = mode; }
+      if (mode !== L.mode) { L.use.setAttribute('href', '#v-' + ((L.m.art && L.m.art[mode]) || mode)); L.mode = mode; }   // a journey may name a more exact drawing for a mode
       if (d3.geoDistance(here.pt, centre) > Math.PI / 2 - 0.03) { L.car.setAttribute('display', 'none'); return; }
       L.car.removeAttribute('display');
       var a = proj(back.pt), b = proj(ahead.pt), xy = proj(here.pt);
