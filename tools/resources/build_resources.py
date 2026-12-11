@@ -75,7 +75,7 @@ for g in data['groups']:
             rows.append(('Language', it['lang']))
         if it.get('limits'):
             rows.append(('Limits', it['limits']))
-        rows += [('Accessibility', 'Not yet checked'), ('Relationship', 'Independent (not a partner)'),
+        rows += [('Accessibility', 'Not yet checked'), ('Relationship', 'External directory' if it.get('dir') else 'External resource'),
                  ('Four Frogs last checked', it.get('checked', data['checked']))]
         dl = ''.join(f'<dt>{e(k)}</dt><dd>{e(v)}</dd>' for k, v in rows)
         links = ''.join(

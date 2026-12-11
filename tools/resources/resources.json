@@ -110,7 +110,7 @@
           "name": "Find a conservator: United States",
           "provider": "American Institute for Conservation",
           "does": "Search for a professional member by the kind of item you need help with.",
-          "cost": "Free to search. Conservators may charge for their work.",
+          "cost": "Search fee not confirmed. Conservators may charge for their work.",
           "where": "US.",
           "limits": "Members choose whether to be listed.",
           "links": [
@@ -127,7 +127,7 @@
           "name": "Find a conservator: UK, Ireland and some other countries",
           "provider": "Institute of Conservation (Icon)",
           "does": "Search for an accredited conservator, with filters for UK regions, the Republic of Ireland and some other countries.",
-          "cost": "Free to search. Conservators may charge for their work.",
+          "cost": "Search fee not confirmed. Conservators may charge for their work.",
           "where": "UK, Ireland and some other countries.",
           "limits": "Members choose whether to be listed.",
           "links": [
@@ -144,9 +144,9 @@
           "name": "Find a conservator: Australia",
           "provider": "Australian Institute for the Conservation of Cultural Material",
           "does": "Search professional members by material, including photographs and audiovisual.",
-          "cost": "Free to search. Conservators may charge for their work.",
+          "cost": "Search fee not confirmed. Conservators may charge for their work.",
           "where": "Australia.",
-          "limits": "Members choose whether to be listed.",
+          "limits": "",
           "links": [
             [
               "Search the Australian conservator directory (AICCM)",
@@ -160,7 +160,7 @@
           "dir": true,
           "name": "Conservator associations in Europe",
           "provider": "European Confederation of Conservator-Restorers' Organisations (E.C.C.O.)",
-          "does": "Find your country's professional body, which can point you to a conservator.",
+          "does": "Find listed national professional bodies, which can point you to a conservator. Coverage varies.",
           "cost": "Free to read.",
           "where": "Europe.",
           "limits": "Lists associations, not individual conservators.",
@@ -182,7 +182,7 @@
           "rec": 10,
           "name": "After a flood: saving damaged family papers and photographs",
           "provider": "US National Archives",
-          "does": "Put your safety first: only go in once the authorities say the area is safe. The guide covers papers, photographs and books: air-dry what you can, freeze what can't be dried within two days, but never freeze old photographs or negatives. Ask a conservator about valuable items.",
+          "does": "Put your safety first. The guide explains ways to stabilize water-damaged papers, books and photographs. Different materials need different treatment; ask a conservator before treating valuable or unidentified items.",
           "cost": "Free to read",
           "where": "US.",
           "limits": "Page last reviewed 15 August 2016; the text dates from 1993.",
@@ -231,10 +231,10 @@
           "rec": 13,
           "name": "Free help with technology at home: UK",
           "provider": "AbilityNet (UK charity)",
-          "does": "Volunteers help older and disabled people with computers and phones, at home anywhere in the UK. Phone lines are open weekdays, 9 am to 5 pm UK time.",
-          "cost": "Free",
+          "does": "Volunteers can help older and disabled people with computers and phones, including at home, across the UK.",
+          "cost": "Support is free; normal telephone charges may apply.",
           "where": "UK only.",
-          "limits": "The phone line may not be answered on Thursday mornings (staff training).",
+          "limits": "Check current helpline hours on AbilityNet’s page.",
           "links": [
             [
               "Ask for free help (AbilityNet)",
@@ -276,7 +276,7 @@
           "does": "Tell most government departments about a death at once, instead of calling each one.",
           "cost": "Free",
           "where": "England, Scotland and Wales only. Not Northern Ireland, and not for someone who lived abroad permanently.",
-          "limits": "You register the death first, then use the reference within 28 days.",
+          "limits": "Register the death first. If an inquest prevents registration, ask the coroner for an interim death certificate and then ask the registrar for a Tell Us Once reference. Use the reference within 28 days.",
           "links": [
             [
               "Read about Tell Us Once (GOV.UK)",
