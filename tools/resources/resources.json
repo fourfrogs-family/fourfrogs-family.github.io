@@ -184,7 +184,7 @@
               "https://www.archives.gov/preservation/conservation/flood-damage.html"
             ],
             [
-              "Disaster safety first (National Archives)",
+              "Read about disaster safety (National Archives)",
               "https://www.archives.gov/preservation/disaster-response"
             ]
           ]
@@ -220,7 +220,7 @@
           "rec": 13,
           "name": "Free help with technology at home: UK",
           "provider": "AbilityNet (UK charity)",
-          "does": "Volunteers help older and disabled people with computers and phones, at home anywhere in the UK. Phone 0300 180 0028, weekdays 9 am to 5 pm.",
+          "does": "Volunteers help older and disabled people with computers and phones, at home anywhere in the UK. Phone lines are open weekdays, 9 am to 5 pm UK time.",
           "cost": "Free",
           "where": "UK only. English.",
           "limits": "The phone line may not be answered on Thursday mornings (staff training).",
@@ -228,6 +228,10 @@
             [
               "Ask for free help (AbilityNet)",
               "https://abilitynet.org.uk/free-tech-support-and-info/request-free-it-support-home"
+            ],
+            [
+              "Call AbilityNet: 0300 180 0028",
+              "tel:+443001800028"
             ]
           ]
         },
