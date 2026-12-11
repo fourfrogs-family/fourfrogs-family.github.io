@@ -14,10 +14,10 @@ e = html.escape
 
 head = src[:src.index('</style>')]
 head = re.sub(r'<title>.*?</title>', '<title>Resources | Four Frogs Family</title>', head)
-head = re.sub(r'<meta name="description"[^>]*>', '<meta name="description" content="Free guides and directories from other organizations for caring for photographs, making digital copies, finding a conservator and recording family stories." />\n<meta name="robots" content="noindex" />', head)
+head = re.sub(r'<meta name="description"[^>]*>', '<meta name="description" content="Guides and directories you can read or search for free. Some equipment and professional services may cost money." />\n<meta name="robots" content="noindex" />', head)
 head = head.replace('https://fourfrogs.family/privacy/', 'https://fourfrogs.family/resources/')
 head = re.sub(r'<meta property="og:title"[^>]*>', '<meta property="og:title" content="Resources | Four Frogs Family" />', head)
-head = re.sub(r'<meta property="og:description"[^>]*>', '<meta property="og:description" content="Free guides and directories from other organizations, chosen for particular family-history tasks." />', head)
+head = re.sub(r'<meta property="og:description"[^>]*>', '<meta property="og:description" content="Guides and directories you can read or search for free. Some equipment and professional services may cost money." />', head)
 
 css = """
 /* Resources (draft, sitemap §28 R-PUB-15). Compact cards, one per resource. */
@@ -55,6 +55,8 @@ out = [head, css, '</style>\n</head>\n', header]
 out.append('<main class="priv">\n<div class="wrap">\n<section class="res" aria-labelledby="h-top">\n')
 out.append('  <h1 id="h-top">Resources</h1>\n')
 out.append('  <p class="draftnote"><strong>Draft for review.</strong> This page is not on the public site yet.</p>\n')
+out.append('  <p class="lede">Start with what you have. A photograph with writing on the back, a box of papers, '
+           'or a film you haven’t played in years. These guides can help you decide what to do next.</p>\n')
 out.append('  <p class="lede">We choose resources that help with a particular task, from caring for photographs to finding records. '
            'We describe what each resource offers, where it is available, and what we know about its cost and limitations. '
            'Some guides and directories are free to read, but the services they describe may cost money.</p>\n')
@@ -68,11 +70,13 @@ for g in data['groups']:
         out.append(f'  <p class="gi">{e(g["intro"])}</p>\n')
     out.append('  <ul class="rc">\n')
     for it in g['items']:
-        rows = [('Cost', it['cost']), ('Where', it['where'])]
+        rows = [('Cost', it['cost']), ('Where it applies', it['where'])]
+        if it.get('lang'):
+            rows.append(('Language', it['lang']))
         if it.get('limits'):
             rows.append(('Limits', it['limits']))
         rows += [('Accessibility', 'Not yet checked'), ('Relationship', 'Independent (not a partner)'),
-                 ('Last checked', it.get('checked', data['checked']))]
+                 ('Four Frogs last checked', it.get('checked', data['checked']))]
         dl = ''.join(f'<dt>{e(k)}</dt><dd>{e(v)}</dd>' for k, v in rows)
         links = ''.join(
             f'<a href="{e(l[1])}"{(" lang=\"" + l[2] + "\" hreflang=\"" + l[2] + "\"") if len(l) > 2 else ""} rel="noopener noreferrer">{e(l[0])}</a>'

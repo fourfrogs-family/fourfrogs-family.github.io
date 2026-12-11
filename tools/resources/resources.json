@@ -12,14 +12,15 @@
           "provider": "Library of Congress (US)",
           "does": "How to handle and store prints safely: clean hands or gloves, no tape or clips, and a cool, dry place away from attics and basements.",
           "cost": "Free to read",
-          "where": "Written in the US; the advice applies anywhere. English.",
+          "where": "Published in the United States.",
           "limits": "The page shows no date.",
           "links": [
             [
               "Read the guide (Library of Congress)",
               "https://loc.gov/preservation/care/photo.html"
             ]
-          ]
+          ],
+          "lang": "English."
         },
         {
           "rec": 2,
@@ -27,14 +28,15 @@
           "provider": "The National Archives (UK)",
           "does": "Handling, storage, light, labelling with a soft pencil, and what not to clean.",
           "cost": "Free to read",
-          "where": "UK. English.",
+          "where": "UK.",
           "limits": "A blog post from about March 2020.",
           "links": [
             [
               "Read the tips (The National Archives)",
               "https://blog.nationalarchives.gov.uk/top-tips-for-caring-for-photographs/"
             ]
-          ]
+          ],
+          "lang": "English."
         },
         {
           "rec": 5,
@@ -42,14 +44,15 @@
           "provider": "Northeast Document Conservation Center (US nonprofit)",
           "does": "Leaflets on storage, photographs, emergencies, copying, and choosing a conservator.",
           "cost": "Free to read (PDF files)",
-          "where": "US. English.",
+          "where": "US.",
           "limits": "Some leaflets are written for libraries and museums rather than families.",
           "links": [
             [
               "Browse the leaflets (NEDCC)",
               "https://www.nedcc.org/free-resources/preservation-leaflets/overview"
             ]
-          ]
+          ],
+          "lang": "English."
         }
       ]
     },
@@ -61,9 +64,9 @@
           "rec": 3,
           "name": "Digitizing family papers and photographs",
           "provider": "US National Archives",
-          "does": "How to handle originals carefully, identify digital copies and keep backups. Keep your originals after making digital copies.",
+          "does": "How to make digital copies of family papers and photographs, label the files, and keep a backup. Keep the originals after you make copies.",
           "cost": "Free to read. Scanning equipment or professional help may cost money.",
-          "where": "US. English or Spanish.",
+          "where": "US.",
           "limits": "English page last reviewed 26 May 2021.",
           "links": [
             [
@@ -75,7 +78,8 @@
               "https://www.archives.gov/espanol/digitalizando",
               "es"
             ]
-          ]
+          ],
+          "lang": "English or Spanish."
         },
         {
           "rec": 4,
@@ -83,14 +87,15 @@
           "provider": "US National Archives",
           "does": "Check old film before playing it, choose a transfer service, ask for good copies, and keep the film afterwards.",
           "cost": "Free to read. Transfer services cost money.",
-          "where": "US. English.",
+          "where": "US.",
           "limits": "Technical in places. Its list of services covers the Washington, DC area only.",
           "links": [
             [
               "Read the guide (National Archives)",
               "https://www.archives.gov/preservation/formats/motion-picture-film-playback-digitize.html"
             ]
-          ]
+          ],
+          "lang": "English."
         }
       ]
     },
@@ -106,14 +111,15 @@
           "provider": "American Institute for Conservation",
           "does": "Search for a professional member by the kind of item you need help with.",
           "cost": "Free to search. Conservators may charge for their work.",
-          "where": "US. English.",
+          "where": "US.",
           "limits": "Members choose whether to be listed.",
           "links": [
             [
-              "Search the directory (AIC)",
+              "Search the U.S. conservator directory (AIC)",
               "https://www.culturalheritage.org/about-conservation/find-a-conservator"
             ]
-          ]
+          ],
+          "lang": "English."
         },
         {
           "rec": 7,
@@ -122,14 +128,15 @@
           "provider": "Institute of Conservation (Icon)",
           "does": "Search for an accredited conservator, with filters for UK regions, the Republic of Ireland and some other countries.",
           "cost": "Free to search. Conservators may charge for their work.",
-          "where": "UK, Ireland and some other countries. English.",
+          "where": "UK, Ireland and some other countries.",
           "limits": "Members choose whether to be listed.",
           "links": [
             [
-              "Search the directory (Icon)",
+              "Search the Icon conservator directory",
               "https://www.icon.org.uk/conservation-hub/find-a-conservator.html"
             ]
-          ]
+          ],
+          "lang": "English."
         },
         {
           "rec": 8,
@@ -138,14 +145,15 @@
           "provider": "Australian Institute for the Conservation of Cultural Material",
           "does": "Search professional members by material, including photographs and audiovisual.",
           "cost": "Free to search. Conservators may charge for their work.",
-          "where": "Australia. English.",
+          "where": "Australia.",
           "limits": "Members choose whether to be listed.",
           "links": [
             [
-              "Search the directory (AICCM)",
+              "Search the Australian conservator directory (AICCM)",
               "https://aiccm.org.au/find-a-conservator/"
             ]
-          ]
+          ],
+          "lang": "English."
         },
         {
           "rec": 9,
@@ -154,14 +162,15 @@
           "provider": "European Confederation of Conservator-Restorers' Organisations (E.C.C.O.)",
           "does": "Find your country's professional body, which can point you to a conservator.",
           "cost": "Free to read.",
-          "where": "Europe. Each national body's site is in its own language.",
+          "where": "Europe.",
           "limits": "Lists associations, not individual conservators.",
           "links": [
             [
-              "See the associations (E.C.C.O.)",
+              "Find a European conservator association (E.C.C.O.)",
               "https://www.ecco-eu.org/directory/"
             ]
-          ]
+          ],
+          "lang": "Language varies by association."
         }
       ]
     },
@@ -175,7 +184,7 @@
           "provider": "US National Archives",
           "does": "Put your safety first: only go in once the authorities say the area is safe. The guide covers papers, photographs and books: air-dry what you can, freeze what can't be dried within two days, but never freeze old photographs or negatives. Ask a conservator about valuable items.",
           "cost": "Free to read",
-          "where": "US. English.",
+          "where": "US.",
           "limits": "Page last reviewed 15 August 2016; the text dates from 1993.",
           "checked": "11 Dec 2026",
           "links": [
@@ -187,7 +196,8 @@
               "Read about disaster safety (National Archives)",
               "https://www.archives.gov/preservation/disaster-response"
             ]
-          ]
+          ],
+          "lang": "English."
         }
       ]
     },
@@ -199,16 +209,17 @@
           "rec": 12,
           "name": "Recording family stories well",
           "provider": "Oral History Association (US)",
-          "does": "Ask for consent first, let the speaker review a recording before it is shared, and keep copies in more than one place.",
+          "does": "How to ask permission before recording, let the speaker review it before you share it, and keep a backup copy.",
           "cost": "Free to read",
-          "where": "US. English.",
-          "limits": "Written for people who record interviews as their work.",
+          "where": "US.",
+          "limits": "Written for oral history interviewers.",
           "links": [
             [
               "Read the best practices (OHA)",
               "https://oralhistory.org/best-practices/"
             ]
-          ]
+          ],
+          "lang": "English."
         }
       ]
     },
@@ -222,7 +233,7 @@
           "provider": "AbilityNet (UK charity)",
           "does": "Volunteers help older and disabled people with computers and phones, at home anywhere in the UK. Phone lines are open weekdays, 9 am to 5 pm UK time.",
           "cost": "Free",
-          "where": "UK only. English.",
+          "where": "UK only.",
           "limits": "The phone line may not be answered on Thursday mornings (staff training).",
           "links": [
             [
@@ -233,7 +244,8 @@
               "Call AbilityNet: 0300 180 0028",
               "tel:+443001800028"
             ]
-          ]
+          ],
+          "lang": "English."
         },
         {
           "rec": 14,
@@ -241,14 +253,15 @@
           "provider": "Be Connected (Australian Government)",
           "does": "Free online lessons for older Australians, plus classes at libraries and community centres.",
           "cost": "Free",
-          "where": "Australia only. Languages not stated.",
+          "where": "Australia only.",
           "limits": "",
           "links": [
             [
-              "Find out more (Be Connected)",
+              "Explore Be Connected lessons and classes",
               "https://beconnected.esafety.gov.au/about-beconnected"
             ]
-          ]
+          ],
+          "lang": "Not stated."
         }
       ]
     },
