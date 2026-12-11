@@ -15,7 +15,7 @@
   var proj = d3.geoOrthographic().scale(R).translate([C, C]).clipAngle(90).precision(0.4);
   var path = d3.geoPath(proj);
   var rot = [20, -22];             // start over the Atlantic
-  var target = null, spin = !still.matches, vel = [0, 0], selected = null, landGeo = null;
+  var target = null, spin = false, vel = [0, 0], selected = null, landGeo = null;
   var zoom = 1, ZMIN = 1, ZMAX = 8;
   var shownIds = {}, pinShown = {};   // the filter: highlights by default, or a region, a country, or all
 
@@ -246,7 +246,7 @@
   if (resetBtn) resetBtn.addEventListener('click', function () {
     clearTrip(); highlight([], null); card.hidden = true; teachAbout('');
     vel = [0, 0]; zoom = 1; syncZoom();
-    if (still.matches) { rot = START.slice(); target = null; draw(); } else { target = START.slice(); spin = true; }
+    if (still.matches) { rot = START.slice(); target = null; draw(); } else { target = START.slice(); spin = false; }   // no idle spin: the globe turns by itself only when someone presses Spin (Halley, 10 Dec 2026, 8:40 pm PT)
     syncPause();
   });
   if (surprise) surprise.addEventListener('click', function () {
