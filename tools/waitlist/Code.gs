@@ -17,11 +17,11 @@
  */
 // No daily signup cap (founder approval, 8 Dec 2026, 10:16 am PT; ship separately from analytics, 11:47 am PT): every
 // valid signup is saved. Abuse prevention that stays: the hidden bot field, email checks and length caps, one row per
-// email (a repeat adds no row and sends no email), the script lock, and Google's quotas (Workspace: 1,500 email
-// recipients a day, 30 simultaneous runs per user, 6 min per run). A busy lock answers 'busy' and the page retries.
+// email (a repeat adds no row and sends no email), the script lock, and Google's quotas (this account's MailApp quota
+// measured 10 Dec 2026: 100 a day; 30 simultaneous runs per user; 6 min per run). A busy lock answers 'busy' and the page retries.
 // Confirmation emails have their own daily cap (06 + C7 release condition): above it the signup is still saved,
 // no email goes out, column K says "skipped: daily cap" and the page is told mail: 'failed'.
-var MAIL_CAP = 300;                        // confirmation emails per Los Angeles day; signups are never capped
+var MAIL_CAP = 90;                         // confirmation emails per Los Angeles day, under the 100/day quota; signups never capped
 var MAX = { email: 254, name: 80, who: 40, relative: 40, heard: 80, note: 500, page: 120 };
 var WHO = ['Me', 'A relative', 'A museum or group', ''];
 
@@ -38,7 +38,7 @@ function doPost(e) {
     var newRow = 0;
     var lock = LockService.getScriptLock();
     if (!lock.tryLock(15000)) return reply_({ ok: false, why: 'busy' });   // nothing saved; the page retries
-    var mailOk = false;
+    var mailOk = false, skip = 'skipped: daily cap';
     try {
       var sh = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
       var now = new Date();
@@ -65,12 +65,13 @@ function doPost(e) {
       var props = PropertiesService.getScriptProperties();
       var today = Utilities.formatDate(now, 'America/Los_Angeles', 'yyyy-MM-dd');
       var sent = props.getProperty('mailDay') === today ? Number(props.getProperty('mailCount') || 0) : 0;
-      if (sent < MAIL_CAP) { props.setProperties({ mailDay: today, mailCount: String(sent + 1) }); mailOk = true; }
+      if (quotaLeft_() < 5) skip = 'skipped: Google email quota';
+      else if (sent < MAIL_CAP) { props.setProperties({ mailDay: today, mailCount: String(sent + 1) }); mailOk = true; }
     } finally {
       lock.releaseLock();
     }
     // The signup is saved. Now the confirmation, outside the lock; its outcome never undoes the signup.
-    if (!mailOk) { note_(sh, newRow, email, 'skipped: daily cap'); return reply_({ ok: true, mail: 'failed' }); }
+    if (!mailOk) { note_(sh, newRow, email, skip); return reply_({ ok: true, mail: 'failed' }); }
     var mail = 'sent';
     try {
       if (MailApp.getRemainingDailyQuota() < 5) throw new Error('quota');
@@ -92,8 +93,11 @@ function doPost(e) {
 function capFull_() {
   var props = PropertiesService.getScriptProperties();
   var today = Utilities.formatDate(new Date(), 'America/Los_Angeles', 'yyyy-MM-dd');
-  return props.getProperty('mailDay') === today && Number(props.getProperty('mailCount') || 0) >= MAIL_CAP;
+  return (props.getProperty('mailDay') === today && Number(props.getProperty('mailCount') || 0) >= MAIL_CAP) || quotaLeft_() < 5;
 }
+
+/** Google's remaining email quota today (0 if it can't be read, so we fail closed and stay consistent). */
+function quotaLeft_() { try { return MailApp.getRemainingDailyQuota(); } catch (e) { return 0; } }
 
 /** Writes the email outcome to column K of the new row (checks the email still matches, in case rows moved). */
 function note_(sh, r, email, text) {
