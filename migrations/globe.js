@@ -136,7 +136,7 @@
   // Moving content stops as soon as someone reaches for the page (WCAG 2.2.2)
   document.addEventListener('focusin', function (e) { if (e.target !== pauseBtn) stopSpin(); });
   svg.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') stopSpin(); });
-  still.addEventListener && still.addEventListener('change', function () { if (still.matches) { spin = false; vel = [0, 0]; if (trip) { finishTrip(); draw(); } } syncPause(); });
+  still.addEventListener && still.addEventListener('change', function () { if (still.matches) { spin = false; vel = [0, 0]; if (target) { rot = target; target = null; } clearTimeout(zoomBack); zoomBack = null; if (trip) finishTrip(); draw(); } syncPause(); });   // reduced motion switched on: every automatic movement stops at once, including a glide or a pending zoom-out
 
   function goTo(lonlat) {
     var r = [-lonlat[0], clampLat(-lonlat[1])];
@@ -362,7 +362,10 @@
     // every migration has a flat close-up map of its own, at /migrations/<id>/ (Halley, 7 Dec 2026, 7:47 pm PT)
     var more = document.createElement('p'), ml = document.createElement('a');
     more.className = 'more'; ml.href = new URL(m.id + '/', BASE).href; ml.textContent = 'See it close up';
-    ml.addEventListener('click', function () { try { sessionStorage.setItem('ff-globe-return', JSON.stringify({id: m.id, y: window.scrollY, show: showSel ? showSel.value : 'feat'})); } catch (er) {} });
+    ml.addEventListener('click', function (e) {   // remember the page only when this tab itself leaves for the close-up, not for a link opened in a new tab or window
+      if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      try { sessionStorage.setItem('ff-globe-return', JSON.stringify({id: m.id, y: window.scrollY, show: showSel ? showSel.value : 'feat', t: Date.now()})); } catch (er) {}
+    });
     more.appendChild(ml); if (m.closeup !== false) a.appendChild(more);   // closeup: false until that journey's close-up page is built
     return a;
   }
@@ -524,7 +527,7 @@
   function finishTrip() {
     if (!trip) return;
     trip.elapsed = trip.dur; trip.done = true;
-    trip.lines.forEach(function (L) { routeEls[L.m.id].el.classList.remove('ghost'); L.trail.remove(); L.trail = null; });
+    trip.lines.forEach(function (L) { routeEls[L.m.id].el.classList.remove('ghost'); if (L.trail) { L.trail.remove(); L.trail = null; } });   // safe to call again on a finished journey
     if (yearEl && trip.yrs) yearEl.textContent = trip.yrs[1];
     if (still.matches) clearTrip();
     else if (autoZoomed) { autoZoomed = false; zoomOutSoon(); }
@@ -571,8 +574,17 @@
   syncZoom();
   draw();
   // Coming back from a close-up map: the same filter, the same journey open, the same place on the page, and focus on the link that was used
+  // It happens once, only when the visitor came straight from that close-up (its link or the Back button) within half an hour.
+  // A later fresh visit, a visit from Home, an unreadable record or blocked storage all leave the ordinary globe.
   try {
-    var ret = JSON.parse(sessionStorage.getItem('ff-globe-return') || 'null'); sessionStorage.removeItem('ff-globe-return');
+    var raw = sessionStorage.getItem('ff-globe-return'), ret = null;
+    if (raw !== null) sessionStorage.removeItem('ff-globe-return');
+    try { ret = JSON.parse(raw || 'null'); } catch (er2) { ret = null; }
+    var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {}, fromCloseup = false;
+    if (ret && typeof ret.id === 'string') {
+      try { fromCloseup = new URL(document.referrer).pathname.replace(/index\.html$/, '') === new URL(ret.id + '/', BASE).pathname; } catch (er3) {}
+      if (!(Date.now() - ret.t < 18e5) || !(fromCloseup || nav.type === 'back_forward')) ret = null;
+    }
     if (ret && byId(ret.id)) {
       if (showSel && ret.show && showSel.querySelector('option[value="' + ret.show.replace(/"/g, '') + '"]')) { showSel.value = ret.show; applyFilter(ret.show); }
       if (shownIds[ret.id]) {

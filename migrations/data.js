@@ -245,7 +245,7 @@ window.FF_MIGRATIONS = [
    sources: [{label: "UK Parliament, Hansard, 16 July 1896", url: "https://api.parliament.uk/historic-hansard/commons/1896/jul/16/mombasa-uganda-railway"}, {label: "Hansard, 6 May 1902", url: "https://api.parliament.uk/historic-hansard/commons/1902/may/06/indian-labourers-in-east-africa"}, {label: "National Railway Museum", url: "https://blog.railwaymuseum.org.uk/beyond-the-lunatic-line/"}, {label: "Science Museum Group", url: "https://collection.sciencemuseumgroup.org.uk/objects/co8184690/kenya-uganda-railway"}],
    places: ["punjab", "mombasa", "kisumu"],
    route: [[[75.85, 30.9], [67.0, 24.85], [66.5, 24.3], [60, 18], [53, 11.5], [50.5, 3], [44, -2], [40.5, -4.4], [39.67, -4.04], [34.76, -0.09]]],
-   modes: [["train", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "train"]]},
+   modes: [["train", "mark", "mark", "mark", "mark", "mark", "mark", "mark", "train"]]},
 
   {id: "aotearoa", title: "Voyaging to Aotearoa", years: "1250\u20131300", featured: true,
    kind: ["Settling new lands"], era: "Ancient and medieval, to 1500",
@@ -299,7 +299,7 @@ window.FF_MIGRATIONS = [
    image: {"file": "img/swedes-midwest.jpg", "w": 500, "h": 363, "alt": "Seen from above, a crowd on the quay files up gangways onto a steamship whose decks are already full.", "caption": "Emigrants boarding an unknown ship, 1916. Gothenburg Maritime Museum collection.", "credit": "Unknown photographer, Sj\u00f6fartsmuseet Akvariet, Gothenburg", "licence": "Public domain", "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/", "source": "https://commons.wikimedia.org/wiki/File:Emigranter_g%C3%A5r_ombord_-_Sj%C3%B6fartsmuseet_Akvariet_-_SMGF9049_01.tif", "rating": "Possible", "checkedBy": "Research Desk, 7 Dec 2026"},
    places: ["sweden", "minnesota", "chicago"],
    route: [[[14.5, 58.6], [11.6, 57.65], [10.9, 58.1], [7, 57.4], [1, 54.6], [-0.2, 53.6], [-0.33, 53.74], [-2.99, 53.41], [-3.6, 53.7], [-4.8, 53.6], [-5.4, 53.0], [-5.7, 51.9], [-10, 51.2], [-40, 47], [-60, 42.5], [-71, 40.1], [-73.9, 40.45], [-93.3, 45.0]], [[-73.9, 40.45], [-87.63, 41.88]]],
-   modes: [["train", "steam", "steam", "steam", "steam", "steam", "train", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "train"], ["train"]]},
+   modes: [["train", "mark", "mark", "mark", "mark", "mark", "train", "mark", "mark", "mark", "mark", "mark", "mark", "mark", "mark", "mark", "train"], ["train"]]},
 
   {id: "gold-mountain", title: "Gold Mountain", years: "1849–1851", featured: false,
    kind: ["For work or land"], era: "The 1800s",
@@ -354,7 +354,7 @@ window.FF_MIGRATIONS = [
    image: {"file": "img/mauritius.jpg", "w": 500, "h": 412, "alt": "Six men, most in turbans and wrapped cloth, stand and sit in front of a wooden building. One holds a long-handled tool.", "caption": "Described at its source as Indian indentured labourers on a sugar estate in Mauritius, 1870. The holding archive and the date are not yet confirmed.", "credit": "Unknown photographer (via UNESCO)", "licence": "Public domain", "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/", "source": "https://commons.wikimedia.org/wiki/File:Indian_indentured_labourers_on_a_sugar_estate,_Mauritius,_1870.jpg", "rating": "Possible", "checkedBy": "Research Desk, 7 Dec 2026"},
    places: ["india", "mauritius"],
    route: [[[88.36, 22.57], [88.1, 21.0], [85, 12], [80, 2], [57.5, -20.16]]],
-   modes: [["sail", "sail", "sail", "sail"]]},
+   modes: [["mark", "mark", "mark", "mark"]]},
 
   {id: "dust-bowl", title: "Dust Bowl to California", years: "1930s", featured: false,
    kind: ["For work or land"], era: "The 1900s",
@@ -572,7 +572,7 @@ window.FF_MIGRATIONS = [
    sources: [{label: "Britannica", url: "https://www.britannica.com/place/Shantou"}, {label: "National Library Board Singapore", url: "https://www.nlb.gov.sg/main/article-detail?cmsuuid=1934198c-b5bf-4980-abc7-0aeb29ed39c9"}],
    places: ["shantou", "xiamen", "singapore", "penang", "batavia", "bangkok"],
    route: [[[116.68, 23.35], [117, 22.6], [112.5, 14], [107, 7], [104.7, 1.4], [103.85, 1.29]], [[118.09, 24.48], [119, 23.6], [113, 14], [108.5, 5], [108.8, -1.5], [108.4, -4.6], [106.9, -5.5], [106.8, -6.2]], [[116.68, 23.35], [117, 22.6], [112.5, 14], [107, 7.5], [103, 8.5], [101, 11.5], [100.6, 12.8], [100.5, 13.75]], [[103.85, 1.29], [103.4, 1.1], [101, 2.7], [99.9, 4.8], [100.33, 5.41]]],
-   modes: [["sail", "sail", "sail", "sail", "sail"], ["sail", "sail", "sail", "sail", "sail", "sail", "sail"], ["sail", "sail", "sail", "sail", "sail", "sail", "sail"], ["sail", "sail", "sail", "sail"]]},
+   modes: [["mark", "mark", "mark", "mark", "mark"], ["mark", "mark", "mark", "mark", "mark", "mark", "mark"], ["mark", "mark", "mark", "mark", "mark", "mark", "mark"], ["mark", "mark", "mark", "mark"]]},
 
   {id: "polynesia-east", title: "Polynesian voyaging to Hawaiʻi and Rapa Nui", years: "About 1025–1290", featured: false,
    kind: ["Settling new lands"], era: "Ancient and medieval, to 1500",
