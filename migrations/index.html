@@ -23,6 +23,7 @@
 /* Prelaunch prototype (Halley, 7 Dec 2026, 2:29 pm PT): a globe you can spin and click to learn about migrations.
    General history only, each line sourced. Self-hosted; no outside requests. Compact, phone first. */
 @font-face{font-family:"Grandstander";font-weight:700;font-display:swap;src:url("/grandstander-latin-700-normal.woff2") format("woff2")}
+.lede-g{margin:0 0 10px;color:var(--soft);font-size:15px;line-height:1.45}
 .invite{margin:0 0 8px;color:var(--purple);font:700 18px/1.3 "Grandstander",system-ui,sans-serif}
 :root{--purple:#351f38;--deep:#4a2f4e;--lav:#8a6a8d;--lime:#cad942;--green:#688243;--mustard:#d9982b;--orange:#c65c44;--cream:#f8f5ee;--ribbon:#f1e7cf;--ink:#1a161b;--soft:#3e3744;--line:#e2d9cb}
 *{box-sizing:border-box;min-width:0}
@@ -161,7 +162,8 @@ main{max-width:1080px;margin:0 auto;padding:16px max(3vw,16px) 24px;display:grid
   </div>
   <div class="side">
     <p class="invite">Let&rsquo;s see where curiosity takes us.</p>
-    <div class="filt"><label for="show">Show</label><select id="show"></select><button id="showall" type="button"></button><span class="spd"><label for="speed">Speed</label><select id="speed"><option value="slow">Slow</option><option value="medium" selected>Medium</option><option value="fast">Fast</option></select></span></div>
+    <p class="lede-g">Pick a journey from the list or explore the globe. The lines show the general direction people traveled. In many cases, we know where people left and where they arrived. The route between those places is less certain.</p>
+    <div class="filt"><label for="show">Filter journeys</label><select id="show"></select><button id="showall" type="button"></button><span class="spd"><label for="speed">Playback speed</label><select id="speed"><option value="slow">Slow</option><option value="medium" selected>Medium</option><option value="fast">Fast</option></select></span></div>
     <div id="card" aria-live="polite" hidden></div>
     <h2 class="sr">Migrations</h2>
     <p id="fstatus" class="sr" role="status"></p>
@@ -177,6 +179,6 @@ main{max-width:1080px;margin:0 auto;padding:16px max(3vw,16px) 24px;display:grid
 <script src="/ff-footer.js?v=81721a2a" defer></script>
 <script src="d3-geo-lite.js?v=e8be16c8"></script>
 <script src="data.js?v=4721e144"></script>
-<script src="globe.js?v=2b0db679"></script>
+<script src="globe.js?v=2d42c52d"></script>
 </body>
 </html>

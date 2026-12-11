@@ -22,7 +22,7 @@
   "q": "Do I need a family tree?",
   "topic": "Getting started",
   "rev": "P",
-  "a": "Not to begin. A photograph, an old letter, one name or a story somebody always tells is a perfectly good place to start.",
+  "a": "No. Start with one photograph, one name, or a story you’ve heard a dozen times. Write down who told it and what you still want to ask.",
   "whi": false,
   "publish": true
  },
@@ -58,10 +58,10 @@
   "q": "How much will it cost?",
   "topic": "Waitlist and early access",
   "rev": "V",
-  "a": "Joining the waitlist is free. Customer archives aren’t open yet. We’ll share prices before anyone is asked to pay.",
+  "a": "Joining the waitlist is free. Family archives aren’t open yet. We’ll show you the price before you’re asked to pay.",
   "whi": false,
   "publish": true,
-  "sum": "Joining the waitlist is free. Customer archives aren’t open yet. We’ll share prices before anyone is asked to pay."
+  "sum": "Joining the waitlist is free. Family archives aren’t open yet. We’ll show you the price before you’re asked to pay."
  },
  {
   "id": "08",

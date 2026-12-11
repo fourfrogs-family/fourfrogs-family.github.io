@@ -37,7 +37,7 @@ TOPICS = [
 WHI = ('What happens if\u2026', 'Harder moments: an upsetting find, a death, a relative who says no, a record that seems wrong.')
 
 FEATURED = [   # (label, bank id, summary) from the founder handoff
-    ('Do I need a family tree?', '03', 'Not to begin. A photograph, an old letter, or one name is enough.'),
+    ('Do I need a family tree?', '03', 'No. Start with one photograph, one name, or a story you’ve heard a dozen times.'),
     ('Can I keep a recipe?', 'M16', 'Yes\u2014handwriting, substitutions, and who made it matter too.'),
     ('Should I photograph the back?', 'M09', 'Please do. Names, dates, and studio stamps tell its story.'),
     ('Why show migrations on a globe?', 'M32', 'Let\u2019s see where curiosity takes us across borders and time.'),
@@ -141,7 +141,7 @@ def main():
     feat = ''.join(card(BYID[i]['url'], lab, s or summary(BYID[i]['a'], BYID[i])) for lab, i, s in FEATURED)
     topics = ''.join('<li><a class="pill" href="/faq/%s/">%s</a></li>' % (TSLUG[t], esc(t)) for t, _ in TOPICS)
     body = ('<h1>How can we help?</h1>'
-            '<p class="lede">Find answers about the waitlist, using this site, and looking after family photos, records, and stories.</p>'
+            '<p class="lede">Looking at a photograph with nobody’s name on the back? Wondering what happens after you join the waitlist? Start here.</p>'
             '<section id="results" class="results" aria-labelledby="res-h" hidden><h2 id="res-h">Matching questions</h2><p class="count" aria-live="polite"></p><ul class="cards one"></ul></section>'
             '<div id="browse">'
             '<section aria-labelledby="feat-h"><h2 id="feat-h">Questions people ask first</h2><ul class="cards three">%s</ul></section>'
@@ -170,7 +170,7 @@ def main():
         write(os.path.join(OUT, 'q', q['slug'], 'index.html'), page('%s | Help | Four Frogs Family' % q['q'], summary(q['a'], q), body, back('/faq/%s/' % TSLUG[q['topic']], 'Back to %s' % q['topic'], True), q['url']))
     # ask
     opts = ''.join('<option>%s</option>' % esc(t) for t, _ in TOPICS)
-    body = ('<section class="ask"><h1>Send us a question</h1><p class="lede">Send us a question about the site or waitlist. Leave out passwords, sign-in codes, payment details, and private family records.</p>'
+    body = ('<section class="ask"><h1>Send us a question</h1><p class="lede">Tell us which page you were on and what you were trying to do. Please leave out passwords, sign-in codes, payment details, and private family records.</p>'
             '<form id="ask" class="askf" action="mailto:%s" method="get" novalidate>'
             '<p><label for="ask-topic">What do you need help with?</label><select id="ask-topic" name="topic">%s</select></p>'
             '<p><label for="ask-name">Your name (optional)</label><input id="ask-name" name="name" type="text" autocomplete="name"></p>'
