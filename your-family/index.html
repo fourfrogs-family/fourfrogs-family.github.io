@@ -43,7 +43,7 @@ html{scroll-padding-top:68px}
 .wrap{max-width:1200px;margin:0 auto;padding:24px 16px 32px}
 .layout{display:grid;gap:24px;align-items:start}
 .wait{max-width:38em}
-.welcome{margin:0 0 8px;font-size:var(--t-lead);line-height:1.35;font-weight:700;color:var(--purple)}
+.wait h1,.welcome{margin:0 0 8px;font-size:var(--t-lead);line-height:1.35;font-weight:700;color:var(--purple)}
 .ideas{padding:8px 0 0}
 .ideas h2{margin:0 0 8px;font:700 24px/1.25 "Playfair Display",Georgia,serif;color:var(--purple)}
 .ideas .lead{margin:0 0 16px;color:var(--muted);max-width:38em}
@@ -98,25 +98,23 @@ html{scroll-padding-top:68px}
 <main class="wrap">
  <div class="layout">
  <section class="wait" id="waitlist" aria-labelledby="wl-h">
-  <h1 id="wl-h" class="sr">Join the Four Frogs Family waitlist</h1>
-  <p class="welcome">Individuals, families, professionals and institutions are all welcome.</p>
-  <p class="intro">Whether you keep a family&rsquo;s photographs or care for a cemetery, historic house, church, museum, library or archive, leave your email for occasional updates, chances to give feedback and news about when we open.</p>
-  <div class="wl-q"><h2 id="wl-q-h">Do I have to use my real name?</h2><p>No. To join the waitlist, use any email address you can check. We don’t ask for your name, your relatives’ names, or any family records. We’ll send one confirmation email, then occasional updates. You can ask us to remove your email at any time.</p></div>
+  <h1 id="wl-h">Join the waitlist.</h1>
+  <p class="intro">Leave an email address you can check. We&rsquo;ll send occasional updates, chances to give feedback, and news about when family archives open.</p>
+  <div class="wl-q"><p>You don&rsquo;t need to give us your name or anything about your family. Your email address stays off the public site.</p></div>
   <form class="wl" id="wl" novalidate>
-   <label for="wl-email">Your email</label>
+   <label for="wl-email">Email address</label>
    <input id="wl-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="wl-notice wl-msg" />
    <button class="btn wl-go2" id="wl-go" type="submit">Join the waitlist</button>
-   <p class="notice" id="wl-notice">We use your email to send Four Frogs Family waitlist updates and understand interest. When you first join, we send one email to confirm. Our service providers help us operate the waitlist. You can unsubscribe or request deletion at ribbit@fourfrogs.family. <a href="/privacy/">Read our privacy notice</a>. The waitlist is for adults 18 and over.</p>
+   <p class="notice" id="wl-notice">Free to join. For adults 18 and over. Joining doesn&rsquo;t reserve an archive. When you first join, we send one email to confirm. <a href="/privacy/">Privacy notice</a></p>
    <p class="wl-msg" id="wl-msg" role="status" aria-live="polite"></p>
-   <p class="small">Customer archives are not yet open. Joining is not a purchase or a reservation.</p>
    <div class="wl-trap" aria-hidden="true"><label for="wl-web">Leave this empty</label><input id="wl-web" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
   </form>
   <div class="addr">You can also email <a class="wl-mail" id="addr" href="mailto:ribbit@fourfrogs.family?subject=Waitlist&amp;body=Hi!%20Please%20add%20me%20to%20the%20waitlist.">ribbit@fourfrogs.family</a><button class="copy" id="copy" type="button">Copy the address</button></div>
  </section>
 
  <section class="ideas" aria-labelledby="ideas-h">
-  <h2 id="ideas-h">What do you already hold?</h2>
-  <p class="lead">A lot of history is already sitting in boxes, binders, registers and memories. Some ideas of what could be preserved:</p>
+  <h2 id="ideas-h">What are you already looking after?</h2>
+  <p class="lead">Maybe it&rsquo;s a recipe with three substitutions written in the margin. Maybe it&rsquo;s a burial register people still call to ask about. We&rsquo;re interested in what families, researchers, and local organizations are already keeping.</p>
   <ul class="eg">
    <li><strong>Families</strong><span>Photographs, letters, recipes and the stories behind them.</span></li>
    <li><strong>Cemeteries</strong><span>Burial records, memorials and the people they remember.</span></li>

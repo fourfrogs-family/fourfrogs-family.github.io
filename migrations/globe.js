@@ -228,7 +228,7 @@
   });
 
   // The list (keyboard and screen-reader route to everything on the globe)
-  var cameFrom = null;   // where the page was scrolled to when a journey was picked from the list, for "Back to the list"
+  var cameFrom = null;   // where the page was scrolled to when a journey was picked from the list, for "Back to journeys"
   M.forEach(function (m) {
     var li = document.createElement('li');
     var b = document.createElement('button');
@@ -409,7 +409,7 @@
   function listButton(id) { return list.querySelector('button[data-id="' + id + '"]'); }
   function navRow(id) {
     var p = document.createElement('p'); p.className = 'nav';
-    var back = document.createElement('button'); back.type = 'button'; back.className = 'nav-back'; back.textContent = '\u2190 Back to the list';
+    var back = document.createElement('button'); back.type = 'button'; back.className = 'nav-back'; back.textContent = '\u2190 Back to journeys';
     back.addEventListener('click', function () {
       var b = listButton(id), auto = still.matches ? 'auto' : 'smooth';
       if (cameFrom) window.scrollTo({top: cameFrom.y, behavior: auto}); else if (b) b.scrollIntoView({block: 'center', behavior: auto});
