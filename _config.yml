@@ -6,7 +6,8 @@
 exclude:
   - README.md
   - tools
-  - halley/under-the-hood.html
+  # halley/ off the site (founder, 10 Dec 2026, 8:45 pm PT: "stop serving halley/"). Files stay in the repository.
+  - halley
   - how-i-built-this/preview.png
   - your-family/preview.png
   - your-family/img

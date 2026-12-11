@@ -22,7 +22,7 @@
   "q": "Do I need a family tree?",
   "topic": "Getting started",
   "rev": "P",
-  "a": "Not to begin. A photograph, an old letter, one name or a story somebody always tells is a perfectly good place to start.",
+  "a": "No. Start with one photograph, one name, or a story you’ve heard a dozen times. Write down who told it and what you still want to ask.",
   "whi": false,
   "publish": true
  },
@@ -49,7 +49,7 @@
   "q": "When will you launch?",
   "topic": "Waitlist and early access",
   "rev": "V",
-  "a": "We haven't announced a launch date. When we have confirmed news, we'll say so plainly.",
+  "a": "We’re aiming to launch in early 2027. We’re taking the time to get things right, and we’ll keep everyone on our waitlist updated as we get closer.",
   "whi": false,
   "publish": true
  },
@@ -58,9 +58,10 @@
   "q": "How much will it cost?",
   "topic": "Waitlist and early access",
   "rev": "V",
-  "a": "We're still working out what Four Frogs Family should cost. We'd quite like you to be pleasantly surprised.\n\nWe want to keep our prices as low as possible, so we're taking the time to understand what it costs to build, maintain and care for your family archive.\n\nJoining the waitlist is free and comes with no obligation.",
+  "a": "Joining the waitlist is free. Family archives aren’t open yet. We’ll show you the price before you’re asked to pay.",
   "whi": false,
-  "publish": true
+  "publish": true,
+  "sum": "Joining the waitlist is free. Family archives aren’t open yet. We’ll show you the price before you’re asked to pay."
  },
  {
   "id": "08",
@@ -265,7 +266,7 @@
   "q": "Can I change the language?",
   "topic": "Accessibility and availability",
   "rev": "V",
-  "a": "Language options and the pages they cover may differ while we're building. We'll show available choices on the page rather than imply that every language is ready.",
+  "a": "The site is in English only for now. We plan to add other languages, and we’ll say here when they’re ready.",
   "whi": false,
   "publish": true
  },
@@ -274,7 +275,7 @@
   "q": "Can I use a screen reader?",
   "topic": "Accessibility and availability",
   "rev": "V",
-  "a": "Accessibility matters to us. We won't claim compatibility for a particular screen reader or device until that experience has been tested. If a public page isn't usable for you, please tell us what happened and which device or software you used, if you're comfortable sharing.",
+  "a": "We won’t claim compatibility for a particular screen reader or device until that experience has been tested. If you can’t use part of the site, tell us which page you were on and what you were trying to do. If you’re comfortable sharing your device, browser, or screen reader, that can help us understand what happened.",
   "whi": false,
   "publish": true
  },
@@ -283,7 +284,7 @@
   "q": "Can someone help me use the site?",
   "topic": "Accessibility and availability",
   "rev": "V",
-  "a": "You can contact us with a question about the public site. Please don't share passwords, sign-in codes or somebody else's private records. We'll be clear about what assistance is actually available.",
+  "a": "Yes, you can send us a question about the site. If you can’t use part of the site, tell us which page you were on and what you were trying to do. Leave out passwords, sign-in codes and other people’s private records.",
   "whi": false,
   "publish": true
  },
@@ -310,7 +311,7 @@
   "q": "What if a page won't load?",
   "topic": "Technical help",
   "rev": "V",
-  "a": "Try the page again if it's safe to do so. If the problem continues, tell us the page address, your device or browser if you know it, and what happened. Never send a password or sign-in code.",
+  "a": "Try reloading the page. If the problem continues, tell us the page address, your device or browser if you know it, and what happened. Never send a password or sign-in code.",
   "whi": false,
   "publish": true
  },
@@ -409,7 +410,7 @@
   "q": "Can I ask something that isn't listed here?",
   "topic": "Contact and feedback",
   "rev": "V",
-  "a": "Of course. Email ribbit@fourfrogs.family. Please don't include passwords, codes, payment details or private family documents in an ordinary message. We can't promise a particular reply time.",
+  "a": "Of course. Send us a question about the site or waitlist at ribbit@fourfrogs.family. Leave out passwords, sign-in codes, payment details, and private family records. We can’t promise a particular reply time.",
   "whi": false,
   "publish": true
  },
@@ -742,7 +743,7 @@
   "q": "What if my grandparent isn't comfortable with technology?",
   "topic": "Participation and sharing",
   "rev": "V",
-  "a": "Start with a conversation, a photograph or a printed question. Nobody should need to master a new tool just to share what they remember. Our actual accessible participation options still need verification.",
+  "a": "Start with a conversation. Ask your grandparent about one photograph. Write down what they remember and anything they’re unsure about. Nobody should need to master a new tool just to share what they remember. Customer archives aren’t open yet; we’ll explain how relatives can take part when they are.",
   "whi": false,
   "publish": true
  },
@@ -778,7 +779,7 @@
   "q": "Can I contribute just one thing?",
   "topic": "Participation and sharing",
   "rev": "V",
-  "a": "One careful contribution is worthwhile. We'll verify exactly how occasional contributors can submit something when archives open.",
+  "a": "One careful contribution is worthwhile. Customer archives aren’t open yet; we’ll explain how occasional contributors can add something when they are.",
   "whi": false,
   "publish": true
  },
@@ -886,7 +887,7 @@
   "q": "Can I print something for a relative?",
   "topic": "Printing and keeping copies",
   "rev": "V",
-  "a": "Printing is useful, especially when a screen isn't. We haven't confirmed customer print and export options; for now, keep your own source files organized.",
+  "a": "Printing is useful, especially when a screen isn’t. You can print any help answer on this site with Print this guide. Customer archives aren’t open yet, so printing or exporting from an archive isn’t available. For now, keep your own original files organized.",
   "whi": false,
   "publish": true
  },
@@ -895,7 +896,7 @@
   "q": "Will there be larger print or listening options?",
   "topic": "Printing and keeping copies",
   "rev": "V",
-  "a": "Readable text and different ways to use the experience matter. We'll identify specific options when they're implemented and tested, rather than treating a design intention as a finished feature.",
+  "a": "Readable text and different ways to use the site matter. On these help pages, A+ Larger text makes the words bigger. We’ll name other options only once they’re built and tested.",
   "whi": false,
   "publish": true
  },
@@ -940,7 +941,7 @@
   "q": "What if an answer doesn't sound right?",
   "topic": "Contact and feedback",
   "rev": "V",
-  "a": "Something doesn't look right? Something missing? Teach us. Tell us which answer you're reading and what you'd change. We will review suggestions; they won't become verified facts automatically.",
+  "a": "Use Suggest a correction at the end of any answer. Tell us which answer you’re reading and what you’d change. We will review suggestions; they won’t become verified facts automatically.",
   "whi": false,
   "publish": true
  }

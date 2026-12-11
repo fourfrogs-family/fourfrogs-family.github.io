@@ -80,12 +80,15 @@
       '<div class="ffl-f"><label for="ffl-region">Country or region where you live</label><select id="ffl-region"></select>' +
         '</div>' +
       '<div class="ffl-foot">' +
-        '<div class="ffl-act"><button type="button" class="ffl-clear">Forget</button><button type="button" class="ffl-done">Done</button></div></div>' +
+        '<div class="ffl-act"><button type="button" class="ffl-clear">Clear saved preferences</button><button type="button" class="ffl-done">Done</button></div>' +
+        '<p class="ffl-sr" role="status" aria-live="polite"></p></div>' +
     '</div>';
   var s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s);
 
   var btn = host.querySelector('.ffl-btn'), panel = host.querySelector('.ffl-panel');
   var selL = host.querySelector('#ffl-lang'), selR = host.querySelector('#ffl-region');
+  var said = host.querySelector('[role=status]');   // tells screen reader users the clear worked (focus moves to Language)
+  host.querySelector('.ffl-clear').addEventListener('click', function () { said.textContent = ''; setTimeout(function () { said.textContent = 'Saved preferences cleared.'; }, 50); });
 
   selL.innerHTML = LANGS.map(function (l) {
     var text = l[1] === l[2] ? l[1] : (l[3] ? FSI + l[1] + PDI : l[1]) + ' — ' + l[2];

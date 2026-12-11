@@ -81,10 +81,14 @@
   .links a:focus-visible { outline: 2px solid #f1e7cf; outline-offset: 2px; }
   .feature[hidden] { display: none; }
   .tagline { margin-top: 8px; font-size: 1.3rem; }
+  .pitch { margin: 6px auto 0; max-width: 34em; font-size: 1.05rem; line-height: 1.5; }
   body { padding: 24px 0 0; }
   main { flex: 1 0 auto; justify-content: center; padding: 0 24px 24px; box-sizing: border-box; }
   .ffcf { align-self: stretch; width: 100%; margin-top: 0 !important; }
-  .ffl-wrap { align-self: stretch; display: flex; justify-content: flex-end; padding: 0 16px; margin: -12px 0 4px; min-height: 44px; }
+  .ffl-wrap { align-self: stretch; display: flex; justify-content: flex-end; padding: 0 16px; margin: -12px 0 4px; min-height: 44px; align-items: center; gap: 14px; position: relative; z-index: 10; }
+  .login { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: #f1e7cf; font: 600 15px/1.2 Inter, system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px; }   /* invited testers only until launch (founder, 10 Dec 2026) */
+  .login:hover { color: #cad942; }
+  .login:focus-visible { outline: 3px solid #cad942; outline-offset: 2px; }
   @media (min-width: 601px) { .ffl-wrap { position: absolute; top: 12px; right: 0; margin: 0; z-index: 10; } }   /* keeps the waitlist button in the first view (founder, 8 Dec 2026) */
 
 
@@ -109,7 +113,7 @@
 </style>
 </head>
 <body>
-<header class="ffl-wrap"><div id="ff-locale"></div></header>
+<header class="ffl-wrap"><a class="login" data-btn="home-login" href="/sandbox-preview/">Tester log in</a></header>
 <main>
 
 <svg class="tree" viewBox="0 -70 640 450" role="img" aria-label="Four frogs hopping from branch to branch of a family tree">
@@ -175,7 +179,7 @@
 <p class="value tagline">Everyone&rsquo;s story is interesting.</p>
 <div class="ctas">
   <a data-btn="home-waitlist" class="cta primary big" href="/your-family/#waitlist">Join the waitlist</a>
-  <a data-btn="home-migrations" class="cta secondary" href="/migrations/">See how families move</a>
+  <a data-btn="home-migrations" class="cta secondary" href="/migrations/">Explore historical migrations</a>
 </div>
 <!-- Optional feature slot: stays hidden unless the "Site buttons" sheet turns on a "home-feature" row (for example Silly Gilly). -->
 <div class="ctas feature" hidden><a data-btn="home-feature" class="cta secondary" href="/">Feature</a></div>
@@ -242,8 +246,8 @@
 })();
 </script>
 
-<script src="/ff-locale.js?v=2c8775e7" defer></script>
-<script src="/ff-footer.js?v=81721a2a" defer></script>
+<script>/* Language picker hidden until translations exist (founder, 11 Dec 2026); remove any choice saved earlier. ff-locale.js stays in the repo. */ try { localStorage.removeItem('ff.prefs'); } catch (e) {}</script>
+<script src="/ff-footer.js?v=c0bc2661" defer></script>
 <script src="/ff-buttons.js" data-endpoint="https://script.google.com/macros/s/AKfycbwFD29exRQ9k-Oqk-W1jYpea9bSLcPtEfwSwzsEL4YVQOd0YQrM9ILty4FtaCMsmJcw/exec"></script>
 
 <script>
