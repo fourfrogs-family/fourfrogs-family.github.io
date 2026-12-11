@@ -149,7 +149,7 @@ window.FF_PLACES = {
 };
 
 /* route: lines drawn on the globe, as lists of [longitude, latitude] stops, with sea legs kept to open water.
-   modes: how each stretch is shown moving (sail, steam, canoe, train, wagon, car, plane, foot), one per stretch between stops.
+   modes: how each stretch is shown moving (sail, steam, ship, canoe, train, wagon, car, plane, foot; "ship" is a ship with no funnel smoke, for a vessel that was not a steamship), one per stretch between stops.
    places: pins this migration belongs to. modes: one per stretch of each line; "mark" is a plain marker, used for every forced journey (no vehicle, nothing playful) and wherever the way of travel is not in the sources.
    kind: what kind of move this was, in plain words; a journey can be more than one kind. era: the broad period. Both are filters and are shown on the card,
          so that a forced move is never presented as the same thing as a chosen one (Council, 7 Dec 2026).
@@ -175,7 +175,7 @@ window.FF_MIGRATIONS = [
    sources: [{label: "Australian Human Rights Commission", url: "https://humanrights.gov.au/bringing-them-home/significance/historical-context-ancient-history.html"}, {label: "University of Wollongong", url: "https://www.uow.edu.au/media/2017/kakadu-site-dates-australias-human-history-back-to-at-least-65000-years-ago.php"}, {label: "Natural History Museum, London", url: "https://www.nhm.ac.uk/discover/when-how-did-modern-humans-homo-sapiens-spread-out-of-africa.html"}],
    places: ["sulawesi", "madjedbebe"],
    route: [[[120.2, -2.0], [122.9, -1.0], [124.0, -0.8], [126.6, -1.4], [129.2, -2.1], [130.7, -1.4], [134.5, -5.5], [137.0, -8.5], [135.0, -11.0], [132.95, -12.5]]],
-   modes: [["foot", "foot", "canoe", "canoe", "canoe", "foot", "foot", "foot", "foot"]]},
+   modes: [["foot", "foot", "mark", "mark", "mark", "foot", "foot", "foot", "foot"]]},
 
   {id: "beringia", title: "Across Beringia into the Americas", years: "During the last ice age", featured: true,
    kind: ["Settling new lands"], era: "Deep past",
@@ -277,7 +277,7 @@ window.FF_MIGRATIONS = [
    image: {"file": "img/irish-famine.jpg", "w": 500, "h": 667, "alt": "Engraving: on a rocky shore a man raises his hands and a woman waves a cloth toward sailing ships in the bay, while children cling to them.", "caption": "Emigrants Leave Ireland, engraving, 1868.", "credit": "Henry Edward Doyle, in Mary Frances Cusack's Illustrated History of Ireland", "licence": "Public domain", "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/", "source": "https://commons.wikimedia.org/wiki/File:Emigrants_Leave_Ireland_by_Henry_Doyle_1868.jpg", "rating": "Probable (as an 1868 engraving, not a contemporary scene)", "checkedBy": "Research Desk, 7 Dec 2026"},
    places: ["ireland", "newyork"],
    route: [[[-8.0, 53.0], [-8.3, 51.85], [-30, 48.5], [-52, 42.5], [-73.9, 40.55]]],
-   modes: [["foot", "sail", "sail", "sail"]]},
+   modes: [["mark", "sail", "sail", "sail"]]},
 
   {id: "german-texas", title: "Germans to the Texas Hill Country", years: "1844–1847", featured: false,
    kind: ["For work or land"], era: "The 1800s",
@@ -332,7 +332,7 @@ window.FF_MIGRATIONS = [
    image: {"file": "img/mimosa.jpg", "w": 500, "h": 717, "alt": "Portrait of a woman holding a baby on her lap, with a small child standing on each side.", "caption": "Catherine Davies and her children, before sailing on the Mimosa, about 1865.", "credit": "Unknown photographer (People's Collection Wales)", "licence": "Public domain", "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/", "source": "https://commons.wikimedia.org/wiki/File:Catherine_Davies_and_her_children,_who_emigrated_to_Patagonia_on_the_%27Mimosa%27.jpg", "rating": "Probable", "checkedBy": "Research Desk, 7 Dec 2026"},
    places: ["liverpool", "chubut"],
    route: [[[-2.99, 53.41], [-3.6, 53.7], [-4.8, 53.6], [-5.4, 53.0], [-5.7, 51.9], [-12, 45], [-24, 15], [-30, -5], [-42, -28], [-60, -41], [-62.5, -43.4], [-64.4, -43.0], [-65.4, -43.3]]],
-   modes: [["sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "foot"]]},
+   modes: [["sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "mark"]]},
 
   {id: "windrush", title: "Windrush", years: "1948", featured: true,
    kind: ["For work or land"], era: "The 1900s",
@@ -343,7 +343,7 @@ window.FF_MIGRATIONS = [
    image: {"file": "img/windrush.jpg", "w": 500, "h": 294, "alt": "Top of a printed passenger list form. The ship\u2019s name is typed in as M.V. Empire Windrush, above columns for the names of passengers.", "caption": "Header of the Empire Windrush passenger list, Tilbury, June 1948.", "credit": "Photo: Tek monde (record held by The National Archives)", "licence": "CC BY-SA 4.0", "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:Passenger_list_header_M.V._%22Empire_Windrush%22,_Tilbury_June_1948.jpg", "rating": "Probable", "checkedBy": "Research Desk, 7 Dec 2026"},
    places: ["caribbean", "tilbury"],
    route: [[[-61.5, 10.65], [-76.79, 17.97], [-75.6, 17.4], [-73.8, 19.9], [-72, 22.5], [-40, 42], [-6, 49.3], [-1.5, 50.2], [1.5, 50.95], [1.6, 51.45], [0.36, 51.46]]],
-   modes: [["steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam"]]},
+   modes: [["ship", "ship", "ship", "ship", "ship", "ship", "ship", "ship", "ship", "ship"]]},
 
   {id: "mauritius", title: "Indenture to Mauritius", years: "1834–1920", featured: false,
    kind: ["Indenture"], era: "The 1800s",
@@ -394,7 +394,7 @@ window.FF_MIGRATIONS = [
    sources: [{label: "Britannica", url: "https://www.britannica.com/topic/Parsi"}],
    places: ["hormuz", "diu", "gujarat"],
    route: [[[56.45, 26.85], [56.7, 26.3], [57.8, 25.2], [59.5, 24.3], [64.0, 23.4], [69.0, 21.3], [70.98, 20.71], [72.9, 20.6]]],
-   modes: [["sail", "sail", "sail", "sail", "sail", "sail", "foot"]]},
+   modes: [["sail", "sail", "sail", "sail", "sail", "sail", "mark"]]},
 
   {id: "kerala-gulf", title: "From Kerala to the Gulf", years: "From the 1970s", featured: false,
    kind: ["For work or land"], era: "The 1900s",
@@ -452,7 +452,7 @@ window.FF_MIGRATIONS = [
    sources: [{label: "National Geographic", url: "https://www.nationalgeographic.com/history/article/monte-verde-redated"}],
    places: ["whitesands", "monteverde"],
    route: [[[-106.3, 32.8], [-105.0, 24.0], [-99.0, 18.0], [-92.0, 15.5], [-92.6, 14.3], [-88.0, 11.5], [-84.5, 7.5], [-80.6, 4.5], [-80.9, 0.0], [-82.0, -5.0], [-79.5, -9.5], [-77.2, -12.1], [-71.5, -17.2], [-69.3, -22.0], [-69.9, -28.0], [-71.6, -35.0], [-72.6, -39.5], [-73.2, -41.5]]],
-   modes: [["foot", "foot", "foot", "foot", "canoe", "canoe", "canoe", "canoe", "canoe", "canoe", "canoe", "foot", "foot", "foot", "foot", "foot", "foot"]]},
+   modes: [["foot", "foot", "foot", "foot", "mark", "mark", "mark", "mark", "mark", "mark", "mark", "foot", "foot", "foot", "foot", "foot", "foot"]]},
 
   {id: "robe-walk", title: "Walking from Robe to the goldfields", years: "1857\u20131863", featured: false,
    kind: ["For work or land"], era: "The 1800s",
