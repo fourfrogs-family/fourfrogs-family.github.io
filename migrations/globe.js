@@ -329,10 +329,11 @@
     var kd = a.querySelector('.kd');
     if (m.kind && m.kind.length) kd.textContent = m.kind.join(' · '); else kd.remove();
     // The drawn journey in words, for anyone who cannot see or follow the animation, and a plain statement that the line is illustrative
-    var MODE_WORDS = {foot: 'on foot', canoe: 'by canoe', sail: 'by sailing ship', steam: 'by steamship', train: 'by train', wagon: 'by wagon', car: 'by car', plane: 'by plane', mark: 'as a plain marker'};
+    var MODE_WORDS = {foot: 'on foot', canoe: 'by canoe', sail: 'by sailing ship', steam: 'by steamship', ship: 'by ship', train: 'by train', wagon: 'by wagon', car: 'by car', plane: 'by plane', mark: 'as a plain marker'};
     var seen = [];
     (m.modes || []).forEach(function (line) { line.forEach(function (md) { if (seen.indexOf(md) < 0) seen.push(md); }); });
-    var words = seen.map(function (md) { return MODE_WORDS[md] || md; });
+    if (seen.length > 1 && seen.indexOf('mark') >= 0) { seen.splice(seen.indexOf('mark'), 1); seen.push('mark'); }   // mixed journey: the plain marker comes last, with its reason
+    var words = seen.map(function (md) { return md === 'mark' && seen.length > 1 ? 'as a plain marker where the sources do not say how people travelled' : (MODE_WORDS[md] || md); });
     var said = words.length > 1 ? words.slice(0, -1).join(', ') + ' and ' + words[words.length - 1] : words[0];
     a.querySelector('.how').textContent = 'On the globe this journey is shown ' + said + '. The line shows the general direction, not a recorded route.';
     a.querySelector('.ft').innerHTML = '<span></span> <span aria-hidden="true">→</span><span class="sr"> to </span> <span></span>';
@@ -561,7 +562,7 @@
       var tilt = Math.atan2(dy, Math.abs(dx) || 1e-6) * 180 / Math.PI;
       tilt = mode === 'foot' ? 0 : Math.max(-28, Math.min(28, tilt)) * (left ? -1 : 1);   // walkers stay upright
       var k = mode === 'foot' ? 1.35 : 1;
-      var sea = mode === 'sail' || mode === 'steam' || mode === 'plane';
+      var sea = mode === 'sail' || mode === 'steam' || mode === 'ship' || mode === 'plane';
       var sober = (L.m.kind || []).some(function (k) { return k === 'Indenture' || k.indexOf('Forced') === 0; });   // no playful bounce on a forced journey
       var bob = trip.done ? -11 : sober ? 0 : (sea ? Math.sin(t / 260 + n) * 1.1 : Math.abs(Math.sin(t / 110 + n)) * -0.9);
       L.car.setAttribute('transform', 'translate(' + xy[0].toFixed(1) + ' ' + (xy[1] + bob).toFixed(1) + ') rotate(' + tilt.toFixed(1) + ') scale(' + (left ? -k : k) + ' ' + k + ')');

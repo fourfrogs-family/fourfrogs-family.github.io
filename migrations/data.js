@@ -149,7 +149,7 @@ window.FF_PLACES = {
 };
 
 /* route: lines drawn on the globe, as lists of [longitude, latitude] stops, with sea legs kept to open water.
-   modes: how each stretch is shown moving (sail, steam, canoe, train, wagon, car, plane, foot), one per stretch between stops.
+   modes: how each stretch is shown moving (sail, steam, ship, canoe, train, wagon, car, plane, foot; "ship" is a ship with no funnel smoke, for a vessel that was not a steamship), one per stretch between stops.
    places: pins this migration belongs to. modes: one per stretch of each line; "mark" is a plain marker, used for every forced journey (no vehicle, nothing playful) and wherever the way of travel is not in the sources.
    kind: what kind of move this was, in plain words; a journey can be more than one kind. era: the broad period. Both are filters and are shown on the card,
          so that a forced move is never presented as the same thing as a chosen one (Council, 7 Dec 2026).
@@ -175,7 +175,7 @@ window.FF_MIGRATIONS = [
    sources: [{label: "Australian Human Rights Commission", url: "https://humanrights.gov.au/bringing-them-home/significance/historical-context-ancient-history.html"}, {label: "University of Wollongong", url: "https://www.uow.edu.au/media/2017/kakadu-site-dates-australias-human-history-back-to-at-least-65000-years-ago.php"}, {label: "Natural History Museum, London", url: "https://www.nhm.ac.uk/discover/when-how-did-modern-humans-homo-sapiens-spread-out-of-africa.html"}],
    places: ["sulawesi", "madjedbebe"],
    route: [[[120.2, -2.0], [122.9, -1.0], [124.0, -0.8], [126.6, -1.4], [129.2, -2.1], [130.7, -1.4], [134.5, -5.5], [137.0, -8.5], [135.0, -11.0], [132.95, -12.5]]],
-   modes: [["foot", "foot", "canoe", "canoe", "canoe", "foot", "foot", "foot", "foot"]]},
+   modes: [["foot", "foot", "mark", "mark", "mark", "foot", "foot", "foot", "foot"]]},
 
   {id: "beringia", title: "Across Beringia into the Americas", years: "During the last ice age", featured: true,
    kind: ["Settling new lands"], era: "Deep past",
@@ -245,7 +245,7 @@ window.FF_MIGRATIONS = [
    sources: [{label: "UK Parliament, Hansard, 16 July 1896", url: "https://api.parliament.uk/historic-hansard/commons/1896/jul/16/mombasa-uganda-railway"}, {label: "Hansard, 6 May 1902", url: "https://api.parliament.uk/historic-hansard/commons/1902/may/06/indian-labourers-in-east-africa"}, {label: "National Railway Museum", url: "https://blog.railwaymuseum.org.uk/beyond-the-lunatic-line/"}, {label: "Science Museum Group", url: "https://collection.sciencemuseumgroup.org.uk/objects/co8184690/kenya-uganda-railway"}],
    places: ["punjab", "mombasa", "kisumu"],
    route: [[[75.85, 30.9], [67.0, 24.85], [66.5, 24.3], [60, 18], [53, 11.5], [50.5, 3], [44, -2], [40.5, -4.4], [39.67, -4.04], [34.76, -0.09]]],
-   modes: [["train", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "train"]]},
+   modes: [["train", "mark", "mark", "mark", "mark", "mark", "mark", "mark", "train"]]},
 
   {id: "aotearoa", title: "Voyaging to Aotearoa", years: "1250\u20131300", featured: true,
    kind: ["Settling new lands"], era: "Ancient and medieval, to 1500",
@@ -277,7 +277,7 @@ window.FF_MIGRATIONS = [
    image: {"file": "img/irish-famine.jpg", "w": 500, "h": 667, "alt": "Engraving: on a rocky shore a man raises his hands and a woman waves a cloth toward sailing ships in the bay, while children cling to them.", "caption": "Emigrants Leave Ireland, engraving, 1868.", "credit": "Henry Edward Doyle, in Mary Frances Cusack's Illustrated History of Ireland", "licence": "Public domain", "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/", "source": "https://commons.wikimedia.org/wiki/File:Emigrants_Leave_Ireland_by_Henry_Doyle_1868.jpg", "rating": "Probable (as an 1868 engraving, not a contemporary scene)", "checkedBy": "Research Desk, 7 Dec 2026"},
    places: ["ireland", "newyork"],
    route: [[[-8.0, 53.0], [-8.3, 51.85], [-30, 48.5], [-52, 42.5], [-73.9, 40.55]]],
-   modes: [["foot", "sail", "sail", "sail"]]},
+   modes: [["mark", "sail", "sail", "sail"]]},
 
   {id: "german-texas", title: "Germans to the Texas Hill Country", years: "1844–1847", featured: false,
    kind: ["For work or land"], era: "The 1800s",
@@ -299,7 +299,7 @@ window.FF_MIGRATIONS = [
    image: {"file": "img/swedes-midwest.jpg", "w": 500, "h": 363, "alt": "Seen from above, a crowd on the quay files up gangways onto a steamship whose decks are already full.", "caption": "Emigrants boarding an unknown ship, 1916. Gothenburg Maritime Museum collection.", "credit": "Unknown photographer, Sj\u00f6fartsmuseet Akvariet, Gothenburg", "licence": "Public domain", "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/", "source": "https://commons.wikimedia.org/wiki/File:Emigranter_g%C3%A5r_ombord_-_Sj%C3%B6fartsmuseet_Akvariet_-_SMGF9049_01.tif", "rating": "Possible", "checkedBy": "Research Desk, 7 Dec 2026"},
    places: ["sweden", "minnesota", "chicago"],
    route: [[[14.5, 58.6], [11.6, 57.65], [10.9, 58.1], [7, 57.4], [1, 54.6], [-0.2, 53.6], [-0.33, 53.74], [-2.99, 53.41], [-3.6, 53.7], [-4.8, 53.6], [-5.4, 53.0], [-5.7, 51.9], [-10, 51.2], [-40, 47], [-60, 42.5], [-71, 40.1], [-73.9, 40.45], [-93.3, 45.0]], [[-73.9, 40.45], [-87.63, 41.88]]],
-   modes: [["train", "steam", "steam", "steam", "steam", "steam", "train", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "train"], ["train"]]},
+   modes: [["train", "mark", "mark", "mark", "mark", "mark", "train", "mark", "mark", "mark", "mark", "mark", "mark", "mark", "mark", "mark", "train"], ["train"]]},
 
   {id: "gold-mountain", title: "Gold Mountain", years: "1849–1851", featured: false,
    kind: ["For work or land"], era: "The 1800s",
@@ -332,7 +332,7 @@ window.FF_MIGRATIONS = [
    image: {"file": "img/mimosa.jpg", "w": 500, "h": 717, "alt": "Portrait of a woman holding a baby on her lap, with a small child standing on each side.", "caption": "Catherine Davies and her children, before sailing on the Mimosa, about 1865.", "credit": "Unknown photographer (People's Collection Wales)", "licence": "Public domain", "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/", "source": "https://commons.wikimedia.org/wiki/File:Catherine_Davies_and_her_children,_who_emigrated_to_Patagonia_on_the_%27Mimosa%27.jpg", "rating": "Probable", "checkedBy": "Research Desk, 7 Dec 2026"},
    places: ["liverpool", "chubut"],
    route: [[[-2.99, 53.41], [-3.6, 53.7], [-4.8, 53.6], [-5.4, 53.0], [-5.7, 51.9], [-12, 45], [-24, 15], [-30, -5], [-42, -28], [-60, -41], [-62.5, -43.4], [-64.4, -43.0], [-65.4, -43.3]]],
-   modes: [["sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "foot"]]},
+   modes: [["sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "sail", "mark"]]},
 
   {id: "windrush", title: "Windrush", years: "1948", featured: true,
    kind: ["For work or land"], era: "The 1900s",
@@ -343,7 +343,7 @@ window.FF_MIGRATIONS = [
    image: {"file": "img/windrush.jpg", "w": 500, "h": 294, "alt": "Top of a printed passenger list form. The ship\u2019s name is typed in as M.V. Empire Windrush, above columns for the names of passengers.", "caption": "Header of the Empire Windrush passenger list, Tilbury, June 1948.", "credit": "Photo: Tek monde (record held by The National Archives)", "licence": "CC BY-SA 4.0", "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:Passenger_list_header_M.V._%22Empire_Windrush%22,_Tilbury_June_1948.jpg", "rating": "Probable", "checkedBy": "Research Desk, 7 Dec 2026"},
    places: ["caribbean", "tilbury"],
    route: [[[-61.5, 10.65], [-76.79, 17.97], [-75.6, 17.4], [-73.8, 19.9], [-72, 22.5], [-40, 42], [-6, 49.3], [-1.5, 50.2], [1.5, 50.95], [1.6, 51.45], [0.36, 51.46]]],
-   modes: [["steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam", "steam"]]},
+   modes: [["ship", "ship", "ship", "ship", "ship", "ship", "ship", "ship", "ship", "ship"]]},
 
   {id: "mauritius", title: "Indenture to Mauritius", years: "1834–1920", featured: false,
    kind: ["Indenture"], era: "The 1800s",
@@ -354,7 +354,7 @@ window.FF_MIGRATIONS = [
    image: {"file": "img/mauritius.jpg", "w": 500, "h": 412, "alt": "Six men, most in turbans and wrapped cloth, stand and sit in front of a wooden building. One holds a long-handled tool.", "caption": "Described at its source as Indian indentured labourers on a sugar estate in Mauritius, 1870. The holding archive and the date are not yet confirmed.", "credit": "Unknown photographer (via UNESCO)", "licence": "Public domain", "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/", "source": "https://commons.wikimedia.org/wiki/File:Indian_indentured_labourers_on_a_sugar_estate,_Mauritius,_1870.jpg", "rating": "Possible", "checkedBy": "Research Desk, 7 Dec 2026"},
    places: ["india", "mauritius"],
    route: [[[88.36, 22.57], [88.1, 21.0], [85, 12], [80, 2], [57.5, -20.16]]],
-   modes: [["sail", "sail", "sail", "sail"]]},
+   modes: [["mark", "mark", "mark", "mark"]]},
 
   {id: "dust-bowl", title: "Dust Bowl to California", years: "1930s", featured: false,
    kind: ["For work or land"], era: "The 1900s",
@@ -394,7 +394,7 @@ window.FF_MIGRATIONS = [
    sources: [{label: "Britannica", url: "https://www.britannica.com/topic/Parsi"}],
    places: ["hormuz", "diu", "gujarat"],
    route: [[[56.45, 26.85], [56.7, 26.3], [57.8, 25.2], [59.5, 24.3], [64.0, 23.4], [69.0, 21.3], [70.98, 20.71], [72.9, 20.6]]],
-   modes: [["sail", "sail", "sail", "sail", "sail", "sail", "foot"]]},
+   modes: [["sail", "sail", "sail", "sail", "sail", "sail", "mark"]]},
 
   {id: "kerala-gulf", title: "From Kerala to the Gulf", years: "From the 1970s", featured: false,
    kind: ["For work or land"], era: "The 1900s",
@@ -452,7 +452,7 @@ window.FF_MIGRATIONS = [
    sources: [{label: "National Geographic", url: "https://www.nationalgeographic.com/history/article/monte-verde-redated"}],
    places: ["whitesands", "monteverde"],
    route: [[[-106.3, 32.8], [-105.0, 24.0], [-99.0, 18.0], [-92.0, 15.5], [-92.6, 14.3], [-88.0, 11.5], [-84.5, 7.5], [-80.6, 4.5], [-80.9, 0.0], [-82.0, -5.0], [-79.5, -9.5], [-77.2, -12.1], [-71.5, -17.2], [-69.3, -22.0], [-69.9, -28.0], [-71.6, -35.0], [-72.6, -39.5], [-73.2, -41.5]]],
-   modes: [["foot", "foot", "foot", "foot", "canoe", "canoe", "canoe", "canoe", "canoe", "canoe", "canoe", "foot", "foot", "foot", "foot", "foot", "foot"]]},
+   modes: [["foot", "foot", "foot", "foot", "mark", "mark", "mark", "mark", "mark", "mark", "mark", "foot", "foot", "foot", "foot", "foot", "foot"]]},
 
   {id: "robe-walk", title: "Walking from Robe to the goldfields", years: "1857\u20131863", featured: false,
    kind: ["For work or land"], era: "The 1800s",
@@ -572,7 +572,7 @@ window.FF_MIGRATIONS = [
    sources: [{label: "Britannica", url: "https://www.britannica.com/place/Shantou"}, {label: "National Library Board Singapore", url: "https://www.nlb.gov.sg/main/article-detail?cmsuuid=1934198c-b5bf-4980-abc7-0aeb29ed39c9"}],
    places: ["shantou", "xiamen", "singapore", "penang", "batavia", "bangkok"],
    route: [[[116.68, 23.35], [117, 22.6], [112.5, 14], [107, 7], [104.7, 1.4], [103.85, 1.29]], [[118.09, 24.48], [119, 23.6], [113, 14], [108.5, 5], [108.8, -1.5], [108.4, -4.6], [106.9, -5.5], [106.8, -6.2]], [[116.68, 23.35], [117, 22.6], [112.5, 14], [107, 7.5], [103, 8.5], [101, 11.5], [100.6, 12.8], [100.5, 13.75]], [[103.85, 1.29], [103.4, 1.1], [101, 2.7], [99.9, 4.8], [100.33, 5.41]]],
-   modes: [["sail", "sail", "sail", "sail", "sail"], ["sail", "sail", "sail", "sail", "sail", "sail", "sail"], ["sail", "sail", "sail", "sail", "sail", "sail", "sail"], ["sail", "sail", "sail", "sail"]]},
+   modes: [["mark", "mark", "mark", "mark", "mark"], ["mark", "mark", "mark", "mark", "mark", "mark", "mark"], ["mark", "mark", "mark", "mark", "mark", "mark", "mark"], ["mark", "mark", "mark", "mark"]]},
 
   {id: "polynesia-east", title: "Polynesian voyaging to Hawaiʻi and Rapa Nui", years: "About 1025–1290", featured: false,
    kind: ["Settling new lands"], era: "Ancient and medieval, to 1500",
