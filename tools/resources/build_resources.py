@@ -71,7 +71,7 @@ for g in data['groups']:
         rows = [('Cost', it['cost']), ('Where', it['where'])]
         if it.get('limits'):
             rows.append(('Limits', it['limits']))
-        rows += [('Accessibility', 'Not yet checked'), ('Relationship', 'Independent organization'),
+        rows += [('Accessibility', 'Not yet checked'), ('Relationship', 'Independent (not a partner)'),
                  ('Last checked', it.get('checked', data['checked']))]
         dl = ''.join(f'<dt>{e(k)}</dt><dd>{e(v)}</dd>' for k, v in rows)
         links = ''.join(
