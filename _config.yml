@@ -16,6 +16,4 @@ exclude:
   - tour
   # About page off the site (founder, 7 Dec 2026, 8:20 pm PT). Her text stays in the repository.
   - about
-  # Resources page: hidden draft (founder, 11 Dec 2026: "Yes, build the hidden draft"). Released only after Counsel, Council, 06 and the founder's go.
-  - resources
 include: []

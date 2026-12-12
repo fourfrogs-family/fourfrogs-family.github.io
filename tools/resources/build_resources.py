@@ -2,8 +2,7 @@
 
 Run from the repository root:  python3 -I tools/resources/build_resources.py
 Head, header and footer are taken from privacy/index.html so the page matches the site
-(and picks up its ff-footer.js tag). DRAFT: the page carries noindex and resources/ is
-in _config.yml exclude until the founder releases it.
+(and picks up its ff-footer.js tag). Released 12 Dec 2026 (founder): no noindex, not excluded.
 """
 import html, json, os, re
 
@@ -14,7 +13,7 @@ e = html.escape
 
 head = src[:src.index('</style>')]
 head = re.sub(r'<title>.*?</title>', '<title>Resources | Four Frogs Family</title>', head)
-head = re.sub(r'<meta name="description"[^>]*>', '<meta name="description" content="Guides and directories you can read or search for free. Some equipment and professional services may cost money." />\n<meta name="robots" content="noindex" />', head)
+head = re.sub(r'<meta name="description"[^>]*>', '<meta name="description" content="Guides and directories you can read or search for free. Some equipment and professional services may cost money." />', head)
 head = head.replace('https://fourfrogs.family/privacy/', 'https://fourfrogs.family/resources/')
 head = re.sub(r'<meta property="og:title"[^>]*>', '<meta property="og:title" content="Resources | Four Frogs Family" />', head)
 head = re.sub(r'<meta property="og:description"[^>]*>', '<meta property="og:description" content="Guides and directories you can read or search for free. Some equipment and professional services may cost money." />', head)

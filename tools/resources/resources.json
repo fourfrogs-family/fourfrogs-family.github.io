@@ -72,14 +72,10 @@
             [
               "Read the guide in English (National Archives)",
               "https://www.archives.gov/preservation/family-archives/digitizing"
-            ],
-            [
-              "Leer la guía en español (National Archives)",
-              "https://www.archives.gov/espanol/digitalizando",
-              "es"
             ]
           ],
-          "lang": "English or Spanish."
+          "lang": "English.",
+          "_held": "Spanish link (https://www.archives.gov/espanol/digitalizando, label 'Leer la guía en español (National Archives)') held until a qualified speaker reviews the label (Marketing G7, Counsel G4 #3)."
         },
         {
           "rec": 4,
