@@ -85,11 +85,13 @@
   body { padding: 24px 0 0; }
   main { flex: 1 0 auto; justify-content: center; padding: 0 24px 24px; box-sizing: border-box; }
   .ffcf { align-self: stretch; width: 100%; margin-top: 0 !important; }
-  .ffl-wrap { align-self: stretch; display: flex; justify-content: flex-end; padding: 0 16px; margin: -12px 0 4px; min-height: 44px; align-items: center; gap: 14px; position: relative; z-index: 10; }
+  /* Settings bar across the top (founder pick, 12 Dec 2026: "A: Slim bar across the top"); ff-footer.js fills #ff-topset. */
+  .ffl-wrap { align-self: stretch; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 14px; padding: 8px 16px; margin: -24px 0 8px; min-height: 60px; box-sizing: border-box; background: rgba(42,26,44,.88); border-bottom: 1px solid #4a2f4e; position: relative; z-index: 30; }
+  #ff-topset { flex: 1 1 auto; min-width: 0; }
   .login { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: #f1e7cf; font: 600 15px/1.2 Inter, system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px; }   /* invited testers only until launch (founder, 10 Dec 2026) */
   .login:hover { color: #cad942; }
   .login:focus-visible { outline: 3px solid #cad942; outline-offset: 2px; }
-  @media (min-width: 601px) { .ffl-wrap { position: absolute; top: 12px; right: 0; margin: 0; z-index: 10; } }   /* keeps the waitlist button in the first view (founder, 8 Dec 2026) */
+  .tree { width: min(620px, 94vw, calc((100vh - 370px) * 1.42)); }   /* the settings bar takes a row: the tree shrinks so the waitlist button stays in the first view (founder, 8 Dec 2026) */
 
 
 /* Wordmark: FROGS carries the emphasis, and the middle word turns slowly through "frog" in other languages (founder direction, 7 Dec 2026, 9:20 pm PT). Screen readers hear "Four Frogs Family" only. No flashing: a soft fade every 3 s, two rounds then it settles on FROGS, a Pause button, and no motion for reduced-motion visitors. */
@@ -113,7 +115,7 @@
 </style>
 </head>
 <body>
-<header class="ffl-wrap"><a class="login" data-btn="home-login" href="/sandbox-preview/">Tester log in</a></header>
+<header class="ffl-wrap"><div id="ff-topset"></div><a class="login" data-btn="home-login" href="/sandbox-preview/">Tester log in</a></header>
 <main>
 
 <svg class="tree" viewBox="0 -70 640 450" role="img" aria-label="Four frogs hopping from branch to branch of a family tree">
@@ -210,7 +212,7 @@
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   function hop() {
-    if (held > 0) { setTimeout(hop, 300); return; }
+    if (held > 0 || document.documentElement.classList.contains('ff-calm')) { setTimeout(hop, 300); return; }   // Less motion (Settings) keeps the frogs still
     var from = (free + perches.length - 1) % perches.length;
     var i = at.indexOf(from);
     var frog = frogs[i], a = perches[from], b = perches[free];
@@ -247,7 +249,7 @@
 </script>
 
 <script>/* Language picker hidden until translations exist (founder, 11 Dec 2026); remove any choice saved earlier. ff-locale.js stays in the repo. */ try { localStorage.removeItem('ff.prefs'); } catch (e) {}</script>
-<script src="/ff-footer.js?v=35125154" defer></script>
+<script src="/ff-footer.js?v=1c98db17" defer></script>
 <script src="/ff-buttons.js" data-endpoint="https://script.google.com/macros/s/AKfycbwFD29exRQ9k-Oqk-W1jYpea9bSLcPtEfwSwzsEL4YVQOd0YQrM9ILty4FtaCMsmJcw/exec"></script>
 
 <script>
@@ -288,6 +290,7 @@
     else btn.hidden = true;
   }
   function tick() {
+    if (document.documentElement.classList.contains('ff-calm')) { settle(); return; }   // Less motion (Settings) stops the word on FROGS
     var n = (i + 1) % words.length;
     if (n === 0 && ++rounds >= 2) { settle(); return; }
     show(n);
