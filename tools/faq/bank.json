@@ -49,7 +49,7 @@
   "q": "When will you launch?",
   "topic": "Waitlist and early access",
   "rev": "V",
-  "a": "We’re aiming to launch in early 2027. We’re taking the time to get things right, and we’ll keep everyone on our waitlist updated as we get closer.",
+  "a": "We’re aiming to launch in early 2027. That’s an aim, not a promise: we’re taking the time to get things right. If you’ve joined the waitlist, we’ll tell you when we’re ready.",
   "whi": false,
   "publish": true
  },
@@ -68,7 +68,7 @@
   "q": "What is the waitlist for?",
   "topic": "Waitlist and early access",
   "rev": "V",
-  "a": "It lets us share occasional updates, opportunities to give feedback and confirmed news about opening. It isn't a purchase or a reservation.",
+  "a": "The waitlist is a way to hear when Four Frogs Family is ready. If you joined on or after 7 December 2026, it also covers occasional progress updates and opportunities to give feedback. If you joined earlier, we'll only use your email to tell you when we're ready unless you choose to receive more. Joining is free and doesn't reserve or purchase an archive. See our privacy notice.",
   "whi": false,
   "publish": true
  },
@@ -95,7 +95,7 @@
   "q": "Can I leave the waitlist?",
   "topic": "Waitlist and early access",
   "rev": "V",
-  "a": "Yes. Email ribbit@fourfrogs.family from the address you used to join and ask to be removed. Our privacy notice explains what happens to your information.",
+  "a": "Yes. To stop waitlist updates, email ribbit@fourfrogs.family from the address you joined with. You can also ask us to delete your waitlist information. Our privacy notice explains the difference, including the limited information we may retain to prevent further contact.",
   "whi": false,
   "publish": true
  },
@@ -122,7 +122,7 @@
   "q": "What if I don't know who's in a photograph?",
   "topic": "Getting your history together",
   "rev": "P",
-  "a": "Keep it anyway. Write down where it came from and anything you're reasonably sure of. 'We think this is Aunt May' is more useful than pretending to know.",
+  "a": "Keep it anyway. Write down where it came from and what you know. “Might be Aunt May, according to Dad” gives the next person something to work with. If someone remembers it differently, write that down too.",
   "whi": false,
   "publish": true
  },
@@ -140,7 +140,7 @@
   "q": "Should I scan everything now?",
   "topic": "Getting your history together",
   "rev": "P",
-  "a": "There's no need to turn the house upside down. Start with items that matter most or are at risk of damage. Keep the physical originals and the original digital files.",
+  "a": "Start with the things you’d most miss if they were gone. That might be the only photo of your great-grandmother, or the recipe card with three different amounts of butter written in the margin. If you have a flatbed scanner, use it for loose photos and papers that lie flat. If something is curled, brittle, or stuck in an album, leave it as it is and photograph it in place if you can. Keep the original after you make a digital copy.\n\nFor step-by-step help, see the scanning guide on our resources page.",
   "whi": false,
   "publish": true
  },
@@ -419,7 +419,7 @@
   "q": "Who started Four Frogs Family?",
   "topic": "Getting started",
   "rev": "P",
-  "a": "It began with something our founder, Halley, built for her parents so they could explore their family history without needing her beside them to explain it. Other families enjoyed it too. The project grew from there.",
+  "a": "Halley built the first version for her parents so they could explore their family history without needing her beside them to explain it. Other families enjoyed it too. The project grew from there.",
   "whi": false,
   "publish": true
  },
@@ -473,7 +473,7 @@
   "q": "Can I take a phone picture of an old photograph?",
   "topic": "Getting your history together",
   "rev": "P",
-  "a": "Yes, for your own reference. Put the photograph on a flat surface in good light, avoid glare and capture the edges. Keep the original safe. Upload availability is a separate matter.",
+  "a": "Yes, for your own reference. Put the photograph on a flat surface near a window, out of direct sunlight. Turn off the flash, hold your phone directly above the photo, and leave a little room around all four edges. Before you put it away, zoom in to check that faces and handwriting are sharp. Turn it over, too. A name, a date, or the name of the photo studio might be the most useful thing on it. Take a second picture if there’s something on the back, and keep the two files together. Upload availability is a separate matter.",
   "whi": false,
   "publish": true
  },

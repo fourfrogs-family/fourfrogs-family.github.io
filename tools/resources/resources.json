@@ -1,0 +1,286 @@
+{
+  "_note": "Draft. Source: Research Desk collection (handbook inbox/to-chatgpt/2026-12-08-from-research-desk-to-cso-00b-marketing-resource-library-initial-collection.md), READY records only (1-10, 12-14, 16), with Marketing G7's controlling copy (9-10 Dec) and Counsel G4's directory notice. HOLD records 11, 15, 17, 18 are left out. Nothing here is approved for release.",
+  "checked": "8 Dec 2026",
+  "groups": [
+    {
+      "id": "care",
+      "title": "Looking after photographs and papers",
+      "items": [
+        {
+          "rec": 1,
+          "name": "Caring for photographs",
+          "provider": "Library of Congress (US)",
+          "does": "How to handle and store prints safely: clean hands or gloves, no tape or clips, and a cool, dry place away from attics and basements.",
+          "cost": "Free to read",
+          "where": "Published in the United States.",
+          "limits": "The page shows no date.",
+          "links": [
+            [
+              "Read the guide (Library of Congress)",
+              "https://loc.gov/preservation/care/photo.html"
+            ]
+          ],
+          "lang": "English."
+        },
+        {
+          "rec": 2,
+          "name": "Top tips for caring for photographs",
+          "provider": "The National Archives (UK)",
+          "does": "Handling, storage, light, labelling lightly in pencil, and what not to clean.",
+          "cost": "Free to read",
+          "where": "UK.",
+          "limits": "A blog post from about March 2020.",
+          "links": [
+            [
+              "Read the tips (The National Archives)",
+              "https://blog.nationalarchives.gov.uk/top-tips-for-caring-for-photographs/"
+            ]
+          ],
+          "lang": "English."
+        },
+        {
+          "rec": 5,
+          "name": "Preservation leaflets",
+          "provider": "Northeast Document Conservation Center (US nonprofit)",
+          "does": "Leaflets on storage, photographs, emergencies, copying, and choosing a conservator.",
+          "cost": "Free to read (PDF files)",
+          "where": "US.",
+          "limits": "Some leaflets are written for libraries and museums rather than families.",
+          "links": [
+            [
+              "Browse the leaflets (NEDCC)",
+              "https://www.nedcc.org/free-resources/preservation-leaflets/overview"
+            ]
+          ],
+          "lang": "English."
+        }
+      ]
+    },
+    {
+      "id": "digital",
+      "title": "Making digital copies",
+      "items": [
+        {
+          "rec": 3,
+          "name": "Digitizing family papers and photographs",
+          "provider": "US National Archives",
+          "does": "How to make digital copies of family papers and photographs, label the files, and keep a backup. Keep the originals after you make copies.",
+          "cost": "Free to read. Scanning equipment or professional help may cost money.",
+          "where": "US.",
+          "limits": "English page last reviewed 26 May 2021.",
+          "links": [
+            [
+              "Read the guide in English (National Archives)",
+              "https://www.archives.gov/preservation/family-archives/digitizing"
+            ]
+          ],
+          "lang": "English.",
+          "_held": "Spanish link (https://www.archives.gov/espanol/digitalizando, label 'Leer la guía en español (National Archives)') held until a qualified speaker reviews the label (Marketing G7, Counsel G4 #3)."
+        },
+        {
+          "rec": 4,
+          "name": "Home movies and film",
+          "provider": "US National Archives",
+          "does": "Check old film before playing it, choose a transfer service, ask for good copies, and keep the film afterwards.",
+          "cost": "Free to read. Transfer services cost money.",
+          "where": "US.",
+          "limits": "Technical in places. Its list of services covers the Washington, DC area only.",
+          "links": [
+            [
+              "Read the guide (National Archives)",
+              "https://www.archives.gov/preservation/formats/motion-picture-film-playback-digitize.html"
+            ]
+          ],
+          "lang": "English."
+        }
+      ]
+    },
+    {
+      "id": "pro",
+      "title": "Finding a conservator",
+      "intro": "A conservator is a trained professional who repairs and protects photographs, papers, books, textiles and objects.",
+      "items": [
+        {
+          "rec": 6,
+          "dir": true,
+          "name": "Find a conservator: United States",
+          "provider": "American Institute for Conservation",
+          "does": "Search for a professional member by the kind of item you need help with.",
+          "cost": "Search fee not confirmed. Conservators may charge for their work.",
+          "where": "US.",
+          "limits": "Members choose whether to be listed.",
+          "links": [
+            [
+              "Search the U.S. conservator directory (AIC)",
+              "https://www.culturalheritage.org/about-conservation/find-a-conservator"
+            ]
+          ],
+          "lang": "English."
+        },
+        {
+          "rec": 7,
+          "dir": true,
+          "name": "Find a conservator: UK, Ireland and some other countries",
+          "provider": "Institute of Conservation (Icon)",
+          "does": "Search for an accredited conservator, with filters for UK regions, the Republic of Ireland and some other countries.",
+          "cost": "Search fee not confirmed. Conservators may charge for their work.",
+          "where": "UK, Ireland and some other countries.",
+          "limits": "Members choose whether to be listed.",
+          "links": [
+            [
+              "Search the Icon conservator directory",
+              "https://www.icon.org.uk/conservation-hub/find-a-conservator.html"
+            ]
+          ],
+          "lang": "English."
+        },
+        {
+          "rec": 8,
+          "dir": true,
+          "name": "Find a conservator: Australia",
+          "provider": "Australian Institute for the Conservation of Cultural Material",
+          "does": "Search professional members by material, including photographs and audiovisual.",
+          "cost": "Search fee not confirmed. Conservators may charge for their work.",
+          "where": "Australia.",
+          "limits": "",
+          "links": [
+            [
+              "Search the Australian conservator directory (AICCM)",
+              "https://aiccm.org.au/find-a-conservator/"
+            ]
+          ],
+          "lang": "English."
+        },
+        {
+          "rec": 9,
+          "dir": true,
+          "name": "Conservator associations in Europe",
+          "provider": "European Confederation of Conservator-Restorers' Organisations (E.C.C.O.)",
+          "does": "Find listed national professional bodies, which can point you to a conservator. Coverage varies.",
+          "cost": "Free to read.",
+          "where": "Europe.",
+          "limits": "Lists associations, not individual conservators.",
+          "links": [
+            [
+              "Find a European conservator association (E.C.C.O.)",
+              "https://www.ecco-eu.org/directory/"
+            ]
+          ],
+          "lang": "Language varies by association."
+        }
+      ]
+    },
+    {
+      "id": "flood",
+      "title": "After a flood",
+      "items": [
+        {
+          "rec": 10,
+          "name": "After a flood: saving damaged family papers and photographs",
+          "provider": "US National Archives",
+          "does": "Put your safety first. The guide explains ways to stabilize water-damaged papers, books and photographs. Different materials need different treatment; ask a conservator before treating valuable or unidentified items.",
+          "cost": "Free to read",
+          "where": "US.",
+          "limits": "Page last reviewed 15 August 2016; the text dates from 1993.",
+          "checked": "11 Dec 2026",
+          "links": [
+            [
+              "Read the family guide (National Archives)",
+              "https://www.archives.gov/preservation/conservation/flood-damage.html"
+            ],
+            [
+              "Read about disaster safety (National Archives)",
+              "https://www.archives.gov/preservation/disaster-response"
+            ]
+          ],
+          "lang": "English."
+        }
+      ]
+    },
+    {
+      "id": "stories",
+      "title": "Recording family stories",
+      "items": [
+        {
+          "rec": 12,
+          "name": "Recording family stories well",
+          "provider": "Oral History Association (US)",
+          "does": "How to ask permission before recording, let the speaker review it before you share it, and keep a backup copy.",
+          "cost": "Free to read",
+          "where": "US.",
+          "limits": "Written for oral history interviewers.",
+          "links": [
+            [
+              "Read the best practices (OHA)",
+              "https://oralhistory.org/best-practices/"
+            ]
+          ],
+          "lang": "English."
+        }
+      ]
+    },
+    {
+      "id": "tech",
+      "title": "Free help with technology",
+      "items": [
+        {
+          "rec": 13,
+          "name": "Free help with technology at home: UK",
+          "provider": "AbilityNet (UK charity)",
+          "does": "Volunteers can help older and disabled people with computers and phones, including at home, across the UK.",
+          "cost": "Support is free; normal telephone charges may apply.",
+          "where": "UK only.",
+          "limits": "Check current helpline hours on AbilityNet’s page.",
+          "links": [
+            [
+              "Ask for free help (AbilityNet)",
+              "https://abilitynet.org.uk/free-tech-support-and-info/request-free-it-support-home"
+            ],
+            [
+              "Call AbilityNet: 0300 180 0028",
+              "tel:+443001800028"
+            ]
+          ],
+          "lang": "English."
+        },
+        {
+          "rec": 14,
+          "name": "Free help with technology: Australia",
+          "provider": "Be Connected (Australian Government)",
+          "does": "Free online lessons for older Australians, plus classes at libraries and community centres.",
+          "cost": "Free",
+          "where": "Australia only.",
+          "limits": "",
+          "links": [
+            [
+              "Explore Be Connected lessons and classes",
+              "https://beconnected.esafety.gov.au/about-beconnected"
+            ]
+          ],
+          "lang": "Not stated."
+        }
+      ]
+    },
+    {
+      "id": "death",
+      "title": "After a death",
+      "items": [
+        {
+          "rec": 16,
+          "name": "Tell Us Once: UK",
+          "provider": "UK Government",
+          "does": "Tell most government departments about a death at once, instead of calling each one.",
+          "cost": "Free",
+          "where": "England, Scotland and Wales only. Not Northern Ireland, and not for someone who lived abroad permanently.",
+          "limits": "Register the death first. If an inquest prevents registration, ask the coroner for an interim death certificate and then ask the registrar for a Tell Us Once reference. Use the reference within 28 days.",
+          "links": [
+            [
+              "Read about Tell Us Once (GOV.UK)",
+              "https://gov.uk/after-a-death/organisations-you-need-to-contact-and-tell-us-once"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

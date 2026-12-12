@@ -79,6 +79,7 @@ def linkify(text):
     t = esc(text)
     t = t.replace(EMAIL, '<a href="mailto:%s">%s</a>' % (EMAIL, EMAIL))
     t = t.replace('privacy notice', '<a href="/privacy/">privacy notice</a>')
+    t = t.replace('scanning guide on our resources page', 'scanning guide on our <a href="/resources/#r3">resources page</a>')
     t = t.replace('our fictional example family', '<a href="/mustermann-vandersample/">our fictional example family</a>')
     return t
 
