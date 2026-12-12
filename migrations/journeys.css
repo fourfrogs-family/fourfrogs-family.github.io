@@ -136,3 +136,13 @@ html{scroll-padding-top:72px}
 @media (min-width:861px){.j-stage{top:68px}}
 @media (max-width:860px){.j-stage{position:static}}  /* the site header is sticky on phones; the map scrolls into view below it when a route is picked */
 .teach{margin:2px 0 0;font-size:14px;color:var(--soft)}.teach a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
+/* Even, compact list and Previous / Next in an open story (founder feedback, 12 Dec 2026) */
+#jlist li{display:flex}
+#jlist button{height:100%;justify-content:flex-start;padding-top:6px;padding-bottom:6px}
+#jlist button .j-y{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#card{gap:8px;padding-top:10px}
+.j-pn{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.j-pn button{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--purple);font:600 14.5px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.j-pn button:hover:not([disabled]){border-color:var(--lav)}
+.j-pn button[disabled]{opacity:.45;cursor:default}
+.j-pn .j-top{flex:1 1 auto;justify-content:center;text-align:center;min-width:0}
