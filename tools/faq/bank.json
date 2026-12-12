@@ -421,7 +421,8 @@
   "rev": "P",
   "a": "Halley built the first version for her parents so they could explore their family history without needing her beside them to explain it. Other families enjoyed it too. The project grew from there.",
   "whi": false,
-  "publish": true
+  "publish": false,
+  "note": "Taken off the site at the founder's request, 12 Dec 2026."
  },
  {
   "id": "M03",
