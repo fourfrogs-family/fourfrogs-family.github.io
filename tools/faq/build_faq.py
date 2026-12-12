@@ -14,7 +14,8 @@ import html, json, os, re, shutil
 ROOT = os.getcwd()
 BANK = json.load(open('tools/faq/bank.json', encoding='utf-8'))
 OUT = 'faq'
-FOOT_TAG = re.search(r'ff-footer\.js\?v=([0-9a-f]+)', open('index.html', encoding='utf-8').read()).group(1)
+# Shared engine version the home page is pinned to (12 Dec 2026: /assets/engine/<v>/, no ?v tag).
+FOOT_TAG = re.search(r'/assets/engine/(v[0-9.]+)/ff-footer\.js', open('index.html', encoding='utf-8').read()).group(1)
 EMAIL = 'ribbit@fourfrogs.family'
 
 TOPICS = [
@@ -109,7 +110,7 @@ def page(title, desc, body, sub, canonical):
 <p class="bigger">Your family is part of something bigger.</p>
 </main>
 <script src="/faq/faq.js?v=JSV" defer></script>
-<script src="/ff-footer.js?v=%s" defer></script>
+<script src="/assets/engine/%s/ff-footer.js" defer></script>
 </body>
 </html>
 ''' % (esc(title), esc(desc), canonical, sub, body, FOOT_TAG)

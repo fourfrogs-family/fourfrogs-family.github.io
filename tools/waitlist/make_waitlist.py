@@ -122,7 +122,7 @@ def build(src):
     s = s[:a] + SECTION + s[b:]
     assert s.count('</style>') == 1
     s = s.replace('</style>', CSS + '</style>')
-    k = s.index('<script src="/ff-footer.js')
+    k = s.index('<script src="/assets/engine/')
     s = s[:k] + (JS % ("'" + ENDPOINT + "'")) + s[k:]
     return s
 
