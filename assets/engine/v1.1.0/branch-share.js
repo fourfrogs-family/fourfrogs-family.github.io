@@ -181,7 +181,17 @@
     a.setAttribute('href', u.pathname.slice(base.length) + u.search + u.hash || './');
   }
   ['pointerdown', 'focusin', 'contextmenu'].forEach(function (t) { document.addEventListener(t, carry, true); });
-  function ready() { bar(); words(); }
+  /* ---- a helper box that only serves hidden items goes too (Family Mysteries' "Ask for the record" boxes):
+     it is hidden when every item on the page that links to it sits inside a hidden branch ---- */
+  function followers() {
+    document.querySelectorAll('details.ask[id]').forEach(function (box) {
+      var from = [].slice.call(document.querySelectorAll('a[href="#' + box.id + '"]'));
+      var bs = from.map(function (a) { var li = a.closest('[data-b]'); return li ? li.getAttribute('data-b') : ''; });
+      if (!bs.length || bs.some(function (b) { return !b || has(b); })) return;
+      var li = box.closest('li') || box; li.hidden = true; li.setAttribute('data-ffs-cut', '');
+    });
+  }
+  function ready() { bar(); words(); followers(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
   window.addEventListener('load', words);
 })();
