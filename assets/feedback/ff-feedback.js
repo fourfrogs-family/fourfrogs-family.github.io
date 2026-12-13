@@ -129,7 +129,7 @@
     };
   }
 
-  var wrap, dlg, small = pref(), ready = null, pics = [];
+  var wrap, dlg, small = pref(), ready = null, pics = [], gen = 0;
   var PIC = '<svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" ' +
     'stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg>';
 
@@ -166,15 +166,21 @@
   }
 
   function addFiles(list) {
-    var files = [].slice.call(list || []), room = MAX_PICS - pics.length, skipped = 0, bad = 0;
+    var files = [].slice.call(list || []), room = MAX_PICS - pics.length, skipped = 0, big = 0, notPic = 0, bad = 0, mine = gen;
     if (files.length > room) { skipped = files.length - room; files = files.slice(0, room); }
     dlg.querySelector('.fffd-picnote').textContent = files.length ? 'Getting your picture ready…' : '';
-    Promise.all(files.map(function (f) { return shrink(f).then(function (s) { pics.push(s); }, function () { bad++; }); }))
+    Promise.all(files.map(function (f) {
+      return shrink(f).then(function (s) { if (mine === gen) pics.push(s); },
+        function (why) { if (why === 'size') big++; else if (why === 'type') notPic++; else bad++; });
+    }))
       .then(function () {
-        var msg = pics.length + (pics.length === 1 ? ' picture' : ' pictures') + ' added.';
-        if (bad) msg += ' ' + bad + (bad === 1 ? ' file' : ' files') + ' could not be opened here. A screenshot (PNG or JPEG) works best.';
+        if (mine !== gen || !dlg) return;   // the card was closed meanwhile (06 L-fbp-a)
+        var msg = pics.length ? pics.length + (pics.length === 1 ? ' picture' : ' pictures') + ' ready to send.' : '';
+        if (big) msg += ' ' + (big === 1 ? 'One file is' : big + ' files are') + ' too big (over 25 MB).';
+        if (notPic) msg += ' ' + (notPic === 1 ? 'One file is' : notPic + ' files are') + ' not a picture.';
+        if (bad) msg += ' ' + (bad === 1 ? 'One picture' : bad + ' pictures') + ' could not be opened here. A screenshot (PNG or JPEG) works best.';
         if (skipped) msg += ' Only ' + MAX_PICS + ' pictures fit in one note.';
-        drawPics(msg);
+        drawPics(msg.trim());
       });
   }
 
@@ -260,7 +266,7 @@
     fileIn.addEventListener('change', function () { addFiles(fileIn.files); });
     drawPics();
     dlg.addEventListener('close', function () {
-      dlg.remove(); dlg = null; pics = [];
+      dlg.remove(); dlg = null; pics = []; gen++;
       var b = wrap && wrap.querySelector('.fffb-open'); if (b) b.focus();
     });
     dlg.addEventListener('click', function (e) {
