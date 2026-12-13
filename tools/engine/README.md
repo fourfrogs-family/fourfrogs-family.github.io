@@ -3,6 +3,11 @@
 Served once from fourfrogs.family at `/assets/engine/<version>/` (Halley's card, 12 Dec 2026;
 CTO conditions; URL plan U12 by 00b). v1.0.0 = ff-footer.js, family-lines.js, tree-list.js,
 journeys.js, journeys.css, forms.css. Brand migrations pages keep their own migrations/journeys.css.
+v1.3.0 (13 Dec 2026) = v1.2.1 + place-names.js: one way to show a place in every archive (Halley: place names break
+what should be sitewide rules). FFPlace.short() for cards, map lines and lists ("Doyon, North Dakota"); FFPlace.full() for a
+person's facts (keeps today's name in brackets). One name, no "A / B"; Township, County and states spelled out; town then state
+(U.S.) or country/region (elsewhere), the Calendar's rule. journeys.js uses it when the page loads place-names.js in its head.
+Display only: data and sources keep the record's spelling. Each archive wires it with tools/place_names_install.py.
 v1.2.1 (13 Dec 2026) = v1.2.0 with no "Showing the … branches" banner on share links (Halley: "header needs to go away").
 v1.1.0 (13 Dec 2026) = v1.0.1 (brand PR 92) unchanged + branch-share.js: "share just these branches" (Halley: the whole
 archive with just two branches, for cousins). A link `<archive>/?share=hiam,berg` cuts every page down to
