@@ -206,7 +206,7 @@
     var go = dlg.querySelector('.fffd-go'), hint = dlg.querySelector('.fffd-how');
     if (!go) return;
     go.textContent = ready ? 'Send' : 'Send by email';
-    hint.textContent = ready ? '' : 'This opens your email with the note filled in.' +
+    hint.textContent = ready ? '' : 'This opens your email with the note filled in. Or write to ' + EMAIL + '.' +
       (pics.length ? ' Please attach your pictures there.' : '');
     hint.hidden = !!ready;
   }
@@ -349,7 +349,7 @@
     wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', 'Feedback');
     wrap.innerHTML = '<button type="button" class="fffb-open" aria-haspopup="dialog" aria-label="Tell us what\'s not right">' + ICON +
       '<span class="fffb-word" aria-hidden="true">Tell us</span></button>' +
-      '<button type="button" class="fffb-min" aria-label="Make the button smaller">&minus;</button>';
+      '<button type="button" class="fffb-min" aria-label="Make the feedback button smaller">&minus;</button>';
     document.body.appendChild(wrap);
     if (fullScreen) {
       var sit = function () {
