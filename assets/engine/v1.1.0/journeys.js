@@ -311,8 +311,9 @@
     if (!j.to) { sp[2].remove(); sp[3].remove(); sp[4].remove(); }   // a stop: one place, no arrow
     a.querySelector('.j-tx').textContent = j.text; if (!j.text) a.querySelector('.j-tx').remove();
     var dl = a.querySelector('dl');
-    (j.facts || []).forEach(function (f) { var dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = f[0]; if (f[2]) { var l = document.createElement('a'); l.href = f[2]; l.textContent = f[1]; dd.appendChild(l); } else dd.textContent = f[1]; dl.appendChild(dt); dl.appendChild(dd); });
-    if (j.theory) { var dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = 'The way'; dd.textContent = 'Our best guess, drawn dotted.'; dl.appendChild(dt); dl.appendChild(dd); }
+    // v1.0.1: an empty 'How' (Not recorded) says nothing, so it isn't shown (founder, 13 Dec 2026)
+    (j.facts || []).filter(function (f) { return !(f[0] === 'How' && f[1] === 'Not recorded'); }).forEach(function (f) { var dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = f[0]; if (f[2]) { var l = document.createElement('a'); l.href = f[2]; l.textContent = f[1]; dd.appendChild(l); } else dd.textContent = f[1]; dl.appendChild(dt); dl.appendChild(dd); });
+    // v1.0.1: no 'The way: our best guess, drawn dotted' row on every card; the map key explains the dotted line once (founder, 13 Dec 2026)
     var who = a.querySelector('.j-who');
     j.people.forEach(function (p) { var l = document.createElement('a'); l.href = p.href; l.textContent = p.n; who.appendChild(l); });
     if (!j.people.length) who.remove();

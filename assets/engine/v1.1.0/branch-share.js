@@ -94,7 +94,7 @@
     + '.ffs-pick label input{width:20px;height:20px;margin:0}'
     + '.ffs-pick .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ffs-pick .row input{flex:1 1 16rem;min-width:0;min-height:44px;padding:0 10px;border:1px solid #e4dccf;border-radius:8px;font:inherit;color:inherit;background:#f8f5ee}'
     + '.ffs-pick button,.ffs-pick .open{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #2a1a2c;background:#2a1a2c;color:#fff;font:600 15px Inter,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}'
-    + '.ffs-pick .open{background:#fff;color:#2a1a2c}.ffs-pick [disabled]{opacity:.5;cursor:not-allowed}.ffs-pick .say{min-height:1.5em;margin:8px 0 0;font-size:14px}';
+    + '.ffs-pick .open{background:#fff;color:#2a1a2c}.ffs-pick [disabled]{opacity:.5;cursor:not-allowed}.ffs-pick .say{min-height:1.5em;margin:8px 0 0;font-size:15px}';
   function picker() {
     var box = document.querySelector('[data-ffs-picker]'); if (!box || on || KNOWN.length < 2) return;
     var st = document.createElement('style'); st.textContent = PCSS; document.head.appendChild(st);
@@ -125,7 +125,7 @@
   if (!on) return;
 
   /* ---- the bar that says what is showing ---- */
-  var CSS = '.ffs-bar{display:flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:6px 12px;background:#2a1a2c;color:#f8f5ee;font:500 14px/1.35 Inter,system-ui,sans-serif;text-align:center}'
+  var CSS = '.ffs-bar{display:flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:6px 12px;background:#2a1a2c;color:#f8f5ee;font:500 15px/1.35 Inter,system-ui,sans-serif;text-align:center}'
     + '.ffs-bar b{font-weight:600}.ffs-bar i{display:inline-flex;gap:3px}.ffs-bar i span{width:10px;height:10px;border-radius:50%;background:var(--c);border:1px solid #f8f5ee}'
     + 'html.ffs-on .ffs-whole{display:none!important}'
     + '@media print{.ffs-bar{background:none;color:#000;border-bottom:1px solid #000}}';
