@@ -23,8 +23,8 @@ PRICES = {
 # Stripe Payment Links (Stripe-hosted checkout). Empty = checkout not open: the page shows the waitlist instead.
 # Test-mode links start https://buy.stripe.com/test_ ; live links need the founder's go.
 CHECKOUT = {
-    'build': '',
-    'support': '',   # optional support: a Stripe Payment Link where the customer chooses the amount (no presets)
+    'build': 'https://buy.stripe.com/test_fZu28t4KVag5gVAfp58g001',   # sandbox, 13 Dec 2026: $149, redirects to /pricing/thank-you/
+    'support': 'https://buy.stripe.com/test_8x2aEZ2CN2ND6gW1yf8g002',   # sandbox, 13 Dec 2026: customer chooses amount, no preset   # optional support: a Stripe Payment Link where the customer chooses the amount (no presets)
 }
 STATUS_TEST = True   # True while CHECKOUT holds test-mode links: the page says plainly that no real payment is taken.
 
