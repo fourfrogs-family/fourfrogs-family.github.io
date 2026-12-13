@@ -43,6 +43,7 @@
     '.fffb.full{bottom:6px;right:8px}' +
     '.fffb.full .fffb-open{min-height:40px;height:40px;border-color:#8a6a8d;box-shadow:none;font-size:15px}' +
     '.fffb.full .fffb-min{display:none}' +
+    '.fffb.inbar{position:absolute}' +
     '.fffb button{cursor:pointer;font:inherit}' +
     '.fffb-open{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 18px 0 14px;border:2px solid #fbf6ea;border-radius:999px;' +
       'background:#351f38;color:#fbf6ea;box-shadow:0 4px 14px rgba(26,22,27,.35)}' +
@@ -195,6 +196,13 @@
       else if (t.closest('.fffd-again')) { var p = dlg; p.close(); open(); }
     });
     f.addEventListener('submit', function (e) { e.preventDefault(); send(f); });
+    // Archives zoom the whole page for Bigger text (html zoom), so the card's window-sized limits are divided back
+    // by that zoom; otherwise the card is taller than the window and its heading and Close are off-screen (06 F-97b).
+    var z = parseFloat(getComputedStyle(root).zoom) || 1;
+    if (z !== 1) {
+      dlg.style.maxHeight = 'calc((100dvh - 24px) / ' + z + ')';
+      dlg.style.width = 'min(460px, calc((100vw - 24px) / ' + z + '))';
+    }
     dlg.showModal();
     dlg.querySelector('#fffd-note').focus();
   }
@@ -258,12 +266,31 @@
       var sit = function () {
         var bar = document.getElementById('ffcf-bar');
         var r = bar && bar.getBoundingClientRect();
-        // Only when the bar is pinned to the bottom of the window; on a phone where the page scrolls, use the corner.
-        var pinned = !!(r && r.height && Math.abs(window.innerHeight - r.bottom) < 3);
-        wrap.classList.toggle('full', pinned);
-        wrap.style.bottom = pinned ? (r.height - 40) / 2 + 'px' : '';
+        if (!r || !r.height) { wrap.classList.remove('full', 'inbar'); wrap.style.bottom = wrap.style.top = ''; return; }
+        wrap.classList.add('full');
+        // Bar pinned to the bottom of the window: fixed in its right end. Page scrolls (phones, tablets, 06 F-97a):
+        // ride along in the bar's right end so the button never sits on the map's year slider or other controls.
+        var pinned = Math.abs(window.innerHeight - r.bottom) < 3;
+        wrap.classList.toggle('inbar', !pinned);
+        if (pinned) { wrap.style.top = ''; wrap.style.bottom = (r.height - 40) / 2 + 'px'; return; }
+        // Absolute on the page, in the bar's right end. Measure how page units map to the screen first, because
+        // Bigger text zooms the whole archive page and getBoundingClientRect counts screen pixels.
+        wrap.style.bottom = 'auto';
+        wrap.style.top = '0px'; var a0 = wrap.getBoundingClientRect().top;
+        wrap.style.top = '1000px'; var scale = (wrap.getBoundingClientRect().top - a0) / 1000 || 1;
+        var h = wrap.getBoundingClientRect().height;
+        wrap.style.top = ((r.top + (r.height - h) / 2 - a0) / scale) + 'px';
       };
-      window.addEventListener('load', sit); window.addEventListener('resize', sit); setTimeout(sit, 0);
+      var queued = 0, soon = function () { if (!queued) { queued = 1; requestAnimationFrame(function () { queued = 0; sit(); }); } };
+      window.addEventListener('load', sit); window.addEventListener('resize', soon); window.addEventListener('scroll', soon, { passive: true });
+      setTimeout(sit, 0);
+      // Content above the bar can grow after load (maps, Bigger text) without the window changing size, so watch it.
+      setTimeout(function () {
+        var bar = document.getElementById('ffcf-bar');
+        if (!bar || !window.ResizeObserver) return;
+        var ro = new ResizeObserver(soon);
+        [].forEach.call(bar.parentNode.children, function (el) { if (el !== wrap && !/^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(el.tagName)) ro.observe(el); });
+      }, 0);
     }
     wrap.querySelector('.fffb-open').addEventListener('click', open);
     wrap.querySelector('.fffb-min').addEventListener('click', function () { setSmall(true); wrap.querySelector('.fffb-open').focus(); });
