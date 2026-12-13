@@ -77,6 +77,21 @@
   var list = function (x) { return only(x, null); };
   ['FAMILY_EVENTS', 'FAMILY_FUN_FACTS', 'DISCOVERY_PEOPLE', 'DISCOVERY_CROSSINGS', 'DISCOVERY_MOVES'].forEach(function (n) { trap(n, list); });
   trap('FF_LINES_DATA', function (d) { if (d && Array.isArray(d.branches)) only(d.branches, function (b) { return b.key; }); return d; });
+  // Everyone in the family tree (whole-family.js): the shared branches' people, plus the direct line down to where
+  // those branches meet; married-in people with no branch of their own are left out, and links to anyone cut go too
+  trap('FF_WHOLE_FAMILY', function (d) {
+    if (!d || !Array.isArray(d.people)) return d;
+    var roots = {}, home = 0;
+    d.people.forEach(function (p) { if (p.ahn && p.br && has(p.br) && (!roots[p.br] || p.ahn < roots[p.br])) roots[p.br] = p.ahn; });
+    var slots = Object.keys(roots).map(function (k) { return roots[k]; });
+    var under = function (a, r) { while (a > r) a = Math.floor(a / 2); return a === r; };
+    if (slots.length) { home = slots[0]; while (home > 1 && !slots.every(function (x) { return under(x, home); })) home = Math.floor(home / 2); }
+    only(d.people, function (p) { return p.br ? p.br : !!(p.ahn && home && under(home, p.ahn)); });
+    var ids = {}; d.people.forEach(function (p) { ids[p.id] = 1; });
+    var ok = function (i) { return ids[typeof i === 'object' ? i.i : i]; };
+    d.people.forEach(function (p) { ['p', 'sp', 'k'].forEach(function (f) { if (Array.isArray(p[f])) p[f] = p[f].filter(ok); }); });
+    return d;
+  });
 
   window.FFShare = { on: on, keys: keys.slice(), known: KNOWN.slice(), has: has, only: only, drop: drop, brOf: brOf,
     names: names, phrase: on ? 'the ' + names() + (keys.length > 1 ? ' branches' : ' branch') : 'the whole family',
