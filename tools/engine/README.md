@@ -3,6 +3,8 @@
 Served once from fourfrogs.family at `/assets/engine/<version>/` (Halley's card, 12 Dec 2026;
 CTO conditions; URL plan U12 by 00b). v1.0.0 = ff-footer.js, family-lines.js, tree-list.js,
 journeys.js, journeys.css, forms.css. Brand migrations pages keep their own migrations/journeys.css.
+v1.0.1 (13 Dec 2026) = v1.0.0 with one ff-footer.js change: brand footer adds Prices; a real family's
+archive (not mustermann-vandersample) shows "Want one for your family?" -> /family-and-friends/ in place of Join the waitlist.
 
 Rules
 - A published version is never edited. A fix ships as a new folder (v1.0.1, v1.1.0 …).

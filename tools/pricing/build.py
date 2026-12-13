@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+"""Builds /pricing/, /pricing/thank-you/ and /family-and-friends/ from one price list.
+
+Change PRICES or CHECKOUT below and run:  python3 tools/pricing/build.py
+The page shell (top bar, frog symbol, footer band, palette) is read from your-family/index.html so the pages stay
+in step with the waitlist page. Prices are shown only from PRICES; nothing else on the page names an amount.
+
+Rules (project instructions, Commercial & Trust; Security): payment never grants archive access by itself, checkout is
+Stripe's hosted page (no card data or keys on this site), equal-rate monthly and yearly (founder, 8 Dec 2026), no
+urgency, no progress bars. Family and friends is a waitlist, not a purchase (founder, 13 Dec 2026).
+"""
+import html, json, pathlib, re
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+
+# Founder decision card, 13 Dec 2026: values below follow option A (recommended) until Halley picks.
+PRICES = {
+    'build': 149,        # we build your archive, one time (includes the $29 setup)
+    'month': 12,         # membership, monthly
+    'year': 144,         # membership, yearly: the same rate as 12 months (no annual discount)
+    'ff_build': 99,      # family and friends build, slower
+}
+# Stripe Payment Links (Stripe-hosted checkout). Empty = checkout not open: the page shows the waitlist instead.
+# Test-mode links start https://buy.stripe.com/test_ ; live links need the founder's go.
+CHECKOUT = {
+    'build': '',
+}
+STATUS_TEST = True   # True while CHECKOUT holds test-mode links: the page says plainly that no real payment is taken.
+
+SRC = (ROOT / 'your-family' / 'index.html').read_text()
+CSS = SRC[SRC.index('<style>') + 7:SRC.index('</style>')]
+CSS = CSS.split('.ideas{', 1)[0]  # keep tokens, top bar, base, button, form; drop waitlist-page layout
+CSS = re.sub(r'/\*.*?\*/', '', CSS, flags=re.S)
+SVG_TOP = SRC[SRC.index('<svg width="0"'):SRC.index('</header>') + 9]
+FOOT = SRC[SRC.index('<footer class="band">'):SRC.index('</footer>') + 9]
+FOOTER_JS = re.search(r'<script src="/assets/engine/[^"]+/ff-footer\.js"[^>]*></script>', SRC).group(0)  # same engine version as the waitlist page
+ENDPOINT = re.search(r"const ENDPOINT = '([^']+)'", SRC).group(1)
+FORM_CSS = '\n'.join(l for l in SRC[SRC.index('<style>'):SRC.index('</style>')].splitlines()
+                     if l.startswith(('.sr{', '.wl{', '.wl label', '.wl input', '.notice', '.btn', '.wl-msg', '.small', '.wl-trap', '.wl-done')))
+
+PAGE_CSS = """
+.wrap{max-width:1040px;margin:0 auto;padding:24px 16px 32px}
+h1{margin:0 0 8px;font:700 28px/1.2 "Playfair Display",Georgia,serif;color:var(--purple)}
+h2{margin:0 0 8px;font-size:var(--t-lead);line-height:1.3;color:var(--purple)}
+.lede{margin:0 0 20px;color:var(--muted);max-width:40em}
+.plans{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(20em,100%),1fr));margin:0 0 24px}
+.plan{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:12px;align-content:start}
+.plan.main{border:2px solid var(--purple)}
+.plan p{margin:0}
+.price{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.price li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.amt{font:700 24px/1.2 Inter,system-ui,sans-serif;color:var(--purple)}
+.per{color:var(--muted)}
+.plan ul.inc{margin:0;padding-left:20px;display:grid;gap:4px}
+.note{font-size:var(--t-small);line-height:1.45;color:var(--muted)}
+.test{margin:0 0 16px;padding:8px 12px;border-left:4px solid var(--purple);background:var(--ribbon);border-radius:0 10px 10px 0;font-weight:600}
+.btn{text-decoration:none}
+.link{color:var(--purple);font-weight:600;text-underline-offset:3px}
+.qs{max-width:44em}
+.qs details{border-top:1px solid var(--line);padding:4px 0}
+.qs summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--purple)}
+.qs summary:focus-visible{outline:3px solid var(--purple);outline-offset:2px;border-radius:6px}
+.qs details p{margin:0 0 12px;max-width:40em}
+.box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;max-width:38em}
+@media (min-width:760px){.wrap{padding:32px}}
+"""
+
+
+def money(n):
+    return '$' + str(n)
+
+
+def page(path, title, desc, body, script=''):
+    canon = 'https://fourfrogs.family' + path
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{html.escape(title)} | Four Frogs Family</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<meta name="description" content="{html.escape(desc)}" />
+<meta name="robots" content="noindex" />
+<link rel="canonical" href="{canon}" />
+<link rel="stylesheet" href="/fonts/fonts.css" />
+<!-- Built by tools/pricing/build.py: edit the price list there, not here. -->
+<style>{CSS}
+{FORM_CSS}
+{PAGE_CSS}</style>
+</head>
+<body>
+{SVG_TOP}
+
+<main class="wrap">
+{body}
+</main>
+
+{FOOT}
+{script}
+{FOOTER_JS}
+</body>
+</html>
+"""
+
+
+P = {k: money(v) for k, v in PRICES.items()}
+open_ = bool(CHECKOUT['build'])
+test_note = ('<p class="test" role="note">Test checkout: no real payment is taken on this page yet.</p>'
+             if open_ and STATUS_TEST else '')
+buy = (f'<a class="btn" href="{html.escape(CHECKOUT["build"])}">Start my family archive</a>'
+       '<p class="note">Payment happens on Stripe&rsquo;s secure checkout page. You&rsquo;ll see the total before you pay.</p>'
+       if open_ else
+       '<a class="btn" href="/your-family/#waitlist">Join the waitlist</a>'
+       '<p class="note">We&rsquo;re not taking orders yet. Join the waitlist and we&rsquo;ll tell you when we are.</p>')
+
+pricing = f"""<h1>What it costs</h1>
+<p class="lede">We build your family archive from the photographs, records and stories you send us. After that, a membership keeps it online for your family. You&rsquo;ll always see the price before you pay.</p>
+{test_note}
+<div class="plans">
+ <section class="plan main" aria-labelledby="p1">
+  <h2 id="p1">Your family archive</h2>
+  <ul class="price">
+   <li><span class="amt">{P['build']}</span><span class="per">once, to build your archive</span></li>
+   <li><span class="amt">{P['month']}</span><span class="per">a month after it&rsquo;s ready, or {P['year']} a year</span></li>
+  </ul>
+  <ul class="inc">
+   <li>We put your archive together for you.</li>
+   <li>Your membership starts only when your archive is ready.</li>
+   <li>Paying monthly or yearly costs the same. Pick what suits you.</li>
+   <li>Relatives you invite can look for free.</li>
+  </ul>
+  {buy}
+ </section>
+ <section class="plan" aria-labelledby="p2">
+  <h2 id="p2">Family and friends</h2>
+  <p>Saw an archive a relative or friend shared with you? You can have one for your own family. It costs less and takes longer.</p>
+  <ul class="price">
+   <li><span class="amt">{P['ff_build']}</span><span class="per">once, to build your archive</span></li>
+   <li><span class="amt">{P['month']}</span><span class="per">a month after it&rsquo;s ready, or {P['year']} a year</span></li>
+  </ul>
+  <p class="note">This is a waitlist, not a purchase. We&rsquo;ll email you when we can start yours.</p>
+  <a class="btn" href="/family-and-friends/">Join the family and friends waitlist</a>
+ </section>
+</div>
+<section class="qs" aria-labelledby="qh">
+ <h2 id="qh">Questions</h2>
+ <details><summary>Does paying give someone access to my archive?</summary><p>No. Paying never opens an archive to anyone. Your family decides who can see it.</p></details>
+ <details><summary>Do my relatives have to pay to look?</summary><p>No. Relatives you invite can look at your archive for free.</p></details>
+ <details><summary>Can I stop paying?</summary><p>Yes, any time. Before you cancel, we&rsquo;ll tell you plainly what happens to your archive and how to keep a copy.</p></details>
+ <details><summary>Why is monthly the same as yearly?</summary><p>Paying for a whole year at once isn&rsquo;t easy for every family, so we don&rsquo;t charge more for paying monthly.</p></details>
+ <details><summary>Can I give an archive as a gift?</summary><p>Not yet. Email <a class="link" href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a> and we&rsquo;ll let you know when you can.</p></details>
+ <details><summary>Who do I ask about a payment?</summary><p>Email <a class="link" href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a>. Never send card numbers by email.</p></details>
+</section>"""
+
+thanks = """<div class="box" role="status" tabindex="-1" id="ok">
+ <h1>Thank you.</h1>
+ <p>Your payment went through. Stripe will email you a receipt.</p>
+ <p>We&rsquo;ll email you within a few days to talk about what you&rsquo;d like in your archive and how to send it to us. Your membership doesn&rsquo;t start until your archive is ready.</p>
+ <p class="note">Questions? Email <a class="link" href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a>.</p>
+ <p><a class="link" href="/">Return to the homepage</a></p>
+</div>"""
+
+ff = f"""<section class="box" aria-labelledby="wl-h">
+ <h1 id="wl-h">Want one for your family?</h1>
+ <p class="lede">If someone shared their family archive with you, you can join our family and friends waitlist. Your archive costs less ({P['ff_build']} to build, then {P['month']} a month) and takes longer, because we build these when we have room. <a class="link" href="/pricing/">See all prices</a></p>
+ <form class="wl" id="wl" novalidate>
+  <label for="wl-email">Email address</label>
+  <input id="wl-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="wl-notice wl-msg" />
+  <button class="btn" id="wl-go" type="submit">Join the family and friends waitlist</button>
+  <p class="notice" id="wl-notice">Free to join. For adults 18 and over. Joining doesn&rsquo;t reserve or buy an archive. We send one email to confirm. You don&rsquo;t need to tell us who shared their archive with you. <a href="/privacy/">Privacy notice</a></p>
+  <p class="wl-msg" id="wl-msg" role="status" aria-live="polite"></p>
+  <div class="wl-trap" aria-hidden="true"><label for="wl-web">Leave this empty</label><input id="wl-web" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
+ </form>
+</section>"""
+
+# The form script is the waitlist page's own, unchanged except the button label. It posts page=/family-and-friends/,
+# which the waitlist sheet already stores (column J), so these signups are told apart with no Apps Script change.
+s0 = SRC.index('<script>\n{\n  const ENDPOINT')
+FORM_JS = SRC[s0:SRC.index('</script>', s0) + 9].replace("'Join the waitlist'", "'Join the family and friends waitlist'")
+assert ENDPOINT in FORM_JS
+
+thanks_js = "<script>document.getElementById('ok').focus();</script>"
+
+out = {
+    'pricing/index.html': page('/pricing/', 'Prices', 'What a Four Frogs Family archive costs.', pricing),
+    'pricing/thank-you/index.html': page('/pricing/thank-you/', 'Thank you', 'Thank you for your order.', thanks, thanks_js),
+    'family-and-friends/index.html': page('/family-and-friends/', 'Family and friends waitlist',
+                                          'Join the Four Frogs Family family and friends waitlist.', ff, FORM_JS),
+}
+for rel, text in out.items():
+    p = ROOT / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text)
+    print('wrote', rel, len(text))
