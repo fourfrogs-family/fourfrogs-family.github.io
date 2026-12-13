@@ -3,6 +3,11 @@
 Served once from fourfrogs.family at `/assets/engine/<version>/` (Halley's card, 12 Dec 2026;
 CTO conditions; URL plan U12 by 00b). v1.0.0 = ff-footer.js, family-lines.js, tree-list.js,
 journeys.js, journeys.css, forms.css. Brand migrations pages keep their own migrations/journeys.css.
+v1.1.0 (13 Dec 2026) = v1.0.1 (brand PR 92) unchanged + branch-share.js: "share just these branches" (Halley: the whole
+archive with just two branches, for cousins). A link `<archive>/?share=hiam,berg` cuts every page down to
+those branches for the visit; the home page's "Share just some branches" box makes the link. Each archive
+wires its pages with its own tools/branch_share_install.py. It tidies, it does not lock: the full archive
+stays public at its usual address.
 
 Rules
 - A published version is never edited. A fix ships as a new folder (v1.0.1, v1.1.0 …).
