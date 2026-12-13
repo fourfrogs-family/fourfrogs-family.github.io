@@ -24,7 +24,7 @@
   var ON = true;   // <- the one switch. false = the button is gone from every page.
   if (!ON || window.__ffFeedback) return; window.__ffFeedback = 1;
 
-  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbzlXNE7fipC9hwWitf9gpbipKR9UlBlRZurrRf3Xmo5QmPL0gGgCDAaN9MnNWLu5gts0g/exec';
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbzDlXqThzezWuamqEwSOAYbhrREH3vVXHhKZVXS94koBXA9gXI2IUbfJ9EDW2KPUxn5/exec';
   var NEEDS_VERSION = 6;            // Code.gs version that understands kind "feedback" with pictures
   var MAX_PICS = 3, MAX_SIDE = 1600, MAX_IN = 25 * 1024 * 1024;   // pictures per note, longest side after shrinking, biggest file we open
   var EMAIL = 'ribbit@fourfrogs.family';
