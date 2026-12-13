@@ -24,6 +24,7 @@ PRICES = {
 # Test-mode links start https://buy.stripe.com/test_ ; live links need the founder's go.
 CHECKOUT = {
     'build': '',
+    'support': '',   # optional support: a Stripe Payment Link where the customer chooses the amount (no presets)
 }
 STATUS_TEST = True   # True while CHECKOUT holds test-mode links: the page says plainly that no real payment is taken.
 
@@ -153,6 +154,17 @@ pricing = f"""<h1>What it costs</h1>
  <details><summary>Can I give an archive as a gift?</summary><p>Not yet. Email <a class="link" href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a> and we&rsquo;ll let you know when you can.</p></details>
  <details><summary>Who do I ask about a payment?</summary><p>Email <a class="link" href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a>. Never send card numbers by email.</p></details>
 </section>"""
+
+# Optional support (founder, 13 Dec 2026). Kept apart from purchases: it buys and unlocks nothing, has no preset
+# amounts, no reminders, and is not called a donation (FFF is a for-profit company, so it isn't tax-deductible).
+# Wording waits on Counsel and Finance. Hidden while CHECKOUT['support'] is empty.
+support = (f"""<section class="box" aria-labelledby="sh" style="margin:0 0 24px">
+ <h2 id="sh">Support Four Frogs Family</h2>
+ <p>If you&rsquo;d like to help us keep going, you can send any amount you choose. It&rsquo;s completely optional.</p>
+ <p class="note">This is a gift to a small for-profit company, not a charitable donation, so it isn&rsquo;t tax-deductible. It doesn&rsquo;t buy anything or open any archive.</p>
+ <p><a class="link" href="{html.escape(CHECKOUT['support'])}">Send a gift of support</a></p>
+</section>""" if CHECKOUT['support'] else '')
+pricing = pricing.replace('<section class="qs"', support + '\n<section class="qs"')
 
 thanks = """<div class="box" role="status" tabindex="-1" id="ok">
  <h1>Thank you.</h1>
