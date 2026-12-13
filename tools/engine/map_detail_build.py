@@ -4,7 +4,8 @@
     python3 -I tools/engine/map_detail_build.py <ne_50m_rivers_lake_centerlines.geojson> <out.js>
 
 Rivers: Natural Earth 1:50m river centrelines (public domain, naturalearthdata.com), simplified.
-Borders and regions: drawn by hand, each with the years it held. They are approximate on purpose (a few points),
+Borders and regions: drawn by hand, each with the years it held (both end years count, so a change year belongs to one side only).
+Research Desk verdicts 13 Dec 2026: /mnt/project-files/migration-maps/maps-detail-13dec/desk-verdicts-map-detail.md. They are approximate on purpose (a few points),
 labelled "about", and checked by the Research Desk before release. Coordinates are [latitude, longitude].
 The founder asked for this on 13 Dec 2026 ("add the Volga river, maybe the Russian border, some detail for the Palatinate").
 """
@@ -30,30 +31,30 @@ RIVERS = [  # Natural Earth name(s), name shown, label it?, bounding box [lat0, 
 ]
 
 BORDERS = [
-    {'name': 'Russian Empire border, about 1766', 'years': [1739, 1771], 'lab': [52.9, 34.6],
+    {'name': 'Russian Empire border, about 1766', 'years': [1752, 1771], 'lab': [52.9, 34.6],
      'note': 'West: the Polish-Lithuanian line of 1686 (Smolensk, Chernihiv and left-bank Ukraine with Kyiv Russian). '
              'South: New Serbia and the Zaporozhian lands Russian, the steppe to the Crimean Khanate, Azov after 1739. '
              'Before the first partition of Poland (1772).',
      'pts': [[54.6, 31.2], [54.0, 31.9], [53.4, 32.2], [52.6, 31.9], [52.1, 31.0], [51.6, 30.6], [51.0, 30.5],
              [50.6, 30.1], [50.25, 30.25], [50.1, 30.9], [49.7, 31.6], [49.25, 32.2], [49.05, 32.5], [48.85, 31.6],
              [48.45, 31.2], [48.0, 31.5], [47.6, 33.0], [47.4, 34.5], [47.3, 36.0], [47.2, 37.5], [47.1, 39.2]]},
-    {'name': 'Canada and the United States, 49th parallel', 'years': [1846, 9999], 'lab': None,
-     'note': 'Oregon Treaty 1846 (Lake of the Woods to the Pacific along 49 degrees north).',
+    {'name': 'United States border, 49th parallel', 'years': [1846, 9999], 'lab': None,
+     'note': 'Lake of the Woods to the Rockies by the Convention of 1818; the Rockies to the Pacific by the Oregon Treaty of 1846 (drawn whole from 1846).',
      'pts': [[49.0, -95.15], [49.0, -100.0], [49.0, -105.0], [49.0, -110.0], [49.0, -115.0], [49.0, -120.0], [49.0, -123.3]]},
 ]
 
 REGIONS = [
-    {'name': 'The Palatinate', 'at': [49.0, 8.1], 'years': [1356, 1803]},
+    {'name': 'Electoral Palatinate', 'at': [49.35, 7.9], 'years': [1356, 1803]},
     {'name': 'Holy Roman Empire', 'at': [50.9, 11.2], 'years': [962, 1806]},
     {'name': 'Poland-Lithuania', 'at': [52.4, 24.6], 'years': [1569, 1795]},
     {'name': 'Russian Empire', 'at': [52.2, 40.5], 'years': [1721, 1917]},
-    {'name': 'Ulster', 'at': [54.75, -6.9], 'years': [1600, 9999]},
+    {'name': 'Ulster', 'at': [54.75, -6.9], 'years': [1000, 9999]},
     {'name': 'Värmland', 'at': [59.9, 13.3], 'years': [1000, 9999]},
-    {'name': 'Dakota Territory', 'at': [46.6, -100.3], 'years': [1861, 1889]},
+    {'name': 'Dakota Territory', 'at': [46.6, -100.3], 'years': [1861, 1888]},
     {'name': 'North Dakota', 'at': [47.4, -100.4], 'years': [1889, 9999]},
-    {'name': 'Washington Territory', 'at': [47.6, -120.6], 'years': [1853, 1889]},
+    {'name': 'Washington Territory', 'at': [47.6, -120.6], 'years': [1853, 1888]},
     {'name': 'Washington', 'at': [47.6, -120.6], 'years': [1889, 9999]},
-    {'name': 'Canada', 'at': [52.6, -106.0], 'years': [1867, 9999]},
+    {'name': 'Canada', 'at': [52.6, -106.0], 'years': [1870, 9999]},
 ]
 
 

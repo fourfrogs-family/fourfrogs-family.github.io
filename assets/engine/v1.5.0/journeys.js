@@ -9,7 +9,8 @@
    v1.5.0 (13 Dec 2026, founder feedback on To the Volga and Across the ocean):
      - the vehicle follows the leg: a journey may give ways {land, sea} instead of modes, and each stretch is
        told apart by the map's own land shape (a train on land, a ship at sea, never a train over the Atlantic);
-     - walkers ('foot') carry the clean moving dot at their feet; ships are drawn larger, and the other routes
+     - walkers ('foot', only where walking is documented) carry the clean moving dot at their feet; a stretch with no
+       recorded way is the plain dot; ships are drawn larger, and the other routes
        quieten while a journey plays;
      - light map detail from map-detail.js (rivers, period borders and region names), each border and region shown
        only for the years it held, kept small and hidden on phones;
@@ -153,6 +154,10 @@
       var p = S(d.at); if (p[0] < 20 || p[0] > W - 20 || p[1] < 14 || p[1] > H - 8) return;
       var t = el('text', { class: 'j-lab j-d-' + d.kind, x: p[0], y: p[1], 'text-anchor': 'middle' }, labelsG); t.textContent = d.t;
       var w = t.getComputedTextLength(); t.setAttribute('x', Math.max(6 + w / 2, Math.min(W - 6 - w / 2, p[0])));   // whole name inside the map
+      // never under a pin: try below, then above; a name with no clear spot is left out
+      var pinBoxes = pins.filter(function (pn) { return pn.ids.some(function (id) { return shown[id]; }); }).map(function (pn) { var q = S(pn.at); return [q[0] - 9, q[1] - 9, q[0] + 9, q[1] + 9]; });
+      var clear = function () { var r = t.getBBox(); return !pinBoxes.some(function (o) { return r.x < o[2] && r.x + r.width > o[0] && r.y < o[3] && r.y + r.height > o[1]; }); };
+      if (!clear()) { t.setAttribute('y', p[1] + 18); if (!clear()) { t.setAttribute('y', p[1] - 16); if (!clear()) t.remove(); } }
     });
     (B.labels || []).forEach(function (l) {
       if (W < 500 && / sm/.test(' ' + l.cls)) return;
@@ -330,7 +335,7 @@
     trip.lines.forEach(function (L) {
       var j = L.j, dl = legDist(L, f), win = 18 / view.s, here = along(j, dl), a = along(j, Math.max(0, dl - win)), b = along(j, Math.min(L.len, dl + win));
       if (L.trail) { var pp = 'M' + j.pts.slice(0, here.i + 1).concat([here.pt]).map(function (p) { var q = S(p); return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join('L'); L.trail.setAttribute('d', pp); L.cas.setAttribute('d', pp); }
-      var mode = j.modes[here.i] || 'foot';
+      var mode = (j.modes && j.modes[here.i]) || 'mark';   // v1.5.0: no recorded way = the plain dot, never walkers (Research Desk, 13 Dec 2026)
       // j.art names a more exact drawing for a mode (an 1840s bark for 'sail', a liner for 'steam'); the mode still decides how it moves
       var sym = (j.art && j.art[mode]) || mode;
       if (sym !== L.mode) { L.use.setAttribute('href', '#v-' + sym); L.mode = sym; }
