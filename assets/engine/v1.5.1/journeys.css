@@ -132,6 +132,7 @@ html.ffsh-on .jmap .j-stage{top:calc(var(--ffh,0px) + 8px)}
 /* v1.5.1 (13 Dec 2026, founder: the dashed border read as another route): a border is a thin solid line with a soft glow, never a dash or dot,
    so only journeys are drawn as broken lines */
 .jmap .j-border{fill:none;stroke:#f1e7cf;stroke-width:1.5;stroke-linejoin:round;opacity:.8;filter:drop-shadow(0 0 3px rgba(241,231,207,.85));vector-effect:non-scaling-stroke}
+.jmap :has(> .j-routes.quiet) > .j-detail .j-border{opacity:.35}
 .jmap .j-lab.j-d-river{font:italic 600 11px Inter,system-ui,sans-serif;fill:#3a2a3d;stroke:#6f8a4a;stroke-width:3px;opacity:.85}
 .jmap .j-lab.j-d-region{font:700 10.5px Inter,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;fill:#f1e7cf;stroke:none;opacity:.8}
 .jmap .j-lab.j-d-border{font:italic 600 11px Inter,system-ui,sans-serif;fill:#f1e7cf;stroke:#556b36;stroke-width:3px}
