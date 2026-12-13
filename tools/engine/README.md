@@ -8,6 +8,11 @@ archive with just two branches, for cousins). A link `<archive>/?share=hiam,berg
 those branches for the visit; the home page's "Share just some branches" box makes the link. Each archive
 wires its pages with its own tools/branch_share_install.py. It tidies, it does not lock: the full archive
 stays public at its usual address.
+v1.2.0 (13 Dec 2026) = v1.1.0 unchanged + add-relative.js: "+ Add a child" and "+ Add a relative" on a
+person's Wheel card (Halley: add a child, mother, grandma, grandchild, also when one of the grandchild's
+parents is not known). It opens one card on the same page and sends a suggestion to the keeper's review
+sheet (Apps Script kind "person", Code.gs version 4); nothing on the site changes by itself. Without
+data-endpoint it is a practice form. Each archive wires it with its own tools/add_relative_install.py.
 
 Rules
 - A published version is never edited. A fix ships as a new folder (v1.0.1, v1.1.0 …).
