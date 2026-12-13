@@ -15,3 +15,8 @@ Rules
   (tools/storymap/pages_lines*.py, tools/forms_port_12dec.py, tools/across_page_12dec.py) still
   write local file names or copy files: after any rerun, delete copied engine files and run
   pin_engine.py. tools/ff_footer_install.py is retired.
+
+## v1.0.1 (13 Dec 2026)
+journeys.js only (the other five files are byte-identical to v1.0.0). Move cards no longer show
+"How: Not recorded" and no longer repeat "The way: Our best guess, drawn dotted." on every card;
+the map key explains the dotted line once. Founder request, 13 Dec 2026.
