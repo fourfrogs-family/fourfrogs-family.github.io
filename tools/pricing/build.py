@@ -168,7 +168,7 @@ pricing = pricing.replace('<section class="qs"', support + '\n<section class="qs
 
 thanks = """<div class="box" role="status" tabindex="-1" id="ok">
  <h1>Thank you.</h1>
- <p>Your payment went through. Stripe will email you a receipt.</p>
+ <p>If you&rsquo;ve just paid, Stripe will email you a receipt.</p>
  <p>We&rsquo;ll email you within a few days to talk about what you&rsquo;d like in your archive and how to send it to us. Your membership doesn&rsquo;t start until your archive is ready.</p>
  <p class="note">Questions? Email <a class="link" href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a>.</p>
  <p><a class="link" href="/">Return to the homepage</a></p>
@@ -191,6 +191,10 @@ ff = f"""<section class="box" aria-labelledby="wl-h">
 # which the waitlist sheet already stores (column J), so these signups are told apart with no Apps Script change.
 s0 = SRC.index('<script>\n{\n  const ENDPOINT')
 FORM_JS = SRC[s0:SRC.index('</script>', s0) + 9].replace("'Join the waitlist'", "'Join the family and friends waitlist'")
+# 06 L-91a: mark a bad email as invalid for assistive tech, and clear it when the visitor edits.
+FORM_JS = FORM_JS.replace("const say = (t, bad) => { msg.textContent = t; msg.classList.toggle('bad', !!bad); };",
+                          "const say = (t, bad) => { msg.textContent = t; msg.classList.toggle('bad', !!bad); if (bad) email.setAttribute('aria-invalid', 'true'); else email.removeAttribute('aria-invalid'); };")
+assert 'aria-invalid' in FORM_JS
 assert ENDPOINT in FORM_JS
 
 thanks_js = "<script>document.getElementById('ok').focus();</script>"
