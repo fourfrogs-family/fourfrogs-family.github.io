@@ -92,7 +92,9 @@
       var area = m[2].split(/\s*,\s*/), last = area[area.length - 1];
       if (STATES.indexOf(last) >= 0) {
         var have = m[1].split(/\s*,\s*/);
-        s = have.concat(area.filter(function (a) { return have.indexOf(a) < 0; })).join(', ');
+        s = have.concat(area.filter(function (a) {              // skip a part the place already names ("Buena Vista")
+          return !have.some(function (h) { return h.toLowerCase().indexOf(a.toLowerCase()) >= 0; });
+        })).join(', ');
       }
     }
     return s.replace(/\s{2,}/g, ' ').replace(/\s+,/g, ',').trim();
@@ -105,13 +107,14 @@
     var bare = s.replace(/\s*\([^()]*\)/g, '').replace(/\s{2,}/g, ' ').trim().replace(/^,|,$/g, '').trim();
     var segs = one(bare).split(/\s*,\s*/).filter(Boolean);
     if (!segs.length) return full(label);
-    var all = s;
-    var state = '';
-    for (var i = 0; i < STATES.length; i++) if (new RegExp('\\b' + STATES[i] + '\\b').test(all)) { state = STATES[i]; break; }
+    // the state is the last comma part that is a state ("Delaware County, Iowa" is Iowa, "Wyoming, Hamilton, Ohio" is Ohio),
+    // else the last part of the last bracket ("Doyon (Ramsey County, North Dakota)")
+    var state = '', isSt = function (p) { return STATES.indexOf(p) >= 0; };
+    for (var i = segs.length - 1; i > 0 && !state; i--) if (isSt(segs[i])) state = segs[i];
+    if (!state && inside.length) { var lp = one(inside[inside.length - 1]).split(/\s*,\s*/).pop(); if (isSt(lp)) state = lp; }
     if (state && !/\b(?:Germany|England|Ireland|Norway|Sweden|Prussia|Russia)\b/.test(bare)) {
       // U.S.: the place, then its state; a county or township part in between is left out (as the Calendar does)
-      var keep = segs.filter(function (p, k) { return k === 0 || !/\b(?:County|Township|Parish)$/.test(p); })
-        .filter(function (p) { return p !== state && STATES.indexOf(p) < 0; });
+      var keep = segs.filter(function (p, k) { return k === 0 || (!/\b(?:County|Township|Parish)$/.test(p) && STATES.indexOf(p) < 0); });
       if (!keep.length) keep = [segs[0]];
       return keep.concat(keep[0] === state ? [] : [state]).join(', ');
     }
