@@ -59,6 +59,9 @@
     });
     (MD.regions || []).forEach(function (r) {
       var at = B.ll(r.at[0], r.at[1]); if (!inB(at)) return;
+      // only regions near the journeys on this map (no Värmland on To the Volga)
+      var near = (bx[2] - bx[0]) * 0.12;
+      if (!J.some(function (j) { return j.pts.some(function (q) { return Math.hypot(q[0] - at[0], q[1] - at[1]) < near; }); })) return;
       detail.push({ g: null, kind: 'region', t: r.name, at: at, yrs: r.years });
     });
   }
@@ -124,19 +127,22 @@
     // v1.5.0: on a computer the whole map, with its key and speed row, sits above the fold when the page opens
     if (!phone) {
       var top0 = svg.getBoundingClientRect().top + (window.scrollY || 0), under = svg.parentNode.querySelector('.j-under');
-      cap = Math.min(cap, innerHeight - top0 - (under ? under.getBoundingClientRect().height : 0) - 16);
+      cap = Math.min(cap, innerHeight - top0 - (under ? under.getBoundingClientRect().height : 0) - 24);
     }
-    svg.style.height = Math.round(Math.max(240, Math.min(cap, want))) + 'px';
+    // never shorter than 200 px (240 on a phone); 320 px when the window has room for it (06 Info, 13 Dec 2026)
+    svg.style.height = Math.round(Math.max(Math.max(phone ? 240 : 200, Math.min(320, cap)), Math.min(cap, want))) + 'px';
     var r = svg.getBoundingClientRect(); W = Math.max(200, r.width); H = Math.max(160, r.height);
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     var f = fitBox(full, 8); minS = f.s; maxS = f.s * 8;
-    if (!view) view = f; else view.s = Math.max(minS, Math.min(maxS, view.s));
+    if (!view) view = clampView(f); else view.s = Math.max(minS, Math.min(maxS, view.s));
   }
   function clampView(v) {
     v.s = Math.max(minS, Math.min(maxS, v.s));
     var hw = W / 2 / v.s, hh = H / 2 / v.s;
     v.cx = Math.max(full[0] + Math.min(hw, (full[2] - full[0]) / 2), Math.min(full[2] - Math.min(hw, (full[2] - full[0]) / 2), v.cx));
     v.cy = Math.max(full[1] + Math.min(hh, (full[3] - full[1]) / 2), Math.min(full[3] - Math.min(hh, (full[3] - full[1]) / 2), v.cy));
+    // v1.5.0: a map wider than its area never shows past the edge of the land drawing (base.landBox), which would read as sea
+    var lb = B.landBox; if (lb) { if (v.cx + hw > lb[2]) v.cx = lb[2] - hw; if (v.cx - hw < lb[0]) v.cx = lb[0] + hw; }
     return v;
   }
   function S(p) { return [(p[0] - view.cx) * view.s + W / 2, (p[1] - view.cy) * view.s + H / 2]; }
@@ -147,8 +153,9 @@
     labelsG.textContent = ''; var towns = [];
     var z = view.s / minS;
     // map detail: borders and regions follow the year on the map; their names are small, never on a phone
-    var yr = mapYear();
-    detail.forEach(function (d) {
+    var yr = mapYear(), placed = [], rank = { region: 0, border: 1, river: 2 };
+    // regions first, then borders, then rivers, so a crowded map keeps the names that place the story
+    detail.slice().sort(function (a, b) { return rank[a.kind] - rank[b.kind]; }).forEach(function (d) {
       var on = heldIn(d, yr); if (d.g) d.g.style.display = on ? '' : 'none';
       if (!on || !d.t || !d.at || W < 500) return;
       var p = S(d.at); if (p[0] < 20 || p[0] > W - 20 || p[1] < 14 || p[1] > H - 8) return;
@@ -156,8 +163,12 @@
       var w = t.getComputedTextLength(); t.setAttribute('x', Math.max(6 + w / 2, Math.min(W - 6 - w / 2, p[0])));   // whole name inside the map
       // never under a pin: try below, then above; a name with no clear spot is left out
       var pinBoxes = pins.filter(function (pn) { return pn.ids.some(function (id) { return shown[id]; }); }).map(function (pn) { var q = S(pn.at); return [q[0] - 9, q[1] - 9, q[0] + 9, q[1] + 9]; });
-      var clear = function () { var r = t.getBBox(); return !pinBoxes.some(function (o) { return r.x < o[2] && r.x + r.width > o[0] && r.y < o[3] && r.y + r.height > o[1]; }); };
-      if (!clear()) { t.setAttribute('y', p[1] + 18); if (!clear()) { t.setAttribute('y', p[1] - 16); if (!clear()) t.remove(); } }
+      // nor on another detail name
+      var clear = function () { var r = t.getBBox(); return !pinBoxes.concat(placed).some(function (o) { return r.x < o[2] && r.x + r.width > o[0] && r.y < o[3] && r.y + r.height > o[1]; }); };
+      var x0 = +t.getAttribute('x'), tries = [[0, 0], [0, 18], [0, -16], [-(w / 2 + 14), 4], [w / 2 + 14, 4], [0, 32], [0, -30]], ok = false;
+      for (var ti = 0; ti < tries.length && !ok; ti++) { var nx = Math.max(6 + w / 2, Math.min(W - 6 - w / 2, x0 + tries[ti][0])); t.setAttribute('x', nx); t.setAttribute('y', p[1] + tries[ti][1]); ok = clear(); }
+      if (!ok) { t.remove(); return; }
+      var rb = t.getBBox(); placed.push([rb.x - 3, rb.y - 1, rb.x + rb.width + 3, rb.y + rb.height + 1]);
     });
     (B.labels || []).forEach(function (l) {
       if (W < 500 && / sm/.test(' ' + l.cls)) return;
@@ -619,6 +630,8 @@
 
   var rt; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { measure(); view = clampView(view); draw(); }, 100); });
   measure(); applyFilter('all'); syncPause(); draw();
+  // the key and speed row can wrap once the web fonts arrive: measure again then, so the map still fits above the fold
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measure(); view = clampView(view); draw(); });
   // a link can open one journey: ?j=<id>
   var q = new URLSearchParams(location.search), want = q.get('j') || q.get('trip') || q.get('boat');
   window.JM = { filter: applyFilter };
