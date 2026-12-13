@@ -13,7 +13,7 @@ import html, json, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
-# Founder decision card, 13 Dec 2026: values below follow option A (recommended) until Halley picks.
+# Founder decision, 13 Dec 2026, 7:45 pm PT: Halley picked A ("$149 build + $12/mo; F&F $99"). An accidental tap on B at 7:42 pm was withdrawn.
 PRICES = {
     'build': 149,        # we build your archive, one time (includes the $29 setup)
     'month': 12,         # membership, monthly
