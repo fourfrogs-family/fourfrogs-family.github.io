@@ -160,7 +160,7 @@
         '<button type="button" data-rm="' + i + '" aria-label="Remove picture ' + (i + 1) + '">Remove</button></li>';
     }).join('');
     pick.disabled = pics.length >= MAX_PICS;
-    pick.lastChild.textContent = pics.length ? 'Add another picture' : 'Add a screenshot or photo';
+    pick.lastChild.textContent = pics.length ? 'Add another picture' : 'Add a picture';
     if (say != null) dlg.querySelector('.fffd-picnote').textContent = say;
     showMode();
   }
@@ -178,8 +178,8 @@
         var msg = pics.length ? pics.length + (pics.length === 1 ? ' picture' : ' pictures') + ' ready to send.' : '';
         if (big) msg += ' ' + (big === 1 ? 'One file is' : big + ' files are') + ' too big (over 25 MB).';
         if (notPic) msg += ' ' + (notPic === 1 ? 'One file is' : notPic + ' files are') + ' not a picture.';
-        if (bad) msg += ' ' + (bad === 1 ? 'One picture' : bad + ' pictures') + ' could not be opened here. A screenshot (PNG or JPEG) works best.';
-        if (skipped) msg += ' Only ' + MAX_PICS + ' pictures fit in one note.';
+        if (bad) msg += ' ' + (bad === 1 ? 'One picture' : bad + ' pictures') + ' could not be opened. Try a screenshot.';
+        if (skipped) msg += ' Only ' + MAX_PICS + ' fit.';
         drawPics(msg.trim());
       });
   }
@@ -206,43 +206,43 @@
     var go = dlg.querySelector('.fffd-go'), hint = dlg.querySelector('.fffd-how');
     if (!go) return;
     go.textContent = ready ? 'Send' : 'Send by email';
-    hint.textContent = ready ? '' : 'This opens your email with the note filled in. You can also write to ' + EMAIL + '.' +
-      (pics.length ? ' Pictures can\'t be added to the email for you: please attach them there.' : '');
+    hint.textContent = ready ? '' : 'This opens your email with the note filled in.' +
+      (pics.length ? ' Please attach your pictures there.' : '');
     hint.hidden = !!ready;
   }
 
   function form() {
     var d = details();
     return '<div class="fffd-bd">' +
-      '<p>Something broken, confusing, or just not feeling right? Tell us in your own words. We read every note.</p>' +
+      '<p>Something broken or confusing? Tell us. We read every note.</p>' +
       '<form novalidate>' +
         '<label for="fffd-note">What happened?</label>' +
-        '<span class="fffd-hint" id="fffd-note-h">For example: a button did nothing, the words are too small, I got lost.</span>' +
+        '<span class="fffd-hint" id="fffd-note-h">For example: a button did nothing, or the words are too small.</span>' +
         '<textarea id="fffd-note" name="note" required maxlength="4000" aria-describedby="fffd-note-h"></textarea>' +
         '<div class="fffd-pics" role="group" aria-labelledby="fffd-pic-l" aria-describedby="fffd-pic-h">' +
-          '<span class="fffd-lab" id="fffd-pic-l">Screenshots or photos <span>(you can leave this out)</span></span>' +
-          '<span class="fffd-hint" id="fffd-pic-h">Up to ' + MAX_PICS + '. We make them smaller and take out any location before sending.</span>' +
-          '<button type="button" class="fffd-alt fffd-pick">' + PIC + 'Add a screenshot or photo</button>' +
+          '<span class="fffd-lab" id="fffd-pic-l">Pictures <span>(optional)</span></span>' +
+          '<span class="fffd-hint" id="fffd-pic-h">Up to ' + MAX_PICS + '. We remove any location info.</span>' +
+          '<button type="button" class="fffd-alt fffd-pick">' + PIC + 'Add a picture</button>' +
           '<input type="file" accept="image/*" multiple hidden tabindex="-1" aria-hidden="true" class="fffd-file">' +
           '<ul class="fffd-thumbs"></ul>' +
           '<p class="fffd-picnote" role="status"></p>' +
         '</div>' +
-        '<label for="fffd-name">Your name <span>(you can leave this out)</span></label>' +
+        '<label for="fffd-name">Your name <span>(optional)</span></label>' +
         '<input id="fffd-name" name="name" maxlength="120" autocomplete="name">' +
-        '<label for="fffd-contact">Email or phone, if you would like a reply <span>(you can leave this out)</span></label>' +
+        '<label for="fffd-contact">Email or phone, for a reply <span>(optional)</span></label>' +
         '<input id="fffd-contact" name="contact" maxlength="200" autocomplete="email">' +
         '<div class="fffd-trap" aria-hidden="true"><label for="fffd-web">Leave this empty</label><input id="fffd-web" name="website" tabindex="-1" autocomplete="off"></div>' +
-        '<details><summary>What we send with your note</summary>' +
+        '<details><summary>What else we send</summary>' +
           '<dl><dt>Page</dt><dd>' + esc(d.page) + '</dd><dt>Screen</dt><dd>' + esc(d.screen) + '</dd>' +
           '<dt>Settings</dt><dd>' + esc(d.settings) + '</dd><dt>Browser</dt><dd>' + esc(d.browser) + '</dd></dl>' +
-          'Nothing else. No cookies, no tracking.</details>' +
+          'That\'s all. No tracking.</details>' +
         '<div class="fffd-err" role="alert" hidden></div>' +
         '<p class="fffd-how" hidden></p>' +
         '<div class="fffd-row"><button type="submit" class="fffd-go">Send</button>' +
           '<button type="button" class="fffd-alt fffd-cancel">Close</button></div>' +
       '</form>' +
-      (!toggleable() ? '' : small ? '<button type="button" class="fffd-small" data-big>Make the feedback button bigger again</button>'
-             : '<button type="button" class="fffd-small" data-sm>Make the feedback button smaller</button>') +
+      (!toggleable() ? '' : small ? '<button type="button" class="fffd-small" data-big>Make the button bigger</button>'
+             : '<button type="button" class="fffd-small" data-sm>Make the button smaller</button>') +
       '</div>';
   }
 
@@ -303,7 +303,7 @@
     var err = f.querySelector('.fffd-err'); err.hidden = true;
     if (!note) {
       f.note.setAttribute('aria-invalid', 'true');
-      fail(f, 'Please write a few words about what happened.');
+      fail(f, 'Please write a few words first.');
       f.note.focus();
       return;
     }
@@ -321,7 +321,7 @@
       .then(function (j) {
         if (!j || !j.ok) throw new Error(j && j.error || 'server');
         var bd = dlg.querySelector('.fffd-bd');
-        bd.innerHTML = '<p class="fffd-ok" role="status" tabindex="-1">Thank you. We got your note' + (sent ? ' and ' + (sent === 1 ? 'your picture' : 'your ' + sent + ' pictures') : '') + (name ? ', ' + esc(name) : '') + '.</p>' +
+        bd.innerHTML = '<p class="fffd-ok" role="status" tabindex="-1">Thank you' + (name ? ', ' + esc(name) : '') + '. We got your note' + (sent ? ' and ' + (sent === 1 ? 'picture' : sent + ' pictures') : '') + '.</p>' +
           '<div class="fffd-row"><button type="button" class="fffd-alt fffd-cancel">Close</button>' +
           '<button type="button" class="fffd-alt fffd-again">Send another</button></div>';
         pics = [];
@@ -329,7 +329,7 @@
       })
       .catch(function () {
         go.disabled = false; go.textContent = 'Try again';
-        fail(f, 'Sorry, that did not go through. Try again, or <a href="' + esc(mailHref(note, name, contact, d)) + '">send it by email</a> instead.');
+        fail(f, 'That didn\'t send. Try again, or <a href="' + esc(mailHref(note, name, contact, d)) + '">send it by email</a>.');
       });
   }
 
@@ -349,7 +349,7 @@
     wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', 'Feedback');
     wrap.innerHTML = '<button type="button" class="fffb-open" aria-haspopup="dialog" aria-label="Tell us what\'s not right">' + ICON +
       '<span class="fffb-word" aria-hidden="true">Tell us</span></button>' +
-      '<button type="button" class="fffb-min" aria-label="Make the feedback button smaller">&minus;</button>';
+      '<button type="button" class="fffb-min" aria-label="Make the button smaller">&minus;</button>';
     document.body.appendChild(wrap);
     if (fullScreen) {
       var sit = function () {
