@@ -13,10 +13,10 @@ e = html.escape
 
 head = src[:src.index('</style>')]
 head = re.sub(r'<title>.*?</title>', '<title>Resources | Four Frogs Family</title>', head)
-head = re.sub(r'<meta name="description"[^>]*>', '<meta name="description" content="Guides and directories you can read or search for free. Some equipment and professional services may cost money." />', head)
+head = re.sub(r'<meta name="description"[^>]*>', '<meta name="description" content="Guides and directories for looking after family memories. Many guides are free; some search services, equipment and professional help may cost money." />', head)
 head = head.replace('https://fourfrogs.family/privacy/', 'https://fourfrogs.family/resources/')
 head = re.sub(r'<meta property="og:title"[^>]*>', '<meta property="og:title" content="Resources | Four Frogs Family" />', head)
-head = re.sub(r'<meta property="og:description"[^>]*>', '<meta property="og:description" content="Guides and directories you can read or search for free. Some equipment and professional services may cost money." />', head)
+head = re.sub(r'<meta property="og:description"[^>]*>', '<meta property="og:description" content="Guides and directories for looking after family memories. Many guides are free; some search services, equipment and professional help may cost money." />', head)
 
 css = """
 /* Resources (draft, sitemap §28 R-PUB-15). Compact cards, one per resource. */
@@ -53,12 +53,11 @@ DIR_NOTE = ('This directory is maintained by another organization. We have not i
 out = [head, css, '</style>\n</head>\n', header]
 out.append('<main class="priv">\n<div class="wrap">\n<section class="res" aria-labelledby="h-top">\n')
 out.append('  <h1 id="h-top">Resources</h1>\n')
-out.append('  <p class="draftnote"><strong>Draft for review.</strong> This page is not on the public site yet.</p>\n')
 out.append('  <p class="lede">Start with what you have. A photograph with writing on the back, a box of papers, '
            'or a film you haven’t played in years. These guides can help you decide what to do next.</p>\n')
 out.append('  <p class="lede">We choose resources that help with a particular task, from caring for photographs to finding records. '
            'We describe what each resource offers, where it is available, and what we know about its cost and limitations. '
-           'Some guides and directories are free to read, but the services they describe may cost money.</p>\n')
+           'Many guides are free to read. Some directory searches, equipment and professional help may cost money.</p>\n')
 out.append('  <p class="lede">We show when we last checked the information we describe. Every resource here comes from another organization; '
            'we don’t run any of them.</p>\n')
 out.append('  <nav class="jump" aria-label="Topics on this page">' + ''.join(
