@@ -93,6 +93,7 @@
       if (STATES.indexOf(last) >= 0) {
         var have = m[1].split(/\s*,\s*/);
         s = have.concat(area.filter(function (a) {              // skip a part the place already names ("Buena Vista")
+          if (a === last) return have.indexOf(a) < 0;            // the state is always shown ("New York City, New York")
           return !have.some(function (h) { return h.toLowerCase().indexOf(a.toLowerCase()) >= 0; });
         })).join(', ');
       }
