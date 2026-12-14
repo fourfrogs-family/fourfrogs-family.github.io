@@ -1,4 +1,4 @@
-/* "Who would you like to explore?"  One selection state for the whole archive (engine explore v1.1.0, 14 Dec 2026; same as v1.0.1).
+/* "Who would you like to explore?"  One selection state for the whole archive (engine explore v1.1.0, 14 Dec 2026; v1.0.1 + "Surprise me", a random family, line or person).
    Council navigation review, Halley agreed 14 Dec 2026: "a visitor chooses whose family they want to explore, and the site remembers."
 
    ONE authoritative state per archive (localStorage "ff-explore:<archive path>"): it follows the visitor across pages and
@@ -252,10 +252,12 @@
     + '.ffx-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;padding:0;list-style:none}'
     + '.ffx-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 6px 0 12px;border:1px solid #d8cfc0;border-radius:999px;background:#fff;font:600 14px Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer}'
     + '.ffx-chip .x{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#f3ede3;font-size:17px}'
+    + '.ffx-surp{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:0 0 8px;padding:6px 12px;box-sizing:border-box;border:1px dashed #8a7f8c;border-radius:10px;background:#fbf8f2;color:#2a1a2c;font:600 15px/1.3 Inter,system-ui,sans-serif;text-align:left;cursor:pointer}'
+    + '.ffx-surp:hover{background:#f3ede3}.ffx-surp .ic{flex:none;width:20px;text-align:center;font-size:17px}.ffx-surp .sub{display:block;font-weight:400;font-size:14px;color:#5c5262}'
     + '.ffx-note{background:#f8f5ee;border-radius:10px;padding:8px 10px;font-size:14px}'
     + '.ffx-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}'
     + '.ffx :focus-visible{outline:3px solid #2a1a2c;outline-offset:2px}'
-    + '@media (max-width:700px){.ffx-pan{position:fixed;left:8px;right:8px;top:auto;bottom:calc(8px + var(--ffx-bottom,0px));width:auto;max-height:80vh}}';
+    + '@media (max-width:700px){.ffx-pan{position:fixed;left:8px;right:8px;top:auto;bottom:calc(8px + var(--ffx-bottom,0px));width:auto;max-height:80vh;height:min(80vh,640px);box-sizing:border-box}}';
 
   var host = null, pan = null, live = null, view = 'main', moreOpen = false, temp = false, tempWhat = '', ready = false, savedLabel = '';
   function dots(list) { return list.length ? '<span class="ffx-dots" aria-hidden="true">' + list.slice(0, 4).map(function (k) { return '<i class="ffx-dot" style="background:' + colourOf(k) + '"></i>'; }).join('') + '</span>' : ''; }
@@ -283,6 +285,8 @@
         + opt('radio', 'ffx-way', 'everyone', w === 'everyone', window.FFShare && FFShare.on ? 'Everyone shared with you' : 'Everyone', '', 'The whole family')
         + (ALL.length > 1 ? opt('radio', 'ffx-way', 'family', w === 'family', 'A family', '', and(ALL.map(function (k) { return BR[k].name; }))) : '')
         + (PEOPLE.length ? opt('radio', 'ffx-way', 'person', w === 'person', 'A person', '', 'Someone and their relatives') : '') + '</div>';
+      // "Surprise me": always right under the three ways, same place and size (Halley 14 Dec: a random pick when choosing family)
+      if (pool().length > 1) h += '<button type="button" class="ffx-surp" data-act="surprise"><span class="ic" aria-hidden="true">&#10022;</span><span>Surprise me<span class="sub">A family, line or person, picked at random</span></span></button>';
       if (w === 'family' && ALL.length > 1) {
         h += '<h3 id="ffx-fh">Which family?</h3><div class="ffx-opts" role="radiogroup" aria-labelledby="ffx-fh">';
         ALL.forEach(function (k) { h += opt('radio', 'ffx-fam', k, (S.b === k) && !S.cmp && !S.p, fam(k), BR[k].color, (BR[k].lines || []).length > 1 ? 'With the ' + and(BR[k].lines.slice(0, 4).map(function (x) { return x.label; })) + ' lines' : ''); });
@@ -339,6 +343,30 @@
     if (el.dataset && el.dataset.act) return '[data-act="' + el.dataset.act + '"]';
     return null;
   }
+  // Everything "Surprise me" can pick: the families and lines on show (a share link has already cut these), and the people
+  // the Wheel can centre on (FF_PEOPLE has no private people; a person needs a known family and a Wheel place).
+  function pool() {
+    var out = [];
+    if (ALL.length > 1) ALL.forEach(function (k) { out.push({ b: k }); });
+    ALL.forEach(function (k) { if ((BR[k].lines || []).length > 1) BR[k].lines.forEach(function (x) { out.push({ b: k, l: k + '|' + x.key }); }); });
+    PEOPLE.forEach(function (p) { if (p.b && p.a && BR[p.b]) out.push({ p: p.id }); });
+    return out;
+  }
+  function surprise() {
+    var all = pool(), kinds = {};
+    all.forEach(function (o) { var t = o.p ? 'p' : o.l ? 'l' : 'b'; (kinds[t] = kinds[t] || []).push(o); });
+    var cur = clean(S), names = Object.keys(kinds), pick = null;
+    for (var i = 0; i < 12 && names.length; i++) {   // one kind at random, then one of that kind, never what is already chosen
+      var list = kinds[names[Math.floor(Math.random() * names.length)]], o = list[Math.floor(Math.random() * list.length)];
+      if ((o.p || '') !== cur.p || (o.l || '') !== cur.l || (o.p ? '' : o.b || '') !== (cur.p ? '' : cur.b) || cur.cmp) { pick = o; break; }
+    }
+    if (!pick) return;
+    var n = blank();
+    if (pick.p) { n.p = pick.p; n.sc = S.sc || 'up'; way = 'person'; } else { n.b = pick.b; n.l = pick.l || ''; way = 'family'; moreOpen = !!pick.l; }
+    findText = ''; view = 'main';
+    S = clean(n); var msg = 'Surprise: ' + sentence();
+    change(n, msg);
+  }
   function change(n, msg) { temp = false; S = clean(n); persist(); paint(); applyToPage(); say(msg || sentence()); }
   function open() {
     if (!pan) return;
@@ -377,6 +405,7 @@
     else if (act === 'other') { n = clean(S); n.p = ''; S = n; way = 'person'; panel(); var f = pan.querySelector('#ffx-find'); if (f) f.focus(); }
     else if (act === 'cmp') { var st = S.p ? [] : items(); n = blank(); n.cmp = st.length ? st : null; view = 'cmp'; change(n, 'Compare family lines. Tick two or more.'); panel(); var g = pan.querySelector('#ffx-ch'); if (g) g.focus(); }
     else if (act === 'leave') { var one = S.cmp && S.cmp.length === 1 ? S.cmp[0] : ''; n = blank(); if (one) { n.b = bOf(one); if (LINE[one]) n.l = one; } view = 'main'; change(n); panel(); var d = pan.querySelector('input:checked'); if (d) d.focus(); }
+    else if (act === 'surprise') { surprise(); var sb = pan.querySelector('[data-act="surprise"]'); if (sb) sb.focus(); }
     else if (act === 'done') close(true);
   }
   // FFExplore.control(where): draw "You're exploring: ... Change" inside where (the shell decides where)
