@@ -17,7 +17,7 @@ fontface = h[h.index('  @font-face'):h.index('  html, body')]
 
 EX = '/mustermann-vandersample/'
 ICON = {
- 'album': '''<svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><rect x="18" y="10" width="70" height="72" rx="6" fill="#a8412b"/><rect x="24" y="16" width="58" height="60" rx="3" fill="none" stroke="#e3a73a" stroke-width="2"/><text x="53" y="52" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-style="italic" font-size="15" fill="#e3a73a">Album</text><g transform="rotate(8 92 56)"><rect x="66" y="34" width="44" height="40" fill="#fbf4e4" stroke="#c9b48c"/><rect x="71" y="39" width="34" height="26" fill="#8a7a66"/><circle cx="82" cy="49" r="5" fill="#d8ccb6"/><circle cx="95" cy="50" r="5" fill="#d8ccb6"/></g></svg>''',
+ 'album': '''<svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><rect x="18" y="10" width="70" height="72" rx="6" fill="#a8412b"/><rect x="24" y="16" width="58" height="60" rx="3" fill="none" stroke="#e3a73a" stroke-width="2"/><text x="40" y="38" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-style="italic" font-size="13" fill="#e3a73a">Album</text><g transform="rotate(8 92 60)"><rect x="66" y="34" width="44" height="40" fill="#fbf4e4" stroke="#c9b48c"/><rect x="71" y="39" width="34" height="26" fill="#8a7a66"/><circle cx="82" cy="49" r="5" fill="#d8ccb6"/><circle cx="95" cy="50" r="5" fill="#d8ccb6"/></g></svg>''',
  'map': '''<svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><path d="M12 18 L42 10 L74 18 L106 10 L106 72 L74 80 L42 72 L12 80Z" fill="#efe0bd" stroke="#c9b48c" stroke-width="2"/><path d="M42 10V72M74 18V80" stroke="#d8c59c" stroke-width="2"/><path d="M24 58 C40 40 58 62 72 40 S96 30 96 26" fill="none" stroke="#a8412b" stroke-width="3" stroke-dasharray="5 4"/><circle cx="24" cy="58" r="5" fill="#a8412b"/><circle cx="96" cy="26" r="5" fill="#a8412b"/><circle cx="92" cy="66" r="13" fill="#e3a73a" stroke="#8a5a1a" stroke-width="2"/><path d="M92 56 L96 66 L92 76 L88 66Z" fill="#a8412b"/></svg>''',
  'books': '''<svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><rect x="8" y="78" width="104" height="6" rx="2" fill="#8a5a3a"/><rect x="16" y="26" width="14" height="52" rx="2" fill="#a8412b"/><rect x="31" y="18" width="16" height="60" rx="2" fill="#e3a73a"/><rect x="48" y="30" width="12" height="48" rx="2" fill="#55692f"/><rect x="61" y="22" width="15" height="56" rx="2" fill="#7b4a7f"/><g transform="rotate(14 92 50)"><rect x="80" y="24" width="14" height="54" rx="2" fill="#c65c44"/></g><path d="M19 36h8M34 30h10M64 34h9" stroke="#fbf4e4" stroke-width="2" opacity=".7"/></svg>''',
  'drawer': '''<svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><rect x="14" y="30" width="80" height="48" rx="4" fill="#8a5a3a"/><rect x="14" y="30" width="80" height="10" fill="#6e4528"/><rect x="28" y="14" width="26" height="22" fill="#fbf4e4" stroke="#c9b48c" transform="rotate(-8 41 25)"/><rect x="50" y="12" width="28" height="22" fill="#efe0bd" stroke="#c9b48c" transform="rotate(6 64 23)"/><rect x="42" y="50" width="24" height="16" rx="3" fill="#e3a73a"/><text x="54" y="63" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="700" font-size="14" fill="#2a1a2c">?</text><circle cx="96" cy="58" r="11" fill="#fbf4e4" fill-opacity=".5" stroke="#a8412b" stroke-width="4"/><path d="M104 66 L114 78" stroke="#a8412b" stroke-width="6" stroke-linecap="round"/></svg>''',
@@ -54,7 +54,7 @@ def card(c):
     body = f'<span class="c-text">{text}</span>' if text else ''
     return (f'<li class="c c-{tone}"><a class="c-link"{surprise} href="{href}">'
             f'<span class="c-ico">{ICON[ico]}</span>'
-            f'<span class="c-label">{label}</span>'
+            f'<span class="c-label" aria-hidden="true">{label}</span>'
             f'<span class="c-title">{title}</span>{body}'
             f'<span class="c-go" aria-hidden="true">&rarr;</span></a></li>')
 
@@ -136,6 +136,13 @@ CSS = r'''
     .c-ico { grid-row: 1 / 4; } .c-ico svg { width: 72px; height: 54px; }
     .c-label, .c-title, .c-text { grid-column: 2; }
     .c-go { grid-column: 3; grid-row: 1 / 4; align-self: center; margin: 0; }
+  }
+  /* Bigger text on narrow phones: the icon sits above the words so lines stay long (06 L-ld-a) */
+  @media (max-width: 420px) {
+    html.ff-big .c-link{ grid-template-columns: minmax(0, 1fr) 44px; }
+    html.ff-big .c-ico{ grid-row: auto; grid-column: 1; }
+    html.ff-big .c-label, html.ff-big .c-title, html.ff-big .c-text{ grid-column: 1; }
+    html.ff-big .c-go{ grid-row: 1; grid-column: 2; align-self: start; }
   }
   @media (prefers-reduced-motion: reduce) { .c-link { transition: none; } .c-link:hover { transform: none; } }
   html.ff-calm .c-link { transition: none; } html.ff-calm .c-link:hover { transform: none; }
