@@ -76,13 +76,13 @@
     + ' .ffs-nav{display:none}.ffs-row{padding:4px 12px}.ffs-ctx{padding:2px 12px 4px}'
     + ' .ffs-brand small{display:none}.ffs-brand b{overflow:hidden;text-overflow:ellipsis}.ffs-brand{flex:1 1 auto}'
     + ' #ffs .ff-textsize{padding:0 10px!important;font-size:0!important;gap:0!important}#ffs .ff-textsize .aa{font-size:16px!important}'
-    + ' #ffs .ffx{flex-wrap:wrap;row-gap:0}#ffs .ffx-eyebrow{display:none}#ffs .ffx-now{flex:0 0 auto;min-width:0}#ffs .ffx-now::before{content:"Exploring:";font-weight:500;color:#5c5262;margin-right:2px}'
+    + ' #ffs .ffx{flex-wrap:wrap;row-gap:0}#ffs .ffx-eyebrow{display:none}#ffs .ffx-now{flex:0 1 auto;min-width:0;max-width:100%}#ffs .ffx-now .t{min-width:0}#ffs .ffx-now::before{content:"Exploring:";font-weight:500;color:#5c5262;margin-right:2px}'
     + ' #ffs .ffx-tmp{order:9;flex:1 0 100%;font-size:14px;padding-bottom:4px}#ffs .ffx-back{white-space:nowrap;margin-left:auto}'
     + ' .ffs-tabs{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:1250;background:#fff;border-top:1px solid #d8cfc0;padding:0 0 env(safe-area-inset-bottom)}'
     + ' .ffs-tabs a,.ffs-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;border:0;background:none;text-decoration:none;font:600 13px Inter,system-ui,sans-serif;color:var(--ink);cursor:pointer}'
     + ' .ffs-tabs [aria-current="page"]{background:#f3ede3;box-shadow:inset 0 3px 0 var(--ink)}'
-    + ' html.ffs-has-tabs body{padding-bottom:64px!important}html.ffs-has-tabs{--ffx-bottom:64px}'
-    + ' .ffs-tabs .ffs-mpan{position:fixed;left:8px;right:8px;bottom:72px;top:auto;width:auto}'
+    + ' html.ffs-has-tabs body{padding-bottom:var(--ffs-tabh,64px)!important}html.ffs-has-tabs{--ffx-bottom:var(--ffs-tabh,64px)}'
+    + ' .ffs-tabs .ffs-mpan{position:fixed;left:8px;right:8px;bottom:calc(var(--ffs-tabh,64px) + 8px);top:auto;width:auto}'
     + '}'
     + '@media print{.ffs-tabs,.ffs-ctx{display:none!important}}';
 
@@ -106,6 +106,10 @@
     var el = document.createElement('div'); el.id = 'ffs'; el.className = 'ffs'; el.innerHTML = h;
     document.body.insertBefore(el, document.body.firstChild);
     document.documentElement.classList.add('ffs-has-tabs');
+    // Page padding follows the tab bar's real height (Bigger text makes it taller), so nothing sits under it.
+    var tabs = el.querySelector('.ffs-tabs');
+    function tabH() { var hh = tabs.offsetHeight; if (hh) document.documentElement.style.setProperty('--ffs-tabh', Math.ceil(hh) + 'px'); else document.documentElement.style.removeProperty('--ffs-tabh'); }
+    tabH(); if (window.ResizeObserver) new ResizeObserver(tabH).observe(tabs); addEventListener('resize', tabH);
     if (window.FFExplore) FFExplore.control(el.querySelector('.ffs-ctx'));
     var end = el.querySelector('.ffs-end');
     function move() {
