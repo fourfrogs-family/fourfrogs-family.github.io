@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Keeper desk | Four Frogs Family</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+@font-face{font-family:Grandstander;font-weight:700;font-display:swap;src:url(/grandstander-latin-700-normal.woff2) format("woff2")}
+:root{--bg:#f1e7cf;--card:#fffaf0;--ink:#1f1420;--soft:#5b4a5d;--pur:#351f38;--lime:#cad942;--lav:#8a6a8d;--line:#dccfb3;--bad:#8a1c1c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--pur);color:#f3ead8;padding:14px 16px}
+.w{max-width:1100px;margin:0 auto}
+.bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.mark{font:700 20px/1 Grandstander,Inter,sans-serif;color:#fff;text-decoration:none}
+#who{font-size:15px}
+h1{font:700 clamp(28px,5vw,40px)/1.1 Grandstander,Inter,sans-serif;margin:16px 0 4px}
+h2{font:700 22px/1.2 Grandstander,Inter,sans-serif;margin:24px 0 4px}
+main{padding:0 16px 40px}
+.sub{margin:0 0 10px;color:var(--soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 12px}
+.cands{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}
+.cand{border:2px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.cand.on{border-color:var(--lav);background:#f4ecf4}
+.cand img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:var(--line)}
+.cand b{font-size:16px;line-height:1.3}
+small,.meta{font-size:14px;color:var(--soft);line-height:1.4}
+small a,.meta a{color:inherit}
+button{font:600 17px/1 Inter,system-ui,sans-serif;min-height:48px;padding:0 18px;border-radius:999px;border:2px solid var(--pur);background:var(--pur);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--lav)}
+header button{min-height:44px;background:var(--lime);color:var(--pur);border-color:var(--lime)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #2d6cdf;outline-offset:2px}
+button[disabled]{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.ok{color:#3d5c12;font-weight:600;font-size:15px}
+.pre{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;align-items:start}
+.pre img{width:130px;aspect-ratio:4/3;object-fit:cover;border-radius:6px}
+@media(max-width:420px){.pre{grid-template-columns:90px minmax(0,1fr)}.pre img{width:90px}}
+label{display:block;font-weight:600;margin:10px 0 4px}
+input[type=email],input[type=password],input[type=text],textarea{width:100%;font:17px/1.4 Inter,system-ui,sans-serif;padding:10px 12px;border:1px solid #9c8c7a;border-radius:8px;background:#fff;color:var(--ink);min-height:48px}
+.pw{display:flex;gap:8px}.pw input{flex:1}
+.check{display:flex;gap:10px;align-items:center;font-weight:400;margin-top:12px}
+.check input{width:24px;height:24px}
+.msg{border-radius:8px;padding:10px 12px;margin:10px 0}
+.msg.bad{background:#fbe3e3;color:var(--bad)}.msg.good{background:#eef5d6}
+details{margin-top:6px}summary{cursor:pointer;font-size:15px;color:var(--soft);min-height:36px;display:flex;align-items:center}
+.narrow{max-width:460px}
+footer{font-size:15px;color:var(--soft);padding:0 16px 32px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><div class="w bar"><a class="mark" href="/">Four Frogs Family</a><div class="bar"><span id="who" aria-live="polite"></span><button type="button" id="signout" hidden>Sign out</button></div></div></header>
+<main class="w">
+
+<section id="signin" class="narrow">
+<h1>Keeper desk</h1>
+<p class="sub">For the keeper of a family archive. Sign in with the email and password Halley gave you.</p>
+<form id="pwForm" class="card" novalidate>
+<label for="email">Email</label><input id="email" type="email" autocomplete="username" required>
+<label for="pw">Password</label><div class="pw"><input id="pw" type="password" autocomplete="current-password" required><button type="button" class="ghost" id="showPw" aria-pressed="false">Show</button></div>
+<label class="check"><input type="checkbox" id="stay"> Keep me signed in on this device</label>
+<p class="meta">Leave this unticked on a shared or public computer.</p>
+<div class="row"><button type="submit">Sign in</button></div>
+<div id="msg" class="msg" role="alert" hidden></div>
+</form>
+<p class="meta">Forgotten your password, or can't get in? Ask Halley, or email <b>ribbit@fourfrogs.family</b>. We never ask for your password.</p>
+</section>
+
+<section id="newpw" class="narrow" hidden>
+<h1>Choose your own password</h1>
+<p class="sub">You signed in with a temporary password. Pick one only you know, at least 10 characters. A password manager is fine.</p>
+<form id="npForm" class="card" novalidate>
+<label for="np1">New password</label><input id="np1" type="password" autocomplete="new-password" minlength="10">
+<label for="np2">Type it again</label><input id="np2" type="password" autocomplete="new-password" minlength="10">
+<div class="row"><button type="submit">Save password</button></div>
+<div id="npMsg" class="msg" role="alert" hidden></div>
+</form>
+</section>
+
+<section id="nodesk" class="narrow" hidden>
+<h1>Nothing here yet</h1>
+<p class="sub">You're signed in, but this account isn't the keeper of an archive. If that seems wrong, ask Halley or email <b>ribbit@fourfrogs.family</b>.</p>
+</section>
+
+<section id="desk" hidden>
+<h1 id="deskTitle">Keeper desk</h1>
+<p class="sub">Your choices for your family archive. Only you and the Four Frogs Family team see what you pick and write here. Nothing changes on your archive until we've checked it.</p>
+<div id="dmsg" class="msg" role="alert" hidden></div>
+
+<h2>Pick a picture</h2>
+<p class="sub">We found more than one good picture for these stories. Tap <b>Use this</b> under the one you like, or <b>None of these</b>.</p>
+<div id="ask"></div>
+
+<h2>Already picked for you</h2>
+<p class="sub">These clearly fit, so we chose them. Keep them, or say no and we'll look again.</p>
+<div id="pre"></div>
+
+<h2>Anything else for your archive?</h2>
+<p class="sub">A wrong date, a story to add, a picture you'd rather not show. Please don't put private details about living relatives here; ask Halley instead.</p>
+<div class="card"><label for="nt">Your note</label><textarea id="nt" rows="3" maxlength="4000"></textarea>
+<div class="row"><button type="button" id="send">Send note</button><span id="ns" class="ok" role="status"></span></div>
+<ul id="notes"></ul></div>
+
+<h2>Your account</h2>
+<div class="card">
+<div class="row"><button type="button" class="ghost" id="dl">Download my choices and notes</button></div>
+<p class="meta">Need a correction, a copy of everything, or to close this account? Ask Halley or email <b>ribbit@fourfrogs.family</b>. A person handles it; nothing closes by accident.</p>
+<p class="meta">Your family archive's own pages are a separate website. Signing in here doesn't change who can see them.</p>
+</div>
+</section>
+</main>
+<footer class="w">Pictures are old public-domain images; each one links to where it came from.</footer>
+
+<script src="/keeper/vendor/supabase-2.45.4.js"></script>
+<script>
+{
+const SB_URL = 'https://nxxbizvubhudwqahkgbg.supabase.co';
+const SB_KEY = 'sb_publishable__l5J_qsoTzeSNX6CfrCviA_U_4ZDwq8'; // publishable: public by design; database rules decide access (0029, tests 020)
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
+const safeImg = u => /^img\/[\w.\-]+\.jpg$/.test(u || '') ? '/keeper/' + u : '';
+const safeStore = st => { try { st.setItem('_t','1'); st.removeItem('_t'); return st; } catch { return undefined; } };
+let STAY = false; try { STAY = localStorage.getItem('fff-keeper-stay') === '1'; } catch {}
+$('stay').checked = STAY;
+const makeClient = stay => { const storage = safeStore(stay ? localStorage : sessionStorage);
+  return supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: !!storage, storage, autoRefreshToken: true, storageKey: 'fff-keeper', detectSessionInUrl: false } }); };
+let sb = makeClient(STAY);
+let ARCH = null, SET = null, PICKS = {}, NOTES = [], ALLPICKS = [], busy = false;
+const show = id => ['signin','newpw','nodesk','desk'].forEach(s => $(s).hidden = s !== id);
+const say = (el, t, k) => { const m = $(el); m.textContent = t; m.className = 'msg ' + (k || 'good'); m.hidden = !t; };
+const fmt = t => { try { return new Date(t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch { return ''; } };
+
+$('showPw').addEventListener('click', () => { const i = $('pw'), on = i.type === 'password'; i.type = on ? 'text' : 'password'; $('showPw').textContent = on ? 'Hide' : 'Show'; $('showPw').setAttribute('aria-pressed', on); });
+$('pwForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const email = $('email').value.trim().toLowerCase(), password = $('pw').value;
+  if (!email || !password) { say('msg', 'Please type your email and password.', 'bad'); return; }
+  STAY = $('stay').checked; try { localStorage.setItem('fff-keeper-stay', STAY ? '1' : '0'); } catch {}
+  sb = makeClient(STAY); say('msg', 'Checking…');
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  $('pw').value = '';
+  if (error) { say('msg', 'That email and password didn’t match.', 'bad'); return; }
+  say('msg', ''); await route();
+});
+$('npForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const a = $('np1').value, b = $('np2').value;
+  if (a.length < 10) { say('npMsg', 'Please use at least 10 characters.', 'bad'); return; }
+  if (a !== b) { say('npMsg', 'The two passwords don’t match.', 'bad'); return; }
+  const { error } = await sb.auth.updateUser({ password: a, data: { temp_password: false } });
+  $('np1').value = $('np2').value = '';
+  if (error) { say('npMsg', 'That didn’t save. Please try a different password, or ask Halley.', 'bad'); return; }
+  await route();
+});
+$('signout').addEventListener('click', async () => {
+  try { await sb.auth.signOut({ scope: 'local' }); } catch {}
+  try { sessionStorage.removeItem('fff-keeper'); localStorage.removeItem('fff-keeper'); } catch {}
+  location.replace('/keeper/'); // reload: nothing from the desk stays on the page
+});
+sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') sb.auth.signOut({ scope: 'local' }).then(() => location.replace('/keeper/')); });
+
+async function route() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { $('who').textContent = ''; $('signout').hidden = true; show('signin'); return; }
+  $('who').textContent = 'Signed in as ' + session.user.email; $('signout').hidden = false;
+  if (session.user.user_metadata?.temp_password === true) { show('newpw'); $('np1').focus(); return; }
+  const { data: arcs, error } = await sb.from('archive').select('id, code, name');
+  if (error) { show('desk'); say('dmsg', 'Your desk didn’t load. Please reload the page.', 'bad'); return; }
+  let picks = { sets: [] };
+  try { picks = await (await fetch('/keeper/picks.json', { cache: 'no-store' })).json(); } catch {}
+  // keeper = own active owner/editor membership (the database enforces the same rule: 0029 is_keeper)
+  const { data: mem } = await sb.from('archive_membership').select('archive_id, role, status, expires_at').eq('user_id', session.user.id);
+  const keep = new Set((mem || []).filter(m => m.status === 'active' && ['owner', 'editor'].includes(m.role) && (!m.expires_at || new Date(m.expires_at) > new Date())).map(m => m.archive_id));
+  for (const a of (arcs || []).filter(a => keep.has(a.id))) {
+    const s = (picks.sets || []).find(x => x.archive === a.code);
+    if (!s) continue;
+    ARCH = a; SET = s; break;
+  }
+  if (!ARCH) { show('nodesk'); return; }
+  $('deskTitle').textContent = ARCH.name;
+  await load(); show('desk');
+}
+async function load() {
+  const [p, n] = await Promise.all([
+    sb.from('keeper_pick').select('set_id, slot, choice, note, created_at').eq('archive_id', ARCH.id).order('created_at', { ascending: false }),
+    sb.from('keeper_note').select('body, created_at').eq('archive_id', ARCH.id).order('created_at', { ascending: false })]);
+  if (p.error || n.error) { say('dmsg', 'Your saved choices didn’t load. Please reload the page.', 'bad'); }
+  ALLPICKS = p.data || []; PICKS = {};
+  for (const r of ALLPICKS) if (r.set_id === SET.set && !PICKS[r.slot]) PICKS[r.slot] = r;
+  NOTES = n.data || [];
+  render();
+}
+function credit(c) { const s = safeUrl(c.source); return `<small>${c.credit ? esc(c.credit) + ' · ' : ''}${esc(c.licence)}${s ? ` · <a href="${esc(s)}" target="_blank" rel="noopener noreferrer">source</a>` : ''}</small>`; }
+function noteBox(sl) { return `<details><summary>Add a note about this picture</summary><label for="n-${esc(sl.id)}">Note</label><textarea id="n-${esc(sl.id)}" data-note="${esc(sl.id)}" rows="2" maxlength="2000"></textarea></details>`; }
+function render() {
+  const dis = busy ? ' disabled' : '';
+  $('ask').innerHTML = SET.slots.filter(s => s.kind === 'ask').map(sl => { const p = PICKS[sl.id];
+    const st = p ? (p.choice === 'none' ? 'You said none of these' : 'You picked: ' + ((sl.cands.find(c => c.id === p.choice) || {}).title || '')) + ' · ' + fmt(p.created_at) : '';
+    return `<article class="card" id="s-${esc(sl.id)}"><h3>${esc(sl.label)}</h3><p class="meta">${esc(sl.context)}</p><div class="cands">${sl.cands.map(c => { const on = p && p.choice === c.id;
+      return `<div class="cand${on ? ' on' : ''}"><img src="${esc(safeImg(c.img))}" alt="${esc(c.title)}" loading="lazy"><b>${esc(c.title)}</b><small>${esc(c.note)}</small>${credit(c)}<button type="button" data-s="${esc(sl.id)}" data-c="${esc(c.id)}" aria-pressed="${on}"${dis}>${on ? '✓ Chosen' : 'Use this'}</button></div>`; }).join('')}</div>
+      <div class="row"><button type="button" class="ghost" data-s="${esc(sl.id)}" data-c="none" aria-pressed="${!!p && p.choice === 'none'}"${dis}>None of these</button><span class="ok" role="status">${esc(st)}</span></div>${noteBox(sl)}</article>`; }).join('');
+  $('pre').innerHTML = SET.slots.filter(s => s.kind === 'pre').map(sl => { const c = sl.cands[0], p = PICKS[sl.id];
+    const st = p ? (p.choice === 'keep' ? 'Kept' : 'You said no; we’ll look again') : '';
+    return `<article class="card pre" id="s-${esc(sl.id)}"><img src="${esc(safeImg(c.img))}" alt="${esc(c.title)}" loading="lazy"><div><h3>${esc(sl.label)}</h3><div class="meta">${esc(c.title)}</div>${credit(c)}
+      <div class="row"><button type="button" data-s="${esc(sl.id)}" data-c="keep" aria-pressed="${!!p && p.choice === 'keep'}"${dis}>${p && p.choice === 'keep' ? '✓ Kept' : 'Keep'}</button><button type="button" class="ghost" data-s="${esc(sl.id)}" data-c="drop" aria-pressed="${!!p && p.choice === 'drop'}"${dis}>${p && p.choice === 'drop' ? '✓ Not this one' : 'Not this one'}</button><span class="ok" role="status">${esc(st)}</span></div>${noteBox(sl)}</div></article>`; }).join('');
+  $('notes').innerHTML = NOTES.map(n => `<li><span class="meta">${esc(fmt(n.created_at))}</span> ${esc(n.body)}</li>`).join('');
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button[data-s]'); if (!b || busy || !ARCH) return;
+  const slot = b.dataset.s, choice = b.dataset.c;
+  const ta = document.querySelector(`textarea[data-note="${CSS.escape(slot)}"]`);
+  const note = ta && ta.value.trim() ? ta.value.trim().slice(0, 2000) : null;
+  busy = true; render();
+  const { error } = await sb.from('keeper_pick').insert({ archive_id: ARCH.id, set_id: SET.set, slot, choice, note });
+  busy = false;
+  if (error) { say('dmsg', 'That didn’t save. Please try again in a moment.', 'bad'); render(); return; }
+  say('dmsg', ''); await load();
+  const f = document.querySelector(`#s-${CSS.escape(slot)} button[data-c="${CSS.escape(choice)}"]`); f && f.focus();
+});
+$('send').addEventListener('click', async () => {
+  const t = $('nt').value.trim(); if (!t || !ARCH) return;
+  $('send').disabled = true;
+  const { error } = await sb.from('keeper_note').insert({ archive_id: ARCH.id, body: t.slice(0, 4000) });
+  $('send').disabled = false;
+  if (error) { $('ns').textContent = 'That didn’t send. Please try again.'; return; }
+  $('nt').value = ''; $('ns').textContent = 'Sent. Thank you!'; await load();
+});
+$('dl').addEventListener('click', () => {
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const rows = [['kind', 'when', 'picture', 'choice', 'text']].concat(
+    ALLPICKS.map(r => ['picture choice', r.created_at, r.slot, r.choice, r.note || '']),
+    NOTES.map(n => ['note', n.created_at, '', '', n.body]));
+  const blob = new Blob([rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'my-keeper-desk.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+route();
+}
+</script>
+</body>
+</html>
