@@ -199,7 +199,7 @@ function render() {
   ARC = m ? ARCS.find(a => a.code === m[1]) || null : ARC;
   if (m && !ARC) { location.replace('#home'); return; }
   scope(); rail();
-  if (m) { if (m[2]) reviewItem(ARC, m[2]); else archHome(ARC); }
+  if (m) { if (m[2] && ARC.keeper) reviewItem(ARC, m[2]); else archHome(ARC); }
   else if (h === 'archives') archives(); else if (h === 'profile') profile(); else if (h === 'help') help(); else home();
   const t = M().querySelector('h1')?.textContent || 'Account'; document.title = t + ' | Four Frogs Family';
   $('rail').dataset.here = t; $('rail').classList.remove('open'); rail();
