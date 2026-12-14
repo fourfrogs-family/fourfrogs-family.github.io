@@ -73,7 +73,7 @@ for q in PUB:
 def summary(a, q=None):
     if q and q.get('sum'):   # a card that must repeat the whole answer
         return q['sum']
-    first = re.split(r'(?<=[.?!])\s', a.strip(), maxsplit=1)[0]
+    first = re.split(r'(?<=[.?!])\s', a.strip().split('\n\n')[0], maxsplit=1)[0]   # never runs into a list of steps
     return first
 
 def linkify(text):
@@ -81,11 +81,25 @@ def linkify(text):
     t = t.replace(EMAIL, '<a href="mailto:%s">%s</a>' % (EMAIL, EMAIL))
     t = t.replace('privacy notice', '<a href="/privacy/">privacy notice</a>')
     t = t.replace('scanning guide on our resources page', 'scanning guide on our <a href="/resources/#r3">resources page</a>')
+    t = t.replace('photo care guide on our resources page', 'photo care guide on our <a href="/resources/#r1">resources page</a>')
+    t = t.replace('conservator directories on our resources page', 'conservator directories on our <a href="/resources/#pro">resources page</a>')
+    t = t.replace('preservation leaflets on our resources page', 'preservation leaflets on our <a href="/resources/#r5">resources page</a>')
     t = t.replace('our fictional example family', '<a href="/mustermann-vandersample/">our fictional example family</a>')
     return t
 
 def paras(a):
-    return ''.join('<p>%s</p>' % linkify(p.strip()) for p in a.split('\n\n') if p.strip())
+    # A block whose lines all start with "- " is a list of steps (founder, 14 Dec 2026: how-to answers show how).
+    out = []
+    for p in a.split('\n\n'):
+        p = p.strip()
+        if not p:
+            continue
+        lines = p.split('\n')
+        if all(l.startswith('- ') for l in lines):
+            out.append('<ol class="steps">%s</ol>' % ''.join('<li>%s</li>' % linkify(l[2:].strip()) for l in lines))
+        else:
+            out.append('<p>%s</p>' % linkify(p))
+    return ''.join(out)
 
 def page(title, desc, body, sub, canonical):
     return '''<!DOCTYPE html>
@@ -142,8 +156,8 @@ def main():
     index = [{'t': q['q'], 's': summary(q['a'], q), 'u': q['url'], 'k': q['topic'] + ' ' + q['a']} for q in PUB]
     feat = ''.join(card(BYID[i]['url'], lab, s or summary(BYID[i]['a'], BYID[i])) for lab, i, s in FEATURED)
     topics = ''.join('<li><a class="pill" href="/faq/%s/">%s</a></li>' % (TSLUG[t], esc(t)) for t, _ in TOPICS)
-    body = ('<h1>How can we help?</h1>'
-            '<p class="lede">Looking at a photograph with nobody’s name on the back? Wondering what happens after you join the waitlist? Start here.</p>'
+    # Founder correction 14 Dec 2026 (Design Bible 04 §1, §2.4): compact h1 row, no lede; the first choice follows at once.
+    body = ('<h1 class="ph">How can we help?</h1>'
             '<section id="results" class="results" aria-labelledby="res-h" hidden><h2 id="res-h">Matching questions</h2><p class="count" aria-live="polite"></p><ul class="cards one"></ul></section>'
             '<div id="browse">'
             '<section aria-labelledby="feat-h"><h2 id="feat-h">Questions people ask first</h2><ul class="cards three">%s</ul></section>'
@@ -158,21 +172,23 @@ def main():
     groups = [(t, d, TSLUG[t], [q for q in PUB if q['topic'] == t]) for t, d in TOPICS]
     groups.append((WHI[0], WHI[1], 'what-happens-if', [q for q in PUB if q['whi']]))
     for t, d, s, qs in groups:
-        body = '<h1>%s</h1><p class="lede">%s</p><ul class="cards two">%s</ul>%s' % (esc(t), esc(d), ''.join(card(q['url'], q['q'], summary(q['a'], q), 'h2') for q in qs), fallback())
+        body = '<h1 class="ph">%s</h1><ul class="cards two">%s</ul>%s' % (esc(t), ''.join(card(q['url'], q['q'], summary(q['a'], q), 'h2') for q in qs), fallback())
         write(os.path.join(OUT, s, 'index.html'), page('%s | Help | Four Frogs Family' % t.rstrip('\u2026'), d, body, back('/faq/', 'Back to all questions'), '/faq/%s/' % s))
     # articles
     for q in PUB:
         same = [x for x in PUB if x['topic'] == q['topic'] and x is not q]
         k = same.index(next((x for x in same if PUB.index(x) > PUB.index(q)), same[0])) if same else 0
         rel = (same[k:] + same[:k])[:2]
-        body = ('<article class="answer"><p class="kicker"><a href="/faq/%s/">%s</a></p><h1>%s</h1>%s'
+        # Compact row (founder, 14 Dec 2026): the question is a slim h1, not a big serif title; the topic link above it
+        # repeated the Back button in the row above, so it is gone (say it once).
+        body = ('<article class="answer"><h1 class="ph q">%s</h1>%s'
                 '<p class="teach"><a href="/faq/ask/">Suggest a correction</a></p></article>'
                 '<section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Related questions</h2><ul class="cards two">%s</ul></section>') % (
-            TSLUG[q['topic']], esc(q['topic']), esc(q['q']), paras(q['a']), ''.join(card(x['url'], x['q'], summary(x['a'], x)) for x in rel))
+            esc(q['q']), paras(q['a']), ''.join(card(x['url'], x['q'], summary(x['a'], x)) for x in rel))
         write(os.path.join(OUT, 'q', q['slug'], 'index.html'), page('%s | Help | Four Frogs Family' % q['q'], summary(q['a'], q), body, back('/faq/%s/' % TSLUG[q['topic']], 'Back to %s' % q['topic'], True), q['url']))
     # ask
     opts = ''.join('<option>%s</option>' % esc(t) for t, _ in TOPICS)
-    body = ('<section class="ask"><h1>Send us a question</h1><p class="lede">Tell us which page you were on and what you were trying to do. Please leave out passwords, sign-in codes, payment details, and private family records.</p>'
+    body = ('<section class="ask"><h1 class="ph">Send us a question</h1><p class="ask-note">Tell us which page you were on and what you were trying to do. Please leave out passwords, sign-in codes, payment details, and private family records.</p>'
             '<form id="ask" class="askf" action="mailto:%s" method="get" novalidate>'
             '<p><label for="ask-topic">What do you need help with?</label><select id="ask-topic" name="topic">%s</select></p>'
             '<p><label for="ask-name">Your name (optional)</label><input id="ask-name" name="name" type="text" autocomplete="name"></p>'
