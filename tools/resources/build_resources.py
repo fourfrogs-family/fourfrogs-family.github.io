@@ -67,7 +67,7 @@ out.append('  <p class="lede">Start with what you have. A photograph with writin
 out.append('  <p class="lede">We choose resources that help with a particular task, from caring for photographs to finding records. '
            'We describe what each resource offers, where it is available, and what we know about its cost and limitations. '
            'Many guides are free to read. Some directory searches, equipment and professional help may cost money.</p>\n')
-out.append('  <p class="lede">We show when we last checked the information we describe. Every resource here comes from another organization; '
+out.append('  <p class="lede">We show when we last checked the information we describe. Apart from historical migrations, every resource here comes from another organization; '
            'we don’t run any of them.</p>\n')
 out.append('  <nav class="jump" aria-label="Topics on this page">' + ''.join(
     f'<a href="#{g["id"]}">{e(g["title"])}</a>' for g in data['groups']) + '</nav>\n')
