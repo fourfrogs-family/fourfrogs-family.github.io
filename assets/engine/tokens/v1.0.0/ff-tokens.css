@@ -1,0 +1,43 @@
+/* Four Frogs Family shared tokens v1.0.0 (14 Dec 2026, warm retro direction).
+   One palette and one type scale for the company site and every family archive, so they feel like one family.
+   Colours are the existing brand colours plus text-safe shades (all text pairs below are 4.5:1 or better on --ff-paper).
+   Fonts are self-hosted: Fraunces (SOFT axis, OFL) for display, Inter for reading text, Playfair Display stays for archive headings. */
+@font-face{font-family:"Fraunces";font-style:normal;font-weight:100 900;font-display:swap;src:url("/fonts/fraunces-latin-soft-normal.woff2") format("woff2-variations");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Fraunces";font-style:normal;font-weight:100 900;font-display:swap;src:url("/fonts/fraunces-latin-ext-soft-normal.woff2") format("woff2-variations");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Fraunces";font-style:italic;font-weight:100 900;font-display:swap;src:url("/fonts/fraunces-latin-soft-italic.woff2") format("woff2-variations");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+FEFF,U+FFFD}
+:root{
+  /* palette */
+  --ff-plum:#351f38;        /* brand purple: top bar, footer, dark text on light */
+  --ff-ink:#2a1a2c;         /* body text */
+  --ff-muted:#4a3d4c;       /* secondary text (9.3:1 on paper) */
+  --ff-paper:#fbf4e4;       /* page */
+  --ff-cream:#f1e7cf;       /* cards, text on dark */
+  --ff-hair:#e4d6b8;        /* rules and card edges */
+  --ff-rust:#a8412b;        /* primary buttons, text-safe red (5.5:1 with paper) */
+  --ff-rust-deco:#c65c44;   /* brand frog red, decoration only */
+  --ff-mustard:#e3a73a;     /* fills with ink text (7.7:1) */
+  --ff-mustard-deco:#d9982b;/* brand frog gold */
+  --ff-olive:#55692f;       /* text-safe green (5.6:1 with paper) */
+  --ff-olive-fill:#a9b96a;  /* fills with ink text (7.7:1) */
+  --ff-frog:#688243;        /* brand frog green */
+  --ff-lime:#cad942;        /* brand lime */
+  --ff-berry:#7b4a7f;       /* text-safe lavender (6.1:1 with paper) */
+  --ff-lavender:#8a6a8d;    /* brand lavender, decoration */
+  --ff-wood:#4a2a20;        /* dark retro room */
+  --ff-focus:#d9982b;
+  /* type */
+  --ff-font-display:"Fraunces",Georgia,"Iowan Old Style",serif;
+  --ff-font-head:"Playfair Display",Georgia,serif;
+  --ff-font-body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ff-fs-hero:clamp(2.3rem,5.6vw,4.1rem);
+  --ff-fs-h2:clamp(1.45rem,2.6vw,1.75rem);
+  --ff-fs-card:1.4rem;
+  --ff-fs-lede:clamp(1.15rem,1.8vw,1.35rem);
+  --ff-fs-body:1.125rem;    /* 18 px: never smaller for reading text */
+  --ff-fs-small:1rem;       /* 16 px: labels and notes */
+  /* shape */
+  --ff-radius:18px;
+  --ff-radius-pill:999px;
+  --ff-target:44px;         /* every control is at least this tall */
+  --ff-stripes:linear-gradient(180deg,#c65c44 0 20%,#e07a2f 20% 40%,#e3a73a 40% 60%,#688243 60% 80%,#7b4a7f 80% 100%);
+}
