@@ -6,6 +6,8 @@
    Design thread "Redesign the migration map pages", 8 Dec 2026. Zoom, drag and auto close-up stay off (svg data-zoom="off")
    while the founder's feature hold lasts (7 Dec 2026, 4:45 pm PT).
    Kept in step with /mnt/project-files/migration-maps/preview/journeys.js (the preview adds nothing else).
+   v1.6.1 (14 Dec 2026, Council map review M09): choosing a journey (list, pin, Previous/Next, Surprise) opens its story
+     without moving it; Play ("Play this journey") starts the movement, so a motion-sensitive reader can read first.
    v1.5.1 (13 Dec 2026): period borders drawn as a thin solid line with a soft glow (journeys.css), so they no longer read as a route.
    v1.5.0 (13 Dec 2026, founder feedback on To the Volga and Across the ocean):
      - the vehicle follows the leg: a journey may give ways {land, sea} instead of modes, and each stretch is
@@ -435,7 +437,7 @@
       else {
         b.setAttribute('aria-label', o[3] + ' ' + D.unit + ': ' + byId(to).title);
         b.addEventListener('click', function () {
-          if (tour) { tour.i = i + o[1] - 1; tour.paused = false; clearTrip(); nextInTour(); } else choose(to);
+          if (tour) { tour.i = i + o[1] - 1; tour.paused = false; clearTrip(); nextInTour(); } else choose(to, false);
           var again = card.querySelector('.j-pn [data-k="' + o[0] + '"]:not([disabled])') || card.querySelector('.j-pn button:not([disabled])');
           if (again) again.focus({ preventScroll: true });
         });
@@ -467,7 +469,7 @@
   function choose(id, play) { stopTour(); var j = byId(id); highlight([id]); show([j]); if (play === false) { clearTrip(); card.style.setProperty('--p', 1); if (ZOOM) fitTo([id]); syncPause(); } else startTrip([id]); draw(); }
   function choosePin(p) {
     stopTour(); var ids = p.ids.filter(function (id) { return shown[id]; });
-    highlight(ids); show(ids.map(byId), ids.length > 1 ? p.name : ''); startTrip(ids); draw();
+    highlight(ids); show(ids.map(byId), ids.length > 1 ? p.name : ''); clearTrip(); card.style.setProperty('--p', 1); if (ZOOM) fitTo(ids); syncPause(); draw();
   }
 
   // ---------- the list ----------
@@ -477,7 +479,7 @@
     b.innerHTML = '<span class="j-t"></span><span class="j-y"></span>';
     if (g) b.style.setProperty('--g', g[1]);
     b.querySelector('.j-t').textContent = j.title; b.querySelector('.j-y').textContent = j.when + ' · ' + P(j.from) + (j.to ? ' to ' + P(j.to) : '');
-    b.addEventListener('click', function () { choose(j.id); });
+    b.addEventListener('click', function () { choose(j.id, false); });   // v1.6.1 (Council M09): choosing a journey opens its story; Play moves it
     li.appendChild(b); list.appendChild(li);
   });
 
@@ -515,7 +517,7 @@
     var running = trip && !trip.done, touring = tour && !tour.paused;
     var moving = running ? !trip.paused : touring;
     pauseBtn.dataset.paused = moving ? 'no' : 'yes';
-    var label = moving ? 'Pause' : running ? 'Play' : tour ? (still.matches ? (tour.i + 1 < tour.ids.length ? 'Next ' + D.unit + ', ' + (tour.i + 2) + ' of ' + tour.ids.length : 'Finish') : 'Play') : sel && sel.length === 1 && !trip && !still.matches && moves(sel[0]) ? 'Play this ' + D.unit : 'Play every ' + D.unit + ', oldest first';
+    var label = moving ? 'Pause' : running ? 'Play' : tour ? (still.matches ? (tour.i + 1 < tour.ids.length ? 'Next ' + D.unit + ', ' + (tour.i + 2) + ' of ' + tour.ids.length : 'Finish') : 'Play') : sel && sel.length && !trip && !still.matches && sel.some(moves) ? (sel.length === 1 ? 'Play this ' + D.unit : 'Play these ' + sel.length + ' ' + D.unit + 's') : 'Play every ' + D.unit + ', oldest first';
     pauseBtn.setAttribute('aria-label', label);
     pauseBtn.title = pauseBtn.getAttribute('aria-label');
     replayBtn.hidden = still.matches || !sel || !sel.length;
@@ -527,7 +529,7 @@
       tour.paused = !tour.paused; if (!tour.paused && tour.wait <= 0 && (!trip || trip.done)) { nextInTour(); return; }
       syncPause(); kick(); return;
     }
-    if (sel && sel.length === 1 && !trip && !still.matches && moves(sel[0])) { startTrip(sel); return; }   // a journey opened from a link plays when asked
+    if (sel && sel.length && !trip && !still.matches && sel.some(moves)) { startTrip(sel); return; }   // a chosen journey plays when asked
     startTour();
   });
   replayBtn.addEventListener('click', function () { if (sel && sel.length) { stopTour(); startTrip(sel); } });
@@ -553,7 +555,7 @@
   $('reset').addEventListener('click', function () { reset(); });
   $('surprise').addEventListener('click', function () {
     var pool = J.filter(function (j) { return shown[j.id] && !(sel && sel.length === 1 && sel[0] === j.id); });
-    if (pool.length) choose(pool[Math.floor(Math.random() * pool.length)].id);
+    if (pool.length) choose(pool[Math.floor(Math.random() * pool.length)].id, false);
   });
   function setZoom(s, at) {
     var v = { cx: view.cx, cy: view.cy, s: Math.max(minS, Math.min(maxS, s)) };

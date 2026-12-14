@@ -1,4 +1,4 @@
-/* Four Frogs shared engine v1.6.0: map-layers.js
+/* Four Frogs shared engine v1.6.1: map-layers.js
    Map of moves layers (Halley, 13-14 Dec 2026: "move onto the main map"; card A, step 2).
    1. A "Four Frogs" map style beside Canvas, Terrain and Satellite: green land on a purple sea, the look of the
       journey maps. The land outline is ff-land.json beside this file (Natural Earth, public domain), drawn on the
@@ -9,7 +9,7 @@
       and screen-reader users; a journey's card can play its route.
    Wiring, after the page's own map script:
      <script src="map-layers-data.js"></script>
-     <script src="/assets/engine/v1.6.0/map-layers.js"></script>
+     <script src="/assets/engine/v1.6.1/map-layers.js"></script>
      <script>FFMapLayers.attach({ map: map, sets: [basemaps, americasBasemaps, europeBasemaps] });</script>
    and a <button data-basemap="fourfrogs" class="basemap-btn">Four Frogs</button> in the map-style switch.
    Display only: nothing is saved or sent anywhere. */
@@ -35,6 +35,7 @@
     '#ffl-btn .ffl-n{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:10px;background:' + C.lime + ';color:#1a161b;font-size:13px;line-height:20px;text-align:center}',
     '#ffl-menu{position:absolute;z-index:1200;top:calc(100% + 6px);left:0;width:min(360px,calc(100vw - 24px));max-height:min(72vh,560px);overflow:auto;padding:6px 6px 8px;background:#fff;border:1px solid #e4dccf;border-radius:12px;box-shadow:0 10px 28px rgba(42,26,44,.22);font:15px/1.3 Inter,system-ui,sans-serif;color:#2a1a2c}',
     '#ffl-menu[hidden],#ffl-panel[hidden],#ffl-clear[hidden]{display:none}',
+    '.ffl-raised{position:relative;z-index:1100!important}',
     '#ffl-btn .ffl-n[hidden]{display:inline-block;visibility:hidden}',   // the button keeps its width when the count shows (fixed rule)
     '#ffl-menu fieldset{border:0;margin:0;padding:0}',
     '#ffl-menu legend{padding:8px 10px 2px;font:700 13px/1.2 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#4a4250}',
@@ -154,7 +155,8 @@
       var top = 0; [].forEach.call(document.querySelectorAll('header, .site-header, #ff-hdr'), function (h) { var r = h.getBoundingClientRect(); if (r.bottom > top && r.top <= 1 && r.height) top = r.bottom; });
       menu.style.maxHeight = Math.max(160, (window.innerHeight - top - 24) / z) + 'px';
     }
-    function openMenu(v, focus) { if (v) fitMenu(); menu.hidden = !v; btn.setAttribute('aria-expanded', v); if (v && focus) { var f = menu.querySelector('input'); if (f) f.focus(); } }
+    // v1.6.1 (Council M01): the bar holding the menu is raised while it is open, so the story strip below can't cover it
+    function openMenu(v, focus) { if (v) fitMenu(); menu.hidden = !v; var raise = wrap.closest('#mf-bar') || wrap.parentElement; if (raise) raise.classList.toggle('ffl-raised', !!v); btn.setAttribute('aria-expanded', v); if (v && focus) { var f = menu.querySelector('input'); if (f) f.focus(); } }
     btn.addEventListener('click', function () { openMenu(menu.hidden, false); });
     document.addEventListener('click', function (e) { if (e.isTrusted && !wrap.contains(e.target)) openMenu(false); });   // the map clicks its own controls while it starts up
     wrap.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { openMenu(false); btn.focus(); } });
@@ -341,5 +343,5 @@
     return { set: setLayer, layers: LAY };
   }
 
-  window.FFMapLayers = { attach: attach, version: '1.6.0' };
+  window.FFMapLayers = { attach: attach, version: '1.6.1' };
 })();

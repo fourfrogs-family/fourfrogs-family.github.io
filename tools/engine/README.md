@@ -3,8 +3,12 @@
 Served once from fourfrogs.family at `/assets/engine/<version>/` (Halley's card, 12 Dec 2026;
 CTO conditions; URL plan U12 by 00b). v1.0.0 = ff-footer.js, family-lines.js, tree-list.js,
 journeys.js, journeys.css, forms.css. Brand migrations pages keep their own migrations/journeys.css.
-v1.7.0 (14 Dec 2026) = v1.6.0 with one ff-footer.js change: footer adds Prices (brand and archives); a real family's
+v1.7.0 (14 Dec 2026) = v1.6.1 with one ff-footer.js change: footer adds Prices (brand and archives); a real family's
 archive (not mustermann-vandersample) shows "Want one for your family?" -> /family-and-friends/ in place of Join the waitlist.
+v1.6.1 (14 Dec 2026) = v1.6.0 + two Council map-review repairs (14 Dec): journeys.js opens a chosen journey's story
+without moving it, Play starts it (M09); map-layers.js raises the bar that holds the "Show on map" menu while it is open,
+so the story strip can't cover it (M01).
+
 v1.6.0 (14 Dec 2026) = v1.5.1 unchanged + map-layers.js + ff-land.json: the Map of moves gets a "Four Frogs" map style
 (green land on a purple sea, the journey maps' look; land outline from Natural Earth, public domain, drawn on the visitor's
 screen, no tiles) and "Show on map", which lays every journey map and the graveyards over the family lines, with a list
