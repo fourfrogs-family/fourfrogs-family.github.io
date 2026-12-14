@@ -95,6 +95,10 @@ function reviewList(a) {
   if (lastList) { const el = document.getElementById(lastList); if (el) el.focus(); lastList = null; }
 }
 function credit(c) { const s = safeUrl(c.source); return `<span class="mut">${c.credit ? esc(c.credit) + ' · ' : ''}${esc(c.licence)}${s ? ` · <a href="${esc(s)}" target="_blank" rel="noopener noreferrer">original source ↗</a>` : ''}</span>`; }
+const safeStory = u => /^\/harris-ledford-archive\/[\w.\-]+\.html(\?[\w=&]*)?$/.test(u || '') ? u : '';
+function story(sl) { const st = sl.story; if (!st) return ''; const u = safeStory(st.url);
+  return `<section class="box"><h2>What this picture is for</h2><p>The story ${u ? `<a href="${esc(u)}">${esc(st.title)}</a>` : `<b>${esc(st.title)}</b>`}${st.where ? ' on the ' + esc(st.where) : ''}${st.when || st.place ? ` (${esc([st.place, st.when].filter(Boolean).join(', '))})` : ''}.</p>${st.excerpt ? `<p class="mut">${esc(st.excerpt)}</p>` : ''}</section>`; }
+function zoom(a, sl, c) { const d = $('zoomDlg'); $('zImg').src = safeImg(c.full || c.img); $('zImg').alt = c.title; $('zT').textContent = c.title; $('zC').innerHTML = credit(c); d.showModal(); $('zX').focus(); }
 function reviewItem(a, slot) {
   const r = reviews(a).find(x => x.sl.id === slot); if (!r) { reviewList(a); return; }
   const { sl, p } = r, pre = sl.kind === 'pre', dis = busy ? ' disabled' : '';
@@ -103,14 +107,35 @@ function reviewItem(a, slot) {
   const next = reviews(a).find(x => !x.p && x.sl.id !== slot);
   view(sl.label, `<p class="mut">${esc(sl.context || (pre ? 'We think this picture fits. Choose it, or say none of these and we’ll look again.' : ''))}</p>
    ${p ? `<p class="saved" role="status">${chip(p)} Your choice: <b>${esc(choiceText(sl, p))}</b>, ${esc(fmt(p.created_at))}. ${p.status === 'picked' ? 'The team has it now.' : 'The team checks it next.'} You can change it; your newest choice counts.</p>` : ''}
-   <div class="cands">${sl.cands.map(c => `<div class="cand${picked(c.id) ? ' on' : ''}">${pre ? '<span class="tag">Our pick</span>' : ''}<img src="${esc(safeImg(c.img))}" alt="${esc(c.title)}" loading="lazy"><b>${esc(c.title)}</b>${c.note ? `<span class="mut">${esc(c.note)}</span>` : ''}${credit(c)}
+   ${story(sl)}
+   <div class="cands">${sl.cands.map(c => `<div class="cand${picked(c.id) ? ' on' : ''}">${pre ? '<span class="tag">Our pick</span>' : ''}<button type="button" class="zoom" data-zoom="${esc(c.id)}" aria-label="Enlarge: ${esc(c.title)}"><img src="${esc(safeImg(c.img))}" alt="" loading="lazy"></button><b>${esc(c.title)}</b>${c.note ? `<span class="mut">${esc(c.note)}</span>` : ''}${credit(c)}
      <button type="button" data-a="${esc(a.code)}" data-s="${esc(sl.id)}" data-c="${pre ? 'keep' : esc(c.id)}" aria-pressed="${!!picked(c.id)}"${dis}>${picked(c.id) ? '✓ Chosen' : 'Choose this'}</button></div>`).join('')}</div>
    <div class="none row"><button type="button" class="q" data-a="${esc(a.code)}" data-s="${esc(sl.id)}" data-c="${pre ? 'drop' : 'none'}" aria-pressed="${!!none}"${dis}>${none ? '✓ None of these' : 'None of these'}</button></div>
-   <section class="box"><label for="note">Note for the team about this picture (optional)</label><textarea id="note" maxlength="2000"></textarea><p class="mut">Sent with your choice. Please keep private details about living relatives out of notes.</p></section>
+   <section class="box"><label for="note">Note for the team about this picture (optional)</label><textarea id="note" maxlength="2000"></textarea><div class="row"><button type="button" class="q" id="saveNote" data-a="${esc(a.code)}" data-slot="${esc(sl.id)}">Save note</button><span class="mut" id="noteS" role="status"></span></div><p class="mut">Sent with your choice, or on its own with Save note. Please keep private details about living relatives out of notes.</p></section>
    <div id="say" role="status"></div>
    ${next ? `<p><a href="#a/${esc(a.code)}/reviews/${esc(next.sl.id)}">Next waiting: ${esc(next.sl.label)} →</a></p>` : ''}`, [`a/${a.code}/reviews`, 'All reviews']);
 }
 document.addEventListener('click', e => { if (e.target.closest('#menuBtn')) { $('rail').classList.toggle('open'); rail(); $('menuBtn').focus(); } });
+document.addEventListener('click', e => {
+  const z = e.target.closest('button[data-zoom]'); if (!z || !ARC) return;
+  const sl = setOf(ARC)?.slots.find(x => location.hash.endsWith('/' + x.id)), c = sl && sl.cands.find(x => x.id === z.dataset.zoom); if (c) { $('zoomDlg').dataset.from = c.id; zoom(ARC, sl, c); }
+});
+$('zX').addEventListener('click', () => $('zoomDlg').close());
+$('zoomDlg').addEventListener('click', e => { if (e.target === $('zoomDlg')) $('zoomDlg').close(); });
+$('zoomDlg').addEventListener('close', () => { const b = document.querySelector(`button[data-zoom="${CSS.escape($('zoomDlg').dataset.from || '')}"]`); b && b.focus(); });
+document.addEventListener('click', async e => {
+  const n = e.target.closest('#saveNote'); if (!n || busy) return;
+  const a = ARCS.find(x => x.code === n.dataset.a); if (!a || !a.keeper) return;
+  const slot = n.dataset.slot, t = ($('note').value || '').trim().slice(0, 2000), p = latest(a, slot), sl = setOf(a).slots.find(x => x.id === slot);
+  if (!t) { $('noteS').textContent = 'Type a note first.'; return; }
+  busy = true; n.disabled = true;
+  // with a choice already made, the note rides on that same choice again (newest counts); otherwise it goes to notes, labelled
+  const { error } = p ? await sb.from('keeper_pick').insert({ archive_id: a.id, set_id: setOf(a).set, slot, choice: p.choice, note: t })
+                      : await sb.from('keeper_note').insert({ archive_id: a.id, body: ('About “' + sl.label + '”: ' + t).slice(0, 4000) });
+  busy = false; n.disabled = false;
+  if (error) { $('noteS').textContent = 'That didn’t save. Please try again.'; return; }
+  $('note').value = ''; $('noteS').textContent = 'Note saved. Thank you!'; await load(); rail();
+});
 document.addEventListener('click', async e => {
   const b = e.target.closest('button[data-s]'); if (!b || busy) return;
   const a = ARCS.find(x => x.code === b.dataset.a); if (!a || !a.keeper) return;
