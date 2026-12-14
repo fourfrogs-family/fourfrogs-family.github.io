@@ -87,8 +87,8 @@ function render() {
       <div class="row"><button type="button" class="ghost" data-s="${esc(sl.id)}" data-c="none" aria-pressed="${!!p && p.choice === 'none'}"${dis}>None of these</button><span class="ok" role="status">${esc(st)}</span></div>${noteBox(sl)}</article>`; }).join('');
   $('pre').innerHTML = SET.slots.filter(s => s.kind === 'pre').map(sl => { const c = sl.cands[0], p = PICKS[sl.id];
     const st = p ? (p.choice === 'keep' ? 'Kept' : 'You said no; we’ll look again') : '';
-    return `<article class="card pre" id="s-${esc(sl.id)}"><img src="${esc(safeImg(c.img))}" alt="${esc(c.title)}" loading="lazy"><div><h3>${esc(sl.label)}</h3><div class="meta">${esc(c.title)}</div>${credit(c)}
-      <div class="row"><button type="button" data-s="${esc(sl.id)}" data-c="keep" aria-pressed="${!!p && p.choice === 'keep'}"${dis}>${p && p.choice === 'keep' ? '✓ Kept' : 'Keep'}</button><button type="button" class="ghost" data-s="${esc(sl.id)}" data-c="drop" aria-pressed="${!!p && p.choice === 'drop'}"${dis}>${p && p.choice === 'drop' ? '✓ Not this one' : 'Not this one'}</button><span class="ok" role="status">${esc(st)}</span></div>${noteBox(sl)}</div></article>`; }).join('');
+    return `<article class="card pre" id="s-${esc(sl.id)}"><img src="${esc(safeImg(c.img))}" alt="${esc(c.title)}" loading="lazy"><div class="txt"><h3>${esc(sl.label)}</h3><div class="meta">${esc(c.title)}</div>${credit(c)}</div>
+      <div class="act"><div class="row"><button type="button" data-s="${esc(sl.id)}" data-c="keep" aria-pressed="${!!p && p.choice === 'keep'}"${dis}>${p && p.choice === 'keep' ? '✓ Kept' : 'Keep'}</button><button type="button" class="ghost" data-s="${esc(sl.id)}" data-c="drop" aria-pressed="${!!p && p.choice === 'drop'}"${dis}>${p && p.choice === 'drop' ? '✓ Not this one' : 'Not this one'}</button></div><span class="ok" role="status">${esc(st)}</span></div><div class="nb">${noteBox(sl)}</div></article>`; }).join('');
   $('notes').innerHTML = NOTES.map(n => `<li><span class="meta">${esc(fmt(n.created_at))}</span> ${esc(n.body)}</li>`).join('');
 }
 document.addEventListener('click', async e => {
