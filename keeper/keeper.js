@@ -83,6 +83,13 @@ function story(sl) { const st = sl.story; if (!st) return ''; const u = safeStor
   return `<p class="meta story">For the story ${u ? `<a href="${esc(u)}">${esc(st.title)}</a>` : `<b>${esc(st.title)}</b>`}${st.where ? ' (' + esc(st.where) + ')' : ''}${st.excerpt ? ': ' + esc(st.excerpt) : ''}</p>`; }
 const zoomBtn = (sl, c) => `<button type="button" class="zoom" data-zoom="${esc(sl.id)}|${esc(c.id)}" aria-label="Enlarge: ${esc(c.title)}"><img src="${esc(safeImg(c.img))}" alt="" loading="lazy"></button>`;
 function render() {
+  // keep unsaved notes and open note boxes across the rebuild (06 F-kd-a)
+  const keepNotes = {}, openBoxes = new Set();
+  document.querySelectorAll('textarea[data-note]').forEach(t => { keepNotes[t.dataset.note] = t.value; if (t.closest('details')?.open) openBoxes.add(t.dataset.note); });
+  renderCards();
+  document.querySelectorAll('textarea[data-note]').forEach(t => { if (keepNotes[t.dataset.note]) t.value = keepNotes[t.dataset.note]; if (openBoxes.has(t.dataset.note)) t.closest('details').open = true; });
+}
+function renderCards() {
   const dis = busy ? ' disabled' : '';
   $('ask').innerHTML = SET.slots.filter(s => s.kind === 'ask').map(sl => { const p = PICKS[sl.id];
     const st = p ? (p.choice === 'none' ? 'You said none of these' : 'You picked: ' + ((sl.cands.find(c => c.id === p.choice) || {}).title || '')) + ' · ' + fmt(p.created_at) : '';
