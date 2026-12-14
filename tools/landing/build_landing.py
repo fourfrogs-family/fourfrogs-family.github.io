@@ -87,13 +87,15 @@ CSS = r'''
   .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 0; }
   .cta { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 24px; border-radius: var(--ff-radius-pill); border: 2px solid var(--ff-rust); font: 700 1.15rem/1.2 var(--ff-font-body); text-decoration: none; touch-action: manipulation; }
   .cta::after { content: "\2192"; font-weight: 700; }
-  .cta.primary { background: var(--ff-rust); color: #fff; }
-  .cta.secondary { background: transparent; color: var(--ff-olive); border-color: var(--ff-olive); }
+  .cta.primary { background: var(--ff-rust); color: #fff; box-shadow: inset 0 3px 0 rgba(255,255,255,.22), 0 4px 0 #6e2a1c; }
+  .cta.secondary { background: #fffaf0; color: var(--ff-olive); border-color: var(--ff-olive); box-shadow: 0 4px 0 #b9c29a; }
   .cta:hover { text-decoration: underline; text-underline-offset: 3px; }
   .wl-note { margin: 8px 0 0; font-size: var(--ff-fs-small); color: var(--ff-muted); }
 
-  .stage { position: relative; aspect-ratio: 640 / 450; width: 100%; max-height: 360px; display: grid; place-items: end center; }
-  .sun { position: absolute; inset: 8% 4% 0; border-radius: 999px 999px 0 0; background: repeating-radial-gradient(circle at 50% 100%, transparent 0 46%, #e07a2f 46% 51%, transparent 51% 54%, #e3a73a 54% 59%, transparent 59% 62%, #a9b96a 62% 67%, transparent 67% 70%, #c65c44 70% 75%, transparent 75%); opacity: .55; }
+  /* the frogs live on a 70s TV screen: teal glass, rounded CRT corners, cream plastic bezel, diagonal stripes (Halley's 70s tech inspo, 14 Dec) */
+  .stage { position: relative; aspect-ratio: 640 / 450; width: 100%; max-height: 360px; display: grid; place-items: end center; background: var(--ff-teal); border-radius: 44px / 38px; border: 10px solid var(--ff-cream); box-shadow: 0 0 0 2px var(--ff-hair), inset 0 0 40px rgba(20,60,58,.35), 0 8px 0 #d9c9a6; overflow: hidden; }
+  .stage::after { content: ""; position: absolute; right: -12%; bottom: 10%; width: 55%; height: 16%; background: var(--ff-stripes-diag); transform: rotate(-35deg); transform-origin: right bottom; opacity: .9; }
+  .sun { position: absolute; inset: 10% 6% 0; border-radius: 999px 999px 0 0; background: repeating-radial-gradient(circle at 50% 100%, transparent 0 46%, #e8641c 46% 51%, transparent 51% 54%, #f2c230 54% 59%, transparent 59% 62%, #b7c94a 62% 67%, transparent 67% 70%, #c65c44 70% 75%, transparent 75%); opacity: .8; }
   .stage .tree { position: relative; width: 100%; height: 100%; display: block; overflow: visible; }
   a.frog { cursor: pointer; }
   .frog .ribbon { fill: #f1e7cf; }
@@ -101,24 +103,26 @@ CSS = r'''
   /* the four ways in */
   .ways { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
   .c-link { position: relative; display: grid; grid-template-rows: auto auto auto 1fr; height: 100%; padding: 12px 16px 14px; border-radius: var(--ff-radius); border: 2px solid var(--ff-hair); background: var(--ff-cream); color: var(--ff-ink); text-decoration: none; text-align: center; min-height: 44px; touch-action: manipulation; transition: transform .15s ease, box-shadow .15s ease; }
-  .c-link:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(53,31,56,.14); }
+  .c-link { border: 0; border-top: 12px solid var(--cap, var(--ff-orange)); box-shadow: 0 0 0 2px var(--ff-hair), 0 6px 0 #d9c9a6; }
+  .c-link:hover { transform: translateY(-2px); box-shadow: 0 0 0 2px var(--ff-hair), 0 8px 0 #d9c9a6, 0 10px 22px rgba(53,31,56,.14); }
   .c-ico svg { width: 116px; height: 86px; display: block; margin: 0 auto; }
   .c-label { display: block; margin: 4px 0 0; font: 700 .9rem/1.3 var(--ff-font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--ff-muted); }
   .c-title { display: block; margin: 2px 0 0; font: 800 var(--ff-fs-card)/1.15 var(--ff-font-display); font-variation-settings: "SOFT" 100; color: var(--ff-plum); }
   .c-text { display: block; margin: 6px 0 0; font-size: 1.05rem; line-height: 1.45; color: var(--ff-muted); }
-  .c-go { align-self: end; justify-self: center; display: inline-grid; place-items: center; width: 44px; height: 44px; margin: 10px 0 0; border-radius: 50%; background: var(--ff-plum); color: #fff; font: 700 1.3rem/1 var(--ff-font-body); }
+  .c-go { align-self: end; justify-self: center; display: inline-grid; place-items: center; width: 44px; height: 44px; margin: 10px 0 0; border-radius: 50%; background: var(--ff-plum); color: #fff; font: 700 1.3rem/1 var(--ff-font-body); box-shadow: inset 0 3px 0 rgba(255,255,255,.28), inset 0 -4px 0 rgba(0,0,0,.25); }
   .c-link:hover .c-title { text-decoration: underline; text-underline-offset: 4px; }
   .c-rust .c-go { background: var(--ff-rust); } .c-olive .c-go { background: var(--ff-olive); }
-  .c-mustard .c-go { background: #8a5a1a; } .c-berry .c-go { background: var(--ff-berry); }
-  .c-olive .c-link { background: #eef0dc; } .c-mustard .c-link { background: #f8ecd0; } .c-berry .c-link { background: #f2e6ee; } .c-rust .c-link { background: #f8e6dc; }
+  .c-mustard .c-go { background: #8a5a1a; } .c-berry .c-go { background: var(--ff-teal-deep); }
+  .c-link { background: #fffaf0; }
+  .c-rust .c-link { --cap: var(--ff-orange); } .c-olive .c-link { --cap: var(--ff-avocado); } .c-mustard .c-link { --cap: var(--ff-sunflower); } .c-berry .c-link { --cap: var(--ff-teal); }
   .demo-note { margin: 10px 0 0; text-align: center; font-size: var(--ff-fs-small); color: var(--ff-muted); }
   .more { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin: 4px 0 0; }
   .more a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; color: var(--ff-plum); font-weight: 600; text-underline-offset: 3px; }
   .feature[hidden] { display: none; }
 
   /* rainbow stripes and a crochet edge where the page meets the footer */
-  .stripes { height: 40px; margin-top: 18px; background: var(--ff-stripes); position: relative; }
-  .stripes::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; height: 12px; background: radial-gradient(circle at 50% 100%, #c65c44 0 6px, transparent 6.5px) 0 0 / 18px 12px repeat-x; }
+  .stripes { height: 40px; margin-top: 18px; background: var(--ff-stripes-diag); position: relative; }
+  .stripes::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; height: 12px; background: radial-gradient(circle at 50% 100%, #e8641c 0 6px, transparent 6.5px) 0 0 / 18px 12px repeat-x; }
   .ffcf { margin-top: 0 !important; }
 
   @media (max-width: 1000px) { .ways { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

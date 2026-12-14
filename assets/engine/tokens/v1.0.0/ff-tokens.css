@@ -24,6 +24,14 @@
   --ff-berry:#7b4a7f;       /* text-safe lavender (6.1:1 with paper) */
   --ff-lavender:#8a6a8d;    /* brand lavender, decoration */
   --ff-wood:#4a2a20;        /* dark retro room */
+  /* 70s tech plastics (Halley's inspo board, 14 Dec 2026: calculators, radios, Walkman, Betamax, avocado scales) */
+  --ff-orange:#e8641c;      /* space-age orange plastic: fills with ink text (4.9:1), large text only */
+  --ff-orange-text:#a9480f; /* text-safe orange (5.3:1 with paper) */
+  --ff-sunflower:#f2c230;   /* yellow plastic: fills with ink text (9.8:1) */
+  --ff-avocado:#b7c94a;     /* avocado green: fills with ink text (8.9:1) */
+  --ff-teal:#7cc0bd;        /* studio teal backdrop: fills with ink text (7.9:1) */
+  --ff-teal-deep:#2f6f6c;   /* text-safe teal (5.3:1 with paper) */
+  --ff-chrome:linear-gradient(180deg,#f7f7f2 0,#c9c9c0 45%,#8f8f86 55%,#e9e9e2 100%);
   --ff-focus:#d9982b;
   /* type */
   --ff-font-display:"Fraunces",Georgia,"Iowan Old Style",serif;
@@ -39,5 +47,6 @@
   --ff-radius:18px;
   --ff-radius-pill:999px;
   --ff-target:44px;         /* every control is at least this tall */
+  --ff-stripes-diag:repeating-linear-gradient(-35deg,#c65c44 0 14px,#e8641c 14px 28px,#f2c230 28px 42px,#b7c94a 42px 56px,#7b4a7f 56px 70px);
   --ff-stripes:linear-gradient(180deg,#c65c44 0 20%,#e07a2f 20% 40%,#e3a73a 40% 60%,#688243 60% 80%,#7b4a7f 80% 100%);
 }
