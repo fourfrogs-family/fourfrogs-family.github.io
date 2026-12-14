@@ -43,7 +43,7 @@ FEATURED = [   # (label, bank id, summary) from the founder handoff
     ('Should I photograph the back?', 'M09', 'Please do. Names, dates, and studio stamps tell its story.'),
     ('Why show migrations on a globe?', 'M32', 'Let\u2019s see where curiosity takes us across borders and time.'),
     ('Can I start with one name?', 'M06', 'Start with what you already have and what you\u2019d like to know.'),
-    ('How much will it cost?', '07', None),   # None: show the full answer (founder, 10 Dec: same answer everywhere)
+    ('How much will it cost?', '07', None),   # None: card uses bank 'sum' = the answer's own first sentence, same words (founder 10 Dec: same answer everywhere; 14 Dec: cards keep one size)
 ]
 
 def slug(s):
