@@ -67,7 +67,7 @@
   function href(h) { var p = window.FFExplore && FFExplore.person(); return p && h === 'wheel.html' ? h + '?person=' + encodeURIComponent(p) : h; }
 
   var CSS = ''
-    + 'header:has(nav.site-nav):not(#ffs *),.sitebar:not(#ffs *),.ff-sticky-head:has(nav.site-nav){display:none!important}'
+    + 'header:has(nav.site-nav):not(#ffs *),.sitebar:not(#ffs *),.fam-phone:not(#ffs *),.ff-sticky-head:has(nav.site-nav){display:none!important}'
     + '#ffs .ff-textsize,#ffs .ff-acct-w,#ffs .ff-acct{position:relative!important;left:auto!important;right:auto!important;top:auto!important;margin:0!important;transform:none!important;order:0!important}'
     + '#ffs .ff-textsize{width:auto!important;min-width:44px;height:44px!important}'
     + '#ffs .ffx-done{color:#fff!important}'
@@ -107,7 +107,8 @@
     + ' html.ffs-top .ffs-nav .ffs-mpan{width:min(300px,calc(100vw - 16px))}html.ffs-top .ffs-tabs{display:none!important}'
     + '}'
     + '@media print{.ffs-tabs,.ffs-ctx{display:none!important}}'
-    // v1.0.1: while a page's own dialog is open (picture viewer, trading card, lightbox, share box), the header
+    // v1.0.1: the old phone branch row (.fam-phone) is hidden like the pills; an archive with no icon link uses /favicon.svg.
+    // Also: while a page's own dialog is open (picture viewer, trading card, lightbox, share box), the header
     // drops under it and the phone tabs step aside, so the dialog's Back/Close and tools can be touched.
     + 'html.ffs-modal #ffs{z-index:auto!important}html.ffs-modal .ffs-tabs{display:none!important}html.ffs-modal.ffs-has-tabs body{padding-bottom:0!important}';
 
@@ -117,7 +118,7 @@
     var hereMore = MORE.filter(function (m) { return m.k === here; })[0] || null;
     var FAMILY = (window.FFExplore ? FFExplore.order() : []).join(' · ');
     var st = document.createElement('style'); st.id = 'ffs-css'; st.textContent = CSS; document.head.appendChild(st);
-    var icon = (document.querySelector('link[rel="icon"][type="image/svg+xml"]') || {}).href || 'favicon.svg';
+    var icon = (document.querySelector('link[rel="icon"][type="image/svg+xml"]') || {}).href || '/favicon.svg'; // an archive without its own icon link uses the Four Frogs icon
     var cur = function (k) { return k === here ? ' aria-current="page"' : ''; };
     function morePanel(id) {
       var mx = id === 'ffs-mpan' ? MAIN.map(function (m) { return '<li class="ffs-mx" data-k="' + m.k + '"><a href="' + esc(href(m.href)) + '"' + cur(m.k) + '>' + esc(m.t) + '</a></li>'; }).join('') : '';
