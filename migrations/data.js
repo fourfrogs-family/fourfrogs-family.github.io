@@ -345,7 +345,6 @@ window.FF_MIGRATIONS = [
    from: "Trinidad and Jamaica", to: "Tilbury, England",
    text: "The Empire Windrush docked at Tilbury on 21 June 1948 with 1,027 passengers, after sailing from Trinidad and Jamaica. Britain was short of workers after the war, and many came to work in what they saw as the mother country.",
    sources: [{label: "The National Archives (UK)", url: "https://blog.nationalarchives.gov.uk/the-empire-windrush-passenger-list/"}, {label: "TNA: postwar Caribbean migration", url: "https://www.nationalarchives.gov.uk/explore-the-collection/explore-by-time-period/postwar/postwar-caribbean-migration/"}],
-   image: {"file": "img/windrush.jpg", "w": 500, "h": 294, "alt": "Top of a printed passenger list form. The ship\u2019s name is typed in as M.V. Empire Windrush, above columns for the names of passengers.", "caption": "Header of the Empire Windrush passenger list, Tilbury, June 1948.", "credit": "Photo: Tek monde (record held by The National Archives)", "licence": "CC BY-SA 4.0", "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:Passenger_list_header_M.V._%22Empire_Windrush%22,_Tilbury_June_1948.jpg", "rating": "Probable", "checkedBy": "Research Desk, 7 Dec 2026"},
    places: ["caribbean", "tilbury"],
    route: [[[-61.5, 10.65], [-76.79, 17.97], [-75.6, 17.4], [-73.8, 19.9], [-72, 22.5], [-40, 42], [-6, 49.3], [-1.5, 50.2], [1.5, 50.95], [1.6, 51.45], [0.36, 51.46]]],
    modes: [["ship", "ship", "ship", "ship", "ship", "ship", "ship", "ship", "ship", "ship"]],
