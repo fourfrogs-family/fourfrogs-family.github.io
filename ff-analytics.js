@@ -1,7 +1,8 @@
 /* Four Frogs Family: consent-based Google Analytics 4 for a reviewed list of public pages (brand site only).
    Direct GA4 (gtag.js), no Tag Manager. Founder approval 8 Dec 2026; held OFF by the founder's handoff the same day.
-   Page list and event dictionary: Marketing (G7) return of 13 Dec 2026,
-   engineering-handbook inbox/to-claude/2026-12-13-from-marketing-g7-to-cto-analytics-events-reply.md.
+   Page list and event dictionary: Marketing (G7) and Product & Experience returns of 13 Dec 2026 (handbook
+   inbox/to-claude/2026-12-13-from-marketing-g7-to-cto-analytics-events-reply.md and ...-coo-inline-product-review-...).
+   Banner and notice wording: Counsel (G4) return of 13 Dec 2026 (...-secret-counsel-outgoing-g4-...).
 
    Rules this file enforces:
    - Nothing is sent to Google until the visitor presses "Allow". Before that, and after "No thanks" or a withdrawal,
@@ -42,7 +43,8 @@
   var path = norm(location.pathname);
   var onSite = location.protocol === 'https:' && location.hostname === HOST;
   var measured = ACTIVE && onSite && listed(path);
-  var refused = navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1';
+  // Checked every time, not once, so a signal turned on while the page is open stops sending.
+  function signal() { return navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1'; }
 
   // Reviewed values. Empty lists mean "send nothing" until Marketing reviews exact values.
   var CAMPAIGN = {};        // e.g. { utm_source: ['newsletter'], utm_medium: ['email'] }
@@ -54,6 +56,9 @@
     '/faq/q/can-professional-genealogists-use-four-frogs-family/': 'institutional_question_open',
     '/faq/q/can-a-historical-society-or-library-talk-to-you/': 'institutional_question_open',
     '/faq/q/can-schools-or-community-groups-use-this/': 'institutional_question_open' };
+  // waitlist_signup stays switched off until QA confirms on the real endpoint that an ok answer means a saved signup
+  // (Product & Experience, 13 Dec). The page sends it only if consent held from the press of Join to the answer.
+  var SIGNUP_READY = false;
   // Event dictionary: name -> { parameter: allowed values }. Nothing outside it is sent.
   var EVENTS = {
     cta_click: { cta_id: CTA },
@@ -68,18 +73,45 @@
     // Left out on purpose (G7): demo_complete; institutional_interest action institutional_contact_click.
   };
 
+  // A stored choice counts only if it is well formed and dated today or earlier, within the last 12 months.
+  // A broken, future-dated or old record is no choice at all, so the visitor is asked again and nothing is sent.
   function read() {
     try {
       var c = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (!c || c.v !== VERSION || (c.choice !== 'granted' && c.choice !== 'denied')) return null;
-      if (Date.now() - Date.parse(c.t) > MAX_AGE_DAYS * 864e5) return null;
+      if (typeof c.t !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(c.t)) return null;
+      var age = Date.now() - Date.parse(c.t + 'T00:00:00Z');
+      if (!(age >= -864e5 && age <= MAX_AGE_DAYS * 864e5)) return null;   // NaN fails too
+      if (c.choice === 'granted' && !writable()) return null;   // can't confirm a later "No thanks" would stick: no analytics
       return c.choice;
     } catch (e) { return null; }
   }
+  // A grant counts only where this browser can still save a choice, so a "No thanks" can always replace it.
+  var canWrite = null;
+  function writable() {
+    if (canWrite === null) {
+      try { localStorage.setItem(KEY + '-check', '1'); localStorage.removeItem(KEY + '-check'); canWrite = true; } catch (e) { canWrite = false; }
+    }
+    return canWrite;
+  }
+  // A "No thanks" that couldn't be saved is still kept for this tab (session storage) and this page, so a stored
+  // "Allow" can't quietly come back. If even that fails, the page stays off and says the choice wasn't saved.
+  var pageDenied = false;
+  function sessionDenied() { try { return sessionStorage.getItem(KEY) === 'denied'; } catch (e) { return false; } }
+  // Saves the choice and reads it back. Returns true only if the browser really kept it.
   function write(choice) {
     try { localStorage.setItem(KEY, JSON.stringify({ v: VERSION, choice: choice, t: new Date().toISOString().slice(0, 10) })); } catch (e) {}
+    if (read() === choice) { try { sessionStorage.removeItem(KEY); } catch (e) {} return true; }
+    if (choice === 'denied') {
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      try { sessionStorage.setItem(KEY, 'denied'); } catch (e) {}
+    }
+    return false;
   }
-  function state() { return refused ? 'denied' : read(); }
+  function state() {
+    if (signal() || pageDenied || sessionDenied()) return 'denied';
+    return read();
+  }
   // Internal traffic: our own visits carry traffic_type=internal, which GA's "Internal Traffic" data filter drops.
   // Turn on in a browser with #ff-internal=on on any listed page (#ff-internal=off to stop). Nothing personal.
   try {
@@ -89,7 +121,7 @@
   function internal() { try { return localStorage.getItem(INTERNAL) === '1'; } catch (e) { return false; } }
 
   // ---------- Sending (only after consent, only on listed pages) ----------
-  var started = false, errors = 0, demoSent = false;
+  var started = false, errors = 0, demoSent = false, epoch = 0;   // epoch changes with every choice, here or in another tab
   function cleanLocation() {
     var q = new URLSearchParams(location.search), out = new URLSearchParams();
     for (var k in CAMPAIGN) { var v = q.get(k); if (v && CAMPAIGN[k].indexOf(v) >= 0) out.set(k, v); }
@@ -105,7 +137,8 @@
     } catch (e) { return ''; }
   }
   function start() {
-    if (started || !measured || state() !== 'granted') return;
+    if (!measured || state() !== 'granted') return;
+    if (started) { window['ga-disable-' + ID] = false; return; }   // allowed again on the same page: resume, replay nothing
     started = true;
     window['ga-disable-' + ID] = false;
     window.dataLayer = window.dataLayer || [];
@@ -129,8 +162,8 @@
     document.head.appendChild(s);
   }
   function stop() {
+    // ga-disable stops every hit at once. No consent message is sent to Google on the way out.
     window['ga-disable-' + ID] = true;
-    if (window.gtag && started) window.gtag('consent', 'update', { analytics_storage: 'denied' });
     // Remove the GA cookies this site set (_ga, _ga_<id>) on this host and its parent domain.
     document.cookie.split(';').forEach(function (c) {
       var n = c.split('=')[0].trim();
@@ -140,18 +173,20 @@
     });
   }
   function track(name, params) {
-    if (!started || window['ga-disable-' + ID] || state() !== 'granted') return;
-    if (!Object.prototype.hasOwnProperty.call(EVENTS, name)) return;
+    if (!started || window['ga-disable-' + ID] || state() !== 'granted') return false;
+    if (!Object.prototype.hasOwnProperty.call(EVENTS, name)) return false;
+    if (name === 'waitlist_signup' && !SIGNUP_READY) return false;
     var spec = EVENTS[name], p = {};
     for (var k in params || {}) {
       if (!Object.prototype.hasOwnProperty.call(params, k)) continue;
-      if (!Object.prototype.hasOwnProperty.call(spec, k)) return;      // unknown parameter: drop the whole event
+      if (!Object.prototype.hasOwnProperty.call(spec, k)) return false;   // unknown parameter: drop the whole event
       var v = String(params[k]);
-      if (spec[k].indexOf(v) < 0) return;                             // unreviewed value: drop the whole event
+      if (spec[k].indexOf(v) < 0) return false;                          // unreviewed value: drop the whole event
       p[k] = v;
     }
-    for (var r in spec) if (!(r in p)) return;                        // a required parameter is missing
+    for (var r in spec) if (!(r in p)) return false;                   // a required parameter is missing
     window.gtag('event', name, p);
+    return true;
   }
 
   // ---------- Consent controls ----------
@@ -178,13 +213,13 @@
     bar.remove(); bar = null;
   }
   function showBar() {
-    if (bar || !measured || refused) return;
+    if (bar || !measured || signal()) return;
     css();
     bar = document.createElement('section');
     bar.className = 'ffa-bar'; bar.setAttribute('aria-label', 'Analytics choice');
-    bar.innerHTML = '<p>May we count your visit with Google Analytics? No ads, no tracking across sites, never on family archives. ' +
-      '<a href="/privacy/#analytics">Details</a></p>' +
-      '<div class="ffa-btns"><button type="button" class="ffa-b ffa-yes">Allow</button><button type="button" class="ffa-b ffa-no">No thanks</button></div>';
+    bar.innerHTML = '<p>May we use Google Analytics to understand how our public website is used? This is optional. It uses cookies and does not run on family archives. You can change your choice later. ' +
+      '<a href="/privacy/#analytics">Privacy details</a></p>' +
+      '<div class="ffa-btns"><button type="button" class="ffa-b ffa-yes">Allow analytics</button><button type="button" class="ffa-b ffa-no">No thanks</button></div>';
     bar.querySelector('.ffa-yes').addEventListener('click', function () { choose('granted'); });
     bar.querySelector('.ffa-no').addEventListener('click', function () { choose('denied'); });
     document.body.insertBefore(bar, document.body.firstChild);
@@ -192,14 +227,35 @@
     room();
     if (window.ResizeObserver) { ro = new ResizeObserver(room); ro.observe(bar); } else window.addEventListener('resize', room);
   }
-  var listeners = [];
+  var listeners = [], lastSaved = true;
+  // Counsel's status wording (G4, 13 Dec) for a choice the browser couldn't keep.
+  var NOT_SAVED = { denied: 'Analytics is off on this page. We couldn\u2019t save your choice. You can keep using the website.',
+    granted: 'We couldn\u2019t save your choice. Analytics is off. You can keep using the website.' };
+  function notify() { listeners.forEach(function (f) { try { f(state()); } catch (e) {} }); }
   function choose(choice) {
     var had = !!bar && bar.contains(document.activeElement);
-    write(choice); hideBar();
-    if (choice === 'granted') start(); else stop();
-    listeners.forEach(function (f) { try { f(state()); } catch (e) {} });
+    epoch++;
+    lastSaved = write(choice);
+    if (!lastSaved && choice === 'denied') pageDenied = true;
+    if (state() === 'granted') start(); else stop();     // a failed Allow is not permission
+    if (bar && !lastSaved) {
+      // Say so in the bar itself, then let the visitor close it. The page works the same either way.
+      bar.innerHTML = '<p role="status">' + NOT_SAVED[choice] + '</p><div class="ffa-btns"><button type="button" class="ffa-b ffa-no">Close</button></div>';
+      bar.querySelector('button').addEventListener('click', function () { hideBar(); var m = document.querySelector('main') || document.body; if (!m.hasAttribute('tabindex')) m.setAttribute('tabindex', '-1'); m.focus({ preventScroll: true }); });
+      if (had) bar.querySelector('button').focus();
+      notify(); return;
+    }
+    hideBar();
+    notify();
     if (had) { var m = document.querySelector('main') || document.body; if (!m.hasAttribute('tabindex')) m.setAttribute('tabindex', '-1'); m.focus({ preventScroll: true }); }
   }
+  // A choice made in another tab applies here at once: "No thanks" there stops this page too.
+  window.addEventListener('storage', function (e) {
+    if (e.key !== KEY && e.key !== null) return;
+    epoch++;
+    if (state() !== 'granted') stop(); else if (measured) { hideBar(); start(); }
+    notify();
+  });
 
   // "Analytics choices" in the shared footer's link list (added here, so ff-footer.js stays byte-identical everywhere).
   function addFooterLink(root) {
@@ -218,7 +274,7 @@
   // (the journey list and "Surprise me" are the same choice, and the list is the keyboard route).
   function demoOf(t) {
     if (path === '/migrations/') return t.closest('#mlist button[data-id], #surprise') ? 'migration_globe' : '';
-    if (PAGES[path] === 'Migration close-up') return t.closest('#jlist button[data-id], #surprise, .j-pn button') ? 'migration_closeup' : '';
+    if (PAGES[path] === 'Migration close-up') return t.closest('#jlist button[data-id], #surprise, #replay, .j-pn button') ? 'migration_closeup' : '';
     if (path === '/silly-gilly/') return t.closest('#stage [data-k]') ? 'silly_gilly' : '';   // public stage objects only; the Wheel is not counted
     return '';
   }
@@ -248,7 +304,9 @@
   window.FFAnalytics = {
     track: track,
     state: state,            // 'granted' | 'denied' | null (not asked yet)
-    refusedBySignal: function () { return refused; },
+    refusedBySignal: signal,
+    saved: function () { return lastSaved; },   // false right after a choice the browser couldn't keep
+    epoch: function () { return epoch; },
     measured: function () { return measured; },
     active: function () { return ACTIVE; },
     choose: choose,

@@ -150,11 +150,16 @@ html{scroll-padding-top:68px}
   const email = document.getElementById('wl-email');
   const say = (t, bad) => { msg.textContent = t; msg.classList.toggle('bad', !!bad); };
   // Analytics hooks (do nothing unless ff-analytics.js is active and the visitor chose Allow). Never the email itself.
-  const T = (n, p) => { if (window.FFAnalytics) window.FFAnalytics.track(n, p); };
+  const A = () => window.FFAnalytics;
+  const T = (n, p) => !!(A() && A().track(n, p));
+  // The answer to a Join press is counted only if consent held the whole time, from the press to the answer
+  // (Product & Experience, 13 Dec). A withdrawal in between, even if Allow is chosen again, means it isn't sent.
+  const mark = () => (A() && A().state() === 'granted') ? A().epoch() : -1;
+  const held = (m) => m >= 0 && A() && A().state() === 'granted' && A().epoch() === m;
   let started = false;
   email.addEventListener('input', (ev) => {
     if (msg.classList.contains('bad')) say('');
-    if (!started && ev.isTrusted && ev.inputType) { started = true; T('waitlist_form_start'); }   // typed or pasted, not autofill
+    if (!started && ev.isTrusted && ev.inputType && T('waitlist_form_start')) started = true;   // typed or pasted, not autofill; only a counted start uses up the once
   });
   const gos = f.querySelectorAll('button[type=submit]');
   let sending = false;
@@ -178,6 +183,7 @@ html{scroll-padding-top:68px}
     ev.preventDefault();
     if (sending) return;
     T('waitlist_submit_attempt');
+    const m = mark();
     const v = email.value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { T('waitlist_error', { error_category: 'invalid_email' }); say('Enter a valid email address.', true); email.focus(); return; }
     if (!ENDPOINT) { say('This trial isn\u2019t connected yet. Please send us an email instead.', true); return; }
@@ -192,7 +198,7 @@ html{scroll-padding-top:68px}
     }
     if (j.ok) {
       // The endpoint answers ok to the bot trap too, so a filled trap is never counted as a signup.
-      if (!f.website.value) T('waitlist_signup');
+      if (!f.website.value && held(m)) T('waitlist_signup');
       // 'sent' covers a new signup whose email was accepted for delivery and a repeat signup, so the page never
       // reveals who is already on the list. 'failed' means the signup is saved but the confirmation couldn't be sent.
       const done = document.createElement('div');
@@ -209,7 +215,7 @@ html{scroll-padding-top:68px}
       f.replaceWith(done); done.focus();
       return;
     }
-    T('waitlist_error', { error_category: j.why === 'email' ? 'invalid_email' : RETRY.includes(j.why) ? j.why : 'error' });
+    if (held(m)) T('waitlist_error', { error_category: j.why === 'email' ? 'invalid_email' : RETRY.includes(j.why) ? j.why : 'error' });
     say(j.why === 'email' ? 'Enter a valid email address.'
       : 'We couldn\u2019t confirm your signup just now. Please try again in a few minutes (you won\u2019t be added twice), or email ribbit@fourfrogs.family and we\u2019ll add you.', true);
     busy(false);
@@ -218,6 +224,6 @@ html{scroll-padding-top:68px}
 }
 </script>
 <script src="/assets/engine/v1.0.0/ff-footer.js" defer></script>
-<script src="/ff-analytics.js?v=471d789f" defer></script>
+<script src="/ff-analytics.js?v=565ae3d8" defer></script>
 </body>
 </html>

@@ -168,18 +168,25 @@ section{padding:48px 0}
 <section class="story" aria-labelledby="h-visit">
   <h2 id="h-visit">What happens when I browse?</h2>
   <p style="margin-top:14px">GitHub hosts the site and Cloudflare delivers it. They receive your IP address and basic browser details. Some pages request fonts, buttons, maps, or code from Google, Esri, unpkg, or jsDelivr. Those providers receive your IP address when your browser requests their content.</p>
-  <p style="margin-top:14px">We use Cloudflare’s cookie-free analytics to count visits. Some of our public pages also ask whether we may use Google Analytics (below). Otherwise our pages set no cookies of their own, and they show no ads. The site is in English only for now. The Settings panel (text size, less motion) keeps your choices only in your browser and never sends them to us. If you saved a language or country choice earlier, the homepage now removes it.</p>
+  <p style="margin-top:14px">We use Cloudflare’s cookie-free analytics to count visits. <span data-ga="off">Our pages set no cookies of their own and show no ads. The site doesn’t change how it works in response to Do Not Track or Global Privacy Control.</span><span data-ga="on" hidden>Our pages show no ads. Apart from Google Analytics, if you allow it (below), they set no cookies of their own.</span> The site is in English only for now. The Settings panel (text size, less motion) keeps your choices only in your browser and never sends them to us. If you saved a language or country choice earlier, the homepage now removes it.</p>
 </section>
 
 <section class="story" id="analytics" aria-labelledby="h-ga">
-  <h2 id="h-ga">May we use Google Analytics?</h2>
-  <div class="ga-ctl" id="ga-ctl" hidden>
+  <h2 id="h-ga">Google Analytics</h2>
+  <p style="margin-top:14px" data-ga="off">Google Analytics is not currently enabled on this website. If we introduce it, we will ask for your permission before it runs. You can use the site and join the waitlist without agreeing to analytics.</p>
+  <div data-ga="on" hidden>
+  <div class="ga-ctl" id="ga-ctl">
     <p class="ga-now" id="ga-now" role="status" aria-live="polite"></p>
     <div class="ga-btns"><button type="button" class="ga-b" id="ga-yes">Allow analytics</button><button type="button" class="ga-b ga-off" id="ga-no">Turn analytics off</button></div>
   </div>
-  <p style="margin-top:14px">Only if you say yes. Nothing goes to Google Analytics until you choose Allow. If your browser sends Global Privacy Control or Do Not Track, we treat that as no and don’t ask. You can change your mind any time with the switch above or “Analytics choices” at the bottom of the page.</p>
-  <p style="margin-top:14px">We ask only on the home, waitlist, philosophy, privacy, migrations, Silly Gilly and help pages, never on family archives, sign-in pages or the question form. It records which of those pages you opened (every help page counts only as “Help”), your rough region and device type, and short fixed labels such as “waitlist button pressed” or “started exploring the globe”. It never records your email, anything you type, or whether you were already on the waitlist. Our own waitlist, not Google Analytics, is the record of who has joined.</p>
-  <p style="margin-top:14px">Google Analytics sets cookies named <code>_ga</code> that hold a random number for up to 13 months. Your yes or no stays in your browser, and we ask again after 12 months. Google signals and advertising features are off. Google keeps these details for 2 months and may process them in the United States.</p>
+  <p style="margin-top:14px">If you allow Google Analytics, we use it on selected public pages to understand which pages and links are useful, whether the waitlist form works, and whether the website has technical problems. We do not use it on family archives, sign-in, invitations, private areas, support request forms or administration pages. Our waitlist records, not analytics, tell us who has joined.</p>
+  <p style="margin-top:14px">Google Analytics receives a reviewed public page label, approximate location and device information, and limited labels for permitted actions. We count help pages only as Help, not by individual question. Where reviewed campaign or referring-site labels are available, we may count those too. We do not send form contents, email addresses, family information, or the contents of support or privacy requests to Google Analytics.</p>
+  <p style="margin-top:14px">Changing your analytics choice does not affect your waitlist submission. If you turn analytics off while a submission is being processed, we do not send its later result to Google Analytics, even if you turn analytics back on.</p>
+  <p style="margin-top:14px">Our Google Analytics setting for user-level and event-level data is two months. Aggregated reports may be kept separately.</p>
+  <p style="margin-top:14px">Google Analytics uses cookies with random browser identifiers for up to 13 months. If your browser can save your choice, we remember it for up to 12 months. If we cannot confirm your choice, we do not use Google Analytics. You can change your choice at any time under Analytics choices.</p>
+  <p style="margin-top:14px">We do not use Google Analytics for advertising or link it to advertising accounts. Google processes analytics information on our behalf and may process it in the United States.</p>
+  <p style="margin-top:14px">If your browser sends a supported Global Privacy Control or Do Not Track signal, we treat it as declining Google Analytics. You can also decline or change your choice yourself. These controls apply to Google Analytics; other services needed to deliver the site are described separately.</p>
+  </div>
 </section>
 
 <section class="story" aria-labelledby="h-rights">
@@ -199,22 +206,29 @@ section{padding:48px 0}
   <a href="https://fourfrogs.family/"><svg width="30" height="29" viewBox="0 0 64 62" style="--c:#cad942;--f:#a9b636" aria-hidden="true"><use href="#frogsym"/></svg>Four Frogs Family</a>
 </footer>
 <script src="/assets/engine/v1.0.0/ff-footer.js" defer></script>
-<script src="/ff-analytics.js?v=471d789f" defer></script>
+<script src="/ff-analytics.js?v=565ae3d8" defer></script>
 <script>
 {
-  // The analytics switch for this page (ff-analytics.js does the work). Shown only when that file has loaded.
+  // Google Analytics part of this notice (ff-analytics.js does the work). While analytics is not enabled, or the
+  // script hasn't loaded, the page shows the "not currently enabled" wording; the rest appears only when it is active.
   const box = document.getElementById('ga-ctl'), now = document.getElementById('ga-now');
   const yes = document.getElementById('ga-yes'), no = document.getElementById('ga-no');
   const show = () => {
     const A = window.FFAnalytics; if (!A || !A.active()) return;
-    box.hidden = false;
+    document.querySelectorAll('[data-ga="off"]').forEach(e => { e.hidden = true; });
+    document.querySelectorAll('[data-ga="on"]').forEach(e => { e.hidden = false; });
     const s = A.state();
     if (A.refusedBySignal()) { now.textContent = 'Analytics is off: your browser asks sites not to track you, so we don\u2019t.'; yes.hidden = no.hidden = true; return; }
-    now.textContent = s === 'granted' ? 'Analytics is on in this browser.' : s === 'denied' ? 'Analytics is off in this browser.' : 'You haven\u2019t chosen yet, so analytics is off.';
-    yes.disabled = s === 'granted'; no.disabled = s === 'denied';
+    yes.hidden = no.hidden = false;
+    // Counsel's status wording (G4, 13 Dec 2026), including a choice the browser couldn't keep.
+    now.textContent = !A.saved()
+      ? (s === 'granted' ? 'Analytics is on in this browser.' : last === 'granted' ? 'We couldn\u2019t save your choice. Analytics is off. You can keep using the website.' : 'Analytics is off on this page. We couldn\u2019t save your choice. You can keep using the website.')
+      : s === 'granted' ? 'Analytics is on in this browser.' : s === 'denied' ? 'Analytics is off. Your choice is saved in this browser.' : 'You haven\u2019t chosen yet, so analytics is off.';
+    yes.disabled = s === 'granted'; no.disabled = s === 'denied' && A.saved();
   };
-  yes.addEventListener('click', () => { window.FFAnalytics.choose('granted'); show(); yes.disabled ? no.focus() : 0; });
-  no.addEventListener('click', () => { window.FFAnalytics.choose('denied'); show(); yes.focus(); });
+  let last = null;
+  yes.addEventListener('click', () => { last = 'granted'; window.FFAnalytics.choose('granted'); show(); if (yes.disabled) no.focus(); });
+  no.addEventListener('click', () => { last = 'denied'; window.FFAnalytics.choose('denied'); show(); yes.focus(); });
   const go = () => { show(); if (window.FFAnalytics) window.FFAnalytics.onChange(show); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(go, 0)); else setTimeout(go, 0);
 }
