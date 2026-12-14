@@ -117,12 +117,24 @@
     else if (/CrOS/.test(u)) os = 'Chromebook'; else if (/Linux/.test(u)) os = 'Linux';
     return os ? b + ' on ' + os : b;
   }
+  /* Only known view settings from the address are sent (Council 13 Dec): never an unknown parameter, so a future
+     invitation, recovery or picker code in the URL can't reach the feedback sheet. Values are short and plain. */
+  var SAFE_Q = ['view', 'person', 'branch', 'branches', 'share', 'show', 'centre', 'month', 'day', 'kind', 'doc', 'trip', 'embed', 'from'];
+  function safeQuery() {
+    var out = [];
+    try {
+      new URLSearchParams(location.search).forEach(function (v, k) {
+        if (SAFE_Q.indexOf(k) >= 0 && /^[\w .,:+-]{0,60}$/.test(v)) out.push(encodeURIComponent(k) + '=' + encodeURIComponent(v));
+      });
+    } catch (e) { /* very old browser: send no query at all */ }
+    return out.length ? '?' + out.join('&') : '';
+  }
   function details() {
     var s = [];
     s.push(root.classList.contains('ff-big') ? 'Bigger text on' : 'Bigger text off');
     s.push(root.classList.contains('ff-calm') ? 'Less motion on' : 'Less motion off');
     return {
-      page: location.origin + location.pathname + location.search,
+      page: location.origin + location.pathname + safeQuery(),
       screen: (window.innerWidth || 0) + ' × ' + (window.innerHeight || 0) + ' (screen ' + screen.width + ' × ' + screen.height + ')',
       settings: s.join(', '),
       browser: browser()
@@ -221,7 +233,7 @@
         '<textarea id="fffd-note" name="note" required maxlength="4000" aria-describedby="fffd-note-h"></textarea>' +
         '<div class="fffd-pics" role="group" aria-labelledby="fffd-pic-l" aria-describedby="fffd-pic-h">' +
           '<span class="fffd-lab" id="fffd-pic-l">Pictures <span>(optional)</span></span>' +
-          '<span class="fffd-hint" id="fffd-pic-h">Up to ' + MAX_PICS + '. We remove any location info.</span>' +
+          '<span class="fffd-hint" id="fffd-pic-h">Up to ' + MAX_PICS + '. We remove hidden location tags. Please check pictures for private details.</span>' +
           '<button type="button" class="fffd-alt fffd-pick">' + PIC + 'Add a picture</button>' +
           '<input type="file" accept="image/*" multiple hidden tabindex="-1" aria-hidden="true" class="fffd-file">' +
           '<ul class="fffd-thumbs"></ul>' +
