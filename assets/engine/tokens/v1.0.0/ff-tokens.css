@@ -1,10 +1,9 @@
 /* Four Frogs Family shared tokens v1.0.0 (14 Dec 2026, warm retro direction).
    One palette and one type scale for the company site and every family archive, so they feel like one family.
    Colours are the existing brand colours plus text-safe shades (all text pairs below are 4.5:1 or better on --ff-paper).
-   Fonts are self-hosted: Fraunces (SOFT axis, OFL) for display, Inter for reading text, Playfair Display stays for archive headings. */
+   Fonts are self-hosted: Fraunces (SOFT axis, OFL, one variable upright file; no italic, Design Bible 03) for display, Inter for reading text, Playfair Display stays for archive headings. */
 @font-face{font-family:"Fraunces";font-style:normal;font-weight:100 900;font-display:swap;src:url("/fonts/fraunces-latin-soft-normal.woff2") format("woff2-variations");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Fraunces";font-style:normal;font-weight:100 900;font-display:swap;src:url("/fonts/fraunces-latin-ext-soft-normal.woff2") format("woff2-variations");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Fraunces";font-style:italic;font-weight:100 900;font-display:swap;src:url("/fonts/fraunces-latin-soft-italic.woff2") format("woff2-variations");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+FEFF,U+FFFD}
 :root{
   /* palette */
   --ff-plum:#351f38;        /* brand purple: top bar, footer, dark text on light */
@@ -42,7 +41,7 @@
   --ff-fs-card:1.4rem;
   --ff-fs-lede:clamp(1.15rem,1.8vw,1.35rem);
   --ff-fs-body:1.125rem;    /* 18 px: never smaller for reading text */
-  --ff-fs-small:1rem;       /* 16 px: labels and notes */
+  --ff-fs-small:1rem;       /* 16 px: labels and notes (Bible 03 floor is 15 px) */
   /* shape */
   --ff-radius:18px;
   --ff-radius-pill:999px;
