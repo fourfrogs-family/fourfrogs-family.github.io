@@ -29,14 +29,15 @@ ICON = {
 
 ICON['tag'] = '''<svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><path d="M30 18 H78 L104 45 L78 72 H30 a6 6 0 0 1 -6 -6 V24 a6 6 0 0 1 6 -6Z" fill="#e3a73a" stroke="#8a5a1a" stroke-width="2"/><circle cx="84" cy="45" r="6" fill="#fbf4e4" stroke="#8a5a1a" stroke-width="2"/><path d="M90 45 C100 45 108 36 112 26" fill="none" stroke="#a8412b" stroke-width="3"/><text x="52" y="54" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="800" font-size="26" fill="#2a1a2c">$</text></svg>'''
 ICON['globe'] = '''<svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><circle cx="60" cy="42" r="32" fill="#7cc0bd" stroke="#2f6f6c" stroke-width="2"/><path d="M40 26 q10 -6 18 2 q4 8 -4 12 q-10 2 -8 12 q2 8 -6 8 q-8 -6 -6 -18 q0 -10 6 -16Z M66 18 q12 2 18 12 q-6 6 -14 2 q-6 -4 -4 -14Z M68 48 q10 -2 16 6 q-2 12 -12 14 q-8 -6 -4 -20Z" fill="#b7c94a"/><path d="M34 52 C50 30 70 64 88 34" fill="none" stroke="#a8412b" stroke-width="3" stroke-dasharray="5 4"/><path d="M60 74 v8 M44 84 h32" stroke="#8a5a3a" stroke-width="5" stroke-linecap="round"/></svg>'''
+ICON['book'] = '''<svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><path d="M60 20 C46 12 28 12 16 16 V78 C28 74 46 74 60 82Z" fill="#fbf4e4" stroke="#8a5a3a" stroke-width="2"/><path d="M60 20 C74 12 92 12 104 16 V78 C92 74 74 74 60 82Z" fill="#fbf4e4" stroke="#8a5a3a" stroke-width="2"/><path d="M24 30 H50 M24 40 H52 M24 50 H48 M70 30 H96 M68 40 H96 M70 50 H92" stroke="#c9b48c" stroke-width="3" stroke-linecap="round"/><rect x="76" y="6" width="10" height="30" fill="#a8412b"/><path d="M76 36 L81 31 L86 36Z" fill="#fbf4e4"/></svg>'''
 ICON['door'] = '''<svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><rect x="34" y="10" width="52" height="72" rx="4" fill="#8a5a3a"/><rect x="40" y="16" width="40" height="66" rx="3" fill="#c65c44"/><rect x="46" y="24" width="28" height="18" rx="2" fill="#f2c230"/><circle cx="72" cy="54" r="3.5" fill="#f2c230"/><path d="M20 84 h80" stroke="#55692f" stroke-width="5" stroke-linecap="round"/><rect x="38" y="80" width="44" height="6" rx="2" fill="#b7c94a"/></svg>'''
 
 CARDS = [
   ('tag', 'See the prices', 'Prices', 'What it costs to have your family&rsquo;s archive built and kept.', '/pricing/', 'mustard'),
   ('album', 'Explore an example family', 'Demo', 'Wander a family&rsquo;s album, map, stories and mysteries. Everyone in it is made up.', EX, 'rust'),
-  ('globe', 'Historical migrations and more', 'Free resources', 'How people moved across the world, plus free guides for photos and papers.', '/resources/', 'berry'),
+  ('book', 'Helpful guides', 'Free resources', 'Free guides for caring for photos and papers, making copies and finding a conservator.', '/resources/', 'berry'),
   ('door', 'Bring your family', 'Waitlist', 'Join the waitlist. We&rsquo;ll write when we open.', '/your-family/#waitlist', 'olive'),
-]  # founder, 14 Dec 2026: pricing, demo, free resources, bring your family
+]  # founder, 14 Dec 2026: pricing, demo, free resources, bring your family. Free resources = Helpful guides (Council redesign 14 Dec: migrations off the help journey; still linked from /resources/)
 
 LOOK = {
  'a': dict(

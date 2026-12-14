@@ -20,7 +20,10 @@
               "https://loc.gov/preservation/care/photo.html"
             ]
           ],
-          "lang": "English."
+          "lang": "English.",
+          "tasks": [
+            "care"
+          ]
         },
         {
           "rec": 2,
@@ -36,7 +39,10 @@
               "https://blog.nationalarchives.gov.uk/top-tips-for-caring-for-photographs/"
             ]
           ],
-          "lang": "English."
+          "lang": "English.",
+          "tasks": [
+            "care"
+          ]
         },
         {
           "rec": 5,
@@ -52,7 +58,13 @@
               "https://www.nedcc.org/free-resources/preservation-leaflets/overview"
             ]
           ],
-          "lang": "English."
+          "lang": "English.",
+          "tasks": [
+            "care",
+            "copies",
+            "damaged",
+            "pro"
+          ]
         }
       ]
     },
@@ -75,7 +87,10 @@
             ]
           ],
           "lang": "English.",
-          "_held": "Spanish link (https://www.archives.gov/espanol/digitalizando, label 'Leer la guía en español (National Archives)') held until a qualified speaker reviews the label (Marketing G7, Counsel G4 #3)."
+          "_held": "Spanish link (https://www.archives.gov/espanol/digitalizando, label 'Leer la guía en español (National Archives)') held until a qualified speaker reviews the label (Marketing G7, Counsel G4 #3).",
+          "tasks": [
+            "copies"
+          ]
         },
         {
           "rec": 4,
@@ -91,7 +106,13 @@
               "https://www.archives.gov/preservation/formats/motion-picture-film-playback-digitize.html"
             ]
           ],
-          "lang": "English."
+          "lang": "English.",
+          "tasks": [
+            "copies"
+          ],
+          "surface": [
+            "cost"
+          ]
         }
       ]
     },
@@ -115,7 +136,16 @@
               "https://www.culturalheritage.org/about-conservation/find-a-conservator"
             ]
           ],
-          "lang": "English."
+          "lang": "English.",
+          "tasks": [
+            "pro"
+          ],
+          "area": [
+            "us"
+          ],
+          "surface": [
+            "cost"
+          ]
         },
         {
           "rec": 7,
@@ -132,7 +162,18 @@
               "https://www.icon.org.uk/conservation-hub/find-a-conservator.html"
             ]
           ],
-          "lang": "English."
+          "lang": "English.",
+          "tasks": [
+            "pro"
+          ],
+          "area": [
+            "uk",
+            "ie",
+            "other"
+          ],
+          "surface": [
+            "cost"
+          ]
         },
         {
           "rec": 8,
@@ -149,7 +190,16 @@
               "https://aiccm.org.au/find-a-conservator/"
             ]
           ],
-          "lang": "English."
+          "lang": "English.",
+          "tasks": [
+            "pro"
+          ],
+          "area": [
+            "au"
+          ],
+          "surface": [
+            "cost"
+          ]
         },
         {
           "rec": 9,
@@ -166,7 +216,15 @@
               "https://www.ecco-eu.org/directory/"
             ]
           ],
-          "lang": "Language varies by association."
+          "lang": "Language varies by association.",
+          "tasks": [
+            "pro"
+          ],
+          "area": [
+            "eu",
+            "uk",
+            "ie"
+          ]
         }
       ]
     },
@@ -193,7 +251,10 @@
               "https://www.archives.gov/preservation/disaster-response"
             ]
           ],
-          "lang": "English."
+          "lang": "English.",
+          "tasks": [
+            "damaged"
+          ]
         }
       ]
     },
@@ -215,7 +276,10 @@
               "https://oralhistory.org/best-practices/"
             ]
           ],
-          "lang": "English."
+          "lang": "English.",
+          "tasks": [
+            "stories"
+          ]
         }
       ]
     },
@@ -241,7 +305,17 @@
               "tel:+443001800028"
             ]
           ],
-          "lang": "English."
+          "lang": "English.",
+          "tasks": [
+            "assist"
+          ],
+          "area": [
+            "uk"
+          ],
+          "surface": [
+            "where"
+          ],
+          "keywords": "computer phone tablet technology internet email lessons class volunteer"
         },
         {
           "rec": 14,
@@ -257,7 +331,17 @@
               "https://beconnected.esafety.gov.au/about-beconnected"
             ]
           ],
-          "lang": "Not stated."
+          "lang": "Not stated.",
+          "tasks": [
+            "assist"
+          ],
+          "area": [
+            "au"
+          ],
+          "surface": [
+            "where"
+          ],
+          "keywords": "computer phone tablet technology internet email lessons class volunteer"
         }
       ]
     },
@@ -278,9 +362,97 @@
               "Read about Tell Us Once (GOV.UK)",
               "https://gov.uk/after-a-death/organisations-you-need-to-contact-and-tell-us-once"
             ]
-          ]
+          ],
+          "tasks": [
+            "assist"
+          ],
+          "area": [
+            "uk"
+          ],
+          "surface": [
+            "where"
+          ],
+          "keywords": "death died dies funeral bereavement government benefits pension"
         }
       ]
     }
+  ],
+  "_presentation": "Helpful guides (Council redesign 14 Dec 2026): 'tasks' = visitor tasks a resource helps with (first = its colour); 'area' = places where a service can be used (only place-bound services carry it; guides you can read anywhere have none and are never hidden by the place filter); 'surface' = fields shown on the card before the link, because they limit who can use it or say it costs money; everything else sits under Details. 'keywords' on tasks and items are search words only, never shown. A listing with 'sponsored': true is an advertisement and must carry 'sponsor' (who paid).",
+  "tasks": [
+    {
+      "id": "care",
+      "label": "Care for photos and papers",
+      "legacy": [
+        "care"
+      ],
+      "keywords": "photo photograph picture print album paper papers letter document store storage keep box handle gloves light attic basement label shoebox safe safely"
+    },
+    {
+      "id": "copies",
+      "label": "Make copies",
+      "legacy": [
+        "digital"
+      ],
+      "keywords": "copy copies scan scanner scanning digital digitize digitise film movie video home movies reel transfer backup"
+    },
+    {
+      "id": "stories",
+      "label": "Record stories",
+      "legacy": [
+        "stories"
+      ],
+      "keywords": "story stories record recording interview voice audio oral history grandparent permission grandma grandmother grandpa grandfather mother father mom dad parent memories memory"
+    },
+    {
+      "id": "pro",
+      "label": "Find professional help",
+      "legacy": [
+        "pro"
+      ],
+      "keywords": "conservator conservation restorer restore restoration repair fix professional expert specialist torn faded photo photograph picture print paper book torn ripped tear damaged broken old fix mend"
+    },
+    {
+      "id": "damaged",
+      "label": "Damaged items",
+      "legacy": [
+        "flood"
+      ],
+      "keywords": "damage damaged flood water wet mould mold fire emergency disaster torn stuck"
+    },
+    {
+      "id": "assist",
+      "label": "Practical help",
+      "legacy": [
+        "tech",
+        "death"
+      ],
+      "keywords": "practical"
+    }
+  ],
+  "areas": [
+    [
+      "us",
+      "United States"
+    ],
+    [
+      "uk",
+      "United Kingdom"
+    ],
+    [
+      "ie",
+      "Ireland"
+    ],
+    [
+      "au",
+      "Australia"
+    ],
+    [
+      "eu",
+      "Europe"
+    ],
+    [
+      "other",
+      "Other countries"
+    ]
   ]
 }
