@@ -3,6 +3,11 @@
 Served once from fourfrogs.family at `/assets/engine/<version>/` (Halley's card, 12 Dec 2026;
 CTO conditions; URL plan U12 by 00b). v1.0.0 = ff-footer.js, family-lines.js, tree-list.js,
 journeys.js, journeys.css, forms.css. Brand migrations pages keep their own migrations/journeys.css.
+v1.6.0 (14 Dec 2026) = v1.5.1 unchanged + map-layers.js + ff-land.json: the Map of moves gets a "Four Frogs" map style
+(green land on a purple sea, the journey maps' look; land outline from Natural Earth, public domain, drawn on the visitor's
+screen, no tiles) and "Show on map", which lays every journey map and the graveyards over the family lines, with a list
+beside the map, a card per journey and Play (Halley, 13-14 Dec 2026: "move onto the main map"; card A step 2). Each archive
+writes its data with tools/map_layers_14dec.js and wires storymap.html with tools/finds_nav_13dec.py (section 6).
 v1.3.0 (13 Dec 2026) = v1.2.1 + place-names.js: one way to show a place in every archive (Halley: place names break
 what should be sitewide rules). FFPlace.short() for cards, map lines and lists ("Doyon, North Dakota"); FFPlace.full() for a
 person's facts (keeps today's name in brackets). One name, no "A / B"; Township, County and states spelled out; town then state
