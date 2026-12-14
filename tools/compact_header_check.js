@@ -58,6 +58,7 @@ const OWED = {
 // Anything visible between the two (text, a heading, an empty spacer) is reported, except a §2.5 notice class.
 const NOTICE = ['ask-note', 'form-line', 'notice', 'wl-msg', 'test', 'skip', 'ffcf-skip'];   // §2.5 form line and notices
 function MEASURE(NOTICE_) {
+  if (!document.querySelector('main form, form')) NOTICE_ = ['skip', 'ffcf-skip'];   // §2.5: the form line/notice exemption is for form pages only (06 L-ch-b)
   const vis = el => { const s = getComputedStyle(el), b = el.getBoundingClientRect();
     return s.display !== 'none' && s.visibility !== 'hidden' && b.width > 2 && b.height > 2 && !el.closest('[hidden],[aria-hidden="true"]'); };
   const zoomOf = el => { let z = 1; for (let e = el; e; e = e.parentElement) z *= parseFloat(getComputedStyle(e).zoom || 1) || 1; return z; };
