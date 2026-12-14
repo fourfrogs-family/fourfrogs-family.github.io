@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<script src="/assets/feedback/ff-feedback.js" defer></script>
 <title>Family Stories | Four Frogs Family</title>
 <!-- Family Stories (MKT-STORIES-001). Founder final approval 5 Dec 2026, 3:20 pm (preview version 1796512489-e2bc). noindex until the founder approves it for search; add to sitemap.xml only then. -->
 <meta name="robots" content="noindex" />
@@ -23,7 +24,9 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--cream);color:var(--ink);font:400 20px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
 a,button{touch-action:manipulation}
-a:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}
+a:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid var(--purple);outline-offset:3px}
+/* Focus ring: purple on light backgrounds (mustard was 2.3:1 on cream, under 3:1; 06 B-20, 11 Dec 2026); mustard stays on purple areas. */
+.top :focus-visible,.band :focus-visible,.middle :focus-visible,.st.dark :focus-visible{outline-color:var(--mustard)}
 h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance;font-family:"Playfair Display",Georgia,serif;font-weight:700}
 .top{background:var(--purple);position:sticky;top:0;z-index:50}
 html{scroll-padding-top:72px}
@@ -179,7 +182,7 @@ const KINDS = [
   });
 }
 </script>
-<script src="/ff-footer.js?v=81721a2a" defer></script>
+<script src="/assets/engine/v1.0.0/ff-footer.js" defer></script>
 <script src="/ff-buttons.js" data-endpoint="https://script.google.com/macros/s/AKfycbwFD29exRQ9k-Oqk-W1jYpea9bSLcPtEfwSwzsEL4YVQOd0YQrM9ILty4FtaCMsmJcw/exec"></script>
 </body>
 </html>

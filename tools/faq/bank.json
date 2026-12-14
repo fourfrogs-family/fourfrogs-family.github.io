@@ -22,7 +22,7 @@
   "q": "Do I need a family tree?",
   "topic": "Getting started",
   "rev": "P",
-  "a": "Not to begin. A photograph, an old letter, one name or a story somebody always tells is a perfectly good place to start.",
+  "a": "No. Start with one photograph, one name, or a story you’ve heard a dozen times. Write down who told it and what you still want to ask.",
   "whi": false,
   "publish": true
  },
@@ -49,7 +49,7 @@
   "q": "When will you launch?",
   "topic": "Waitlist and early access",
   "rev": "V",
-  "a": "We haven't announced a launch date. When we have confirmed news, we'll say so plainly.",
+  "a": "We’re aiming to launch in early 2027. That’s an aim, not a promise: we’re taking the time to get things right. If you’ve joined the waitlist, we’ll tell you when we’re ready.",
   "whi": false,
   "publish": true
  },
@@ -58,16 +58,17 @@
   "q": "How much will it cost?",
   "topic": "Waitlist and early access",
   "rev": "V",
-  "a": "We're still working out what Four Frogs Family should cost. We'd quite like you to be pleasantly surprised.\n\nWe want to keep our prices as low as possible, so we're taking the time to understand what it costs to build, maintain and care for your family archive.\n\nJoining the waitlist is free and comes with no obligation.",
+  "a": "Joining the waitlist is free. Family archives aren’t open yet. We’ll show you the price before you’re asked to pay.",
   "whi": false,
-  "publish": true
+  "publish": true,
+  "sum": "Joining the waitlist is free. Family archives aren’t open yet. We’ll show you the price before you’re asked to pay."
  },
  {
   "id": "08",
   "q": "What is the waitlist for?",
   "topic": "Waitlist and early access",
   "rev": "V",
-  "a": "It lets us share occasional updates, opportunities to give feedback and confirmed news about opening. It isn't a purchase or a reservation.",
+  "a": "The waitlist is a way to hear when Four Frogs Family is ready. If you joined on or after 7 December 2026, it also covers occasional progress updates and opportunities to give feedback. If you joined earlier, we'll only use your email to tell you when we're ready unless you choose to receive more. Joining is free and doesn't reserve or purchase an archive. See our privacy notice.",
   "whi": false,
   "publish": true
  },
@@ -94,7 +95,7 @@
   "q": "Can I leave the waitlist?",
   "topic": "Waitlist and early access",
   "rev": "V",
-  "a": "Yes. Email ribbit@fourfrogs.family from the address you used to join and ask to be removed. Our privacy notice explains what happens to your information.",
+  "a": "Yes. To stop waitlist updates, email ribbit@fourfrogs.family from the address you joined with. You can also ask us to delete your waitlist information. Our privacy notice explains the difference, including the limited information we may retain to prevent further contact.",
   "whi": false,
   "publish": true
  },
@@ -121,7 +122,7 @@
   "q": "What if I don't know who's in a photograph?",
   "topic": "Getting your history together",
   "rev": "P",
-  "a": "Keep it anyway. Write down where it came from and anything you're reasonably sure of. 'We think this is Aunt May' is more useful than pretending to know.",
+  "a": "Keep it anyway. Write down where it came from and what you know. “Might be Aunt May, according to Dad” gives the next person something to work with. If someone remembers it differently, write that down too.",
   "whi": false,
   "publish": true
  },
@@ -139,7 +140,7 @@
   "q": "Should I scan everything now?",
   "topic": "Getting your history together",
   "rev": "P",
-  "a": "There's no need to turn the house upside down. Start with items that matter most or are at risk of damage. Keep the physical originals and the original digital files.",
+  "a": "Start with the things you’d most miss if they were gone. That might be the only photo of your great-grandmother, or the recipe card with three different amounts of butter written in the margin. If you have a flatbed scanner, use it for loose photos and papers that lie flat. If something is curled, brittle, or stuck in an album, leave it as it is and photograph it in place if you can. Keep the original after you make a digital copy.\n\nFor step-by-step help, see the scanning guide on our resources page.",
   "whi": false,
   "publish": true
  },
@@ -265,7 +266,7 @@
   "q": "Can I change the language?",
   "topic": "Accessibility and availability",
   "rev": "V",
-  "a": "Language options and the pages they cover may differ while we're building. We'll show available choices on the page rather than imply that every language is ready.",
+  "a": "The site is in English only for now. We plan to add other languages, and we’ll say here when they’re ready.",
   "whi": false,
   "publish": true
  },
@@ -274,7 +275,7 @@
   "q": "Can I use a screen reader?",
   "topic": "Accessibility and availability",
   "rev": "V",
-  "a": "Accessibility matters to us. We won't claim compatibility for a particular screen reader or device until that experience has been tested. If a public page isn't usable for you, please tell us what happened and which device or software you used, if you're comfortable sharing.",
+  "a": "We won’t claim compatibility for a particular screen reader or device until that experience has been tested. If you can’t use part of the site, tell us which page you were on and what you were trying to do. If you’re comfortable sharing your device, browser, or screen reader, that can help us understand what happened.",
   "whi": false,
   "publish": true
  },
@@ -283,7 +284,7 @@
   "q": "Can someone help me use the site?",
   "topic": "Accessibility and availability",
   "rev": "V",
-  "a": "You can contact us with a question about the public site. Please don't share passwords, sign-in codes or somebody else's private records. We'll be clear about what assistance is actually available.",
+  "a": "Yes, you can send us a question about the site. If you can’t use part of the site, tell us which page you were on and what you were trying to do. Leave out passwords, sign-in codes and other people’s private records.",
   "whi": false,
   "publish": true
  },
@@ -310,7 +311,7 @@
   "q": "What if a page won't load?",
   "topic": "Technical help",
   "rev": "V",
-  "a": "Try the page again if it's safe to do so. If the problem continues, tell us the page address, your device or browser if you know it, and what happened. Never send a password or sign-in code.",
+  "a": "Try reloading the page. If the problem continues, tell us the page address, your device or browser if you know it, and what happened. Never send a password or sign-in code.",
   "whi": false,
   "publish": true
  },
@@ -409,7 +410,7 @@
   "q": "Can I ask something that isn't listed here?",
   "topic": "Contact and feedback",
   "rev": "V",
-  "a": "Of course. Email ribbit@fourfrogs.family. Please don't include passwords, codes, payment details or private family documents in an ordinary message. We can't promise a particular reply time.",
+  "a": "Of course. Send us a question about the site or waitlist at ribbit@fourfrogs.family. Leave out passwords, sign-in codes, payment details, and private family records. We can’t promise a particular reply time.",
   "whi": false,
   "publish": true
  },
@@ -418,9 +419,10 @@
   "q": "Who started Four Frogs Family?",
   "topic": "Getting started",
   "rev": "P",
-  "a": "It began with something our founder, Halley, built for her parents so they could explore their family history without needing her beside them to explain it. Other families enjoyed it too. The project grew from there.",
+  "a": "Halley built the first version for her parents so they could explore their family history without needing her beside them to explain it. Other families enjoyed it too. The project grew from there.",
   "whi": false,
-  "publish": true
+  "publish": false,
+  "note": "Taken off the site at the founder's request, 12 Dec 2026."
  },
  {
   "id": "M03",
@@ -472,7 +474,7 @@
   "q": "Can I take a phone picture of an old photograph?",
   "topic": "Getting your history together",
   "rev": "P",
-  "a": "Yes, for your own reference. Put the photograph on a flat surface in good light, avoid glare and capture the edges. Keep the original safe. Upload availability is a separate matter.",
+  "a": "Yes, for your own reference. Put the photograph on a flat surface near a window, out of direct sunlight. Turn off the flash, hold your phone directly above the photo, and leave a little room around all four edges. Before you put it away, zoom in to check that faces and handwriting are sharp. Turn it over, too. A name, a date, or the name of the photo studio might be the most useful thing on it. Take a second picture if there’s something on the back, and keep the two files together. Upload availability is a separate matter.",
   "whi": false,
   "publish": true
  },
@@ -742,7 +744,7 @@
   "q": "What if my grandparent isn't comfortable with technology?",
   "topic": "Participation and sharing",
   "rev": "V",
-  "a": "Start with a conversation, a photograph or a printed question. Nobody should need to master a new tool just to share what they remember. Our actual accessible participation options still need verification.",
+  "a": "Start with a conversation. Ask your grandparent about one photograph. Write down what they remember and anything they’re unsure about. Nobody should need to master a new tool just to share what they remember. Customer archives aren’t open yet; we’ll explain how relatives can take part when they are.",
   "whi": false,
   "publish": true
  },
@@ -778,7 +780,7 @@
   "q": "Can I contribute just one thing?",
   "topic": "Participation and sharing",
   "rev": "V",
-  "a": "One careful contribution is worthwhile. We'll verify exactly how occasional contributors can submit something when archives open.",
+  "a": "One careful contribution is worthwhile. Customer archives aren’t open yet; we’ll explain how occasional contributors can add something when they are.",
   "whi": false,
   "publish": true
  },
@@ -886,7 +888,7 @@
   "q": "Can I print something for a relative?",
   "topic": "Printing and keeping copies",
   "rev": "V",
-  "a": "Printing is useful, especially when a screen isn't. We haven't confirmed customer print and export options; for now, keep your own source files organized.",
+  "a": "Printing is useful, especially when a screen isn’t. You can print any help answer on this site with Print this guide. Customer archives aren’t open yet, so printing or exporting from an archive isn’t available. For now, keep your own original files organized.",
   "whi": false,
   "publish": true
  },
@@ -895,7 +897,7 @@
   "q": "Will there be larger print or listening options?",
   "topic": "Printing and keeping copies",
   "rev": "V",
-  "a": "Readable text and different ways to use the experience matter. We'll identify specific options when they're implemented and tested, rather than treating a design intention as a finished feature.",
+  "a": "Readable text and different ways to use the site matter. On these help pages, A+ Larger text makes the words bigger. We’ll name other options only once they’re built and tested.",
   "whi": false,
   "publish": true
  },
@@ -940,7 +942,7 @@
   "q": "What if an answer doesn't sound right?",
   "topic": "Contact and feedback",
   "rev": "V",
-  "a": "Something doesn't look right? Something missing? Teach us. Tell us which answer you're reading and what you'd change. We will review suggestions; they won't become verified facts automatically.",
+  "a": "Use Suggest a correction at the end of any answer. Tell us which answer you’re reading and what you’d change. We will review suggestions; they won’t become verified facts automatically.",
   "whi": false,
   "publish": true
  }

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<script src="/assets/feedback/ff-feedback.js" defer></script>
 <title>Join the Waitlist | Four Frogs Family</title>
 <link rel="icon" href="/favicon.ico" sizes="48x48" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -43,11 +44,11 @@ html{scroll-padding-top:68px}
 .wrap{max-width:1200px;margin:0 auto;padding:24px 16px 32px}
 .layout{display:grid;gap:24px;align-items:start}
 .wait{max-width:38em}
-.welcome{margin:0 0 8px;font-size:var(--t-lead);line-height:1.35;font-weight:700;color:var(--purple)}
+.wait h1,.welcome{margin:0 0 8px;font-size:var(--t-lead);line-height:1.35;font-weight:700;color:var(--purple)}
 .ideas{padding:8px 0 0}
 .ideas h2{margin:0 0 8px;font:700 24px/1.25 "Playfair Display",Georgia,serif;color:var(--purple)}
 .ideas .lead{margin:0 0 16px;color:var(--muted);max-width:38em}
-.eg{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(15em,1fr))}
+.eg{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(15em,100%),1fr))}
 .eg li{background:#fff;border:1px solid var(--line);border-left:4px solid var(--lav);border-radius:12px;padding:12px 16px}
 .eg strong{display:block;color:var(--purple)}
 .eg span{display:block;font-size:var(--t-small);line-height:1.45;color:var(--muted)}
@@ -61,6 +62,9 @@ html{scroll-padding-top:68px}
 .wait{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;scroll-margin-top:8px}
 .sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .intro{margin:0 0 16px;color:var(--muted)}
+.wl-q{margin:0 0 14px;padding:10px 14px;border-left:3px solid var(--purple);background:rgba(0,0,0,.03);border-radius:0 10px 10px 0}
+.wl-q h2{margin:0 0 4px;font-size:var(--t-body,1rem);line-height:1.3;color:var(--purple)}
+.wl-q p{margin:0;font-size:var(--t-small);line-height:1.45;color:var(--muted)}
 .wl{display:grid;gap:12px}
 .wl label{font-weight:600}
 .wl input[type=email]{width:100%;min-height:52px;padding:12px 16px;border:2px solid var(--lav);border-radius:14px;background:#fff;color:var(--ink);font:400 var(--t-body) Inter,system-ui,sans-serif}
@@ -95,24 +99,23 @@ html{scroll-padding-top:68px}
 <main class="wrap">
  <div class="layout">
  <section class="wait" id="waitlist" aria-labelledby="wl-h">
-  <h1 id="wl-h" class="sr">Join the Four Frogs Family waitlist</h1>
-  <p class="welcome">Individuals, families, professionals and institutions are all welcome.</p>
-  <p class="intro">Whether you keep a family&rsquo;s photographs or care for a cemetery, historic house, church, museum, library or archive, leave your email for occasional updates, chances to give feedback and news about when we open.</p>
+  <h1 id="wl-h">Join the waitlist.</h1>
+  <p class="intro">We&rsquo;re aiming to launch in early 2027. Leave an email address you can check. We&rsquo;ll send occasional updates, chances to give feedback, and news about when family archives open.</p>
+  <div class="wl-q"><p>You don&rsquo;t need to give us your name or anything about your family. Your email address stays off the public site.</p></div>
   <form class="wl" id="wl" novalidate>
-   <label for="wl-email">Your email</label>
+   <label for="wl-email">Email address</label>
    <input id="wl-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="wl-notice wl-msg" />
    <button class="btn wl-go2" id="wl-go" type="submit">Join the waitlist</button>
-   <p class="notice" id="wl-notice">We use your email to send Four Frogs Family waitlist updates and understand interest. Our service providers help us operate the waitlist. You can unsubscribe or request deletion at ribbit@fourfrogs.family. <a href="/privacy/">Read our privacy notice</a>. The waitlist is for adults 18 and over.</p>
+   <p class="notice" id="wl-notice">Free to join. For adults 18 and over. Joining doesn&rsquo;t reserve an archive. When you first join, we send one email to confirm. <a href="/privacy/">Privacy notice</a></p>
    <p class="wl-msg" id="wl-msg" role="status" aria-live="polite"></p>
-   <p class="small">Customer archives are not yet open. Joining is not a purchase or a reservation.</p>
    <div class="wl-trap" aria-hidden="true"><label for="wl-web">Leave this empty</label><input id="wl-web" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
   </form>
   <div class="addr">You can also email <a class="wl-mail" id="addr" href="mailto:ribbit@fourfrogs.family?subject=Waitlist&amp;body=Hi!%20Please%20add%20me%20to%20the%20waitlist.">ribbit@fourfrogs.family</a><button class="copy" id="copy" type="button">Copy the address</button></div>
  </section>
 
  <section class="ideas" aria-labelledby="ideas-h">
-  <h2 id="ideas-h">What do you already hold?</h2>
-  <p class="lead">A lot of history is already sitting in boxes, binders, registers and memories. Some ideas of what could be preserved:</p>
+  <h2 id="ideas-h">What are you already looking after?</h2>
+  <p class="lead">Maybe it&rsquo;s a recipe with three substitutions written in the margin. Maybe it&rsquo;s a burial register people still call to ask about. We&rsquo;re interested in what families, researchers, and local organizations are already keeping.</p>
   <ul class="eg">
    <li><strong>Families</strong><span>Photographs, letters, recipes and the stories behind them.</span></li>
    <li><strong>Cemeteries</strong><span>Burial records, memorials and the people they remember.</span></li>
@@ -146,15 +149,16 @@ html{scroll-padding-top:68px}
   const f = document.getElementById('wl'), msg = document.getElementById('wl-msg'), go = document.getElementById('wl-go');
   const email = document.getElementById('wl-email');
   const say = (t, bad) => { msg.textContent = t; msg.classList.toggle('bad', !!bad); };
-  email.addEventListener('input', () => { if (msg.classList.contains('bad')) say(''); });
+  // Analytics hooks (do nothing unless ff-analytics.js is active and the visitor chose Allow). Never the email itself.
+  const T = (n, p) => { if (window.FFAnalytics) window.FFAnalytics.track(n, p); };
+  let started = false;
+  email.addEventListener('input', (ev) => {
+    if (msg.classList.contains('bad')) say('');
+    if (!started && ev.isTrusted && ev.inputType) { started = true; T('waitlist_form_start'); }   // typed or pasted, not autofill
+  });
   const gos = f.querySelectorAll('button[type=submit]');
   let sending = false;
   const busy = (on) => { sending = on; gos.forEach(b => { b.disabled = on; b.textContent = on ? 'Joining\u2026' : 'Join the waitlist'; }); };
-  // Analytics (consent-based, ff-analytics.js): counts starts, attempts, success and safe error categories only.
-  // Never the email. Success looks the same for a new and a repeat signup, so it never reveals who is on the list.
-  const T = (n, p) => { if (window.FFAnalytics) window.FFAnalytics.track(n, p); };
-  let started = false;
-  email.addEventListener('input', () => { if (!started) { started = true; T('waitlist_form_start'); } }, { passive: true });
   // One POST with a time limit. Joining twice is safe (the endpoint keeps one row per email and sends no second
   // email), so a lost reply or a busy endpoint can be retried. Returns the endpoint's answer or { ok:false, why }.
   const post = async (data) => {
@@ -187,7 +191,8 @@ html{scroll-padding-top:68px}
       if (j.ok || !RETRY.includes(j.why)) break;
     }
     if (j.ok) {
-      T('waitlist_signup');   // only on the endpoint's ok: a completed signup (new or repeat look the same)
+      // The endpoint answers ok to the bot trap too, so a filled trap is never counted as a signup.
+      if (!f.website.value) T('waitlist_signup');
       // 'sent' covers a new signup whose email was accepted for delivery and a repeat signup, so the page never
       // reveals who is already on the list. 'failed' means the signup is saved but the confirmation couldn't be sent.
       const done = document.createElement('div');
@@ -204,7 +209,7 @@ html{scroll-padding-top:68px}
       f.replaceWith(done); done.focus();
       return;
     }
-    T('waitlist_error', { error_category: j.why === 'email' ? 'invalid_email' : (RETRY.includes(j.why) ? j.why : 'error') });
+    T('waitlist_error', { error_category: j.why === 'email' ? 'invalid_email' : RETRY.includes(j.why) ? j.why : 'error' });
     say(j.why === 'email' ? 'Enter a valid email address.'
       : 'We couldn\u2019t confirm your signup just now. Please try again in a few minutes (you won\u2019t be added twice), or email ribbit@fourfrogs.family and we\u2019ll add you.', true);
     busy(false);
@@ -212,7 +217,7 @@ html{scroll-padding-top:68px}
   });
 }
 </script>
-<script src="/ff-footer.js?v=81721a2a" defer></script>
-<script src="/ff-analytics.js?v=f5ed3c25" defer></script>
+<script src="/assets/engine/v1.0.0/ff-footer.js" defer></script>
+<script src="/ff-analytics.js?v=471d789f" defer></script>
 </body>
 </html>

@@ -1,49 +1,72 @@
-/* Four Frogs Family: consent-based Google Analytics 4 for public marketing pages (brand site only).
-   Founder approval, 8 Dec 2026, 10:16 am PT. Direct GA4 (gtag.js), no Tag Manager, one tag per page.
+/* Four Frogs Family: consent-based Google Analytics 4 for a reviewed list of public pages (brand site only).
+   Direct GA4 (gtag.js), no Tag Manager. Founder approval 8 Dec 2026; held OFF by the founder's handoff the same day.
+   Page list and event dictionary: Marketing (G7) return of 13 Dec 2026,
+   engineering-handbook inbox/to-claude/2026-12-13-from-marketing-g7-to-cto-analytics-events-reply.md.
 
    Rules this file enforces:
    - Nothing is sent to Google until the visitor presses "Allow". Before that, and after "No thanks" or a withdrawal,
      gtag.js is never requested. A browser that sends Global Privacy Control or Do Not Track counts as "No thanks".
-   - Runs only on https://fourfrogs.family on the paths in ALLOW. Every family archive (the archive repos are served
-     under this same host), memoir, invitation, support form, admin, tool and trial page is outside it, so even if this
-     file were added there by mistake it would do nothing.
+   - Runs only on https://fourfrogs.family, only on the exact paths listed below. A new page is never added by a
+     pattern: it has to be reviewed and written into the list. Family archives (served under this same host), memoirs,
+     /hello/, sign-in, invitations, the question form (/faq/ask/), admin, tools, resources and trial pages are not listed.
+   - What is sent is fixed here, not taken from the page: a fixed page address and fixed page title (every help page is
+     sent as /faq/ "Help"), the referring site only if it is on a reviewed list (otherwise nothing), and no query text
+     at all (campaign tags only once Marketing has reviewed their exact values; none yet).
+   - Event names, parameter names and parameter values are fixed lists. Anything else is dropped, never sent.
    - No advertising features: Google signals and ad personalization off, ad consent types always denied, no user ID.
-   - Addresses are trimmed before sending: only the path and utm_* campaign tags; never other query text or #hash.
-     A referrer from inside this site that isn't on the allowlist (an archive page, say) is cut to the bare host.
-   - Event parameters are short fixed words (button keys, link host, error category). Never form contents or email.
    - The choice lives in this browser's local storage ("ff-analytics"), not a cookie, and is asked again after 12 months.
      Withdraw any time: "Analytics choices" in the footer, or the switch on /privacy/#analytics.
-
-   Pages call window.FFAnalytics.track(name, params) for their own events; calls before consent are dropped, not queued.
-   Events (all names fixed here; see the README in tools/analytics/):
-     page_view (automatic), cta_click {cta_id}, outbound_click {link_domain}, email_click,
-     waitlist_form_start, waitlist_submit_attempt, waitlist_signup, waitlist_error {error_category},
-     language_selected {language}, country_selected {country}, preference_clear, site_error {error_category}.
-   Proposed, awaiting Marketing + Product & Experience definitions: demo_start, demo_complete, institutional_interest. */
+   Pages call window.FFAnalytics.track(name, params); calls before consent are dropped, not queued. */
 (function () {
   if (window.FFAnalytics) return;
-  // ACTIVATION GATE (founder handoff, 8 Dec 2026, 11:18 am PT): production collection stays OFF until Counsel clears it,
-  // the deferred GA settings are done and the founder authorizes activation. While false: no bar, no switch, no gtag.js.
+  // ACTIVATION GATE (founder handoff, 8 Dec 2026, 11:18 am PT): stays false until Counsel clears the notice and banner,
+  // Product & Experience answers, the live network test passes and the founder says go. While false: no bar, no switch,
+  // no footer link, no gtag.js.
   var ACTIVE = false;
   var ID = 'G-NY44GRYRX8', KEY = 'ff-analytics', INTERNAL = 'ff-analytics-internal', VERSION = 1, MAX_AGE_DAYS = 365;
   var HOST = 'fourfrogs.family';
-  // Explicit allowlist of approved public marketing pages. Anything not matched here is never measured.
-  var ALLOW = [
-    /^\/$/,                                   // home
-    /^\/your-family\/$/,                      // waitlist
-    /^\/our-philosophy\/$/,
-    /^\/privacy\/$/,
-    /^\/migrations\/$/, /^\/migrations\/[a-z0-9-]+\/$/,   // public history globe and its close-ups (no family data)
-    /^\/silly-gilly\/$/,
-    /^\/faq\/$/, /^\/faq\/(?!ask\/)[a-z0-9-]+\/$/, /^\/faq\/q\/[a-z0-9-]+\/$/   // Support Center; /faq/ask/ (a question form) excluded
-  ];
-  var UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id'];
 
-  function norm(p) { return String(p || '/').replace(/index\.html$/, ''); }
-  function allowed(p) { p = norm(p); for (var i = 0; i < ALLOW.length; i++) if (ALLOW[i].test(p)) return true; return false; }
+  // ---------- Reviewed page list (G7, 13 Dec 2026). Fixed address and title sent for each. ----------
+  var CLOSEUPS = 'aotearoa argentina austronesian bantu beringia burkina doukhobors dust-bowl early-inuit first-australians freetown german-texas gold-mountain great-migration hadhrami huguenots inca-cochabamba irish-famine kasato-maru kerala-gulf koreans-1937 lebanon-brazil madagascar mauritius mimosa minas-gold nanyang nubia-aswan out-of-africa pale parsis partition-1947 polynesia-east robe-walk roma siberia sogdians south-america-first swedes-midwest trail-of-tears transatlantic-slave-trade turkey-germany uganda-railway vietnam-boats windrush witwatersrand'.split(' ');
+  var TOPICS = 'accessibility-and-availability celebrations-and-continuing-stories contact-and-feedback everyday-memories exploring-history getting-started getting-your-history-together objects-and-heirlooms organizations-and-professionals participation-and-sharing printing-and-keeping-copies privacy-and-your-choices stories-and-research technical-help waitlist-and-early-access what-happens-if'.split(' ');
+  var QUESTIONS = 'are-childhood-memories-worth-recording are-ordinary-routines-interesting-enough can-a-friend-share-a-memory can-a-historical-society-or-library-talk-to-you can-an-object-tell-a-family-story can-i-ask-something-that-isnt-listed-here can-i-bring-an-existing-family-tree can-i-change-my-waitlist-details can-i-change-the-language can-i-contribute-just-one-thing can-i-correct-or-remove-information-about-myself can-i-explore-the-town-where-my-family-lived can-i-explore-without-joining can-i-include-music-people-loved can-i-include-stories-without-documents can-i-invite-relatives can-i-keep-adding-memories-as-life-happens can-i-learn-about-everyday-life-in-another-century can-i-leave-the-waitlist can-i-plan-a-visit-to-an-ancestral-place can-i-preserve-a-family-tradition can-i-print-something-for-a-relative can-i-record-my-own-life-story can-i-see-what-an-archive-might-look-like can-i-suggest-an-idea can-i-take-a-phone-picture-of-an-old-photograph can-i-use-a-screen-reader can-i-use-records-from-another-website can-i-work-on-just-one-side-of-the-family can-my-siblings-help can-our-cemetery-church-or-museum-participate can-professional-genealogists-use-four-frogs-family can-schools-or-community-groups-use-this can-someone-abroad-take-part can-someone-help-me-use-the-site can-we-record-birthdays-and-anniversaries could-we-use-this-at-a-family-reunion do-i-need-a-family-tree do-i-need-to-be-a-genealogist do-recipes-count-as-family-history do-school-memories-belong does-joining-mean-i-have-to-buy-anything how-is-this-different-from-a-genealogy-website how-much-time-do-i-need how-much-will-it-cost how-should-i-photograph-an-heirloom is-four-frogs-family-available-in-my-country is-four-frogs-family-available-yet should-i-begin-with-myself-or-an-ancestor should-i-photograph-the-back-of-a-picture should-i-restore-a-damaged-picture-first should-i-scan-everything-now should-i-take-apart-an-old-album what-about-family-sayings-and-jokes what-about-letters-and-handwriting what-about-negatives-and-slides what-about-pets what-about-weddings-graduations-and-achievements what-can-occupations-tell-us what-if-a-name-is-written-in-another-language-or-script what-if-a-page-wont-load what-if-a-record-has-the-wrong-date what-if-a-relative-doesnt-want-to-participate what-if-an-answer-doesnt-sound-right what-if-i-cant-use-a-mouse-or-dont-want-to-type-much what-if-i-dont-know-when-a-photo-was-taken what-if-i-dont-know-where-an-heirloom-came-from what-if-i-dont-know-whos-in-a-photograph what-if-i-find-a-mistake what-if-i-find-something-upsetting what-if-i-have-several-copies-of-the-same-photograph what-if-i-know-a-place-but-not-the-route what-if-i-lose-access-to-my-account what-if-i-only-have-a-few-records what-if-i-only-know-what-someone-did-for-work what-if-i-want-to-leave-advice-or-a-message what-if-information-about-me-appears-in-someone-elses-archive what-if-my-family-doesnt-fit-a-typical-family-tree what-if-my-grandparent-isnt-comfortable-with-technology what-if-my-internet-connection-is-slow what-if-someone-dies what-if-there-are-several-people-in-one-photograph what-if-two-people-remember-things-differently what-is-a-discovery what-is-four-frogs-family what-is-the-waitlist-for what-should-i-collect-first whats-a-family-timeline-good-for when-will-you-launch why-do-sources-matter why-show-migrations-on-a-globe will-i-get-an-invitation will-there-be-larger-print-or-listening-options'.split(' ');
+  var PAGES = { '/': 'Home', '/your-family/': 'Waitlist', '/our-philosophy/': 'Our philosophy', '/privacy/': 'Privacy',
+    '/migrations/': 'Migrations', '/silly-gilly/': 'Silly Gilly', '/faq/': 'Help' };
+  CLOSEUPS.forEach(function (s) { PAGES['/migrations/' + s + '/'] = 'Migration close-up'; });
+  TOPICS.forEach(function (s) { PAGES['/faq/' + s + '/'] = 'Help'; });
+  QUESTIONS.forEach(function (s) { PAGES['/faq/q/' + s + '/'] = 'Help'; });
+  // Help pages are counted as "Help" only: which help topic someone read is never sent.
+  function sentPath(p) { return /^\/faq\//.test(p) ? '/faq/' : p; }
+  function norm(p) { p = String(p || '/'); return /\/index\.html$/.test(p) ? p.slice(0, -10) : p; }
+  function listed(p) { return Object.prototype.hasOwnProperty.call(PAGES, norm(p)); }
+  var path = norm(location.pathname);
   var onSite = location.protocol === 'https:' && location.hostname === HOST;
-  var measured = ACTIVE && onSite && allowed(location.pathname);
+  var measured = ACTIVE && onSite && listed(path);
   var refused = navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1';
+
+  // Reviewed values. Empty lists mean "send nothing" until Marketing reviews exact values.
+  var CAMPAIGN = {};        // e.g. { utm_source: ['newsletter'], utm_medium: ['email'] }
+  var REFERRERS = [];       // other sites whose name may be sent as the referrer, e.g. ['linkedin.com']
+  var OUTBOUND = [];        // link hosts for outbound_click; none are linked from the listed pages today
+  var CTA = ['home-waitlist', 'home-migrations', 'philosophy-waitlist', 'privacy-waitlist', 'waitlist-link'];
+  var INSTITUTIONAL = { '/faq/organizations-and-professionals/': 'organizations_topic_open',
+    '/faq/q/can-our-cemetery-church-or-museum-participate/': 'institutional_question_open',
+    '/faq/q/can-professional-genealogists-use-four-frogs-family/': 'institutional_question_open',
+    '/faq/q/can-a-historical-society-or-library-talk-to-you/': 'institutional_question_open',
+    '/faq/q/can-schools-or-community-groups-use-this/': 'institutional_question_open' };
+  // Event dictionary: name -> { parameter: allowed values }. Nothing outside it is sent.
+  var EVENTS = {
+    cta_click: { cta_id: CTA },
+    outbound_click: { link_domain: OUTBOUND },
+    email_click: {},
+    waitlist_form_start: {}, waitlist_submit_attempt: {}, waitlist_signup: {},
+    waitlist_error: { error_category: ['invalid_email', 'busy', 'timeout', 'network', 'response', 'error'] },
+    demo_start: { demo_id: ['migration_globe', 'migration_closeup', 'silly_gilly'] },
+    institutional_interest: { action: ['organizations_topic_open', 'institutional_question_open'] },
+    site_error: { error_category: ['script', 'promise', 'resource_img', 'resource_script', 'resource_link'] }
+    // Reserved, not sent while the language picker is hidden: language_selected, country_selected, preference_clear.
+    // Left out on purpose (G7): demo_complete; institutional_interest action institutional_contact_click.
+  };
 
   function read() {
     try {
@@ -58,27 +81,27 @@
   }
   function state() { return refused ? 'denied' : read(); }
   // Internal traffic: our own visits carry traffic_type=internal, which GA's "Internal Traffic" data filter drops.
-  // Turn on in a browser with #ff-internal=on on any measured page (#ff-internal=off to stop). Nothing personal.
+  // Turn on in a browser with #ff-internal=on on any listed page (#ff-internal=off to stop). Nothing personal.
   try {
-    var m = /[#&]ff-internal=(on|off)\b/.exec(location.hash);
-    if (m) { if (m[1] === 'on') localStorage.setItem(INTERNAL, '1'); else localStorage.removeItem(INTERNAL); history.replaceState(null, '', location.pathname + location.search); }
+    var mi = /[#&]ff-internal=(on|off)\b/.exec(location.hash);
+    if (mi) { if (mi[1] === 'on') localStorage.setItem(INTERNAL, '1'); else localStorage.removeItem(INTERNAL); history.replaceState(null, '', location.pathname + location.search); }
   } catch (e) {}
   function internal() { try { return localStorage.getItem(INTERNAL) === '1'; } catch (e) { return false; } }
 
-  // ---------- Sending (only after consent, only on allowlisted pages) ----------
-  var started = false, errors = 0;
+  // ---------- Sending (only after consent, only on listed pages) ----------
+  var started = false, errors = 0, demoSent = false;
   function cleanLocation() {
     var q = new URLSearchParams(location.search), out = new URLSearchParams();
-    UTM.forEach(function (k) { var v = q.get(k); if (v) out.set(k, v.slice(0, 100)); });
+    for (var k in CAMPAIGN) { var v = q.get(k); if (v && CAMPAIGN[k].indexOf(v) >= 0) out.set(k, v); }
     var s = out.toString();
-    return 'https://' + HOST + norm(location.pathname) + (s ? '?' + s : '');
+    return 'https://' + HOST + sentPath(path) + (s ? '?' + s : '');
   }
   function cleanReferrer() {
-    if (!document.referrer) return '';
     try {
       var r = new URL(document.referrer);
-      if (r.hostname === HOST) return 'https://' + HOST + (allowed(r.pathname) ? norm(r.pathname) : '/');
-      return r.protocol + '//' + r.hostname + '/';
+      if (r.hostname === HOST) return 'https://' + HOST + (listed(r.pathname) ? sentPath(norm(r.pathname)) : '/');
+      var h = r.hostname.replace(/^www\./, '');
+      return REFERRERS.indexOf(h) >= 0 ? 'https://' + h + '/' : '';
     } catch (e) { return ''; }
   }
   function start() {
@@ -94,7 +117,7 @@
     gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: false, ads_data_redaction: true, url_passthrough: false });
     gtag('js', new Date());
     var cfg = {
-      page_location: cleanLocation(), page_referrer: cleanReferrer(), page_title: document.title.slice(0, 100),
+      page_location: cleanLocation(), page_referrer: cleanReferrer(), page_title: PAGES[path],
       allow_google_signals: false, allow_ad_personalization_signals: false,
       // Fixed lifetime: the cookie is set once for 13 months and NOT renewed by later visits (cookie_update false).
       cookie_expires: 60 * 60 * 24 * 395, cookie_update: false, cookie_flags: 'SameSite=Lax;Secure'
@@ -116,14 +139,18 @@
       });
     });
   }
-  var WORD = /^[a-z0-9_.-]{1,60}$/;
   function track(name, params) {
-    if (!started || window['ga-disable-' + ID] || !/^[a-z_]{1,40}$/.test(name)) return;
-    var p = {};
-    for (var k in params || {}) if (Object.prototype.hasOwnProperty.call(params, k)) {
-      var v = String(params[k]).toLowerCase();
-      if (WORD.test(v)) p[k] = v;           // anything that isn't a short plain word is dropped, never sent
+    if (!started || window['ga-disable-' + ID] || state() !== 'granted') return;
+    if (!Object.prototype.hasOwnProperty.call(EVENTS, name)) return;
+    var spec = EVENTS[name], p = {};
+    for (var k in params || {}) {
+      if (!Object.prototype.hasOwnProperty.call(params, k)) continue;
+      if (!Object.prototype.hasOwnProperty.call(spec, k)) return;      // unknown parameter: drop the whole event
+      var v = String(params[k]);
+      if (spec[k].indexOf(v) < 0) return;                             // unreviewed value: drop the whole event
+      p[k] = v;
     }
+    for (var r in spec) if (!(r in p)) return;                        // a required parameter is missing
     window.gtag('event', name, p);
   }
 
@@ -185,30 +212,36 @@
     }
   }
 
-  // ---------- What gets measured (delegated, so pages need no per-link code) ----------
+  // ---------- What gets measured (delegated clicks; keyboard activation of links and buttons is a click too) ----------
+  // demo_start: once per page, on the first deliberate pick of something to explore. Never on landing, autoplay,
+  // zoom, spin, filter or replay, and never which journey or object was picked. Globe map taps are not counted
+  // (the journey list and "Surprise me" are the same choice, and the list is the keyboard route).
+  function demoOf(t) {
+    if (path === '/migrations/') return t.closest('#mlist button[data-id], #surprise') ? 'migration_globe' : '';
+    if (PAGES[path] === 'Migration close-up') return t.closest('#jlist button[data-id], #surprise, .j-pn button') ? 'migration_closeup' : '';
+    if (path === '/silly-gilly/') return t.closest('#stage [data-k]') ? 'silly_gilly' : '';   // public stage objects only; the Wheel is not counted
+    return '';
+  }
   function onClick(e) {
-    var a = e.target && e.target.closest && e.target.closest('a[href]');
-    if (!a || !started) return;
+    if (!started || !e.target || !e.target.closest) return;
+    if (!demoSent) { var d = demoOf(e.target); if (d) { demoSent = true; track('demo_start', { demo_id: d }); return; } }
+    var a = e.target.closest('a[href]');
+    if (!a) return;
     var href = a.getAttribute('href') || '';
-    if (/^mailto:/i.test(href)) { track('email_click'); return; }
+    if (/^mailto:/i.test(href)) { if (!/^\/(privacy|faq)\//.test(path)) track('email_click'); return; }   // never on privacy or help pages
     var u; try { u = new URL(a.href, location.href); } catch (x) { return; }
-    if (u.protocol === 'https:' || u.protocol === 'http:') {
-      if (u.hostname !== HOST) { track('outbound_click', { link_domain: u.hostname.replace(/^www\./, '') }); return; }
-    }
+    if (u.hostname !== HOST) { track('outbound_click', { link_domain: u.hostname.replace(/^www\./, '') }); return; }
+    var inst = INSTITUTIONAL[norm(u.pathname)];
+    if (inst) { track('institutional_interest', { action: inst }); return; }
     var key = a.getAttribute('data-btn') || (/#waitlist$/.test(href) ? 'waitlist-link' : '');
     if (key) track('cta_click', { cta_id: key });
-  }
-  function onLocale(e) {
-    var d = e.detail || {};
-    if (d.type === 'language') track('language_selected', { language: d.value });
-    else if (d.type === 'country') track('country_selected', { country: d.value || 'not-chosen' });
-    else if (d.type === 'clear') track('preference_clear');
   }
   function onError(e) {
     if (!started || errors >= 3) return;
     var t = e && e.target, cat = 'script';
     if (e && e.type === 'unhandledrejection') cat = 'promise';
     else if (t && t !== window && t.tagName) cat = 'resource_' + t.tagName.toLowerCase();   // img, script, link: never the URL
+    if (EVENTS.site_error.error_category.indexOf(cat) < 0) return;
     errors++; track('site_error', { error_category: cat });
   }
 
@@ -228,7 +261,6 @@
     if (window.MutationObserver) new MutationObserver(function () { addFooterLink(); }).observe(document.body, { childList: true, subtree: false });
     if (!measured) return;
     document.addEventListener('click', onClick, true);
-    document.addEventListener('ff:locale', onLocale);
     window.addEventListener('error', onError, true);
     window.addEventListener('unhandledrejection', onError);
     var s = state();

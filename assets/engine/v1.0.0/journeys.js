@@ -38,6 +38,7 @@
   var R = {};
   J.forEach(function (j) {
     var g = el('g', { class: 'j-route' }, routesG), segs = [];
+    if (G[j.group]) g.style.setProperty('--g', G[j.group][1]);   // the branch colour, for pages that draw lines in it (line diagram)
     for (var i = 0; i < j.pts.length - 1; i++) segs.push(el('path', { class: j.guess[i] ? 'guess' : '', d: line([j.pts[i], j.pts[i + 1]]) }, g));
     var cum = [0]; for (i = 1; i < j.pts.length; i++) cum.push(cum[i - 1] + Math.hypot(j.pts[i][0] - j.pts[i - 1][0], j.pts[i][1] - j.pts[i - 1][1]));
     var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; j.pts.forEach(function (p) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); });
@@ -86,7 +87,15 @@
     var z = view.s / minS;
     (B.labels || []).forEach(function (l) {
       if (W < 500 && / sm/.test(' ' + l.cls)) return;
-      if (l.cls === 'town' && !l.always && z < 1.25 && !(sel && sel.some(function (id) { var j = byId(id); return j.from === l.t || j.to === l.t; }))) return;
+      // line-diagram marks: a transfer (double ring, where a documented change of vehicle happened) and a plain tick
+      // (a possible stop, unnamed). Both are drawn, never named here; the card and key say what they mean.
+      if (l.cls === 'transfer' || l.cls === 'tick') {
+        var m = S(l.at);
+        if (l.cls === 'tick') el('path', { class: 'j-tick', d: 'M' + (m[0] - 6) + ' ' + m[1] + 'h12' }, labelsG);
+        else { el('circle', { class: 'j-xfer', cx: m[0], cy: m[1], r: 9 }, labelsG); el('circle', { class: 'j-xfer in', cx: m[0], cy: m[1], r: 4.5 }, labelsG); }
+        return;
+      }
+      if (l.cls === 'town' && !l.always && z < 1.25 && !(sel && sel.some(function (id) { var j = byId(id); return j.from === (l.name || l.t) || j.to === (l.name || l.t); }))) return;
       var p = S(l.at), side = l.side || 'r', dx = l.cls === 'town' ? (side === 'l' ? -9 : side === 'r' ? 9 : 0) : 0, dy = side === 'b' ? 16 : 4;
       if (l.cls === 'town') el('circle', { class: 'j-town', cx: p[0], cy: p[1], r: 3 }, labelsG);
       var t = el('text', { class: 'j-lab ' + l.cls, x: p[0] + dx, y: p[1] + dy, 'text-anchor': l.cls === 'town' ? (side === 'l' ? 'end' : side === 'r' ? 'start' : 'middle') : 'middle' }, labelsG);
@@ -113,7 +122,8 @@
     });
     // names must not sit on each other: names on the picked route go first; a name that finds no free spot on
     // either side or underneath waits until there is room (zoom in, or pick its route)
-    var keep = [], rel = function (o) { return sel && sel.some(function (id) { var j = byId(id); return j.from === o.l.t || j.to === o.l.t; }); };
+    // a label may show a shorter name (name: the place as the cards give it)
+    var keep = [], rel = function (o) { var n = o.l.name || o.l.t; return sel && sel.some(function (id) { var j = byId(id); return j.from === n || j.to === n; }); };
     towns.sort(function (a, b) { return (rel(b) ? 1 : 0) - (rel(a) ? 1 : 0); });
     function box(t) { var r = t.getBBox(); return [r.x - 1, r.y, r.x + r.width + 1, r.y + r.height]; }
     function free(b) { return b[0] >= 2 && b[2] <= W - 2 && b[1] >= 0 && b[3] <= H && !keep.some(function (o) { return b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]; }); }
@@ -171,7 +181,7 @@
 
   // ---------- journeys ----------
   var sel = null, trip = null, tour = null, shown = {};
-  // Slow, Normal, Fast (the old Crossings page had them; "Slow is for reading", founder, 3 Dec 2026). Slow doubles every
+  // Slow, Medium (stored as "normal"), Fast (the old Crossings page had them; "Slow is for reading", founder, 3 Dec 2026). Slow doubles every
   // journey and the reading pause after it; Fast halves them. Remembered on this device only.
   var SPEED = { slow: [2, 1.6], normal: [1, 1], fast: [0.5, 0.5] }, speed = 'normal';
   try { var sv = localStorage.getItem('ff-journey-speed'); if (SPEED[sv]) speed = sv; } catch (e) {}
@@ -184,10 +194,12 @@
       if (d <= b || i === j.pts.length - 2) { var f = b > a ? (d - a) / (b - a) : 1, p = j.pts[i], q = j.pts[i + 1]; return { pt: [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f], i: i }; }
     }
   }
+  function moves(id) { return byId(id).pts.length > 1; }   // a stop (one place) has nothing to travel
   function startTrip(ids) {
     clearTrip();
     if (ZOOM) fitTo(ids);
-    if (still.matches) return false;
+    ids = ids.filter(moves);
+    if (still.matches || !ids.length) { syncPause(); return false; }
     var lines = ids.map(function (id, n) {
       var j = byId(id);
       return { j: j, len: R[id].len, cas: el('path', { class: 'j-trail-case' }, trailsG), trail: el('path', { class: 'j-trail' }, trailsG), car: el('g', { class: 'j-car' }, carsG), mode: null, n: n };
@@ -199,6 +211,9 @@
       while (k0 < L.j.pts.length - 1 && Math.abs(L.j.pts[k0][0] - p0[0]) < (R[L.j.id].len * 0.05)) k0++;
       var dx0 = L.j.pts[k0][0] - p0[0]; if (!dx0) dx0 = pz[0] - p0[0]; L.face = dx0 < 0 ? -1 : 1;
       L.tilt = 0; L.pend = null; L.t = 0;
+      // legs: runs of one way of travel (wagon, then train...), so a short leg is not over in a blink
+      var cum = R[L.j.id].cum; L.legs = [];
+      for (var i = 0; i < L.j.modes.length; i++) { var lg = L.legs[L.legs.length - 1]; if (lg && lg.m === L.j.modes[i]) lg.d1 = cum[i + 1]; else L.legs.push({ m: L.j.modes[i], d0: cum[i], d1: cum[i + 1] }); }
     });
     var longest = Math.max.apply(null, lines.map(function (L) { return L.len; }));
     var px = longest * (ZOOM ? fitBox(unionBox(ids), 40).s : view.s);   // how far it travels on screen
@@ -206,18 +221,21 @@
     var base = Math.max(3600, Math.min(11000, 1600 + px * 9));
     trip = { lines: lines, longest: longest, elapsed: 0, base: base, dur: base * SPEED[speed][0], paused: false, done: false, yrs: y.y1 > y.y0 ? [y.y0, y.y1] : null,
              words: ids.reduce(function (n, id) { return n + (byId(id).text || '').split(/\s+/).length; }, 0) };
+    // each leg's share of the trip is set once, here; a later change of speed only changes the pace from where it is (Council, 10 Dec 2026)
+    lines.forEach(function (L) { L.sh = legShares(L, trip.dur); });
     if (yearEl) { yearEl.hidden = !y.y0; yearEl.textContent = y.y0 || ''; }   // no badge when the date is not a plain year
     syncPause(); kick();
     return true;
   }
   function finishTrip() {
-    if (!trip) return;
+    if (!trip || trip.done) return;   // safe to call again on a finished trip
     trip.elapsed = trip.dur; trip.done = true;
     trip.lines.forEach(function (L) { R[L.j.id].g.classList.remove('ghost'); L.trail.remove(); L.cas.remove(); L.trail = null; });
     if (yearEl && trip.yrs) yearEl.textContent = trip.yrs[1];
     card.style.setProperty('--p', 1);
     // time to read the card before the next journey: about a word every 0.11 s, 4 to 12 s, then the speed
-    if (tour) { tour.wait = still.matches ? 0 : Math.max(4000, Math.min(12000, trip.words * 110)) * SPEED[speed][1]; kick(); }
+    // with reduced motion a tour never moves on by itself: it waits for Next
+    if (tour) { tour.wait = still.matches ? 0 : Math.max(4000, Math.min(12000, trip.words * 110)) * SPEED[speed][1]; if (still.matches) tour.paused = true; kick(); }
     syncPause();
   }
   function clearTrip() {
@@ -231,10 +249,12 @@
     card.style.setProperty('--p', f.toFixed(3));
     if (yearEl && trip.yrs && !trip.done) yearEl.textContent = Math.round(trip.yrs[0] + (trip.yrs[1] - trip.yrs[0]) * f);
     trip.lines.forEach(function (L) {
-      var j = L.j, dl = d * L.len / trip.longest, win = 18 / view.s, here = along(j, dl), a = along(j, Math.max(0, dl - win)), b = along(j, Math.min(L.len, dl + win));
+      var j = L.j, dl = legDist(L, f), win = 18 / view.s, here = along(j, dl), a = along(j, Math.max(0, dl - win)), b = along(j, Math.min(L.len, dl + win));
       if (L.trail) { var pp = 'M' + j.pts.slice(0, here.i + 1).concat([here.pt]).map(function (p) { var q = S(p); return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join('L'); L.trail.setAttribute('d', pp); L.cas.setAttribute('d', pp); }
       var mode = j.modes[here.i] || 'foot';
-      if (mode !== L.mode) { L.use.setAttribute('href', '#v-' + mode); L.mode = mode; }
+      // j.art names a more exact drawing for a mode (an 1840s bark for 'sail', a liner for 'steam'); the mode still decides how it moves
+      var sym = (j.art && j.art[mode]) || mode;
+      if (sym !== L.mode) { L.use.setAttribute('href', '#v-' + sym); L.mode = sym; }
       var A = S(a.pt), Bp = S(b.pt), xy = S(here.pt), dx = Bp[0] - A[0], dy = Bp[1] - A[1], hyp = Math.hypot(dx, dy) || 1e-6;
       var step = Math.max(0, t - L.t); L.t = t;
       // Heading: it turns round only when the way ahead clearly runs the other way, and keeps doing so for a moment
@@ -242,14 +262,30 @@
       var across = Math.abs(dx) > hyp * 0.45, want = across ? (dx < 0 ? -1 : 1) : L.face;
       if (want !== L.face) { if (L.pend === null) L.pend = t; else if (t - L.pend > 320) { L.face = want; L.pend = null; } } else L.pend = null;
       // Tilt: a gentle lean with the slope, eased so it never snaps; less when the way is mostly up or down the page
-      var sea = mode === 'sail' || mode === 'steam', lim = mode === 'foot' ? 0 : (across ? (sea ? 14 : 18) : 8);
+      var sea = mode === 'sail' || mode === 'steam' || mode === 'ship', lim = mode === 'foot' ? 0 : (across ? (sea ? 14 : 18) : 8);
       var aim = Math.max(-lim, Math.min(lim, Math.atan2(dy, Math.abs(dx) || 1e-6) * 180 / Math.PI));
       L.tilt += (aim - L.tilt) * Math.min(1, step / 160 || 1);
       var left = L.face < 0, tilt = L.tilt * (left ? -1 : 1), k = 1.15;
       // a forced or indentured journey moves without the playful bob, as on the globe
-      var bob = trip.done ? -12 : j.sober ? 0 : (sea ? Math.sin(t / 260 + L.n) * 1.1 : -Math.abs(Math.sin(t / 110 + L.n)) * 0.9);
+      var bob = trip.done ? -12 : (j.sober || mode === 'mark') ? 0 : (sea ? Math.sin(t / 260 + L.n) * 1.1 : -Math.abs(Math.sin(t / 110 + L.n)) * 0.9);
       L.car.setAttribute('transform', 'translate(' + xy[0].toFixed(1) + ' ' + (xy[1] + bob - 4).toFixed(1) + ') rotate(' + tilt.toFixed(1) + ') scale(' + (left ? -k : k) + ' ' + k + ')');
     });
+  }
+  // where a vehicle is at a point in the trip: each leg gets its share of the time by length, with short legs raised
+  // towards about 2.4 s at Medium (4.8 s Slow, 1.8 s Fast) and the long legs giving up the time, so the wagon from Sand
+  // Lick to Berea can be watched at every speed (founder, 9 Dec 2026). The raise is a soft floor: shares are evened out
+  // afterwards, so a leg lands somewhat under it (measured on the 1908 wagon: 4.8 s, 2.4 s, 1.2 s).
+  // The shares are worked out when the trip starts (legShares) and kept, so changing speed mid-trip, or while paused,
+  // leaves the vehicle where it is on the route.
+  function legShares(L, dur) {
+    var lg = L.legs; if (!lg || lg.length < 2) return null;
+    var minT = Math.max(1800, 2400 * SPEED[speed][0]), minS = Math.min(0.8 / lg.length, minT / dur);
+    var sh = lg.map(function (g) { return Math.max((g.d1 - g.d0) / L.len, minS); }), tot = sh.reduce(function (a, b) { return a + b; }, 0);
+    return sh.map(function (x) { return x / tot; });
+  }
+  function legDist(L, f) {
+    var lg = L.legs, sh = L.sh; if (!sh) return f * L.len;
+    for (var i = 0, c = 0; i < lg.length; i++) { var w = sh[i]; if (f <= c + w || i === lg.length - 1) return lg[i].d0 + Math.min(1, (f - c) / w) * (lg[i].d1 - lg[i].d0); c += w; }
   }
   function unionBox(ids) {
     var b = [1e9, 1e9, -1e9, -1e9];
@@ -272,6 +308,7 @@
     a.querySelector('h2').textContent = j.title;
     a.querySelector('.j-ft').innerHTML = '<span class="j-yr"></span> · <span></span> <span aria-hidden="true">→</span><span class="sr"> to </span> <span></span>';
     var sp = a.querySelectorAll('.j-ft > span'); sp[0].textContent = j.when; sp[1].textContent = j.from; sp[4].textContent = j.to;
+    if (!j.to) { sp[2].remove(); sp[3].remove(); sp[4].remove(); }   // a stop: one place, no arrow
     a.querySelector('.j-tx').textContent = j.text; if (!j.text) a.querySelector('.j-tx').remove();
     var dl = a.querySelector('dl');
     (j.facts || []).forEach(function (f) { var dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = f[0]; if (f[2]) { var l = document.createElement('a'); l.href = f[2]; l.textContent = f[1]; dd.appendChild(l); } else dd.textContent = f[1]; dl.appendChild(dt); dl.appendChild(dd); });
@@ -281,9 +318,32 @@
     if (!j.people.length) who.remove();
     return a;
   }
+  // Previous / Next in an open story (founder, 12 Dec 2026): steps through the list as shown (or through the tour), keyboard reachable
+  function pnOrder() { return tour ? tour.ids.slice() : Array.prototype.filter.call(list.querySelectorAll('li'), function (li) { return !li.hidden; }).map(function (li) { return li.firstChild.dataset.id; }); }
+  function pnNav(id, title) {
+    var order = pnOrder(), i = order.indexOf(id); if (order.length < 2 || i < 0) return null;
+    var nav = document.createElement('nav'); nav.className = 'j-pn'; nav.setAttribute('aria-label', 'Other ' + D.unit + 's');
+    [['prev', -1, '\u2039 Previous', 'Previous'], ['', 0], ['next', 1, 'Next \u203A', 'Next']].forEach(function (o) {
+      if (!o[0]) { var c = document.createElement('span'); c.className = 'j-place j-top'; c.textContent = title || (i + 1) + ' of ' + order.length; nav.appendChild(c); return; }
+      var b = document.createElement('button'), to = order[i + o[1]]; b.type = 'button'; b.dataset.k = o[0]; b.textContent = o[2];
+      if (!to) { b.disabled = true; b.setAttribute('aria-label', 'No ' + o[3].toLowerCase() + ' ' + D.unit); }
+      else {
+        b.setAttribute('aria-label', o[3] + ' ' + D.unit + ': ' + byId(to).title);
+        b.addEventListener('click', function () {
+          if (tour) { tour.i = i + o[1] - 1; tour.paused = false; clearTrip(); nextInTour(); } else choose(to);
+          var again = card.querySelector('.j-pn [data-k="' + o[0] + '"]:not([disabled])') || card.querySelector('.j-pn button:not([disabled])');
+          if (again) again.focus({ preventScroll: true });
+        });
+      }
+      nav.appendChild(b);
+    });
+    return nav;
+  }
   function show(js, title) {
     card.innerHTML = '';
-    if (title) { var p = document.createElement('p'); p.className = 'j-place j-top'; p.textContent = title; card.appendChild(p); }
+    var nav = js.length === 1 ? pnNav(js[0].id, title) : null;
+    if (nav) card.appendChild(nav);
+    else if (title) { var p = document.createElement('p'); p.className = 'j-place j-top'; p.textContent = title; card.appendChild(p); }
     js.forEach(function (j) { card.appendChild(block(j)); });
     card.hidden = false; card.style.setProperty('--p', still.matches ? 1 : 0);
     // a map that scrolls with the page comes back into view so the journey can be watched; a sticky one stays put
@@ -298,7 +358,8 @@
     Array.prototype.forEach.call(list.querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', ids.length === 1 && ids[0] === b.dataset.id ? 'true' : 'false'); });
     syncPause();
   }
-  function choose(id) { stopTour(); var j = byId(id); highlight([id]); show([j]); startTrip([id]); draw(); }
+  // play false: show the journey and its card without moving (a link straight to a journey is not a choice to watch it)
+  function choose(id, play) { stopTour(); var j = byId(id); highlight([id]); show([j]); if (play === false) { clearTrip(); card.style.setProperty('--p', 1); if (ZOOM) fitTo([id]); syncPause(); } else startTrip([id]); draw(); }
   function choosePin(p) {
     stopTour(); var ids = p.ids.filter(function (id) { return shown[id]; });
     highlight(ids); show(ids.map(byId), ids.length > 1 ? p.name : ''); startTrip(ids); draw();
@@ -310,7 +371,7 @@
     b.type = 'button'; b.dataset.id = j.id; b.setAttribute('aria-pressed', 'false');
     b.innerHTML = '<span class="j-t"></span><span class="j-y"></span>';
     if (g) b.style.setProperty('--g', g[1]);
-    b.querySelector('.j-t').textContent = j.title; b.querySelector('.j-y').textContent = j.when + ' · ' + j.from + ' to ' + j.to;
+    b.querySelector('.j-t').textContent = j.title; b.querySelector('.j-y').textContent = j.when + ' · ' + j.from + (j.to ? ' to ' + j.to : '');
     b.addEventListener('click', function () { choose(j.id); });
     li.appendChild(b); list.appendChild(li);
   });
@@ -334,6 +395,12 @@
     Array.prototype.forEach.call(list.querySelectorAll('li'), function (li) { li.hidden = !shown[li.firstChild.dataset.id]; });
     var n = Object.keys(shown).length, st = $('fstatus'); if (st) st.textContent = 'Showing ' + n + ' ' + D.unit + (n === 1 ? '' : 's');
     if (sel && sel.some(function (id) { return !shown[id]; })) reset(true);
+    // a tour keeps going only through the journeys still shown, in the same order; it never picks up new ones
+    else if (tour) {
+      var cur = tour.ids[tour.i]; tour.ids = tour.ids.filter(function (id) { return shown[id]; }); tour.i = tour.ids.indexOf(cur);
+      var top = card.querySelector('.j-top'); if (top && tour.i >= 0) top.textContent = (tour.i + 1) + ' of ' + tour.ids.length;
+      syncPause();
+    }
     draw();
   }
 
@@ -343,13 +410,19 @@
     var running = trip && !trip.done, touring = tour && !tour.paused;
     var moving = running ? !trip.paused : touring;
     pauseBtn.dataset.paused = moving ? 'no' : 'yes';
-    pauseBtn.setAttribute('aria-label', moving ? 'Pause' : (running || tour ? 'Play' : 'Play every ' + D.unit + ', oldest first'));
+    var label = moving ? 'Pause' : running ? 'Play' : tour ? (still.matches ? (tour.i + 1 < tour.ids.length ? 'Next ' + D.unit + ', ' + (tour.i + 2) + ' of ' + tour.ids.length : 'Finish') : 'Play') : sel && sel.length === 1 && !trip && !still.matches && moves(sel[0]) ? 'Play this ' + D.unit : 'Play every ' + D.unit + ', oldest first';
+    pauseBtn.setAttribute('aria-label', label);
     pauseBtn.title = pauseBtn.getAttribute('aria-label');
     replayBtn.hidden = still.matches || !sel || !sel.length;
   }
   pauseBtn.addEventListener('click', function () {
     if (trip && !trip.done) { trip.paused = !trip.paused; if (tour) tour.paused = trip.paused; syncPause(); kick(); return; }
-    if (tour) { tour.paused = !tour.paused; syncPause(); kick(); return; }
+    if (tour) {
+      if (still.matches) { nextInTour(); return; }   // reduced motion: one journey at a time, on request
+      tour.paused = !tour.paused; if (!tour.paused && tour.wait <= 0 && (!trip || trip.done)) { nextInTour(); return; }
+      syncPause(); kick(); return;
+    }
+    if (sel && sel.length === 1 && !trip && !still.matches && moves(sel[0])) { startTrip(sel); return; }   // a journey opened from a link plays when asked
     startTour();
   });
   replayBtn.addEventListener('click', function () { if (sel && sel.length) { stopTour(); startTrip(sel); } });
@@ -362,8 +435,9 @@
   function nextInTour() {
     if (!tour) return;
     tour.i++; if (tour.i >= tour.ids.length) { tour = null; syncPause(); return; }
-    var id = tour.ids[tour.i], j = byId(id); highlight([id]); show([j], (tour.i + 1) + ' of ' + tour.ids.length); startTrip([id]);
-    if (still.matches) tour.wait = 6000;
+    var id = tour.ids[tour.i], j = byId(id); highlight([id]); show([j], (tour.i + 1) + ' of ' + tour.ids.length); var moved = startTrip([id]);
+    if (still.matches) { tour.wait = 0; tour.paused = true; }
+    else if (!moved) tour.wait = Math.max(4000, Math.min(12000, (j.text || '').split(/\s+/).length * 110)) * SPEED[speed][1];   // a stop: time to read it   // no timed change of card while someone reads
     syncPause(); kick();
   }
   function stopTour() { tour = null; }
@@ -443,7 +517,12 @@
   });
   // moving content stops when someone reaches for the page (WCAG 2.2.2): any focus outside the rail pauses a tour
   document.addEventListener('focusin', function (e) { if (tour && !tour.paused && !e.target.closest('.j-ctl')) { tour.paused = true; if (trip) trip.paused = true; syncPause(); } });
-  still.addEventListener && still.addEventListener('change', function () { if (still.matches && trip) finishTrip(); syncPause(); syncSpeed(); draw(); });
+  // reduced motion switched on: the moving journey jumps to its end and any tour waits for Next; switched off: nothing restarts until Play
+  still.addEventListener && still.addEventListener('change', function () {
+    if (still.matches) { goal = null; if (trip && !trip.done) finishTrip(); if (tour) { tour.paused = true; tour.wait = 0; } }
+    else if (tour) tour.paused = true;
+    syncPause(); syncSpeed(); draw();
+  });
 
   var rt; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { measure(); view = clampView(view); draw(); }, 100); });
   measure(); applyFilter('all'); syncPause(); draw();
@@ -451,5 +530,5 @@
   var q = new URLSearchParams(location.search), want = q.get('j') || q.get('trip') || q.get('boat');
   window.JM = { filter: applyFilter };
   if (window.JM_READY) window.JM_READY(window.JM);
-  if (want && byId(want) && shown[want]) choose(want);
+  if (want && byId(want) && shown[want]) choose(want, false);
 })();

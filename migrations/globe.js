@@ -15,7 +15,7 @@
   var proj = d3.geoOrthographic().scale(R).translate([C, C]).clipAngle(90).precision(0.4);
   var path = d3.geoPath(proj);
   var rot = [20, -22];             // start over the Atlantic
-  var target = null, spin = !still.matches, vel = [0, 0], selected = null, landGeo = null;
+  var target = null, spin = false, vel = [0, 0], selected = null, landGeo = null;
   var zoom = 1, ZMIN = 1, ZMAX = 8;
   var shownIds = {}, pinShown = {};   // the filter: highlights by default, or a region, a country, or all
 
@@ -136,7 +136,7 @@
   // Moving content stops as soon as someone reaches for the page (WCAG 2.2.2)
   document.addEventListener('focusin', function (e) { if (e.target !== pauseBtn) stopSpin(); });
   svg.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') stopSpin(); });
-  still.addEventListener && still.addEventListener('change', function () { if (still.matches) { spin = false; vel = [0, 0]; if (trip) { finishTrip(); draw(); } } syncPause(); });
+  still.addEventListener && still.addEventListener('change', function () { if (still.matches) { spin = false; vel = [0, 0]; if (target) { rot = target; target = null; } clearTimeout(zoomBack); zoomBack = null; if (trip) finishTrip(); draw(); } syncPause(); });   // reduced motion switched on: every automatic movement stops at once, including a glide or a pending zoom-out
 
   function goTo(lonlat) {
     var r = [-lonlat[0], clampLat(-lonlat[1])];
@@ -228,6 +228,7 @@
   });
 
   // The list (keyboard and screen-reader route to everything on the globe)
+  var cameFrom = null;   // where the page was scrolled to when a journey was picked from the list, for "Back to journeys"
   M.forEach(function (m) {
     var li = document.createElement('li');
     var b = document.createElement('button');
@@ -235,7 +236,7 @@
     b.innerHTML = '<span class="t"></span><span class="y"></span>';
     b.querySelector('.t').textContent = m.title;
     b.querySelector('.y').textContent = m.years;
-    b.addEventListener('click', function () { chooseMigration(m.id, true); });
+    b.addEventListener('click', function () { cameFrom = {y: window.scrollY}; chooseMigration(m.id, true); });
     li.appendChild(b); list.appendChild(li);
   });
 
@@ -245,7 +246,7 @@
   if (resetBtn) resetBtn.addEventListener('click', function () {
     clearTrip(); highlight([], null); card.hidden = true; teachAbout('');
     vel = [0, 0]; zoom = 1; syncZoom();
-    if (still.matches) { rot = START.slice(); target = null; draw(); } else { target = START.slice(); spin = true; }
+    if (still.matches) { rot = START.slice(); target = null; draw(); } else { target = START.slice(); spin = false; }   // no idle spin: the globe turns by itself only when someone presses Spin (Halley, 10 Dec 2026, 8:40 pm PT)
     syncPause();
   });
   if (surprise) surprise.addEventListener('click', function () {
@@ -264,14 +265,9 @@
   regions.sort(); countries.sort(function (a, b) { return a.localeCompare(b); });
   function opt(parent, value, label) { var o = document.createElement('option'); o.value = value; o.textContent = label; parent.appendChild(o); }
   function count(f) { return M.filter(f).length; }
-  // Forced journeys have their own view (Halley, 7 Dec 8:07 pm PT): an entry marked separateView appears only when
-  // someone picks the Forced filter, never in highlights, All, a region, an era or the dice button.
-  var FORCED = 'k:Forced by a state or by enslavement';
+  // Forced journeys are no longer hidden (Halley, 9 Dec 2026, 10:48 pm PT): every route shows under All, its region, its era and its kind.
+  // They are still never a highlight, and the dice button still skips entries marked separateView, so nobody lands on one by surprise.
   function test(v) {
-    var f = rawTest(v);
-    return v === FORCED ? f : function (m) { return !m.separateView && f(m); };
-  }
-  function rawTest(v) {
     if (v === 'all') return function () { return true; };
     if (v.indexOf('r:') === 0) return function (m) { return (m.regions || []).indexOf(v.slice(2)) >= 0; };
     if (v.indexOf('k:') === 0) return function (m) { return (m.kind || []).indexOf(v.slice(2)) >= 0; };
@@ -333,10 +329,11 @@
     var kd = a.querySelector('.kd');
     if (m.kind && m.kind.length) kd.textContent = m.kind.join(' · '); else kd.remove();
     // The drawn journey in words, for anyone who cannot see or follow the animation, and a plain statement that the line is illustrative
-    var MODE_WORDS = {foot: 'on foot', canoe: 'by canoe', sail: 'by sailing ship', steam: 'by steamship', train: 'by train', wagon: 'by wagon', car: 'by car', plane: 'by plane', mark: 'as a plain marker'};
+    var MODE_WORDS = {foot: 'on foot', canoe: 'by canoe', sail: 'by sailing ship', steam: 'by steamship', ship: 'by ship', train: 'by train', wagon: 'by wagon', car: 'by car', plane: 'by plane', mark: 'as a plain marker'};
     var seen = [];
     (m.modes || []).forEach(function (line) { line.forEach(function (md) { if (seen.indexOf(md) < 0) seen.push(md); }); });
-    var words = seen.map(function (md) { return MODE_WORDS[md] || md; });
+    if (seen.length > 1 && seen.indexOf('mark') >= 0) { seen.splice(seen.indexOf('mark'), 1); seen.push('mark'); }   // mixed journey: the plain marker comes last, with its reason
+    var words = seen.map(function (md) { return md === 'mark' && seen.length > 1 ? 'as a plain marker where the sources do not say how people travelled' : (MODE_WORDS[md] || md); });
     var said = words.length > 1 ? words.slice(0, -1).join(', ') + ' and ' + words[words.length - 1] : words[0];
     a.querySelector('.how').textContent = 'On the globe this journey is shown ' + said + '. The line shows the general direction, not a recorded route.';
     a.querySelector('.ft').innerHTML = '<span></span> <span aria-hidden="true">→</span><span class="sr"> to </span> <span></span>';
@@ -365,6 +362,10 @@
     // every migration has a flat close-up map of its own, at /migrations/<id>/ (Halley, 7 Dec 2026, 7:47 pm PT)
     var more = document.createElement('p'), ml = document.createElement('a');
     more.className = 'more'; ml.href = new URL(m.id + '/', BASE).href; ml.textContent = 'See it close up';
+    ml.addEventListener('click', function (e) {   // remember the page only when this tab itself leaves for the close-up, not for a link opened in a new tab or window
+      if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      try { sessionStorage.setItem('ff-globe-return', JSON.stringify({id: m.id, y: window.scrollY, show: showSel ? showSel.value : 'feat', t: Date.now()})); } catch (er) {}
+    });
     more.appendChild(ml); if (m.closeup !== false) a.appendChild(more);   // closeup: false until that journey's close-up page is built
     return a;
   }
@@ -384,6 +385,7 @@
     syncPins();
     syncPause();
   }
+  var quietShow = false;   // true while a returning visit is put back where it was, so the card does not scroll the page
   function show(nodes, title) {
     card.innerHTML = '';
     if (title) { var p = document.createElement('p'); p.className = 'place'; p.textContent = title; card.appendChild(p); }
@@ -391,7 +393,7 @@
     card.hidden = false;
     card.style.setProperty('--p', still.matches ? 1 : 0);
     var r = card.getBoundingClientRect();
-    if (r.top < 0 || r.top > innerHeight - 80) card.scrollIntoView({block: 'start', behavior: still.matches ? 'auto' : 'smooth'});
+    if (!quietShow && (r.top < 0 || r.top > innerHeight - 80)) card.scrollIntoView({block: 'start', behavior: still.matches ? 'auto' : 'smooth'});
   }
   // The "Teach us" email names what the visitor was looking at
   var teach = document.getElementById('teach');
@@ -400,9 +402,36 @@
   }
   function chooseMigration(id, fromList) {
     var m = byId(id); stopSpin(); teachAbout(m.title);
+    if (!fromList) cameFrom = null;
     highlight([id], null);
-    show([block(m)]);
+    var node = block(m); node.insertBefore(navRow(id), node.querySelector('.more'));
+    show([node]);
     if (!startTrip([id])) goTo(mid(m));
+  }
+  // Under every journey: the way back to the list, and the next journey in the list as it is filtered now (Halley, 9 Dec 2026)
+  function shownOrder() { return M.filter(function (m) { return shownIds[m.id]; }).map(function (m) { return m.id; }); }
+  function listButton(id) { return list.querySelector('button[data-id="' + id + '"]'); }
+  function navRow(id) {
+    var p = document.createElement('p'); p.className = 'nav';
+    var back = document.createElement('button'); back.type = 'button'; back.className = 'nav-back'; back.textContent = '\u2190 Back to journeys';
+    back.addEventListener('click', function () {
+      var b = listButton(id), auto = still.matches ? 'auto' : 'smooth';
+      if (cameFrom) window.scrollTo({top: cameFrom.y, behavior: auto}); else if (b) b.scrollIntoView({block: 'center', behavior: auto});
+      if (b) b.focus({preventScroll: true});
+    });
+    p.appendChild(back);
+    var ids = shownOrder(), i = ids.indexOf(id);
+    if (ids.length > 1) {
+      var nid = ids[(i + 1) % ids.length], next = document.createElement('button');
+      next.type = 'button'; next.className = 'nav-next'; next.textContent = 'Next journey \u2192';
+      next.setAttribute('aria-label', 'Next journey: ' + byId(nid).title);
+      next.addEventListener('click', function () {
+        var keep = cameFrom; chooseMigration(nid, true); cameFrom = keep;
+        var nb = card.querySelector('.nav-next'); if (nb) nb.focus({preventScroll: true});
+      });
+      p.appendChild(next);
+    }
+    return p;
   }
   function choosePlace(pid) {
     var ms = M.filter(function (m) { return shownIds[m.id] && m.places[0] === pid; });
@@ -422,8 +451,12 @@
   var trip = null;
   var PACE = {slow: 1.7, medium: 1, fast: 0.55}, pace = 'medium';   // Slow / Medium / Fast, the same three words as the other maps
   var speedSel = document.getElementById('speed');
+  // One speed preference for the globe and the close-up maps: localStorage 'ff-journey-speed' = slow | normal | fast (the close-ups' key and words; Medium here is "normal" there)
+  var SPEED_KEY = 'ff-journey-speed';
+  try { var sv = localStorage.getItem(SPEED_KEY); sv = sv === 'normal' ? 'medium' : sv; if (PACE[sv]) { pace = sv; if (speedSel) speedSel.value = sv; } } catch (er) {}
   if (speedSel) speedSel.addEventListener('change', function () {
     var was = PACE[pace]; pace = PACE[speedSel.value] ? speedSel.value : 'medium';
+    try { localStorage.setItem(SPEED_KEY, pace === 'medium' ? 'normal' : pace); } catch (er) {}
     if (trip && !trip.done) { var k = PACE[pace] / was; trip.dur *= k; trip.elapsed *= k; }
   });
   var SPEED = 3000;   // ms per radian of travel (about 6,400 km)
@@ -494,7 +527,7 @@
   function finishTrip() {
     if (!trip) return;
     trip.elapsed = trip.dur; trip.done = true;
-    trip.lines.forEach(function (L) { routeEls[L.m.id].el.classList.remove('ghost'); L.trail.remove(); L.trail = null; });
+    trip.lines.forEach(function (L) { routeEls[L.m.id].el.classList.remove('ghost'); if (L.trail) { L.trail.remove(); L.trail = null; } });   // safe to call again on a finished journey
     if (yearEl && trip.yrs) yearEl.textContent = trip.yrs[1];
     if (still.matches) clearTrip();
     else if (autoZoomed) { autoZoomed = false; zoomOutSoon(); }
@@ -521,7 +554,7 @@
         L.trail.setAttribute('d', path({type: 'LineString', coordinates: pts}) || '');
       }
       var mode = L.modes[here.i] || 'foot';
-      if (mode !== L.mode) { L.use.setAttribute('href', '#v-' + mode); L.mode = mode; }
+      if (mode !== L.mode) { L.use.setAttribute('href', '#v-' + ((L.m.art && L.m.art[mode]) || mode)); L.mode = mode; }   // a journey may name a more exact drawing for a mode
       if (d3.geoDistance(here.pt, centre) > Math.PI / 2 - 0.03) { L.car.setAttribute('display', 'none'); return; }
       L.car.removeAttribute('display');
       var a = proj(back.pt), b = proj(ahead.pt), xy = proj(here.pt);
@@ -529,7 +562,7 @@
       var tilt = Math.atan2(dy, Math.abs(dx) || 1e-6) * 180 / Math.PI;
       tilt = mode === 'foot' ? 0 : Math.max(-28, Math.min(28, tilt)) * (left ? -1 : 1);   // walkers stay upright
       var k = mode === 'foot' ? 1.35 : 1;
-      var sea = mode === 'sail' || mode === 'steam' || mode === 'plane';
+      var sea = mode === 'sail' || mode === 'steam' || mode === 'ship' || mode === 'plane';
       var sober = (L.m.kind || []).some(function (k) { return k === 'Indenture' || k.indexOf('Forced') === 0; });   // no playful bounce on a forced journey
       var bob = trip.done ? -11 : sober ? 0 : (sea ? Math.sin(t / 260 + n) * 1.1 : Math.abs(Math.sin(t / 110 + n)) * -0.9);
       L.car.setAttribute('transform', 'translate(' + xy[0].toFixed(1) + ' ' + (xy[1] + bob).toFixed(1) + ') rotate(' + tilt.toFixed(1) + ') scale(' + (left ? -k : k) + ' ' + k + ')');
@@ -540,6 +573,29 @@
   syncPause();
   syncZoom();
   draw();
+  // Coming back from a close-up map: the same filter, the same journey open, the same place on the page, and focus on the link that was used
+  // It happens once, only when the visitor came straight from that close-up (its link or the Back button) within half an hour.
+  // A later fresh visit, a visit from Home, an unreadable record or blocked storage all leave the ordinary globe.
+  try {
+    var raw = sessionStorage.getItem('ff-globe-return'), ret = null;
+    if (raw !== null) sessionStorage.removeItem('ff-globe-return');
+    try { ret = JSON.parse(raw || 'null'); } catch (er2) { ret = null; }
+    var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {}, fromCloseup = false;
+    if (ret && typeof ret.id === 'string') {
+      try { fromCloseup = new URL(document.referrer).pathname.replace(/index\.html$/, '') === new URL(ret.id + '/', BASE).pathname; } catch (er3) {}
+      if (!(Date.now() - ret.t < 18e5) || !(fromCloseup || nav.type === 'back_forward')) ret = null;
+    }
+    if (ret && byId(ret.id)) {
+      if (showSel && ret.show && showSel.querySelector('option[value="' + ret.show.replace(/"/g, '') + '"]')) { showSel.value = ret.show; applyFilter(ret.show); }
+      if (shownIds[ret.id]) {
+        quietShow = true; chooseMigration(ret.id, false); quietShow = false; finishTrip(); draw();
+        requestAnimationFrame(function () {
+          window.scrollTo(0, ret.y || 0);
+          var back = card.querySelector('.more a') || listButton(ret.id); if (back) back.focus({preventScroll: true});
+        });
+      }
+    }
+  } catch (er) {}
   requestAnimationFrame(frame);
   fetch(new URL('land-110m.json', BASE)).then(function (r) { return r.json(); }).then(function (g) { landGeo = g; draw(); });
 })();

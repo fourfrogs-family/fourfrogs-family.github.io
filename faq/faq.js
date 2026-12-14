@@ -1,5 +1,5 @@
 /* Support Center: search, Larger text, Print, and the Ask page's email link. Nothing is sent anywhere:
-   search runs on the page, and "Email us" opens the visitor's own email app. */
+   search runs on the page, and "Open email draft" opens a draft in the visitor's own email app. */
 (function () {
   var html = document.documentElement;
   var lt = document.querySelector('.lt-btn');
@@ -19,7 +19,6 @@
     var res = document.getElementById('results'), browse = document.getElementById('browse');
     var list = res.querySelector('ul'), count = res.querySelector('.count');
     form.hidden = false;
-    if (window.innerWidth < 640) input.placeholder = 'Search questions';   // the long example doesn't fit a phone
     function norm(s) { return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[‘’]/g, "'"); }
     idx.forEach(function (x) { x.n = norm(x.t + ' ' + x.k); });
     function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -27,7 +26,7 @@
     function run() {
       var q = norm(input.value.trim());
       if (!q) { res.hidden = true; browse.hidden = false; return; }
-      var words = q.split(/\s+/);
+      var words = q.split(/\s+/).map(function (w) { return w.length > 3 ? w.replace(/s$/, '') : w; });   // 'photos' finds 'photo' and 'photographs'
       var hits = idx.filter(function (x) { return words.every(function (w) { return x.n.indexOf(w) >= 0; }); });
       hits.sort(function (a, b) { return (norm(b.t).indexOf(words[0]) >= 0) - (norm(a.t).indexOf(words[0]) >= 0); });
       list.innerHTML = hits.map(function (x) { return '<li><a class="card" href="' + x.u + '"><h3>' + esc(x.t) + '</h3><span>' + esc(x.s) + '</span></a></li>'; }).join('');
