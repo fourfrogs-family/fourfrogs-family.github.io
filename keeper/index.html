@@ -38,9 +38,15 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 button[disabled]{opacity:.5;cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .ok{color:#3d5c12;font-weight:600;font-size:15px}
-.pre{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;align-items:start}
-.pre img{width:130px;aspect-ratio:4/3;object-fit:cover;border-radius:6px}
-@media(max-width:420px){.pre{grid-template-columns:90px minmax(0,1fr)}.pre img{width:90px}}
+/* "fixed" rule (Halley 13 Dec): action buttons keep the same place whatever the text length */
+.cand>button{margin-top:auto}
+.pre{display:grid;grid-template-columns:130px minmax(0,1fr) 320px;grid-template-areas:"img txt act" "img nb nb";gap:4px 14px;align-items:start}
+.pre>img{grid-area:img;width:130px;aspect-ratio:4/3;object-fit:cover;border-radius:6px}
+.pre>.txt{grid-area:txt}.pre>.txt h3{margin-top:0}
+.pre>.act{grid-area:act}.pre>.act .row{margin-top:0}
+.pre>.act button{min-width:120px}
+.pre>.nb{grid-area:nb}
+@media(max-width:760px){.pre{grid-template-columns:110px minmax(0,1fr);grid-template-areas:"img txt" "act act" "nb nb"}.pre>img{width:110px}.pre>.act .row{margin-top:8px}}
 label{display:block;font-weight:600;margin:10px 0 4px}
 input[type=email],input[type=password],input[type=text],textarea{width:100%;font:17px/1.4 Inter,system-ui,sans-serif;padding:10px 12px;border:1px solid #9c8c7a;border-radius:8px;background:#fff;color:var(--ink);min-height:48px}
 .pw{display:flex;gap:8px}.pw input{flex:1}
@@ -51,6 +57,17 @@ input[type=email],input[type=password],input[type=text],textarea{width:100%;font
 details{margin-top:6px}summary{cursor:pointer;font-size:15px;color:var(--soft);min-height:44px;display:flex;align-items:center;gap:6px;list-style:none}summary::-webkit-details-marker{display:none}summary::before{content:'▸';font-size:14px}details[open]>summary::before{content:'▾'}
 .narrow{max-width:460px}
 footer{font-size:15px;color:var(--soft);padding:0 16px 32px}
+button.zoom{all:unset;display:block;cursor:zoom-in;border-radius:6px;position:relative}
+button.zoom:focus-visible{outline:3px solid #2d6cdf;outline-offset:2px}
+button.zoom::after{content:'⤢ Enlarge';position:absolute;right:6px;bottom:6px;background:rgba(31,20,32,.82);color:#fff;font-size:14px;font-weight:600;padding:2px 8px;border-radius:99px}
+.cand button.zoom img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:var(--line);display:block}
+.pre>button.zoom{grid-area:img}.pre>button.zoom img{width:130px;aspect-ratio:4/3;object-fit:cover;border-radius:6px;display:block}
+@media(max-width:760px){.pre>button.zoom img{width:110px}}
+.story a{color:var(--ink);font-weight:600}
+dialog#zoomDlg{width:min(96vw,1100px);max-height:94vh;border:0;border-radius:12px;padding:12px;background:var(--card);color:var(--ink)}
+dialog#zoomDlg::backdrop{background:rgba(20,12,22,.75)}
+.zbar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:8px}.zbar h2{margin:0;font-size:20px}
+#zImg{display:block;max-width:100%;max-height:72vh;margin:0 auto;border-radius:6px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -116,6 +133,7 @@ footer{font-size:15px;color:var(--soft);padding:0 16px 32px}
 </div>
 </section>
 </main>
+<dialog id="zoomDlg" aria-labelledby="zT"><div class="zbar"><h2 id="zT"></h2><button type="button" id="zX">Close</button></div><img id="zImg" alt=""><p class="meta" id="zC"></p></dialog>
 <footer class="w">Pictures are old public-domain images; each one links to where it came from.</footer>
 
 <script src="/keeper/vendor/supabase-2.45.4.js"></script>

@@ -77,20 +77,54 @@ async function load() {
   render();
 }
 function credit(c) { const s = safeUrl(c.source); return `<small>${c.credit ? esc(c.credit) + ' · ' : ''}${esc(c.licence)}${s ? ` · <a href="${esc(s)}" target="_blank" rel="noopener noreferrer">source</a>` : ''}</small>`; }
-function noteBox(sl) { return `<details><summary>Add a note about this picture</summary><label for="n-${esc(sl.id)}">Note</label><textarea id="n-${esc(sl.id)}" data-note="${esc(sl.id)}" rows="2" maxlength="2000"></textarea></details>`; }
+function noteBox(sl) { return `<details><summary>Add a note about this picture</summary><label for="n-${esc(sl.id)}">Note</label><textarea id="n-${esc(sl.id)}" data-note="${esc(sl.id)}" rows="2" maxlength="2000"></textarea><div class="row"><button type="button" class="ghost" data-savenote="${esc(sl.id)}">Save note</button><span class="ok" role="status" id="ns-${esc(sl.id)}"></span></div></details>`; }
+const safeStory = u => /^\/harris-ledford-archive\/[\w.\-]+\.html(\?[\w=&]*)?$/.test(u || '') ? u : '';
+function story(sl) { const st = sl.story; if (!st) return ''; const u = safeStory(st.url);
+  return `<p class="meta story">For the story ${u ? `<a href="${esc(u)}">${esc(st.title)}</a>` : `<b>${esc(st.title)}</b>`}${st.where ? ' (' + esc(st.where) + ')' : ''}${st.excerpt ? ': ' + esc(st.excerpt) : ''}</p>`; }
+const zoomBtn = (sl, c) => `<button type="button" class="zoom" data-zoom="${esc(sl.id)}|${esc(c.id)}" aria-label="Enlarge: ${esc(c.title)}"><img src="${esc(safeImg(c.img))}" alt="" loading="lazy"></button>`;
 function render() {
+  // keep unsaved notes and open note boxes across the rebuild (06 F-kd-a)
+  const keepNotes = {}, openBoxes = new Set();
+  document.querySelectorAll('textarea[data-note]').forEach(t => { keepNotes[t.dataset.note] = t.value; if (t.closest('details')?.open) openBoxes.add(t.dataset.note); });
+  renderCards();
+  document.querySelectorAll('textarea[data-note]').forEach(t => { if (keepNotes[t.dataset.note]) t.value = keepNotes[t.dataset.note]; if (openBoxes.has(t.dataset.note)) t.closest('details').open = true; });
+}
+function renderCards() {
   const dis = busy ? ' disabled' : '';
   $('ask').innerHTML = SET.slots.filter(s => s.kind === 'ask').map(sl => { const p = PICKS[sl.id];
     const st = p ? (p.choice === 'none' ? 'You said none of these' : 'You picked: ' + ((sl.cands.find(c => c.id === p.choice) || {}).title || '')) + ' · ' + fmt(p.created_at) : '';
-    return `<article class="card" id="s-${esc(sl.id)}"><h3>${esc(sl.label)}</h3><p class="meta">${esc(sl.context)}</p><div class="cands">${sl.cands.map(c => { const on = p && p.choice === c.id;
-      return `<div class="cand${on ? ' on' : ''}"><img src="${esc(safeImg(c.img))}" alt="${esc(c.title)}" loading="lazy"><b>${esc(c.title)}</b><small>${esc(c.note)}</small>${credit(c)}<button type="button" data-s="${esc(sl.id)}" data-c="${esc(c.id)}" aria-pressed="${on}"${dis}>${on ? '✓ Chosen' : 'Use this'}</button></div>`; }).join('')}</div>
+    return `<article class="card" id="s-${esc(sl.id)}"><h3>${esc(sl.label)}</h3>${story(sl)}<p class="meta">${esc(sl.context)}</p><div class="cands">${sl.cands.map(c => { const on = p && p.choice === c.id;
+      return `<div class="cand${on ? ' on' : ''}">${zoomBtn(sl, c)}<b>${esc(c.title)}</b><small>${esc(c.note)}</small>${credit(c)}<button type="button" data-s="${esc(sl.id)}" data-c="${esc(c.id)}" aria-pressed="${on}"${dis}>${on ? '✓ Chosen' : 'Use this'}</button></div>`; }).join('')}</div>
       <div class="row"><button type="button" class="ghost" data-s="${esc(sl.id)}" data-c="none" aria-pressed="${!!p && p.choice === 'none'}"${dis}>None of these</button><span class="ok" role="status">${esc(st)}</span></div>${noteBox(sl)}</article>`; }).join('');
   $('pre').innerHTML = SET.slots.filter(s => s.kind === 'pre').map(sl => { const c = sl.cands[0], p = PICKS[sl.id];
     const st = p ? (p.choice === 'keep' ? 'Kept' : 'You said no; we’ll look again') : '';
-    return `<article class="card pre" id="s-${esc(sl.id)}"><img src="${esc(safeImg(c.img))}" alt="${esc(c.title)}" loading="lazy"><div><h3>${esc(sl.label)}</h3><div class="meta">${esc(c.title)}</div>${credit(c)}
-      <div class="row"><button type="button" data-s="${esc(sl.id)}" data-c="keep" aria-pressed="${!!p && p.choice === 'keep'}"${dis}>${p && p.choice === 'keep' ? '✓ Kept' : 'Keep'}</button><button type="button" class="ghost" data-s="${esc(sl.id)}" data-c="drop" aria-pressed="${!!p && p.choice === 'drop'}"${dis}>${p && p.choice === 'drop' ? '✓ Not this one' : 'Not this one'}</button><span class="ok" role="status">${esc(st)}</span></div>${noteBox(sl)}</div></article>`; }).join('');
+    return `<article class="card pre" id="s-${esc(sl.id)}">${zoomBtn(sl, c)}<div class="txt"><h3>${esc(sl.label)}</h3>${story(sl)}<div class="meta">Picture: ${esc(c.title)}</div>${credit(c)}</div>
+      <div class="act"><div class="row"><button type="button" data-s="${esc(sl.id)}" data-c="keep" aria-pressed="${!!p && p.choice === 'keep'}"${dis}>${p && p.choice === 'keep' ? '✓ Kept' : 'Keep'}</button><button type="button" class="ghost" data-s="${esc(sl.id)}" data-c="drop" aria-pressed="${!!p && p.choice === 'drop'}"${dis}>${p && p.choice === 'drop' ? '✓ Not this one' : 'Not this one'}</button></div><span class="ok" role="status">${esc(st)}</span></div><div class="nb">${noteBox(sl)}</div></article>`; }).join('');
   $('notes').innerHTML = NOTES.map(n => `<li><span class="meta">${esc(fmt(n.created_at))}</span> ${esc(n.body)}</li>`).join('');
 }
+const ZOOMDLG = $('zoomDlg');
+document.addEventListener('click', e => {
+  const z = e.target.closest('button[data-zoom]'); if (!z || !SET) return;
+  const [sid, cid] = z.dataset.zoom.split('|'), sl = SET.slots.find(x => x.id === sid), c = sl && sl.cands.find(x => x.id === cid); if (!c) return;
+  $('zImg').src = safeImg(c.full || c.img); $('zImg').alt = c.title; $('zT').textContent = c.title;
+  $('zC').innerHTML = credit(c) + (sl.story ? '<br>' + story(sl).replace(/^<p class="meta story">|<\/p>$/g, '') : '');
+  ZOOMDLG.dataset.from = z.dataset.zoom; ZOOMDLG.showModal(); $('zX').focus();
+});
+$('zX').addEventListener('click', () => ZOOMDLG.close());
+ZOOMDLG.addEventListener('click', e => { if (e.target === ZOOMDLG) ZOOMDLG.close(); });
+ZOOMDLG.addEventListener('close', () => { const b = document.querySelector(`button[data-zoom="${CSS.escape(ZOOMDLG.dataset.from || '')}"]`); b && b.focus(); });
+document.addEventListener('click', async e => {
+  const n = e.target.closest('button[data-savenote]'); if (!n || busy || !ARCH) return;
+  const slot = n.dataset.savenote, ta = document.querySelector(`textarea[data-note="${CSS.escape(slot)}"]`), t = ta ? ta.value.trim().slice(0, 2000) : '';
+  if (!t) { $('ns-' + slot).textContent = 'Type a note first.'; return; }
+  const p = PICKS[slot], sl = SET.slots.find(x => x.id === slot); n.disabled = true;
+  // with a choice already made, the note rides on that same choice again (newest counts); otherwise it goes to notes
+  const { error } = p ? await sb.from('keeper_pick').insert({ archive_id: ARCH.id, set_id: SET.set, slot, choice: p.choice, note: t })
+                      : await sb.from('keeper_note').insert({ archive_id: ARCH.id, body: ('About “' + (sl ? sl.label : slot) + '”: ' + t).slice(0, 4000) });
+  n.disabled = false;
+  if (error) { $('ns-' + slot).textContent = 'That didn’t save. Please try again.'; return; }
+  await load(); const s2 = $('ns-' + slot); if (s2) { s2.closest('details').open = true; s2.textContent = 'Note saved. Thank you!'; }
+});
 document.addEventListener('click', async e => {
   const b = e.target.closest('button[data-s]'); if (!b || busy || !ARCH) return;
   const slot = b.dataset.s, choice = b.dataset.c;
