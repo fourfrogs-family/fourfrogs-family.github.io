@@ -53,8 +53,7 @@ header = src[src.index('<body>'):src.index('<main')]
 header = header.replace('<nav class="topnav" aria-label="Main">', '<nav class="topnav" aria-label="Main">', 1)
 tail = src[src.index('</main>'):]
 
-DIR_NOTE = ('This directory is maintained by another organization. We have not individually checked the people '
-            'or services listed there. Contact the provider to confirm availability, qualifications, fees and terms before deciding.')
+DIR_NOTE = ('We haven’t checked individual listings. Ask the provider about qualifications, availability, fees and terms.')
 
 out = [head, css, '</style>\n</head>\n', header]
 out.append('<main class="priv">\n<div class="wrap">\n<section class="res" aria-labelledby="h-top">\n')
@@ -64,11 +63,8 @@ out.append('  <div class="ours"><div class="ours-t"><h2 id="migrations">Historic
            '<a data-btn="resources-migrations" href="/migrations/">Explore historical migrations &rarr;</a></div>\n')
 out.append('  <p class="lede">Start with what you have. A photograph with writing on the back, a box of papers, '
            'or a film you haven’t played in years. These guides can help you decide what to do next.</p>\n')
-out.append('  <p class="lede">We choose resources that help with a particular task, from caring for photographs to finding records. '
-           'We describe what each resource offers, where it is available, and what we know about its cost and limitations. '
-           'Many guides are free to read. Some directory searches, equipment and professional help may cost money.</p>\n')
-out.append('  <p class="lede">We show when we last checked the information we describe. Apart from historical migrations, every resource here comes from another organization; '
-           'we don’t run any of them.</p>\n')
+out.append('  <p class="lede">Apart from historical migrations, these guides and directories come from other organizations. Each listing tells you where it applies, '
+           'what we know about costs and limits, and when we last checked.</p>\n')
 out.append('  <nav class="jump" aria-label="Topics on this page">' + ''.join(
     f'<a href="#{g["id"]}">{e(g["title"])}</a>' for g in data['groups']) + '</nav>\n')
 for g in data['groups']:
