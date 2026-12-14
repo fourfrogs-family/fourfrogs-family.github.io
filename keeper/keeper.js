@@ -55,8 +55,8 @@ async function route() {
   let picks = { sets: [] };
   try { picks = await (await fetch('/keeper/picks.json', { cache: 'no-store' })).json(); } catch {}
   // keeper = own active owner/editor membership (the database enforces the same rule: 0029 is_keeper)
-  const { data: mem } = await sb.from('archive_membership').select('archive_id, role, status, expires_at').eq('user_id', session.user.id);
-  const keep = new Set((mem || []).filter(m => m.status === 'active' && ['owner', 'editor'].includes(m.role) && (!m.expires_at || new Date(m.expires_at) > new Date())).map(m => m.archive_id));
+  const { data: mem } = await sb.from('archive_membership').select('archive_id, role, status, expires_at, ended_at').eq('user_id', session.user.id);
+  const keep = new Set((mem || []).filter(m => m.status === 'active' && !m.ended_at && ['owner', 'editor'].includes(m.role) && (!m.expires_at || new Date(m.expires_at) > new Date())).map(m => m.archive_id));
   for (const a of (arcs || []).filter(a => keep.has(a.id))) {
     const s = (picks.sets || []).find(x => x.archive === a.code);
     if (!s) continue;
@@ -112,7 +112,7 @@ $('send').addEventListener('click', async () => {
   $('nt').value = ''; $('ns').textContent = 'Sent. Thank you!'; await load();
 });
 $('dl').addEventListener('click', () => {
-  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const q = v => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; }; // no spreadsheet formulas
   const rows = [['kind', 'when', 'picture', 'choice', 'text']].concat(
     ALLPICKS.map(r => ['picture choice', r.created_at, r.slot, r.choice, r.note || '']),
     NOTES.map(n => ['note', n.created_at, '', '', n.body]));

@@ -48,7 +48,7 @@ input[type=email],input[type=password],input[type=text],textarea{width:100%;font
 .check input{width:24px;height:24px}
 .msg{border-radius:8px;padding:10px 12px;margin:10px 0}
 .msg.bad{background:#fbe3e3;color:var(--bad)}.msg.good{background:#eef5d6}
-details{margin-top:6px}summary{cursor:pointer;font-size:15px;color:var(--soft);min-height:36px;display:flex;align-items:center}
+details{margin-top:6px}summary{cursor:pointer;font-size:15px;color:var(--soft);min-height:44px;display:flex;align-items:center;gap:6px;list-style:none}summary::-webkit-details-marker{display:none}summary::before{content:'▸';font-size:14px}details[open]>summary::before{content:'▾'}
 .narrow{max-width:460px}
 footer{font-size:15px;color:var(--soft);padding:0 16px 32px}
 [hidden]{display:none!important}
