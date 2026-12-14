@@ -65,7 +65,8 @@
   ];
   // Inside the example archive, its own link only confuses (persona review, 7 Dec 2026): leave it out there.
   if (/^\/mustermann-vandersample(\/|$)/.test(location.pathname)) EXPLORE = EXPLORE.filter(function (x) { return x[1].indexOf('/mustermann-vandersample/') < 0; });
-  var COMPANY = archive ? [['Join the waitlist', 'https://fourfrogs.family/your-family/#waitlist'], ['Help & Contact', 'https://fourfrogs.family/contact/'], ['Privacy notice', 'https://fourfrogs.family/privacy/']]   // waitlist: founder, 6 Dec, 2:56 am; About us removed (founder, 7 Dec 2026, 8:20 pm: page taken off the site)
+  // Prices sit in the footer, never in the main navigation (founder, 13 Dec 2026: pricing is found when needed, not pushed).
+  var COMPANY = archive ? [['Join the waitlist', 'https://fourfrogs.family/your-family/#waitlist'], ['Prices', 'https://fourfrogs.family/pricing/'], ['Help & Contact', 'https://fourfrogs.family/contact/'], ['Privacy notice', 'https://fourfrogs.family/privacy/']]   // waitlist: founder, 6 Dec, 2:56 am; About us removed (founder, 7 Dec 2026, 8:20 pm: page taken off the site)
     : [['Join the waitlist', 'https://fourfrogs.family/your-family/#waitlist'], ['Prices', 'https://fourfrogs.family/pricing/'], ['Help & Contact', 'https://fourfrogs.family/contact/'], ['Privacy notice', 'https://fourfrogs.family/privacy/']];
   // A real family's archive (not the fictional example): relatives it was shared with are pointed to the family and
   // friends waitlist instead of the general one (founder, 13 Dec 2026: "point her to a special family waitlist").

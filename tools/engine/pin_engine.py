@@ -16,7 +16,7 @@ edited. A fix ships as a new version; each archive moves in its own PR.
 """
 import pathlib, re, sys
 
-ENGINE = ['ff-footer.js', 'family-lines.js', 'tree-list.js', 'journeys.js', 'journeys.css', 'forms.css']
+ENGINE = ['ff-footer.js', 'family-lines.js', 'tree-list.js', 'journeys.js', 'journeys.css', 'forms.css', 'branch-share.js', 'add-relative.js', 'place-names.js', 'map-detail.js', 'map-layers.js']
 repo, ver = pathlib.Path(sys.argv[1]), sys.argv[2]
 check = '--check' in sys.argv
 brand = (repo / 'migrations').is_dir() and not (repo / 'wheel.html').exists()

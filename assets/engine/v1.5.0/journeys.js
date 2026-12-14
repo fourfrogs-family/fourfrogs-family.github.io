@@ -5,7 +5,16 @@
    Data: window.JM_DATA = { groups, base, journeys, unit }. No outside requests. Honours prefers-reduced-motion.
    Design thread "Redesign the migration map pages", 8 Dec 2026. Zoom, drag and auto close-up stay off (svg data-zoom="off")
    while the founder's feature hold lasts (7 Dec 2026, 4:45 pm PT).
-   Kept in step with /mnt/project-files/migration-maps/preview/journeys.js (the preview adds nothing else). */
+   Kept in step with /mnt/project-files/migration-maps/preview/journeys.js (the preview adds nothing else).
+   v1.5.0 (13 Dec 2026, founder feedback on To the Volga and Across the ocean):
+     - the vehicle follows the leg: a journey may give ways {land, sea} instead of modes, and each stretch is
+       told apart by the map's own land shape (a train on land, a ship at sea, never a train over the Atlantic);
+     - walkers ('foot', only where walking is documented) carry the clean moving dot at their feet; a stretch with no
+       recorded way is the plain dot; ships are drawn larger, and the other routes
+       quieten while a journey plays;
+     - light map detail from map-detail.js (rivers, period borders and region names), each border and region shown
+       only for the years it held, kept small and hidden on phones;
+     - the map fits above the fold; the card's top line names regions by the place-name rule. */
 (function () {
   var D = window.JM_DATA, J = D.journeys, B = D.base, G = D.groups || {};
   var NS = 'http://www.w3.org/2000/svg';
@@ -14,6 +23,7 @@
   var still = window.matchMedia('(prefers-reduced-motion: reduce)');
   var ZOOM = svg.dataset.zoom !== 'off';          // zoom and auto-fit can be switched off per page (feature hold)
   function el(n, a, p) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+  var P = function (t) { return window.FFPlace && t ? window.FFPlace.short(t) : t; };   // place-names.js, if the page loads it
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   // ---------- layers ----------
@@ -27,6 +37,35 @@
   (B.water || []).forEach(function (w) { el('path', { class: 'j-water', d: line(w) }, world); });
   if (B.rail) { el('path', { class: 'j-rail', d: line(B.rail) }, world); }
   if (B.road) { el('path', { class: 'j-road', d: line(B.road) }, world); }
+  // ---------- map detail (v1.5.0): rivers, period borders and region names from map-detail.js ----------
+  // A page opts in with base.ll (its own latitude/longitude to map-unit function). Rivers are drawn in map units;
+  // borders and regions carry the years they held [from, to] and show only when the year on the map falls inside.
+  var detail = [], MD = window.FF_MAP_DETAIL;
+  if (B.ll && MD) {
+    var bx = B.bounds, inB = function (q) { return q[0] >= bx[0] && q[0] <= bx[2] && q[1] >= bx[1] && q[1] <= bx[3]; };
+    var proj = function (pts) { return pts.map(function (q) { return B.ll(q[0], q[1]); }); };
+    var detG = el('g', { class: 'j-detail' }, world);
+    (MD.rivers || []).forEach(function (r) {
+      var parts = r.lines.map(proj).filter(function (ps) { return ps.some(inB); });
+      if (!parts.length) return;
+      var g = el('path', { class: 'j-river', d: parts.map(line).join('') }, detG);
+      var vis = parts.reduce(function (a, ps) { return a.concat(ps.filter(inB)); }, []);
+      detail.push({ g: g, kind: 'river', t: r.lab ? r.name : '', at: vis[Math.floor(vis.length / 2)], yrs: null });
+    });
+    (MD.borders || []).forEach(function (b) {
+      var ps = proj(b.pts); if (!ps.some(inB)) return;
+      var g = el('path', { class: 'j-border', d: line(ps) }, detG);
+      detail.push({ g: g, kind: 'border', t: b.lab ? b.name : '', at: b.lab ? B.ll(b.lab[0], b.lab[1]) : null, yrs: b.years });
+    });
+    (MD.regions || []).forEach(function (r) {
+      var at = B.ll(r.at[0], r.at[1]); if (!inB(at)) return;
+      // only regions near the journeys on this map (no Värmland on To the Volga)
+      var near = (bx[2] - bx[0]) * 0.12;
+      if (!J.some(function (j) { return j.pts.some(function (q) { return Math.hypot(q[0] - at[0], q[1] - at[1]) < near; }); })) return;
+      detail.push({ g: null, kind: 'region', t: r.name, at: at, yrs: r.years });
+    });
+  }
+  function heldIn(d, y) { return !d.yrs || (y != null && y >= d.yrs[0] && y <= d.yrs[1]); }
   var routesG = el('g', { class: 'j-routes' }, world);
   var screen = el('g', { class: 'j-screen' }, svg);                     // drawn in pixels, placed by the view
   var labelsG = el('g', { class: 'j-labels', 'aria-hidden': 'true' }, screen);
@@ -44,13 +83,33 @@
     var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; j.pts.forEach(function (p) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); });
     R[j.id] = { g: g, cum: cum, len: cum[cum.length - 1], box: [x0, y0, x1, y1] };
   });
+  // v1.5.0: a journey that gives ways {land, sea} gets one mode per stretch, read from the land shape itself:
+  // a stretch is at sea when most of the points along it are off the land. A lone short stretch that disagrees with
+  // both neighbours (a cape or an island the line clips) takes theirs.
+  var landP = null, landCtx = null;
+  function onLand(q) {
+    if (!B.land || typeof Path2D === 'undefined') return true;
+    if (!landP) { landP = new Path2D(B.land); landCtx = document.createElement('canvas').getContext('2d'); }
+    return landCtx.isPointInPath(landP, q[0], q[1]);
+  }
+  J.forEach(function (j) {
+    if (!j.ways || (j.modes && j.modes.length)) return;
+    var r = R[j.id], n = j.pts.length - 1, sea = [];
+    for (var i = 0; i < n; i++) {
+      var a = j.pts[i], b = j.pts[i + 1], off = 0, k = 7;
+      for (var s2 = 1; s2 <= k; s2++) { var f = s2 / (k + 1); if (!onLand([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f])) off++; }
+      sea.push(off * 2 > k);
+    }
+    for (i = 1; i < n - 1; i++) if (sea[i - 1] === sea[i + 1] && sea[i] !== sea[i - 1] && (r.cum[i + 1] - r.cum[i]) < r.len * 0.04) sea[i] = sea[i - 1];
+    j.modes = sea.map(function (x) { return x ? j.ways.sea : j.ways.land; });
+  });
   // pins: only where journeys begin; journeys that start at the same spot share one
   var pins = [];
   J.forEach(function (j) {
     var s = j.pts[0], hit = pins.filter(function (p) { return Math.hypot(p.at[0] - s[0], p.at[1] - s[1]) < 1e-6; })[0];
     if (hit) { hit.ids.push(j.id); return; }
     var g = el('g', { class: 'j-pin' }, pinsG); el('circle', { r: 6, class: 'j-dot' }, g);
-    var t = el('title', {}, g); t.textContent = j.from;
+    var t = el('title', {}, g); t.textContent = P(j.from);
     pins.push({ at: s, ids: [j.id], g: g, name: j.from });
   });
   var endPin = el('g', { class: 'j-pin here', display: 'none' }, pinsG); el('circle', { r: 7, class: 'j-dot' }, endPin);
@@ -65,17 +124,25 @@
     // the map is as tall as its area needs, up to most of the screen, so there is no empty sea under it
     var w0 = svg.getBoundingClientRect().width, phone = innerWidth < 861;
     var want = w0 * (full[3] - full[1]) / (full[2] - full[0]), cap = innerHeight * (phone ? 0.46 : 0.74);
-    svg.style.height = Math.round(Math.max(phone ? 240 : 320, Math.min(cap, want))) + 'px';
+    // v1.5.0: on a computer the whole map, with its key and speed row, sits above the fold when the page opens
+    if (!phone) {
+      var top0 = svg.getBoundingClientRect().top + (window.scrollY || 0), under = svg.parentNode.querySelector('.j-under');
+      cap = Math.min(cap, innerHeight - top0 - (under ? under.getBoundingClientRect().height : 0) - 24);
+    }
+    // never shorter than 200 px (240 on a phone); 320 px when the window has room for it (06 Info, 13 Dec 2026)
+    svg.style.height = Math.round(Math.max(Math.max(phone ? 240 : 200, Math.min(320, cap)), Math.min(cap, want))) + 'px';
     var r = svg.getBoundingClientRect(); W = Math.max(200, r.width); H = Math.max(160, r.height);
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     var f = fitBox(full, 8); minS = f.s; maxS = f.s * 8;
-    if (!view) view = f; else view.s = Math.max(minS, Math.min(maxS, view.s));
+    if (!view) view = clampView(f); else view.s = Math.max(minS, Math.min(maxS, view.s));
   }
   function clampView(v) {
     v.s = Math.max(minS, Math.min(maxS, v.s));
     var hw = W / 2 / v.s, hh = H / 2 / v.s;
     v.cx = Math.max(full[0] + Math.min(hw, (full[2] - full[0]) / 2), Math.min(full[2] - Math.min(hw, (full[2] - full[0]) / 2), v.cx));
     v.cy = Math.max(full[1] + Math.min(hh, (full[3] - full[1]) / 2), Math.min(full[3] - Math.min(hh, (full[3] - full[1]) / 2), v.cy));
+    // v1.5.0: a map wider than its area never shows past the edge of the land drawing (base.landBox), which would read as sea
+    var lb = B.landBox; if (lb) { if (v.cx + hw > lb[2]) v.cx = lb[2] - hw; if (v.cx - hw < lb[0]) v.cx = lb[0] + hw; }
     return v;
   }
   function S(p) { return [(p[0] - view.cx) * view.s + W / 2, (p[1] - view.cy) * view.s + H / 2]; }
@@ -85,6 +152,24 @@
   function drawLabels() {
     labelsG.textContent = ''; var towns = [];
     var z = view.s / minS;
+    // map detail: borders and regions follow the year on the map; their names are small, never on a phone
+    var yr = mapYear(), placed = [], rank = { region: 0, border: 1, river: 2 };
+    // regions first, then borders, then rivers, so a crowded map keeps the names that place the story
+    detail.slice().sort(function (a, b) { return rank[a.kind] - rank[b.kind]; }).forEach(function (d) {
+      var on = heldIn(d, yr); if (d.g) d.g.style.display = on ? '' : 'none';
+      if (!on || !d.t || !d.at || W < 500) return;
+      var p = S(d.at); if (p[0] < 20 || p[0] > W - 20 || p[1] < 14 || p[1] > H - 8) return;
+      var t = el('text', { class: 'j-lab j-d-' + d.kind, x: p[0], y: p[1], 'text-anchor': 'middle' }, labelsG); t.textContent = d.t;
+      var w = t.getComputedTextLength(); t.setAttribute('x', Math.max(6 + w / 2, Math.min(W - 6 - w / 2, p[0])));   // whole name inside the map
+      // never under a pin: try below, then above; a name with no clear spot is left out
+      var pinBoxes = pins.filter(function (pn) { return pn.ids.some(function (id) { return shown[id]; }); }).map(function (pn) { var q = S(pn.at); return [q[0] - 9, q[1] - 9, q[0] + 9, q[1] + 9]; });
+      // nor on another detail name
+      var clear = function () { var r = t.getBBox(); return !pinBoxes.concat(placed).some(function (o) { return r.x < o[2] && r.x + r.width > o[0] && r.y < o[3] && r.y + r.height > o[1]; }); };
+      var x0 = +t.getAttribute('x'), tries = [[0, 0], [0, 18], [0, -16], [-(w / 2 + 14), 4], [w / 2 + 14, 4], [0, 32], [0, -30]], ok = false;
+      for (var ti = 0; ti < tries.length && !ok; ti++) { var nx = Math.max(6 + w / 2, Math.min(W - 6 - w / 2, x0 + tries[ti][0])); t.setAttribute('x', nx); t.setAttribute('y', p[1] + tries[ti][1]); ok = clear(); }
+      if (!ok) { t.remove(); return; }
+      var rb = t.getBBox(); placed.push([rb.x - 3, rb.y - 1, rb.x + rb.width + 3, rb.y + rb.height + 1]);
+    });
     (B.labels || []).forEach(function (l) {
       if (W < 500 && / sm/.test(' ' + l.cls)) return;
       // line-diagram marks: a transfer (double ring, where a documented change of vehicle happened) and a plain tick
@@ -186,6 +271,13 @@
   var SPEED = { slow: [2, 1.6], normal: [1, 1], fast: [0.5, 0.5] }, speed = 'normal';
   try { var sv = localStorage.getItem('ff-journey-speed'); if (SPEED[sv]) speed = sv; } catch (e) {}
   function byId(id) { for (var i = 0; i < J.length; i++) if (J[i].id === id) return J[i]; }
+  // the year the map stands at: the playing or picked journey's, else the page's span when it fits one era
+  var span = J.reduce(function (a, j) { return [Math.min(a[0], j.y0 || 1e4), Math.max(a[1], j.y1 || j.y0 || 0)]; }, [1e4, 0]);
+  function mapYear() {
+    if (trip && trip.yrs && !trip.done) return Math.round(trip.yrs[0] + (trip.yrs[1] - trip.yrs[0]) * ease(Math.min(1, trip.elapsed / trip.dur)));
+    if (sel && sel.length) { var j = byId(sel[0]); return j.y1 || j.y0 || null; }
+    return span[1] - span[0] <= 40 ? Math.round((span[0] + span[1]) / 2) : null;   // a long span: no period lines until a journey is picked
+  }
   function ease(x) { return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
   function along(j, d) {
     var r = R[j.id]; d = Math.max(0, Math.min(r.len, d));
@@ -204,7 +296,10 @@
       var j = byId(id);
       return { j: j, len: R[id].len, cas: el('path', { class: 'j-trail-case' }, trailsG), trail: el('path', { class: 'j-trail' }, trailsG), car: el('g', { class: 'j-car' }, carsG), mode: null, n: n };
     });
+    routesG.classList.add('quiet');
     lines.forEach(function (L) {
+      L.lead = el('circle', { class: 'j-lead', r: 5, display: 'none' }, carsG);   // the clean moving dot, under the walkers
+      carsG.appendChild(L.car);
       L.use = el('use', { x: -12, y: -10 }, L.car); R[L.j.id].g.classList.add('ghost');
       // which way it faces to begin with: the way its first real stretch goes, else start to finish
       var p0 = L.j.pts[0], pz = L.j.pts[L.j.pts.length - 1], k0 = 1;
@@ -229,8 +324,8 @@
   }
   function finishTrip() {
     if (!trip || trip.done) return;   // safe to call again on a finished trip
-    trip.elapsed = trip.dur; trip.done = true;
-    trip.lines.forEach(function (L) { R[L.j.id].g.classList.remove('ghost'); L.trail.remove(); L.cas.remove(); L.trail = null; });
+    trip.elapsed = trip.dur; trip.done = true; routesG.classList.remove('quiet');
+    trip.lines.forEach(function (L) { R[L.j.id].g.classList.remove('ghost'); L.trail.remove(); L.cas.remove(); L.trail = null; L.lead.setAttribute('display', 'none'); });
     if (yearEl && trip.yrs) yearEl.textContent = trip.yrs[1];
     card.style.setProperty('--p', 1);
     // time to read the card before the next journey: about a word every 0.11 s, 4 to 12 s, then the speed
@@ -240,8 +335,8 @@
   }
   function clearTrip() {
     if (!trip) return;
-    trip.lines.forEach(function (L) { if (L.trail) { L.trail.remove(); L.cas.remove(); } L.car.remove(); R[L.j.id].g.classList.remove('ghost'); });
-    trip = null;
+    trip.lines.forEach(function (L) { if (L.trail) { L.trail.remove(); L.cas.remove(); } L.car.remove(); L.lead.remove(); R[L.j.id].g.classList.remove('ghost'); });
+    trip = null; routesG.classList.remove('quiet');
   }
   function drawTrip() {
     if (!trip) return;
@@ -251,7 +346,7 @@
     trip.lines.forEach(function (L) {
       var j = L.j, dl = legDist(L, f), win = 18 / view.s, here = along(j, dl), a = along(j, Math.max(0, dl - win)), b = along(j, Math.min(L.len, dl + win));
       if (L.trail) { var pp = 'M' + j.pts.slice(0, here.i + 1).concat([here.pt]).map(function (p) { var q = S(p); return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join('L'); L.trail.setAttribute('d', pp); L.cas.setAttribute('d', pp); }
-      var mode = j.modes[here.i] || 'foot';
+      var mode = (j.modes && j.modes[here.i]) || 'mark';   // v1.5.0: no recorded way = the plain dot, never walkers (Research Desk, 13 Dec 2026)
       // j.art names a more exact drawing for a mode (an 1840s bark for 'sail', a liner for 'steam'); the mode still decides how it moves
       var sym = (j.art && j.art[mode]) || mode;
       if (sym !== L.mode) { L.use.setAttribute('href', '#v-' + sym); L.mode = sym; }
@@ -265,10 +360,15 @@
       var sea = mode === 'sail' || mode === 'steam' || mode === 'ship', lim = mode === 'foot' ? 0 : (across ? (sea ? 14 : 18) : 8);
       var aim = Math.max(-lim, Math.min(lim, Math.atan2(dy, Math.abs(dx) || 1e-6) * 180 / Math.PI));
       L.tilt += (aim - L.tilt) * Math.min(1, step / 160 || 1);
-      var left = L.face < 0, tilt = L.tilt * (left ? -1 : 1), k = 1.15;
+      // ships are drawn larger and bolder (founder, 13 Dec 2026: the boats were lost among the lines)
+      var left = L.face < 0, tilt = L.tilt * (left ? -1 : 1), k = sea ? 1.75 : mode === 'foot' ? 1.45 : 1.15;
+      L.car.classList.toggle('sea', sea);
+      // walkers carry the moving dot at their feet; the dot keeps to the line, they walk just above it
+      var foot = mode === 'foot' && !trip.done;
+      if (foot) { L.lead.removeAttribute('display'); L.lead.setAttribute('cx', xy[0].toFixed(1)); L.lead.setAttribute('cy', xy[1].toFixed(1)); } else L.lead.setAttribute('display', 'none');
       // a forced or indentured journey moves without the playful bob, as on the globe
       var bob = trip.done ? -12 : (j.sober || mode === 'mark') ? 0 : (sea ? Math.sin(t / 260 + L.n) * 1.1 : -Math.abs(Math.sin(t / 110 + L.n)) * 0.9);
-      L.car.setAttribute('transform', 'translate(' + xy[0].toFixed(1) + ' ' + (xy[1] + bob - 4).toFixed(1) + ') rotate(' + tilt.toFixed(1) + ') scale(' + (left ? -k : k) + ' ' + k + ')');
+      L.car.setAttribute('transform', 'translate(' + xy[0].toFixed(1) + ' ' + (xy[1] + bob - (foot ? 14 : 4)).toFixed(1) + ') rotate(' + tilt.toFixed(1) + ') scale(' + (left ? -k : k) + ' ' + k + ')');
     });
   }
   // where a vehicle is at a point in the trip: each leg gets its share of the time by length, with short legs raised
@@ -304,15 +404,19 @@
     a.innerHTML = '<p class="j-place"></p><h2></h2><p class="j-ft"></p><p class="j-tx"></p><dl></dl><p class="j-who"></p>';
     var place = a.querySelector('.j-place');
     if (g) { var dot = document.createElement('i'); dot.className = 'gdot'; dot.style.background = g[1]; dot.setAttribute('aria-hidden', 'true'); place.appendChild(dot); }
-    place.appendChild(document.createTextNode(j.eyebrow));
+    // v1.5.0: the top line names the two regions by the place-name rule ("Sweden to North Dakota", never "Värmland to ND")
+    var reg = function (t) { return (P(t) || '').split(', ').pop(); };
+    var eb = j.eyebrow != null ? j.eyebrow : (j.to && reg(j.from) !== reg(j.to) ? reg(j.from) + ' to ' + reg(j.to) : reg(j.to || j.from));
+    place.appendChild(document.createTextNode(eb));
     a.querySelector('h2').textContent = j.title;
     a.querySelector('.j-ft').innerHTML = '<span class="j-yr"></span> · <span></span> <span aria-hidden="true">→</span><span class="sr"> to </span> <span></span>';
-    var sp = a.querySelectorAll('.j-ft > span'); sp[0].textContent = j.when; sp[1].textContent = j.from; sp[4].textContent = j.to;
+    var sp = a.querySelectorAll('.j-ft > span'); sp[0].textContent = j.when; sp[1].textContent = P(j.from); sp[4].textContent = P(j.to);
     if (!j.to) { sp[2].remove(); sp[3].remove(); sp[4].remove(); }   // a stop: one place, no arrow
     a.querySelector('.j-tx').textContent = j.text; if (!j.text) a.querySelector('.j-tx').remove();
     var dl = a.querySelector('dl');
-    (j.facts || []).forEach(function (f) { var dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = f[0]; if (f[2]) { var l = document.createElement('a'); l.href = f[2]; l.textContent = f[1]; dd.appendChild(l); } else dd.textContent = f[1]; dl.appendChild(dt); dl.appendChild(dd); });
-    if (j.theory) { var dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = 'The way'; dd.textContent = 'Our best guess, drawn dotted.'; dl.appendChild(dt); dl.appendChild(dd); }
+    // v1.0.1: an empty 'How' (Not recorded) says nothing, so it isn't shown (founder, 13 Dec 2026)
+    (j.facts || []).filter(function (f) { return !(f[0] === 'How' && f[1] === 'Not recorded'); }).forEach(function (f) { var dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = f[0]; if (f[2]) { var l = document.createElement('a'); l.href = f[2]; l.textContent = f[1]; dd.appendChild(l); } else dd.textContent = f[1]; dl.appendChild(dt); dl.appendChild(dd); });
+    // v1.0.1: no 'The way: our best guess, drawn dotted' row on every card; the map key explains the dotted line once (founder, 13 Dec 2026)
     var who = a.querySelector('.j-who');
     j.people.forEach(function (p) { var l = document.createElement('a'); l.href = p.href; l.textContent = p.n; who.appendChild(l); });
     if (!j.people.length) who.remove();
@@ -324,7 +428,7 @@
     var order = pnOrder(), i = order.indexOf(id); if (order.length < 2 || i < 0) return null;
     var nav = document.createElement('nav'); nav.className = 'j-pn'; nav.setAttribute('aria-label', 'Other ' + D.unit + 's');
     [['prev', -1, '\u2039 Previous', 'Previous'], ['', 0], ['next', 1, 'Next \u203A', 'Next']].forEach(function (o) {
-      if (!o[0]) { var c = document.createElement('span'); c.className = 'j-place j-top'; c.textContent = title || (i + 1) + ' of ' + order.length; nav.appendChild(c); return; }
+      if (!o[0]) { var c = document.createElement('span'); c.className = 'j-place j-top'; c.textContent = P(title) || (i + 1) + ' of ' + order.length; nav.appendChild(c); return; }
       var b = document.createElement('button'), to = order[i + o[1]]; b.type = 'button'; b.dataset.k = o[0]; b.textContent = o[2];
       if (!to) { b.disabled = true; b.setAttribute('aria-label', 'No ' + o[3].toLowerCase() + ' ' + D.unit); }
       else {
@@ -343,7 +447,7 @@
     card.innerHTML = '';
     var nav = js.length === 1 ? pnNav(js[0].id, title) : null;
     if (nav) card.appendChild(nav);
-    else if (title) { var p = document.createElement('p'); p.className = 'j-place j-top'; p.textContent = title; card.appendChild(p); }
+    else if (title) { var p = document.createElement('p'); p.className = 'j-place j-top'; p.textContent = P(title); card.appendChild(p); }
     js.forEach(function (j) { card.appendChild(block(j)); });
     card.hidden = false; card.style.setProperty('--p', still.matches ? 1 : 0);
     // a map that scrolls with the page comes back into view so the journey can be watched; a sticky one stays put
@@ -371,7 +475,7 @@
     b.type = 'button'; b.dataset.id = j.id; b.setAttribute('aria-pressed', 'false');
     b.innerHTML = '<span class="j-t"></span><span class="j-y"></span>';
     if (g) b.style.setProperty('--g', g[1]);
-    b.querySelector('.j-t').textContent = j.title; b.querySelector('.j-y').textContent = j.when + ' · ' + j.from + (j.to ? ' to ' + j.to : '');
+    b.querySelector('.j-t').textContent = j.title; b.querySelector('.j-y').textContent = j.when + ' · ' + P(j.from) + (j.to ? ' to ' + P(j.to) : '');
     b.addEventListener('click', function () { choose(j.id); });
     li.appendChild(b); list.appendChild(li);
   });
@@ -526,6 +630,8 @@
 
   var rt; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { measure(); view = clampView(view); draw(); }, 100); });
   measure(); applyFilter('all'); syncPause(); draw();
+  // the key and speed row can wrap once the web fonts arrive: measure again then, so the map still fits above the fold
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measure(); view = clampView(view); draw(); });
   // a link can open one journey: ?j=<id>
   var q = new URLSearchParams(location.search), want = q.get('j') || q.get('trip') || q.get('boat');
   window.JM = { filter: applyFilter };
