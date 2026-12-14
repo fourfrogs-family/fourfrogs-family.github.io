@@ -34,7 +34,8 @@
     '#ffl-btn[aria-expanded="true"]{background:#2a1a2c;color:#fff;border-color:#2a1a2c}',
     '#ffl-btn .ffl-n{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:10px;background:' + C.lime + ';color:#1a161b;font-size:13px;line-height:20px;text-align:center}',
     '#ffl-menu{position:absolute;z-index:1200;top:calc(100% + 6px);left:0;width:min(360px,calc(100vw - 24px));max-height:min(72vh,560px);overflow:auto;padding:6px 6px 8px;background:#fff;border:1px solid #e4dccf;border-radius:12px;box-shadow:0 10px 28px rgba(42,26,44,.22);font:15px/1.3 Inter,system-ui,sans-serif;color:#2a1a2c}',
-    '#ffl-menu[hidden],#ffl-panel[hidden],#ffl-clear[hidden],#ffl-btn .ffl-n[hidden]{display:none}',
+    '#ffl-menu[hidden],#ffl-panel[hidden],#ffl-clear[hidden]{display:none}',
+    '#ffl-btn .ffl-n[hidden]{display:inline-block;visibility:hidden}',   // the button keeps its width when the count shows (fixed rule)
     '#ffl-menu fieldset{border:0;margin:0;padding:0}',
     '#ffl-menu legend{padding:8px 10px 2px;font:700 13px/1.2 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#4a4250}',
     '.ffl-row{display:flex;align-items:stretch;gap:6px}',
@@ -48,11 +49,14 @@
     '.ffl-open svg{width:18px;height:18px}',
     '#ffl-clear{display:block;width:calc(100% - 12px);margin:6px 6px 0;min-height:44px;border:1px solid #d8cfc1;border-radius:8px;background:#fff;font:600 15px Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer}',
     '#ffl-clear:focus-visible{outline:3px solid ' + C.lime + ';outline-offset:2px}',
-    '#ffl-panel{position:absolute;z-index:1000;top:10px;right:10px;width:320px;max-height:calc(100% - 20px);overflow:auto;box-sizing:border-box;background:#fffdf8;border:1px solid #e4dccf;border-left:7px solid ' + C.lime + ';border-radius:12px;box-shadow:0 8px 24px rgba(42,26,44,.2);padding:8px 12px 12px;font:14px/1.4 Inter,system-ui,sans-serif;color:#1a161b;cursor:auto}',
-    '#ffl-panel .ffl-top{display:flex;align-items:center;gap:6px;margin:0 -6px 4px 0}',
-    '#ffl-panel .ffl-top h2{flex:1;margin:0;font:700 13px/1.2 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#4a4250}',
+    '#ffl-panel{position:absolute;z-index:1000;top:10px;right:10px;bottom:10px;width:320px;display:flex;flex-direction:column;box-sizing:border-box;background:#fffdf8;border:1px solid #e4dccf;border-left:7px solid ' + C.lime + ';border-radius:12px;box-shadow:0 8px 24px rgba(42,26,44,.2);font:14px/1.4 Inter,system-ui,sans-serif;color:#1a161b;cursor:auto;overflow:hidden}',
+    '#ffl-panel .ffl-top{flex:none;display:flex;align-items:center;gap:4px;padding:4px 4px 4px 4px;border-bottom:1px solid #eee6d8}',
+    '#ffl-panel .ffl-top h2{flex:1;min-width:0;margin:0;font:700 13px/1.2 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#4a4250;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '#ffl-panel .ffl-body{flex:1;min-height:0;overflow:auto;padding:4px 12px 10px}',
+    '#ffl-panel .ffl-foot{flex:none;display:flex;gap:6px;align-items:center;height:60px;box-sizing:border-box;padding:8px 12px;border-top:1px solid #eee6d8}',
     '#ffl-panel button,#ffl-panel a.ffl-btn{min-height:44px;min-width:44px;border-radius:8px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}',
-    '#ffl-panel .ffl-x{border:0;background:none;color:#2a1a2c;font-size:22px;line-height:1}',
+    '#ffl-panel .ffl-x,#ffl-panel .ffl-back{flex:none;width:44px;border:0;background:none;color:#2a1a2c;font-size:24px;line-height:1}',
+    '#ffl-panel .ffl-back:disabled{visibility:hidden}',
     '#ffl-panel button:focus-visible,#ffl-panel a:focus-visible{outline:3px solid ' + C.lime + ';outline-offset:2px}',
     '#ffl-panel h3{margin:10px 0 2px;font:700 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:' + C.deep + '}',
     '#ffl-panel ul{list-style:none;margin:0;padding:0}',
@@ -65,15 +69,15 @@
     '#ffl-panel p{margin:6px 0 0}',
     '#ffl-panel dl{margin:6px 0 0}#ffl-panel dt{font-weight:600}#ffl-panel dd{margin:0 0 4px}',
     '#ffl-panel .ffl-people a{display:inline-flex;align-items:center;min-height:44px;margin-right:10px;color:' + C.deep + ';font-weight:600}',
-    '#ffl-panel .ffl-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}',
-    '#ffl-panel .ffl-play{border:0;background:' + C.lime + ';color:#1a161b;padding:0 14px}',
-    '#ffl-panel .ffl-back{border:1px solid #d8cfc1;background:#fff;color:#2a1a2c;padding:0 12px}',
-    '#ffl-panel a.ffl-btn{display:inline-flex;align-items:center;padding:0 12px;border:1px solid #d8cfc1;color:#2a1a2c;text-decoration:none}',
+    '#ffl-panel .ffl-play{flex:none;width:112px;border:0;background:' + C.lime + ';color:#1a161b;padding:0}',
+    '#ffl-panel .ffl-play:disabled{background:#ece6da;color:#6b6370;cursor:default}',
+    '#ffl-panel .ffl-off{flex:1;border:1px solid #d8cfc1;background:#fff;color:#2a1a2c}',
+    '#ffl-panel a.ffl-btn{flex:1;display:inline-flex;align-items:center;justify-content:center;padding:0 12px;border:1px solid #d8cfc1;color:#2a1a2c;text-decoration:none}',
     '.ffl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}',
     '.ffl-stone{background:none;border:0}',
     'html.ff-big #ffl-menu,html.ff-big #ffl-panel{font-size:17px}html.ff-big .ffl-row label small,html.ff-big #ffl-panel li button small,html.ff-big #ffl-panel .ffl-eye{font-size:15px}html.ff-big #ffl-panel .ffl-title{font-size:21px}',
     '@media (max-width:600px){#ffl-menu{position:fixed;left:12px;right:12px;top:auto;bottom:12px;width:auto;max-height:calc(100dvh - 24px)}' +
-      '#ffl-panel{top:auto;right:6px;left:6px;bottom:6px;width:auto;max-height:48%}}'
+      '#ffl-panel{top:auto;right:6px;left:6px;bottom:6px;width:auto;height:50%}}'
   ].join('\n');
 
   /* ---------- the Four Frogs map style ---------- */
@@ -161,7 +165,7 @@
     var live = document.createElement('p'); live.className = 'ffl-sr'; live.setAttribute('role', 'status');
     host.appendChild(panel); host.appendChild(live);
     L.DomEvent.disableClickPropagation(panel); L.DomEvent.disableScrollPropagation(panel);
-    panel.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Escape') { if (sel) { var was = sel; showList(); var b = panel.querySelector('li button[data-l="' + was.l.id + '"][data-i="' + groups[was.l.id].items.indexOf(was) + '"]'); if (b) b.focus(); } else { hidePanel(); btn.focus(); } } });
+    panel.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Escape') { if (sel) { var was = sel; showList(); refocus(was); } else { hidePanel(); btn.focus(); } } });
 
     function byId(id) { for (var i = 0; i < LAY.length; i++) if (LAY[i].id === id) return LAY[i]; }
     function latlngsOf(l) { var a = []; l.journeys.forEach(function (j) { j.pts.forEach(function (p) { a.push(p); }); }); return a; }
@@ -222,10 +226,25 @@
       live.textContent = (v ? l.title + ' is on the map.' : l.title + ' is off the map.');
     }
 
+    /* The panel is one fixed frame (Halley, 14 Dec 2026: "our audience's eyes shouldn't jump around to see the same
+       thing"): same place, same size, the back button, title and close in the same top row and the actions in the same
+       bottom row, for the list and for every card. Only the words in the middle change. */
+    function frame(title, back, body, foot) {
+      panel.innerHTML = '<div class="ffl-top"><button type="button" class="ffl-back" aria-label="All on the map"' + (back ? '' : ' disabled aria-hidden="true" tabindex="-1"') + '>&lsaquo;</button>' +
+        '<h2>' + esc(title) + '</h2><button type="button" class="ffl-x" aria-label="Close">&times;</button></div>' +
+        '<div class="ffl-body">' + body + '</div><div class="ffl-foot">' + foot + '</div>';
+      panel.hidden = false;
+      panel.querySelector('.ffl-x').addEventListener('click', function () { hidePanel(); btn.focus(); });
+      if (back) panel.querySelector('.ffl-back').addEventListener('click', function () { var was = sel; showList(); refocus(was); });
+    }
+    function refocus(was) {
+      var b = was && panel.querySelector('li button[data-l="' + was.l.id + '"][data-i="' + groups[was.l.id].items.indexOf(was) + '"]');
+      (b || panel.querySelector('li button') || panel.querySelector('.ffl-x')).focus();
+    }
     function hidePanel() { stopPlay(); paint(null); sel = null; panel.hidden = true; }
     function showList() {
       stopPlay(); paint(null); sel = null;
-      var h = '<div class="ffl-top"><h2>On the map</h2><button type="button" class="ffl-x" aria-label="Close the list">&times;</button></div>';
+      var h = '';
       LAY.forEach(function (l) {
         if (!on[l.id]) return;
         h += '<h3>' + esc(l.title) + '</h3><ul>' + groups[l.id].items.map(function (it, i) {
@@ -233,8 +252,8 @@
           return '<li><button type="button" data-l="' + esc(l.id) + '" data-i="' + i + '">' + esc(j.title) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</button></li>';
         }).join('') + '</ul>';
       });
-      panel.innerHTML = h; panel.hidden = false; panel.scrollTop = 0;
-      panel.querySelector('.ffl-x').addEventListener('click', function () { hidePanel(); btn.focus(); });
+      frame('On the map', false, h, '<button type="button" class="ffl-off">Take them all off</button>');
+      panel.querySelector('.ffl-off').addEventListener('click', function () { Object.keys(on).forEach(function (k) { setLayer(k, false); }); btn.focus(); });
       [].forEach.call(panel.querySelectorAll('li button'), function (b) { b.addEventListener('click', function () { select(groups[b.dataset.l].items[+b.dataset.i], false, true); }); });
     }
 
@@ -250,21 +269,18 @@
       stopPlay(); sel = it; paint(it);
       var j = it.j, l = it.l;
       var route = l.kind === 'places' ? '' : [place(j.from), place(j.to)].filter(Boolean).join(' to ');
-      var h = '<div class="ffl-top"><h2>' + esc(l.title) + '</h2><button type="button" class="ffl-x" aria-label="Close the card">&times;</button></div>' +
-        (j.eyebrow ? '<p class="ffl-eye">' + esc(j.eyebrow) + '</p>' : '') +
+      var body = (j.eyebrow ? '<p class="ffl-eye">' + esc(j.eyebrow) + '</p>' : '') +
         '<h3 class="ffl-sr">Journey</h3><p class="ffl-title" tabindex="-1">' + esc(j.title) + '</p>' +
         (j.when ? '<p class="ffl-eye">' + esc(j.when) + '</p>' : '') +
         (route ? '<p class="ffl-route">' + esc(route) + '</p>' : (l.kind === 'places' && j.from ? '<p class="ffl-route">' + esc(j.from) + '</p>' : '')) +
         (j.text ? '<p>' + esc(j.text) + '</p>' : '') +
         (j.facts && j.facts.length ? '<dl>' + j.facts.map(function (f) { return '<dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd>'; }).join('') + '</dl>' : '') +
-        (j.people && j.people.length ? '<p class="ffl-people">' + j.people.map(function (p) { return p.href ? '<a href="' + esc(p.href) + '">' + esc(p.n) + '</a>' : esc(p.n); }).join(' ') + '</p>' : '') +
-        '<div class="ffl-acts">' + (j.pts.length > 1 ? '<button type="button" class="ffl-play">Play the journey</button>' : '') +
-        '<button type="button" class="ffl-back">All on the map</button>' +
-        '<a class="ffl-btn" href="' + esc(l.href) + '">' + esc(l.title) + ' page</a></div>';
-      panel.innerHTML = h; panel.hidden = false; panel.scrollTop = 0;
-      panel.querySelector('.ffl-x').addEventListener('click', function () { hidePanel(); btn.focus(); });
-      panel.querySelector('.ffl-back').addEventListener('click', function () { showList(); var f = panel.querySelector('li button'); if (f) f.focus(); });
-      var pb = panel.querySelector('.ffl-play'); if (pb) pb.addEventListener('click', function () { if (play) stopPlay(); else startPlay(it, pb); });
+        (j.people && j.people.length ? '<p class="ffl-people">' + j.people.map(function (p) { return p.href ? '<a href="' + esc(p.href) + '">' + esc(p.n) + '</a>' : esc(p.n); }).join(' ') + '</p>' : '');
+      // Play keeps its place and size on every card; a graveyard (one place, no route) shows it greyed out
+      var foot = '<button type="button" class="ffl-play"' + (j.pts.length > 1 ? '' : ' disabled') + '>Play</button>' +
+        '<a class="ffl-btn" href="' + esc(l.href) + '">Its own page</a>';
+      frame(l.title, true, body, foot);
+      var pb = panel.querySelector('.ffl-play'); if (j.pts.length > 1) pb.addEventListener('click', function () { if (play) stopPlay(); else startPlay(it, pb); });
       if (focus || fromMap) { var t = panel.querySelector('.ffl-title'); if (t) t.focus({ preventScroll: true }); }
       live.textContent = j.title + (j.when ? ', ' + j.when : '');
       fit(j.pts, j.pts.length > 1 ? 7 : 8);
@@ -303,7 +319,7 @@
       if (!play) return;
       if (play.raf) cancelAnimationFrame(play.raf);
       map.removeLayer(play.g);
-      if (play.pb && play.pb.isConnected) play.pb.textContent = 'Play the journey';
+      if (play.pb && play.pb.isConnected) play.pb.textContent = 'Play';
       play = null;
     }
 
