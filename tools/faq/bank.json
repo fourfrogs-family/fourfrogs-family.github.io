@@ -58,7 +58,7 @@
   "q": "How much will it cost?",
   "topic": "Waitlist and early access",
   "rev": "V",
-  "a": "There is nothing to pay during this family preview, and joining the waitlist is free. Soon, relatives will be able to chip in whatever they can toward their family’s archive, and voluntary support for Four Frogs Family will be available, with $5 as the suggested amount. We’ll always show you the price before you’re asked to pay.",
+  "a": "There is nothing to pay during this family preview, and joining the waitlist is free. Soon, relatives will be able to chip in whatever they can toward their family’s archive, and voluntary support for Four Frogs Family will be available in any amount you choose. We’ll always show you the price before you’re asked to pay.",
   "whi": false,
   "publish": true,
   "sum": "There is nothing to pay during this family preview, and joining the waitlist is free."
@@ -140,7 +140,7 @@
   "q": "Should I scan everything now?",
   "topic": "Getting your history together",
   "rev": "P",
-  "a": "Start with the things you’d most miss if they were gone. That might be the only photo of your great-grandmother, or the recipe card with three different amounts of butter written in the margin. If you have a flatbed scanner, use it for loose photos and papers that lie flat. If something is curled, brittle, or stuck in an album, leave it as it is and photograph it in place if you can. Keep the original after you make a digital copy.\n\nFor step-by-step help, see the scanning guide on our resources page.",
+  "a": "Start with the things you'd most miss if they were gone. That might be the only photo of your great-grandmother, or the recipe card with three different amounts of butter written in the margin.\n\n- Use a flatbed scanner for loose photos and papers that lie flat. Wipe the glass with a soft, dry cloth first.\n- Handle each item by its edges, with clean, dry hands.\n- Scan the back too if anything is written or stamped on it.\n- Name each file so it says what it is, and keep the back with its front.\n- Keep at least two copies of your scans in places far apart, such as one at home and one with a relative or in an online backup.\n\nIf something is curled, brittle, or stuck in an album, leave it as it is and photograph it in place if you can. Keep the original after you make a digital copy. For step-by-step help, see the scanning guide on our resources page.",
   "whi": false,
   "publish": true
  },
@@ -483,7 +483,7 @@
   "q": "Should I photograph the back of a picture?",
   "topic": "Getting your history together",
   "rev": "V",
-  "a": "Please do. Names, dates, studio stamps and even a puzzling scribble are part of its story. Keep both sides together when you photograph or scan your pictures.",
+  "a": "Please do. Names, dates, studio stamps and even a puzzling scribble are part of its story.\n\n- Photograph the front first. Then turn the picture over in the same spot and photograph the back.\n- Use daylight from a window, out of direct sun, with the flash off.\n- Hold your phone flat above the picture so the writing isn't slanted, and leave a little room around the edges.\n- Zoom in to check you can read the writing before you move on.\n- Give the two files names that keep them together, like “wedding-front” and “wedding-back”.\n\nTry not to write on the picture at all. A note on its sleeve or envelope is better. If you must, use a soft pencil, lightly, on the back near the edge. Never use pen, tape or sticky notes. More in the photo care guide on our resources page.",
   "whi": false,
   "publish": true
  },
@@ -492,7 +492,7 @@
   "q": "What if there are several people in one photograph?",
   "topic": "Getting your history together",
   "rev": "P",
-  "a": "Record the names you know and where each person is standing or sitting. If you're guessing about somebody, say so.",
+  "a": "Write the names down row by row, the way a newspaper caption does: “Back row, left to right: …, then front row, left to right: …”\n\n- Write “unknown” for anyone you can't name, so everyone else keeps their place.\n- Mark a guess as a guess: “possibly Uncle Jim”.\n- Note who told you each name.",
   "whi": false,
   "publish": true
  },
@@ -510,7 +510,7 @@
   "q": "Should I take apart an old album?",
   "topic": "Getting your history together",
   "rev": "P",
-  "a": "Not just to make a digital copy. Album order, captions and the pages themselves can tell a story. Keep it together unless a qualified conservator advises otherwise.",
+  "a": "Not just to make a digital copy. Album order, captions and the pages themselves can tell a story.\n\n- Photograph each whole page first, so the order and captions are kept.\n- Then take close-ups of any picture you want to see better, without taking it out.\n- If pages are stuck, crumbling or the photos are glued down, stop there.\n\nKeep the album together unless a qualified conservator advises otherwise. You can find one through the conservator directories on our resources page.",
   "whi": false,
   "publish": true
  },
@@ -519,7 +519,7 @@
   "q": "What about negatives and slides?",
   "topic": "Getting your history together",
   "rev": "P",
-  "a": "Keep them with whatever labels or sleeves they came in. Record what's on each group before reorganizing. If you're uncertain how to clean or scan them safely, seek conservation guidance.",
+  "a": "Keep them with whatever labels or sleeves they came in, and write down what's on each group before reorganizing.\n\n- Hold film and slides by the edges or the slide mount, wearing clean cotton or nitrile gloves if you have them. Fingerprints can mark film.\n- Don't wash or wipe them.\n- To make copies, use a scanner with a film holder, or a scanning service. Ask a service how they handle and return your originals.\n\nIf film is sticky, smells of vinegar, or is stuck together, don't try to separate it. Keep it in its own box, away from your other film, and ask a conservator. The preservation leaflets on our resources page explain more.",
   "whi": false,
   "publish": true
  },
@@ -537,7 +537,7 @@
   "q": "Should I restore a damaged picture first?",
   "topic": "Getting your history together",
   "rev": "P",
-  "a": "Preserve an untouched copy before making edits. A restored image can make details easier to see, but it shouldn't silently replace the original.",
+  "a": "Keep an untouched copy before making any edits.\n\n- Save a plain copy first, and never edit that file.\n- Do any repairs on a second copy, and name it so it's clear it was edited, for example “…-restored”.\n- Don't tape, clean or flatten the original print yourself.\n\nA restored image can make details easier to see, but it shouldn't silently replace the original. For serious damage, the conservator directories on our resources page can help.",
   "whi": false,
   "publish": true
  },
@@ -582,7 +582,7 @@
   "q": "What about letters and handwriting?",
   "topic": "Everyday memories",
   "rev": "P",
-  "a": "Keep the original if you can. A readable transcription helps, but the handwriting, envelope and postmark can hold details the typed words don't.",
+  "a": "Keep the original if you can, together with its envelope.\n\n- Unfold it gently. If the paper cracks, stop and photograph it as it is.\n- Photograph or scan each page, and the envelope front and back. The postmark can show the date and place.\n- Type it out with the spelling exactly as written. Mark a word you can't read as [unclear].\n\nA readable transcription helps, but the handwriting, envelope and postmark can hold details the typed words don't.",
   "whi": false,
   "publish": true
  },
@@ -645,7 +645,7 @@
   "q": "How should I photograph an heirloom?",
   "topic": "Objects and heirlooms",
   "rev": "P",
-  "a": "Take a clear picture of the whole object and close-ups of labels, marks, repairs or inscriptions. Record its size and who provided the information.",
+  "a": "Take a clear picture of the whole object, then the details.\n\n- Put it against a plain background, like a sheet or a wall, in soft daylight with the flash off.\n- Photograph the whole thing from the front, the back and each side.\n- Take close-ups of labels, marks, signatures, repairs or inscriptions.\n- In one picture, put a ruler or a coin beside it to show its size.\n\nWrite down who told you its story, and keep the family story separate from anything you can document.",
   "whi": false,
   "publish": true
  },
