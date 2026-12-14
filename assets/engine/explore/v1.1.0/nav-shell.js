@@ -5,13 +5,13 @@
    Each page's old header stays in the page, out of sight, because its scripts still write to it (and its branch
    buttons are how explore.js tells the page what to show). Account and Bigger text are moved in, not copied, so
    they keep their own behaviour. The section the page belongs to is read from the old header's current tab.
-   Load with defer, after explore.js:  <script src="/assets/engine/explore/v1.0.0/nav-shell.js" defer></script>
+   Load with defer, after explore.js:  <script src="/assets/engine/explore/v1.1.0/nav-shell.js" defer></script>
    The archive's own title comes from window.FF_SHELL_SITE = { title: '...' }.
 
-   v1.1.0 (Council evening review 13 Dec, NAV-07): a second phone layout to compare, NOT a replacement.
+   v1.1.0 = v1.0.1 + a second phone layout to compare, NOT a replacement (Council evening review 13 Dec, NAV-07).
    Council withdrew its preference for a fixed bottom bar: with Bigger text or 200-400% zoom a header, a family line and a
    fixed bar can leave little room to read. So there are two candidates, one shell:
-     bottom (default, Halley's pick A): five fixed tabs at the bottom on phones, as in v1.0.0;
+     bottom (default, Halley's pick A): five fixed tabs at the bottom on phones, as in v1.0.x;
      top (candidate): nothing fixed. Home, Wheel, Map, Finds and More sit in words in their own row under the archive
        name, and any word that no longer fits (narrow phone, big text) moves into More, so nothing is cut or scrolls sideways.
    Pick one for this visit with ?nav=top or ?nav=bottom (kept in sessionStorage "ff-nav-mode", this tab only).
@@ -101,11 +101,15 @@
     + ' .ffs-tabs .ffs-mpan{position:fixed;left:8px;right:8px;bottom:calc(var(--ffs-tabh,64px) + 8px);top:auto;width:auto}'
     + '}'
     + '@media (max-width:899px){'
-    + ' html.ffs-top .ffs-row{flex-wrap:wrap;row-gap:0}html.ffs-top .ffs-brand{flex:1 1 0}html.ffs-top .ffs-more-b .lb{display:none}html.ffs-top .ffs-more-b .gm{display:inline}html.ffs-top .ffs-nav{display:flex;order:3;flex:1 0 100%;margin:0 -6px;gap:0;justify-content:flex-start;border-top:1px solid #efe8dc;min-width:0}'
+    + ' html.ffs-top .ffs-row{flex-wrap:wrap;row-gap:0}html.ffs-top .ffs-brand{flex:1 1 0}html.ffs-top .ffs-more-b .lb{display:none}html.ffs-top .ffs-more-b .gm{display:inline}'
+    + ' html.ffs-top .ffs-nav{display:flex;order:3;flex:1 0 100%;margin:0 -6px;gap:0;justify-content:flex-start;border-top:1px solid #efe8dc;min-width:0}'
     + ' html.ffs-top .ffs-nav a,html.ffs-top .ffs-nav button.ffs-more-b{padding:0 10px;font-size:15px}html.ffs-top .ffs-nav .ffs-more{margin-left:auto}'
     + ' html.ffs-top .ffs-nav .ffs-mpan{width:min(300px,calc(100vw - 16px))}html.ffs-top .ffs-tabs{display:none!important}'
     + '}'
-    + '@media print{.ffs-tabs,.ffs-ctx{display:none!important}}';
+    + '@media print{.ffs-tabs,.ffs-ctx{display:none!important}}'
+    // v1.0.1: while a page's own dialog is open (picture viewer, trading card, lightbox, share box), the header
+    // drops under it and the phone tabs step aside, so the dialog's Back/Close and tools can be touched.
+    + 'html.ffs-modal #ffs{z-index:auto!important}html.ffs-modal .ffs-tabs{display:none!important}html.ffs-modal.ffs-has-tabs body{padding-bottom:0!important}';
 
   function build() {
     if (document.getElementById('ffs')) return;
@@ -147,6 +151,19 @@
     }
     fit(); if (window.ResizeObserver) new ResizeObserver(fit).observe(el); addEventListener('resize', fit);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    var modalT = 0;
+    function modalCheck() {
+      modalT = 0;
+      var on = [].some.call(document.querySelectorAll('[aria-modal="true"]'), function (d) {
+        if (el.contains(d) || d.hidden || !d.getClientRects().length) return false;
+        var cs = getComputedStyle(d); return cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity !== 0;
+      });
+      document.documentElement.classList.toggle('ffs-modal', on);
+    }
+    function modalSoon() { if (!modalT) modalT = setTimeout(modalCheck, 30); }
+    ['click', 'keyup', 'popstate', 'hashchange'].forEach(function (t) { addEventListener(t, modalSoon, true); });
+    if (window.MutationObserver) new MutationObserver(modalSoon).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'open', 'class', 'style', 'aria-modal'] });
+    modalCheck();
     var end = el.querySelector('.ffs-end');
     function move() {
       var tx = document.querySelector('body > :not(#ffs) .ff-textsize'), ac = document.querySelector('body > :not(#ffs) .ff-acct-w');

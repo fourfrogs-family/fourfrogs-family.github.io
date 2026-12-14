@@ -1,4 +1,4 @@
-/* "Who would you like to explore?"  One selection state for the whole archive (engine explore v1.0.0, 14 Dec 2026).
+/* "Who would you like to explore?"  One selection state for the whole archive (engine explore v1.1.0, 14 Dec 2026; same as v1.0.1).
    Council navigation review, Halley agreed 14 Dec 2026: "a visitor chooses whose family they want to explore, and the site remembers."
 
    ONE authoritative state per archive (localStorage "ff-explore:<archive path>"): it follows the visitor across pages and

@@ -42,6 +42,7 @@
     '<path d="M8.5 10.5h7M8.5 14h4.5"/></svg>';
 
   var CSS =
+    'html.ffs-modal .fffb{display:none!important}' +   /* a page's own full-screen dialog is open (engine explore v1.0.1+): keep its tools clear */
     '.fffb{position:fixed;right:12px;bottom:12px;z-index:900;display:flex;align-items:center;gap:4px;' +
       'font:600 17px/1.2 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}' +
     /* full-screen pages (Wheel, StoryMap): the button sits in the empty right end of the "Site info" bar, over no content */
@@ -333,7 +334,8 @@
       .then(function (j) {
         if (!j || !j.ok) throw new Error(j && j.error || 'server');
         var bd = dlg.querySelector('.fffd-bd');
-        bd.innerHTML = '<p class="fffd-ok" role="status" tabindex="-1">Thank you' + (name ? ', ' + esc(name) : '') + '. We got your note' + (sent ? ' and ' + (sent === 1 ? 'picture' : sent + ' pictures') : '') + '.</p>' +
+        bd.innerHTML = '<p class="fffd-ok" role="status" tabindex="-1">Thank you' + (name ? ', ' + esc(name) : '') + '. We got your note' + (sent ? ' and ' + (sent === 1 ? 'picture' : sent + ' pictures') : '') + '.' +
+          (j.receipt && /^FF-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(j.receipt) ? ' Your reference is <b>' + j.receipt + '</b>, if you want to ask us about it.' : '') + '</p>' +
           '<div class="fffd-row"><button type="button" class="fffd-alt fffd-cancel">Close</button>' +
           '<button type="button" class="fffd-alt fffd-again">Send another</button></div>';
         pics = [];
