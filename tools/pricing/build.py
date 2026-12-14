@@ -29,6 +29,9 @@ CHECKOUT = {
     'support': '',   # customer chooses amount, no preset; hidden until Counsel clears the wording   # optional support: a Stripe Payment Link where the customer chooses the amount (no presets)
 }
 STATUS_TEST = True   # True while CHECKOUT holds test-mode links: the page says plainly that no real payment is taken.
+# Family preview (founder copy, 14 Dec 2026, 2:31 am PT, "for https://fourfrogs.family/pricing/"): /pricing/ shows her
+# preview text in her words. False brings back the price cards above (the approved prices stay in PRICES).
+FAMILY_PREVIEW = True
 
 SRC = (ROOT / 'your-family' / 'index.html').read_text()
 CSS = SRC[SRC.index('<style>') + 7:SRC.index('</style>')]
@@ -50,6 +53,7 @@ h2{margin:0 0 8px;font-size:var(--t-lead);line-height:1.3;color:var(--purple)}
 .plan{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:12px;align-content:start}
 .plan.main{border:2px solid var(--purple)}
 .plan p{margin:0}
+.plan h3{margin:0;font-size:var(--t-lead);line-height:1.3;color:var(--purple)}
 .price{display:grid;gap:4px;margin:0;padding:0;list-style:none}
 .price li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
 .amt{font:700 24px/1.2 Inter,system-ui,sans-serif;color:var(--purple)}
@@ -168,6 +172,31 @@ support = (f"""<section class="box" aria-labelledby="sh" style="margin:0 0 24px"
 </section>""" if CHECKOUT['support'] else '')
 pricing = pricing.replace('<section class="qs"', support + '\n<section class="qs"')
 
+preview = """<h1>Your family archive is yours to enjoy.</h1>
+<p class="lede">There is nothing to pay during this family preview.</p>
+<section aria-labelledby="help-h">
+ <h2 id="help-h">Want to help?</h2>
+ <div class="plans">
+  <section class="plan" aria-labelledby="h-chip">
+   <h3 id="h-chip">Chip in for the family archive</h3>
+   <p>Soon, relatives will be able to contribute whatever they can toward the same family&rsquo;s archive coverage. Every gift will add time, with no automatic renewal.</p>
+   <p class="note"><em>Coming after the family preview.</em></p>
+  </section>
+  <section class="plan" aria-labelledby="h-sup">
+   <h3 id="h-sup">Support Four Frogs Family</h3>
+   <p>We&rsquo;re building Four Frogs Family so more families can discover, share and preserve their stories. Voluntary support will be available later, with $5 as the suggested amount.</p>
+   <p class="note"><em>Coming soon.</em></p>
+  </section>
+  <section class="plan" aria-labelledby="h-side">
+   <h3 id="h-side">Want a Wheel for another side of your family?</h3>
+   <p>We&rsquo;d love to hear from you.</p>
+   <a class="btn" href="/your-family/#waitlist">I&rsquo;m interested</a>
+  </section>
+ </div>
+</section>"""
+if FAMILY_PREVIEW:
+    pricing = preview
+
 thanks = """<div class="box" role="status" tabindex="-1" id="ok">
  <h1>Thank you.</h1>
  <p>If you&rsquo;ve just paid, Stripe will email you a receipt.</p>
@@ -176,9 +205,12 @@ thanks = """<div class="box" role="status" tabindex="-1" id="ok">
  <p><a class="link" href="/">Return to the homepage</a></p>
 </div>"""
 
+# Founder card 14 Dec 2026, 9:35 am PT: during the family preview this page shows no prices.
+FF_PRICE_LINE = ('' if FAMILY_PREVIEW else
+                 f"Your archive costs less ({P['ff_build']} to build, then {P['month']} a month) and takes longer, because we build these when we have room. <a class=\"link\" href=\"/pricing/\">See all prices</a>")
 ff = f"""<section class="box" aria-labelledby="wl-h">
  <h1 id="wl-h">Want one for your family?</h1>
- <p class="lede">If someone shared their family archive with you, you can join our family and friends waitlist. Your archive costs less ({P['ff_build']} to build, then {P['month']} a month) and takes longer, because we build these when we have room. <a class="link" href="/pricing/">See all prices</a></p>
+ <p class="lede">If someone shared their family archive with you, you can join our family and friends waitlist.{(" " + FF_PRICE_LINE) if FF_PRICE_LINE else ""}</p>
  <form class="wl" id="wl" novalidate>
   <label for="wl-email">Email address</label>
   <input id="wl-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="wl-notice wl-msg" />
