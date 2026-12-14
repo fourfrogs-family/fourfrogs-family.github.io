@@ -6,15 +6,13 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
 const safeImg = u => /^img\/[\w.\-]+\.jpg$/.test(u || '') ? '/keeper/' + u : '';
 const safeStore = st => { try { st.setItem('_t','1'); st.removeItem('_t'); return st; } catch { return undefined; } };
-const KEY = 'fff-signin'; // one sign-in for every real-database page on fourfrogs.family (keeper desk, admin)
-const ADMIN = '/admin/';
-let STAY = false; try { STAY = localStorage.getItem('fff-signin-stay') === '1'; } catch {}
+let STAY = false; try { STAY = localStorage.getItem('fff-keeper-stay') === '1'; } catch {}
 $('stay').checked = STAY;
 const makeClient = stay => { const storage = safeStore(stay ? localStorage : sessionStorage);
-  return supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: !!storage, storage, autoRefreshToken: true, storageKey: KEY, detectSessionInUrl: false } }); };
+  return supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: !!storage, storage, autoRefreshToken: true, storageKey: 'fff-keeper', detectSessionInUrl: false } }); };
 let sb = makeClient(STAY);
 let ARCH = null, SET = null, PICKS = {}, NOTES = [], ALLPICKS = [], busy = false;
-const show = id => ['signin','newpw','mfa','enrol','nodesk','desk'].forEach(s => $(s).hidden = s !== id);
+const show = id => ['signin','newpw','nodesk','desk'].forEach(s => $(s).hidden = s !== id);
 const say = (el, t, k) => { const m = $(el); m.textContent = t; m.className = 'msg ' + (k || 'good'); m.hidden = !t; };
 const fmt = t => { try { return new Date(t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch { return ''; } };
 
@@ -23,7 +21,7 @@ $('pwForm').addEventListener('submit', async e => {
   e.preventDefault();
   const email = $('email').value.trim().toLowerCase(), password = $('pw').value;
   if (!email || !password) { say('msg', 'Please type your email and password.', 'bad'); return; }
-  STAY = $('stay').checked; try { localStorage.setItem('fff-signin-stay', STAY ? '1' : '0'); } catch {}
+  STAY = $('stay').checked; try { localStorage.setItem('fff-keeper-stay', STAY ? '1' : '0'); } catch {}
   sb = makeClient(STAY); say('msg', 'Checking…');
   const { error } = await sb.auth.signInWithPassword({ email, password });
   $('pw').value = '';
@@ -42,57 +40,16 @@ $('npForm').addEventListener('submit', async e => {
 });
 $('signout').addEventListener('click', async () => {
   try { await sb.auth.signOut({ scope: 'local' }); } catch {}
-  try { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); } catch {}
+  try { sessionStorage.removeItem('fff-keeper'); localStorage.removeItem('fff-keeper'); } catch {}
   location.replace('/keeper/'); // reload: nothing from the desk stays on the page
 });
 sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') sb.auth.signOut({ scope: 'local' }).then(() => location.replace('/keeper/')); });
-
-const codeOf = id => $(id).value.replace(/\D/g, '').slice(0, 6);
-$('mfaForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  const code = codeOf('code'); if (code.length !== 6) { say('mfaMsg', 'Please type the 6 digits.', 'bad'); return; }
-  const { data } = await sb.auth.mfa.listFactors();
-  const f = (data?.totp || []).find(x => x.status === 'verified');
-  if (!f) { show('enrol'); return; }
-  const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: f.id, code });
-  $('code').value = '';
-  if (error) { say('mfaMsg', 'That code didn’t work. Wait for a new one and try again.', 'bad'); return; }
-  say('mfaMsg', ''); await route();
-});
-let ENROL = null;
-async function startEnrol() {
-  show('enrol'); say('enMsg', 'Getting your code…');
-  const { data: fl } = await sb.auth.mfa.listFactors();
-  for (const f of (fl?.all || []).filter(x => x.factor_type === 'totp' && x.status !== 'verified')) { try { await sb.auth.mfa.unenroll({ factorId: f.id }); } catch {} }
-  const { data, error } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Four Frogs Family ' + new Date().toISOString().slice(0, 10) });
-  if (error || !data) { say('enMsg', 'That didn’t start. Please reload and try again, or ask Halley.', 'bad'); return; }
-  ENROL = data.id;
-  const qr = String(data.totp?.qr_code || ''); $('qr').src = /^data:image\/svg\+xml/.test(qr) ? qr : '';
-  $('secret').textContent = data.totp?.secret || ''; say('enMsg', ''); $('ecode').focus();
-}
-$('enrolBtn').addEventListener('click', startEnrol);
-$('enForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  const code = codeOf('ecode'); if (!ENROL || code.length !== 6) { say('enMsg', 'Please type the 6 digits.', 'bad'); return; }
-  const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: ENROL, code });
-  $('ecode').value = '';
-  if (error) { say('enMsg', 'That code didn’t work. Wait for a new one and try again.', 'bad'); return; }
-  ENROL = null; $('qr').removeAttribute('src'); $('secret').textContent = ''; await route();
-});
 
 async function route() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { $('who').textContent = ''; $('signout').hidden = true; show('signin'); return; }
   $('who').textContent = 'Signed in as ' + session.user.email; $('signout').hidden = false;
   if (session.user.user_metadata?.temp_password === true) { show('newpw'); $('np1').focus(); return; }
-  // 2-step: anyone who has turned it on must give a code before any page opens
-  const { data: lv } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (lv && lv.nextLevel === 'aal2' && lv.currentLevel !== 'aal2') { show('mfa'); $('code').focus(); return; }
-  // team: the database only shows Desk offices to the founder at aal2 (0021 is_founder_desk); the page just follows it
-  if (lv && lv.currentLevel === 'aal2') {
-    const { data: offs } = await sb.from('desk_office').select('id').limit(1);
-    if (offs && offs.length) { location.replace(ADMIN); return; }
-  }
   const { data: arcs, error } = await sb.from('archive').select('id, code, name');
   if (error) { show('desk'); say('dmsg', 'Your desk didn’t load. Please reload the page.', 'bad'); return; }
   let picks = { sets: [] };
