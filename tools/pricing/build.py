@@ -45,15 +45,17 @@ FORM_CSS = '\n'.join(l for l in SRC[SRC.index('<style>'):SRC.index('</style>')].
                      if l.startswith(('.sr{', '.wl{', '.wl label', '.wl input', '.notice', '.btn', '.wl-msg', '.small', '.wl-trap', '.wl-done')))
 
 PAGE_CSS = """
-.wrap{max-width:1040px;margin:0 auto;padding:24px 16px 32px}
-h1{margin:0 0 8px;font:700 28px/1.2 "Playfair Display",Georgia,serif;color:var(--purple)}
+.wrap{max-width:1040px;margin:0 auto;padding:12px 16px 32px}
+/* Compact page row (founder correction 14 Dec 2026; Design Bible 04 §1, §2.4): the h1 is a slim row, never a big
+   heading, and nothing sits between it and the first choice. tools/compact_header_check.js fails a regression. */
+.ph{display:flex;align-items:center;min-height:44px;margin:0 0 12px;border-bottom:1px solid var(--line)}
+h1{margin:0;font:600 17px/1.3 Inter,system-ui,sans-serif;color:var(--purple)}
 h2{margin:0 0 8px;font-size:var(--t-lead);line-height:1.3;color:var(--purple)}
-.lede{margin:0 0 20px;color:var(--muted);max-width:40em}
 .plans{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(20em,100%),1fr));margin:0 0 24px}
 .plan{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:12px;align-content:start}
 .plan.main{border:2px solid var(--purple)}
 .plan p{margin:0}
-.plan h3{margin:0;font-size:var(--t-lead);line-height:1.3;color:var(--purple)}
+.plan :is(h2,h3){margin:0;font-size:var(--t-lead);line-height:1.3;color:var(--purple)}
 .price{display:grid;gap:4px;margin:0;padding:0;list-style:none}
 .price li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
 .amt{font:700 24px/1.2 Inter,system-ui,sans-serif;color:var(--purple)}
@@ -69,7 +71,7 @@ h2{margin:0 0 8px;font-size:var(--t-lead);line-height:1.3;color:var(--purple)}
 .qs summary:focus-visible{outline:3px solid var(--purple);outline-offset:2px;border-radius:6px}
 .qs details p{margin:0 0 12px;max-width:40em}
 .box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;max-width:38em}
-@media (min-width:760px){.wrap{padding:32px}}
+@media (min-width:760px){.wrap{padding:16px 32px 32px}}
 """
 
 
@@ -84,6 +86,7 @@ def page(path, title, desc, body, script=''):
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<script src="/assets/feedback/ff-feedback.js" defer></script>
 <title>{html.escape(title)} | Four Frogs Family</title>
 <link rel="icon" href="/favicon.ico" sizes="48x48" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -122,8 +125,7 @@ buy = (f'<a class="btn" href="{html.escape(CHECKOUT["build"])}">Start my family 
        '<a class="btn" href="/your-family/#waitlist">Join the waitlist</a>'
        '<p class="note">We&rsquo;re not taking orders yet. Join the waitlist and we&rsquo;ll tell you when we are.</p>')
 
-pricing = f"""<h1>What it costs</h1>
-<p class="lede">We build your family archive from the photographs, records and stories you send us. After that, a membership keeps it online for your family. You&rsquo;ll always see the price before you pay.</p>
+pricing = f"""<div class="ph"><h1>What it costs</h1></div>
 {test_note}
 <div class="plans">
  <section class="plan main" aria-labelledby="p1">
@@ -172,28 +174,26 @@ support = (f"""<section class="box" aria-labelledby="sh" style="margin:0 0 24px"
 </section>""" if CHECKOUT['support'] else '')
 pricing = pricing.replace('<section class="qs"', support + '\n<section class="qs"')
 
-preview = """<h1>Your family archive is yours to enjoy.</h1>
-<p class="lede">There is nothing to pay during this family preview.</p>
-<section aria-labelledby="help-h">
- <h2 id="help-h">Want to help?</h2>
- <div class="plans">
-  <section class="plan" aria-labelledby="h-chip">
-   <h3 id="h-chip">Chip in for the family archive</h3>
-   <p>Soon, relatives will be able to contribute whatever they can toward the same family&rsquo;s archive coverage. Every gift will add time, with no automatic renewal.</p>
-   <p class="note"><em>Coming after the family preview.</em></p>
-  </section>
-  <section class="plan" aria-labelledby="h-sup">
-   <h3 id="h-sup">Support Four Frogs Family</h3>
-   <p>We&rsquo;re building Four Frogs Family so more families can discover, share and preserve their stories. Voluntary support will be available later, with $5 as the suggested amount.</p>
-   <p class="note"><em>Coming soon.</em></p>
-  </section>
-  <section class="plan" aria-labelledby="h-side">
-   <h3 id="h-side">Want a Wheel for another side of your family?</h3>
-   <p>We&rsquo;d love to hear from you.</p>
-   <a class="btn" href="/your-family/#waitlist">I&rsquo;m interested</a>
-  </section>
- </div>
-</section>"""
+# Founder correction, 14 Dec 2026 (10:10 am PT): one compact row, then the three choices straight away. No big
+# heading, lede or "Want to help?". Support has no suggested amount: visitors choose their own, nothing preselected.
+preview = """<div class="ph"><h1>Family &amp; Friends &mdash; Free preview</h1></div>
+<div class="plans">
+ <section class="plan" aria-labelledby="h-chip">
+  <h2 id="h-chip">Chip in for this Wheel</h2>
+  <p>Soon, relatives will be able to contribute whatever they can toward the same family&rsquo;s archive coverage. Every gift will add time, with no automatic renewal.</p>
+  <p class="note"><em>Coming after the family preview.</em></p>
+ </section>
+ <section class="plan" aria-labelledby="h-sup">
+  <h2 id="h-sup">Support Four Frogs</h2>
+  <p>We&rsquo;re building Four Frogs Family so more families can discover, share and preserve their stories. Voluntary support will be available later, in any amount you choose.</p>
+  <p class="note"><em>Coming soon.</em></p>
+ </section>
+ <section class="plan" aria-labelledby="h-side">
+  <h2 id="h-side">Start another Wheel</h2>
+  <p>Want a Wheel for another side of your family? We&rsquo;d love to hear from you.</p>
+  <a class="btn" href="/your-family/#waitlist">I&rsquo;m interested</a>
+ </section>
+</div>"""
 if FAMILY_PREVIEW:
     pricing = preview
 
@@ -210,7 +210,7 @@ FF_PRICE_LINE = ('' if FAMILY_PREVIEW else
                  f"Your archive costs less ({P['ff_build']} to build, then {P['month']} a month) and takes longer, because we build these when we have room. <a class=\"link\" href=\"/pricing/\">See all prices</a>")
 ff = f"""<section class="box" aria-labelledby="wl-h">
  <h1 id="wl-h">Want one for your family?</h1>
- <p class="lede">If someone shared their family archive with you, you can join our family and friends waitlist.{(" " + FF_PRICE_LINE) if FF_PRICE_LINE else ""}</p>
+ <p>If someone shared their family archive with you, you can join our family and friends waitlist.{(" " + FF_PRICE_LINE) if FF_PRICE_LINE else ""}</p>
  <form class="wl" id="wl" novalidate>
   <label for="wl-email">Email address</label>
   <input id="wl-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="wl-notice wl-msg" />
@@ -239,6 +239,9 @@ out = {
     'family-and-friends/index.html': page('/family-and-friends/', 'Family and friends waitlist',
                                           'Join the Four Frogs Family family and friends waitlist.', ff, FORM_JS),
 }
+# Guard (founder correction 14 Dec 2026): no lede, hero or subtitle under a page heading on these pages.
+for rel, text in out.items():
+    assert not re.search(r'class="[^"]*\b(lede|sh-lede|hero|subtitle)\b', text), rel + ': lede/hero pattern is not allowed'
 for rel, text in out.items():
     p = ROOT / rel
     p.parent.mkdir(parents=True, exist_ok=True)
