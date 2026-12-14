@@ -205,9 +205,12 @@ thanks = """<div class="box" role="status" tabindex="-1" id="ok">
  <p><a class="link" href="/">Return to the homepage</a></p>
 </div>"""
 
+# Founder card 14 Dec 2026, 9:35 am PT: during the family preview this page shows no prices.
+FF_PRICE_LINE = ('' if FAMILY_PREVIEW else
+                 f"Your archive costs less ({P['ff_build']} to build, then {P['month']} a month) and takes longer, because we build these when we have room. <a class=\"link\" href=\"/pricing/\">See all prices</a>")
 ff = f"""<section class="box" aria-labelledby="wl-h">
  <h1 id="wl-h">Want one for your family?</h1>
- <p class="lede">If someone shared their family archive with you, you can join our family and friends waitlist. Your archive costs less ({P['ff_build']} to build, then {P['month']} a month) and takes longer, because we build these when we have room. <a class="link" href="/pricing/">See all prices</a></p>
+ <p class="lede">If someone shared their family archive with you, you can join our family and friends waitlist.{(" " + FF_PRICE_LINE) if FF_PRICE_LINE else ""}</p>
  <form class="wl" id="wl" novalidate>
   <label for="wl-email">Email address</label>
   <input id="wl-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="wl-notice wl-msg" />
