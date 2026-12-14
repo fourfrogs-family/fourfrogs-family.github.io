@@ -3,6 +3,8 @@
 Served once from fourfrogs.family at `/assets/engine/<version>/` (Halley's card, 12 Dec 2026;
 CTO conditions; URL plan U12 by 00b). v1.0.0 = ff-footer.js, family-lines.js, tree-list.js,
 journeys.js, journeys.css, forms.css. Brand migrations pages keep their own migrations/journeys.css.
+v1.7.1 (14 Dec 2026) = v1.7.0 with one map-layers.js change: showing a journey no longer switches the map to the Four Frogs
+style; the map keeps whichever style is selected (Halley 14 Dec).
 v1.7.0 (14 Dec 2026) = v1.6.1 with one ff-footer.js change: footer adds Prices (brand and archives); a real family's
 archive (not mustermann-vandersample) shows "Want one for your family?" -> /family-and-friends/ in place of Join the waitlist.
 v1.6.1 (14 Dec 2026) = v1.6.0 + two Council map-review repairs (14 Dec): journeys.js opens a chosen journey's story
