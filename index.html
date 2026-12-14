@@ -5,10 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="/assets/feedback/ff-feedback.js" defer></script>
 <title>Four Frogs Family</title>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/assets/engine/tokens/v1.0.0/ff-tokens.css">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="description" content="Four Frogs Family is building a new way to preserve and explore family history. Join the waitlist for updates.">
+<meta name="description" content="Four Frogs Family is building a new way to preserve and explore family history. Explore an example family, or join the waitlist to bring your own.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Four Frogs Family">
 <meta property="og:description" content="Four Frogs Family is building a new way to preserve and explore family history. Join the waitlist for updates.">
@@ -29,72 +31,6 @@
     src: url("/grandstander-latin-700-normal.woff2") format("woff2");
     unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
   }
-  html, body { min-height: 100%; }
-  body {
-    margin: 0;
-    min-height: 100vh;
-    background: #351f38 url("/confetti.svg") center / cover no-repeat;
-    color: #f1e7cf;
-    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 24px;
-    box-sizing: border-box;
-  }
-  .tree { width: min(620px, 94vw, calc((100vh - 300px) * 1.42)); min-width: min(260px, 94vw); height: auto; display: block; overflow: visible; }
-  h1 {
-    margin: 24px 0 0;
-    font-family: "Grandstander", Georgia, "Iowan Old Style", "Times New Roman", serif;
-    font-size: clamp(1.8rem, 6.2vw, 3.3rem);
-    font-weight: 700;
-    line-height: 1.25;
-    letter-spacing: 0.02em;
-    word-spacing: 0.28em;
-    text-wrap: balance;
-  }
-  a.frog { cursor: pointer; }
-  .frog .ribbon { fill: #f1e7cf; }
-  .frog .tag { fill: #2a1a2c; font: 700 15px "Grandstander", Georgia, "Iowan Old Style", "Times New Roman", serif; letter-spacing: 0.02em; }
-  a.frog:hover .tag, a.frog:focus .tag { text-decoration: underline; }
-  a.frog:focus { outline: none; }
-  a.frog:focus-visible { outline: 2px solid #f1e7cf; outline-offset: 6px; }
-  .more { margin: 14px 0 0; font: 400 1.05rem/1.4 Georgia, "Iowan Old Style", "Times New Roman", serif; }
-  .more a { color: #f1e7cf; text-underline-offset: 3px; display: inline-block; padding: 10px 6px; touch-action: manipulation; }
-  .more a:focus-visible { outline: 2px solid #f1e7cf; outline-offset: 2px; }
-  .ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin: 26px 0 0; }
-  .cta { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 26px; border-radius: 999px; border: 2px solid #cad942; font: 700 1.15rem/1.2 Georgia, "Iowan Old Style", "Times New Roman", serif; text-decoration: none; touch-action: manipulation; }
-  .cta.primary { background: #cad942; color: #2a1a2c; }
-  .cta.secondary { background: transparent; color: #f1e7cf; border-color: #f1e7cf; }
-  .cta:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .cta:focus-visible { outline: 3px solid #f1e7cf; outline-offset: 3px; }
-  .contact { margin: 22px 0 0; font: 400 1.15rem/1.5 Georgia, "Iowan Old Style", "Times New Roman", serif; }
-  .contact a { color: #f1e7cf; text-underline-offset: 3px; display: inline-block; padding: 10px 4px; touch-action: manipulation; }
-  .contact a:focus-visible { outline: 2px solid #f1e7cf; outline-offset: 2px; }
-  main { display: flex; flex-direction: column; align-items: center; width: 100%; }
-  .value { margin: 14px 0 0; max-width: 34em; font: 400 1.25rem/1.55 Georgia, "Iowan Old Style", "Times New Roman", serif; text-wrap: pretty; }
-  .status { display: inline-block; margin: 18px 0 0; padding: 6px 14px; border: 1px solid #f1e7cf; border-radius: 999px; font: 600 1rem/1.4 Georgia, "Iowan Old Style", "Times New Roman", serif; }
-  .cta.big { min-height: 60px; padding: 0 34px; font-size: 1.3rem; }
-  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin: 22px 0 0; padding: 0; list-style: none; font: 400 1.1rem/1.4 Georgia, "Iowan Old Style", "Times New Roman", serif; }
-  .links a { color: #f1e7cf; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; touch-action: manipulation; }
-  .links a:focus-visible { outline: 2px solid #f1e7cf; outline-offset: 2px; }
-  .feature[hidden] { display: none; }
-  .tagline { margin-top: 8px; font-size: 1.3rem; }
-  .pitch { margin: 6px auto 0; max-width: 34em; font-size: 1.05rem; line-height: 1.5; }
-  body { padding: 24px 0 0; }
-  main { flex: 1 0 auto; justify-content: center; padding: 0 24px 24px; box-sizing: border-box; }
-  .ffcf { align-self: stretch; width: 100%; margin-top: 0 !important; }
-  /* Settings bar across the top (founder pick, 12 Dec 2026: "A: Slim bar across the top"); ff-footer.js fills #ff-topset. */
-  .ffl-wrap { align-self: stretch; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 14px; padding: 8px 16px; margin: -24px 0 8px; min-height: 60px; box-sizing: border-box; background: rgba(42,26,44,.88); border-bottom: 1px solid #4a2f4e; position: relative; z-index: 30; }
-  #ff-topset { flex: 1 1 auto; min-width: 0; }
-  .login { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: #f1e7cf; font: 600 15px/1.2 Inter, system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px; }   /* invited testers only until launch (founder, 10 Dec 2026) */
-  .login:hover { color: #cad942; }
-  .login:focus-visible { outline: 3px solid #cad942; outline-offset: 2px; }
-  .tree { width: min(620px, 94vw, calc((100vh - 370px) * 1.42)); }   /* the settings bar takes a row: the tree shrinks so the waitlist button stays in the first view (founder, 8 Dec 2026) */
-
-
 /* Wordmark: FROGS carries the emphasis, and the middle word turns slowly through "frog" in other languages (founder direction, 7 Dec 2026, 9:20 pm PT). Screen readers hear "Four Frogs Family" only. No flashing: a soft fade every 3 s, two rounds then it settles on FROGS, a Pause button, and no motion for reduced-motion visitors. */
 .sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .wordmark .wm{display:inline-flex;align-items:baseline;justify-content:center;flex-wrap:wrap;column-gap:.28em;row-gap:0}
@@ -113,12 +49,104 @@
 .wm-pause:hover{border-color:#cad942}
 .wm-pause:focus-visible{outline:3px solid #d9982b;outline-offset:3px}
 @media (prefers-reduced-motion: reduce){.wm-frog{transition:none;cursor:auto}}
+
+  html, body { min-height: 100%; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ff-paper); color: var(--ff-ink); font: 400 var(--ff-fs-body)/1.55 var(--ff-font-body); display: flex; flex-direction: column; min-height: 100vh; }
+  /* Settings bar across the top (founder pick, 12 Dec 2026: "A: Slim bar across the top"); ff-footer.js fills #ff-topset. Same place and size as before. */
+  .ffl-wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 14px; padding: 8px 16px; min-height: 60px; background: var(--ff-plum); border-bottom: 1px solid #4a2f4e; position: relative; z-index: 30; color: var(--ff-cream); }
+  #ff-topset { flex: 1 1 auto; min-width: 0; }
+  .login { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--ff-cream); font: 600 15px/1.2 var(--ff-font-body); text-decoration: underline; text-underline-offset: 3px; }   /* invited testers only until launch (founder, 10 Dec 2026) */
+  .login:hover { color: var(--ff-lime); }
+  .login:focus-visible { outline: 3px solid var(--ff-lime); outline-offset: 2px; }
+  main { flex: 1 0 auto; width: 100%; max-width: 1240px; margin: 0 auto; padding: 18px 24px 8px; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--ff-focus); outline-offset: 3px; }
+
+  /* hero: words left, the four frogs on their tree right, inside a 70s sunset */
+  .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 8px 28px; align-items: center; }
+  .wm-wrap { text-align: left; }
+  .wordmark { margin: 0; font: 700 clamp(1.1rem, 1.8vw, 1.4rem)/1.2 "Grandstander", Georgia, serif; letter-spacing: .02em; display: flex; align-items: center; gap: 10px; }
+  .wordmark img { width: 34px; height: 34px; flex: none; }
+  .wordmark .wm { justify-content: flex-start; column-gap: .25em; }
+  .wm-side { color: var(--ff-plum); opacity: 1; }
+  .wm-frog { color: var(--ff-olive); font-size: 1.1em; }
+  .hello { margin: 10px 0 0; font: 800 var(--ff-fs-hero)/1.02 var(--ff-font-display); font-variation-settings: "SOFT" 100; letter-spacing: -.01em; color: var(--ff-plum); text-wrap: balance; }
+  .h1-b { color: var(--ff-rust); }
+  .lede { margin: 12px 0 0; max-width: 30em; font: italic 400 var(--ff-fs-lede)/1.45 var(--ff-font-display); color: var(--ff-muted); text-wrap: pretty; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 0; }
+  .cta { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 24px; border-radius: var(--ff-radius-pill); border: 2px solid var(--ff-rust); font: 700 1.15rem/1.2 var(--ff-font-body); text-decoration: none; touch-action: manipulation; }
+  .cta::after { content: "\2192"; font-weight: 700; }
+  .cta.primary { background: var(--ff-rust); color: #fff; }
+  .cta.secondary { background: transparent; color: var(--ff-olive); border-color: var(--ff-olive); }
+  .cta:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .wl-note { margin: 8px 0 0; font-size: var(--ff-fs-small); color: var(--ff-muted); }
+
+  .stage { position: relative; aspect-ratio: 640 / 450; width: 100%; max-height: 360px; display: grid; place-items: end center; }
+  .sun { position: absolute; inset: 8% 4% 0; border-radius: 999px 999px 0 0; background: repeating-radial-gradient(circle at 50% 100%, transparent 0 46%, #e07a2f 46% 51%, transparent 51% 54%, #e3a73a 54% 59%, transparent 59% 62%, #a9b96a 62% 67%, transparent 67% 70%, #c65c44 70% 75%, transparent 75%); opacity: .55; }
+  .stage .tree { position: relative; width: 100%; height: 100%; display: block; overflow: visible; }
+  a.frog { cursor: pointer; }
+  .frog .ribbon { fill: #f1e7cf; }
+
+  /* the four ways in */
+  .ways { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .c-link { position: relative; display: grid; grid-template-rows: auto auto auto 1fr; height: 100%; padding: 12px 16px 14px; border-radius: var(--ff-radius); border: 2px solid var(--ff-hair); background: var(--ff-cream); color: var(--ff-ink); text-decoration: none; text-align: center; min-height: 44px; touch-action: manipulation; transition: transform .15s ease, box-shadow .15s ease; }
+  .c-link:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(53,31,56,.14); }
+  .c-ico svg { width: 116px; height: 86px; display: block; margin: 0 auto; }
+  .c-label { display: block; margin: 4px 0 0; font: 700 .9rem/1.3 var(--ff-font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--ff-muted); }
+  .c-title { display: block; margin: 2px 0 0; font: 800 var(--ff-fs-card)/1.15 var(--ff-font-display); font-variation-settings: "SOFT" 100; color: var(--ff-plum); }
+  .c-text { display: block; margin: 6px 0 0; font-size: 1.05rem; line-height: 1.45; color: var(--ff-muted); }
+  .c-go { align-self: end; justify-self: center; display: inline-grid; place-items: center; width: 44px; height: 44px; margin: 10px 0 0; border-radius: 50%; background: var(--ff-plum); color: #fff; font: 700 1.3rem/1 var(--ff-font-body); }
+  .c-link:hover .c-title { text-decoration: underline; text-underline-offset: 4px; }
+  .c-rust .c-go { background: var(--ff-rust); } .c-olive .c-go { background: var(--ff-olive); }
+  .c-mustard .c-go { background: #8a5a1a; } .c-berry .c-go { background: var(--ff-berry); }
+  .c-olive .c-link { background: #eef0dc; } .c-mustard .c-link { background: #f8ecd0; } .c-berry .c-link { background: #f2e6ee; } .c-rust .c-link { background: #f8e6dc; }
+  .demo-note { margin: 10px 0 0; text-align: center; font-size: var(--ff-fs-small); color: var(--ff-muted); }
+  .more { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin: 4px 0 0; }
+  .more a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; color: var(--ff-plum); font-weight: 600; text-underline-offset: 3px; }
+  .feature[hidden] { display: none; }
+
+  /* rainbow stripes and a crochet edge where the page meets the footer */
+  .stripes { height: 40px; margin-top: 18px; background: var(--ff-stripes); position: relative; }
+  .stripes::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; height: 12px; background: radial-gradient(circle at 50% 100%, #c65c44 0 6px, transparent 6.5px) 0 0 / 18px 12px repeat-x; }
+  .ffcf { margin-top: 0 !important; }
+
+  @media (max-width: 1000px) { .ways { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 760px) {
+    main { padding: 12px 16px 6px; }
+    .hero { grid-template-columns: 1fr; }
+    .stage { max-height: 170px; max-width: 250px; margin: 0 auto; order: 2; }
+    .ctas { margin-top: 14px; }
+    .cta { flex: 1 1 100%; justify-content: center; padding: 0 16px; font-size: 1.08rem; }
+  }
+  @media (max-width: 520px) {
+    .ways { grid-template-columns: 1fr; gap: 10px; }
+    .c-title { font-size: 1.3rem !important; }
+    .c-link { grid-template-columns: 72px minmax(0, 1fr) 44px; grid-template-rows: auto auto auto; column-gap: 12px; text-align: left; align-items: center; padding: 10px 12px; }
+    .c-ico { grid-row: 1 / 4; } .c-ico svg { width: 72px; height: 54px; }
+    .c-label, .c-title, .c-text { grid-column: 2; }
+    .c-go { grid-column: 3; grid-row: 1 / 4; align-self: center; margin: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .c-link { transition: none; } .c-link:hover { transform: none; } }
+  html.ff-calm .c-link { transition: none; } html.ff-calm .c-link:hover { transform: none; }
+
+  .wm-break { display: none !important; }
 </style>
 </head>
-<body>
+<body class="look-a">
 <header class="ffl-wrap"><div id="ff-topset"></div><a class="login" data-btn="home-login" href="/sandbox-preview/">Tester log in</a></header>
 <main>
-
+<section class="hero" aria-labelledby="hello">
+  <div class="words">
+    <div class="wm-wrap"><p class="wordmark"><img src="/favicon.svg" alt=""><span class="sr">Four Frogs Family</span><span class="wm" aria-hidden="true"><span class="wm-side wm-four">Four</span> <span class="wm-frog" title="Click to pause or play"><span class="fw on" lang="en">FROGS</span><span class="fw" lang="en">FROG</span><span class="fw" lang="es">RANA</span><span class="fw" lang="cs">ŽÁBA</span><span class="fw" lang="nl">KIKKER</span><span class="fw" lang="fr">GRENOUILLE</span><span class="fw" lang="ja">カエル</span><span class="fw" lang="ta">தவளை</span><span class="fw" lang="tl">PALAKA</span><span class="fw" lang="ar" dir="rtl">ضفدع</span></span><span class="wm-break"></span> <span class="wm-side wm-fam">Family</span></span></p><button type="button" class="wm-pause" hidden>Pause the frog word</button></div>
+    <h1 class="hello" id="hello">Come on in.<br><span class="h1-b">We&rsquo;ve got stories.</span></h1>
+    <p class="lede">Every family has stories &mdash; journeys, mysteries and memories &mdash; waiting to be found, shared and passed on.</p>
+    <div class="ctas">
+      <a data-btn="home-example" class="cta primary" href="/mustermann-vandersample/">Explore an example family</a>
+      <a data-btn="home-waitlist" class="cta secondary" href="/your-family/#waitlist">Bring your family</a>
+    </div>
+    <p class="wl-note">Bring your family joins the waitlist. We&rsquo;ll write when we open.</p>
+  </div>
+  <div class="stage"><div class="sun" aria-hidden="true"></div>
 <svg class="tree" viewBox="0 -70 640 450" role="img" aria-label="Four frogs hopping from branch to branch of a family tree">
   <!-- family tree -->
   <g fill="none" stroke="#8a6a8d" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round">
@@ -177,17 +205,22 @@
     <ellipse cx="17" cy="58" rx="8" ry="4" fill="#a64a36"/><ellipse cx="47" cy="58" rx="8" ry="4" fill="#a64a36"/>
   </g></g>
 </svg>
+  </div>
+</section>
 
-<div class="wm-wrap"><h1 class="wordmark"><span class="sr">Four Frogs Family</span><span class="wm" aria-hidden="true"><span class="wm-side wm-four">Four</span> <span class="wm-frog" title="Click to pause or play"><span class="fw on" lang="en">FROGS</span><span class="fw" lang="en">FROG</span><span class="fw" lang="es">RANA</span><span class="fw" lang="cs">ŽÁBA</span><span class="fw" lang="nl">KIKKER</span><span class="fw" lang="fr">GRENOUILLE</span><span class="fw" lang="ja">カエル</span><span class="fw" lang="ta">தவளை</span><span class="fw" lang="tl">PALAKA</span><span class="fw" lang="ar" dir="rtl">ضفدع</span></span><span class="wm-break"></span> <span class="wm-side wm-fam">Family</span></span></h1><button type="button" class="wm-pause" hidden>Pause the frog word</button></div>
-<p class="value tagline">Everyone&rsquo;s story is interesting.</p>
-<div class="ctas">
-  <a data-btn="home-waitlist" class="cta primary big" href="/your-family/#waitlist">Join the waitlist</a>
-  <a data-btn="home-migrations" class="cta secondary" href="/migrations/">Explore historical migrations</a>
-</div>
+<h2 class="sr">Ways into the example family</h2>
+<ul class="ways">
+  <li class="c c-rust"><a class="c-link" href="/mustermann-vandersample/discoveries.html?view=album"><span class="c-ico"><svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><rect x="18" y="10" width="70" height="72" rx="6" fill="#a8412b"/><rect x="24" y="16" width="58" height="60" rx="3" fill="none" stroke="#e3a73a" stroke-width="2"/><text x="53" y="52" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-style="italic" font-size="15" fill="#e3a73a">Album</text><g transform="rotate(8 92 56)"><rect x="66" y="34" width="44" height="40" fill="#fbf4e4" stroke="#c9b48c"/><rect x="71" y="39" width="34" height="26" fill="#8a7a66"/><circle cx="82" cy="49" r="5" fill="#d8ccb6"/><circle cx="95" cy="50" r="5" fill="#d8ccb6"/></g></svg></span><span class="c-label">Photo album</span><span class="c-title">The photo album</span><span class="c-text">Flip through family photos, portraits and everyday moments.</span><span class="c-go" aria-hidden="true">&rarr;</span></a></li>
+  <li class="c c-olive"><a class="c-link" href="/mustermann-vandersample/storymap.html"><span class="c-ico"><svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><path d="M12 18 L42 10 L74 18 L106 10 L106 72 L74 80 L42 72 L12 80Z" fill="#efe0bd" stroke="#c9b48c" stroke-width="2"/><path d="M42 10V72M74 18V80" stroke="#d8c59c" stroke-width="2"/><path d="M24 58 C40 40 58 62 72 40 S96 30 96 26" fill="none" stroke="#a8412b" stroke-width="3" stroke-dasharray="5 4"/><circle cx="24" cy="58" r="5" fill="#a8412b"/><circle cx="96" cy="26" r="5" fill="#a8412b"/><circle cx="92" cy="66" r="13" fill="#e3a73a" stroke="#8a5a1a" stroke-width="2"/><path d="M92 56 L96 66 L92 76 L88 66Z" fill="#a8412b"/></svg></span><span class="c-label">Map of moves</span><span class="c-title">The old map</span><span class="c-text">Follow the family&rsquo;s journeys across towns and countries.</span><span class="c-go" aria-hidden="true">&rarr;</span></a></li>
+  <li class="c c-mustard"><a class="c-link" href="/mustermann-vandersample/discoveries.html?view=stories"><span class="c-ico"><svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><rect x="8" y="78" width="104" height="6" rx="2" fill="#8a5a3a"/><rect x="16" y="26" width="14" height="52" rx="2" fill="#a8412b"/><rect x="31" y="18" width="16" height="60" rx="2" fill="#e3a73a"/><rect x="48" y="30" width="12" height="48" rx="2" fill="#55692f"/><rect x="61" y="22" width="15" height="56" rx="2" fill="#7b4a7f"/><g transform="rotate(14 92 50)"><rect x="80" y="24" width="14" height="54" rx="2" fill="#c65c44"/></g><path d="M19 36h8M34 30h10M64 34h9" stroke="#fbf4e4" stroke-width="2" opacity=".7"/></svg></span><span class="c-label">Family stories</span><span class="c-title">The bookshelf</span><span class="c-text">Family histories, letters and stories for every age.</span><span class="c-go" aria-hidden="true">&rarr;</span></a></li>
+  <li class="c c-berry"><a class="c-link" href="/mustermann-vandersample/mysteries.html"><span class="c-ico"><svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><rect x="14" y="30" width="80" height="48" rx="4" fill="#8a5a3a"/><rect x="14" y="30" width="80" height="10" fill="#6e4528"/><rect x="28" y="14" width="26" height="22" fill="#fbf4e4" stroke="#c9b48c" transform="rotate(-8 41 25)"/><rect x="50" y="12" width="28" height="22" fill="#efe0bd" stroke="#c9b48c" transform="rotate(6 64 23)"/><rect x="42" y="50" width="24" height="16" rx="3" fill="#e3a73a"/><text x="54" y="63" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="700" font-size="14" fill="#2a1a2c">?</text><circle cx="96" cy="58" r="11" fill="#fbf4e4" fill-opacity=".5" stroke="#a8412b" stroke-width="4"/><path d="M104 66 L114 78" stroke="#a8412b" stroke-width="6" stroke-linecap="round"/></svg></span><span class="c-label">Family mysteries</span><span class="c-title">The mystery drawer</span><span class="c-text">Unanswered questions. Can you help solve them?</span><span class="c-go" aria-hidden="true">&rarr;</span></a></li>
+</ul>
+<p class="demo-note">These open our example family. Everyone in it is made up.</p>
+<p class="more"><a data-btn="home-migrations" href="/migrations/">Explore historical migrations</a></p>
 <!-- Optional feature slot: stays hidden unless the "Site buttons" sheet turns on a "home-feature" row (for example Silly Gilly). -->
-<div class="ctas feature" hidden><a data-btn="home-feature" class="cta secondary" href="/">Feature</a></div>
+<p class="more feature" hidden><a data-btn="home-feature" href="/">Feature</a></p>
 </main>
-
+<div class="stripes" aria-hidden="true"></div>
 <script>
 (function () {
   // Five perches, four frogs: one branch is always free, and the frog
@@ -265,9 +298,9 @@
   function fit() {
     // A long word shrinks so its line never wraps (phones put Family on the next line).
     slot.style.fontSize = '';
-    var box = slot.closest('h1').parentNode.clientWidth, gap = parseFloat(getComputedStyle(slot.parentNode).columnGap) || 0;
+    var box = slot.closest('.wordmark').parentNode.clientWidth - 44, gap = parseFloat(getComputedStyle(slot.parentNode).columnGap) || 0;
     var room = box - four.getBoundingClientRect().width - gap - 4;
-    if (window.innerWidth > 600) room -= fam.getBoundingClientRect().width + gap;
+    room -= fam.getBoundingClientRect().width + gap;
     var w = slot.getBoundingClientRect().width;
     if (w > room) slot.style.fontSize = (1.14 * room / w).toFixed(3) + 'em';
   }
@@ -309,6 +342,21 @@
   slot.addEventListener('click', toggle);   // a click or tap on the word itself pauses it (founder, 8 Dec 2026)
   window.addEventListener('resize', fit);
   start();
+})();
+</script>
+
+<script>
+(function () {
+  // Surprise me: opens one of the example archive's rooms at random. Without script the link opens Finds.
+  var rooms = ['wheel.html', 'storymap.html', 'across.html', 'discoveries.html?view=album', 'discoveries.html?view=stories',
+               'discoveries.html?view=papers', 'discoveries.html?view=records', 'mysteries.html', 'calendar.html'];
+  var a = document.querySelector('[data-surprise]');
+  if (!a) return;
+  a.addEventListener('click', function (e) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    e.preventDefault();
+    location.href = '/mustermann-vandersample/' + rooms[Math.floor(Math.random() * rooms.length)];
+  });
 })();
 </script>
 </body>

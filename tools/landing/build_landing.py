@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+"""(14 Dec 2026, thread "Redesign the fourfrogs.family landing page") Build the retro landing variants (A "Come on in", B "Pull up a chair") from the live index.html.
+Usage: python3 tools/landing/build_landing.py tools/landing/base-index.html index.html a|b
+SRC_INDEX is the pre-redesign landing (kept as tools/landing/base-index.html): the tree SVG, hop script and wordmark are lifted from it.
+Keeps: settings bar (#ff-topset) + Tester log in, frog tree SVG + hop script, wordmark script, waitlist button key, feature slot, footer, buttons sheet."""
+import re, sys
+
+src, out, look = sys.argv[1], sys.argv[2], sys.argv[3]
+h = open(src, encoding='utf-8').read()
+
+tree = re.search(r'<svg class="tree".*?</svg>', h, re.S).group(0)
+wordmark = re.search(r'<div class="wm-wrap">.*?</div>', h, re.S).group(0)
+scripts0 = h[h.index('<script>\n(function () {\n  // Five perches'):h.index('</body>')]
+scripts = scripts0.replace("slot.closest('h1').parentNode.clientWidth", "slot.closest('.wordmark').parentNode.clientWidth - 44").replace("if (window.innerWidth > 600) room", "room")
+wm_css = h[h.index('/* Wordmark: FROGS'):h.index('</style>')]
+fontface = h[h.index('  @font-face'):h.index('  html, body')]
+
+EX = '/mustermann-vandersample/'
+ICON = {
+ 'album': '''<svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><rect x="18" y="10" width="70" height="72" rx="6" fill="#a8412b"/><rect x="24" y="16" width="58" height="60" rx="3" fill="none" stroke="#e3a73a" stroke-width="2"/><text x="53" y="52" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-style="italic" font-size="15" fill="#e3a73a">Album</text><g transform="rotate(8 92 56)"><rect x="66" y="34" width="44" height="40" fill="#fbf4e4" stroke="#c9b48c"/><rect x="71" y="39" width="34" height="26" fill="#8a7a66"/><circle cx="82" cy="49" r="5" fill="#d8ccb6"/><circle cx="95" cy="50" r="5" fill="#d8ccb6"/></g></svg>''',
+ 'map': '''<svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><path d="M12 18 L42 10 L74 18 L106 10 L106 72 L74 80 L42 72 L12 80Z" fill="#efe0bd" stroke="#c9b48c" stroke-width="2"/><path d="M42 10V72M74 18V80" stroke="#d8c59c" stroke-width="2"/><path d="M24 58 C40 40 58 62 72 40 S96 30 96 26" fill="none" stroke="#a8412b" stroke-width="3" stroke-dasharray="5 4"/><circle cx="24" cy="58" r="5" fill="#a8412b"/><circle cx="96" cy="26" r="5" fill="#a8412b"/><circle cx="92" cy="66" r="13" fill="#e3a73a" stroke="#8a5a1a" stroke-width="2"/><path d="M92 56 L96 66 L92 76 L88 66Z" fill="#a8412b"/></svg>''',
+ 'books': '''<svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><rect x="8" y="78" width="104" height="6" rx="2" fill="#8a5a3a"/><rect x="16" y="26" width="14" height="52" rx="2" fill="#a8412b"/><rect x="31" y="18" width="16" height="60" rx="2" fill="#e3a73a"/><rect x="48" y="30" width="12" height="48" rx="2" fill="#55692f"/><rect x="61" y="22" width="15" height="56" rx="2" fill="#7b4a7f"/><g transform="rotate(14 92 50)"><rect x="80" y="24" width="14" height="54" rx="2" fill="#c65c44"/></g><path d="M19 36h8M34 30h10M64 34h9" stroke="#fbf4e4" stroke-width="2" opacity=".7"/></svg>''',
+ 'drawer': '''<svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><rect x="14" y="30" width="80" height="48" rx="4" fill="#8a5a3a"/><rect x="14" y="30" width="80" height="10" fill="#6e4528"/><rect x="28" y="14" width="26" height="22" fill="#fbf4e4" stroke="#c9b48c" transform="rotate(-8 41 25)"/><rect x="50" y="12" width="28" height="22" fill="#efe0bd" stroke="#c9b48c" transform="rotate(6 64 23)"/><rect x="42" y="50" width="24" height="16" rx="3" fill="#e3a73a"/><text x="54" y="63" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="700" font-size="14" fill="#2a1a2c">?</text><circle cx="96" cy="58" r="11" fill="#fbf4e4" fill-opacity=".5" stroke="#a8412b" stroke-width="4"/><path d="M104 66 L114 78" stroke="#a8412b" stroke-width="6" stroke-linecap="round"/></svg>''',
+ 'gift': '''<svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><rect x="30" y="36" width="60" height="44" rx="3" fill="#fbf4e4"/><rect x="26" y="28" width="68" height="14" rx="3" fill="#fbf4e4"/><rect x="55" y="28" width="10" height="52" fill="#e3a73a"/><path d="M60 28 C46 10 34 20 44 28 M60 28 C74 10 86 20 76 28" fill="none" stroke="#e3a73a" stroke-width="5" stroke-linecap="round"/><circle cx="42" cy="60" r="5" fill="#c65c44"/><circle cx="78" cy="52" r="5" fill="#c65c44"/><circle cx="76" cy="70" r="4" fill="#c65c44"/></svg>''',
+ 'case': '''<svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><rect x="46" y="12" width="28" height="12" rx="5" fill="none" stroke="#6e4528" stroke-width="5"/><rect x="14" y="22" width="92" height="58" rx="8" fill="#8a5a3a"/><rect x="24" y="34" width="26" height="18" rx="3" fill="#e3a73a" transform="rotate(-8 37 43)"/><rect x="62" y="30" width="30" height="20" rx="3" fill="#a9b96a" transform="rotate(6 77 40)"/><rect x="40" y="56" width="30" height="16" rx="3" fill="#fbf4e4" transform="rotate(-3 55 64)"/><path d="M28 43h18M66 40h20" stroke="#2a1a2c" stroke-width="2" opacity=".5"/></svg>''',
+ 'glass': '''<svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><rect x="18" y="14" width="50" height="62" fill="#fbf4e4" stroke="#c9b48c" stroke-width="2" transform="rotate(-6 43 45)"/><rect x="25" y="21" width="36" height="40" fill="#8a7a66" transform="rotate(-6 43 45)"/><circle cx="43" cy="38" r="9" fill="#d8ccb6"/><path d="M30 60 q13 -14 26 0" fill="#d8ccb6"/><circle cx="76" cy="44" r="16" fill="#fbf4e4" fill-opacity=".45" stroke="#a8412b" stroke-width="5"/><path d="M88 56 L104 74" stroke="#6e4528" stroke-width="8" stroke-linecap="round"/></svg>''',
+ 'fish': '''<svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><path d="M14 70 q12 -8 24 0 t24 0 t24 0 t24 0" fill="none" stroke="#fbf4e4" stroke-width="4"/><path d="M26 52 C40 28 80 24 96 40 C80 56 44 64 26 52Z" fill="#e3a73a"/><path d="M96 40 L112 28 L108 42 L112 56Z" fill="#c65c44"/><circle cx="40" cy="44" r="3.5" fill="#2a1a2c"/><path d="M52 42 q8 6 0 12 M64 40 q8 7 0 14" stroke="#c65c44" stroke-width="2.5" fill="none"/></svg>''',
+}
+
+LOOK = {
+ 'a': dict(
+   h1='Come on in.<br><span class="h1-b">We&rsquo;ve got stories.</span>',
+   lede='Every family has stories &mdash; journeys, mysteries and memories &mdash; waiting to be found, shared and passed on.',
+   cards=[
+     ('album', 'The photo album', 'Photo album', 'Flip through family photos, portraits and everyday moments.', EX + 'discoveries.html?view=album', 'rust'),
+     ('map', 'The old map', 'Map of moves', 'Follow the family&rsquo;s journeys across towns and countries.', EX + 'storymap.html', 'olive'),
+     ('books', 'The bookshelf', 'Family stories', 'Family histories, letters and stories for every age.', EX + 'discoveries.html?view=stories', 'mustard'),
+     ('drawer', 'The mystery drawer', 'Family mysteries', 'Unanswered questions. Can you help solve them?', EX + 'mysteries.html', 'berry'),
+   ]),
+ 'b': dict(
+   h1='Pull up a chair<br>and see what you <span class="h1-b">find.</span>',
+   lede='Photos, people, places and the curious little stories that make us a family.',
+   cards=[
+     ('glass', 'Who&rsquo;s that in the picture?', 'Photo album', None, EX + 'discoveries.html?view=album', 'mustard'),
+     ('case', 'How&rsquo;d they get here?', 'Map of moves', None, EX + 'storymap.html', 'cream'),
+     ('fish', 'Something&rsquo;s fishy!', 'Family mysteries', None, EX + 'mysteries.html', 'olive'),
+     ('gift', 'Surprise me!', 'A random find', None, EX + 'discoveries.html', 'rust'),
+   ]),
+}[look]
+
+def card(c):
+    ico, title, label, text, href, tone = c
+    surprise = ' data-surprise' if ico == 'gift' else ''
+    body = f'<span class="c-text">{text}</span>' if text else ''
+    return (f'<li class="c c-{tone}"><a class="c-link"{surprise} href="{href}">'
+            f'<span class="c-ico">{ICON[ico]}</span>'
+            f'<span class="c-label">{label}</span>'
+            f'<span class="c-title">{title}</span>{body}'
+            f'<span class="c-go" aria-hidden="true">&rarr;</span></a></li>')
+
+cards = '\n  '.join(card(c) for c in LOOK['cards'])
+
+CSS = r'''
+  html, body { min-height: 100%; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ff-paper); color: var(--ff-ink); font: 400 var(--ff-fs-body)/1.55 var(--ff-font-body); display: flex; flex-direction: column; min-height: 100vh; }
+  /* Settings bar across the top (founder pick, 12 Dec 2026: "A: Slim bar across the top"); ff-footer.js fills #ff-topset. Same place and size as before. */
+  .ffl-wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 14px; padding: 8px 16px; min-height: 60px; background: var(--ff-plum); border-bottom: 1px solid #4a2f4e; position: relative; z-index: 30; color: var(--ff-cream); }
+  #ff-topset { flex: 1 1 auto; min-width: 0; }
+  .login { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--ff-cream); font: 600 15px/1.2 var(--ff-font-body); text-decoration: underline; text-underline-offset: 3px; }   /* invited testers only until launch (founder, 10 Dec 2026) */
+  .login:hover { color: var(--ff-lime); }
+  .login:focus-visible { outline: 3px solid var(--ff-lime); outline-offset: 2px; }
+  main { flex: 1 0 auto; width: 100%; max-width: 1240px; margin: 0 auto; padding: 18px 24px 8px; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--ff-focus); outline-offset: 3px; }
+
+  /* hero: words left, the four frogs on their tree right, inside a 70s sunset */
+  .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 8px 28px; align-items: center; }
+  .wm-wrap { text-align: left; }
+  .wordmark { margin: 0; font: 700 clamp(1.1rem, 1.8vw, 1.4rem)/1.2 "Grandstander", Georgia, serif; letter-spacing: .02em; display: flex; align-items: center; gap: 10px; }
+  .wordmark img { width: 34px; height: 34px; flex: none; }
+  .wordmark .wm { justify-content: flex-start; column-gap: .25em; }
+  .wm-side { color: var(--ff-plum); opacity: 1; }
+  .wm-frog { color: var(--ff-olive); font-size: 1.1em; }
+  .hello { margin: 10px 0 0; font: 800 var(--ff-fs-hero)/1.02 var(--ff-font-display); font-variation-settings: "SOFT" 100; letter-spacing: -.01em; color: var(--ff-plum); text-wrap: balance; }
+  .h1-b { color: var(--ff-rust); }
+  .lede { margin: 12px 0 0; max-width: 30em; font: italic 400 var(--ff-fs-lede)/1.45 var(--ff-font-display); color: var(--ff-muted); text-wrap: pretty; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 0; }
+  .cta { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 24px; border-radius: var(--ff-radius-pill); border: 2px solid var(--ff-rust); font: 700 1.15rem/1.2 var(--ff-font-body); text-decoration: none; touch-action: manipulation; }
+  .cta::after { content: "\2192"; font-weight: 700; }
+  .cta.primary { background: var(--ff-rust); color: #fff; }
+  .cta.secondary { background: transparent; color: var(--ff-olive); border-color: var(--ff-olive); }
+  .cta:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .wl-note { margin: 8px 0 0; font-size: var(--ff-fs-small); color: var(--ff-muted); }
+
+  .stage { position: relative; aspect-ratio: 640 / 450; width: 100%; max-height: 360px; display: grid; place-items: end center; }
+  .sun { position: absolute; inset: 8% 4% 0; border-radius: 999px 999px 0 0; background: repeating-radial-gradient(circle at 50% 100%, transparent 0 46%, #e07a2f 46% 51%, transparent 51% 54%, #e3a73a 54% 59%, transparent 59% 62%, #a9b96a 62% 67%, transparent 67% 70%, #c65c44 70% 75%, transparent 75%); opacity: .55; }
+  .stage .tree { position: relative; width: 100%; height: 100%; display: block; overflow: visible; }
+  a.frog { cursor: pointer; }
+  .frog .ribbon { fill: #f1e7cf; }
+
+  /* the four ways in */
+  .ways { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .c-link { position: relative; display: grid; grid-template-rows: auto auto auto 1fr; height: 100%; padding: 12px 16px 14px; border-radius: var(--ff-radius); border: 2px solid var(--ff-hair); background: var(--ff-cream); color: var(--ff-ink); text-decoration: none; text-align: center; min-height: 44px; touch-action: manipulation; transition: transform .15s ease, box-shadow .15s ease; }
+  .c-link:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(53,31,56,.14); }
+  .c-ico svg { width: 116px; height: 86px; display: block; margin: 0 auto; }
+  .c-label { display: block; margin: 4px 0 0; font: 700 .9rem/1.3 var(--ff-font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--ff-muted); }
+  .c-title { display: block; margin: 2px 0 0; font: 800 var(--ff-fs-card)/1.15 var(--ff-font-display); font-variation-settings: "SOFT" 100; color: var(--ff-plum); }
+  .c-text { display: block; margin: 6px 0 0; font-size: 1.05rem; line-height: 1.45; color: var(--ff-muted); }
+  .c-go { align-self: end; justify-self: center; display: inline-grid; place-items: center; width: 44px; height: 44px; margin: 10px 0 0; border-radius: 50%; background: var(--ff-plum); color: #fff; font: 700 1.3rem/1 var(--ff-font-body); }
+  .c-link:hover .c-title { text-decoration: underline; text-underline-offset: 4px; }
+  .c-rust .c-go { background: var(--ff-rust); } .c-olive .c-go { background: var(--ff-olive); }
+  .c-mustard .c-go { background: #8a5a1a; } .c-berry .c-go { background: var(--ff-berry); }
+  .c-olive .c-link { background: #eef0dc; } .c-mustard .c-link { background: #f8ecd0; } .c-berry .c-link { background: #f2e6ee; } .c-rust .c-link { background: #f8e6dc; }
+  .demo-note { margin: 10px 0 0; text-align: center; font-size: var(--ff-fs-small); color: var(--ff-muted); }
+  .more { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin: 4px 0 0; }
+  .more a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; color: var(--ff-plum); font-weight: 600; text-underline-offset: 3px; }
+  .feature[hidden] { display: none; }
+
+  /* rainbow stripes and a crochet edge where the page meets the footer */
+  .stripes { height: 40px; margin-top: 18px; background: var(--ff-stripes); position: relative; }
+  .stripes::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; height: 12px; background: radial-gradient(circle at 50% 100%, #c65c44 0 6px, transparent 6.5px) 0 0 / 18px 12px repeat-x; }
+  .ffcf { margin-top: 0 !important; }
+
+  @media (max-width: 1000px) { .ways { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 760px) {
+    main { padding: 12px 16px 6px; }
+    .hero { grid-template-columns: 1fr; }
+    .stage { max-height: 170px; max-width: 250px; margin: 0 auto; order: 2; }
+    .ctas { margin-top: 14px; }
+    .cta { flex: 1 1 100%; justify-content: center; padding: 0 16px; font-size: 1.08rem; }
+  }
+  @media (max-width: 520px) {
+    .ways { grid-template-columns: 1fr; gap: 10px; }
+    .c-title { font-size: 1.3rem !important; }
+    .c-link { grid-template-columns: 72px minmax(0, 1fr) 44px; grid-template-rows: auto auto auto; column-gap: 12px; text-align: left; align-items: center; padding: 10px 12px; }
+    .c-ico { grid-row: 1 / 4; } .c-ico svg { width: 72px; height: 54px; }
+    .c-label, .c-title, .c-text { grid-column: 2; }
+    .c-go { grid-column: 3; grid-row: 1 / 4; align-self: center; margin: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .c-link { transition: none; } .c-link:hover { transform: none; } }
+  html.ff-calm .c-link { transition: none; } html.ff-calm .c-link:hover { transform: none; }
+'''
+
+CSS_B = r'''
+  /* Look B: a warm 1970s den. Dark wood room, coloured cards. */
+  body { background: var(--ff-wood) repeating-linear-gradient(90deg, rgba(0,0,0,.06) 0 2px, transparent 2px 90px); color: var(--ff-cream); }
+  .wm-side { color: var(--ff-cream); } .wm-frog { color: var(--ff-lime); }
+  .hello { color: var(--ff-paper); } .h1-b { color: #f3c35b; text-decoration: underline; text-decoration-thickness: 6px; text-underline-offset: 10px; text-decoration-color: #e07a2f; }
+  .lede { color: var(--ff-cream); font-style: normal; font-family: var(--ff-font-body); }
+  .cta.primary { background: #f3c35b; border-color: #f3c35b; color: var(--ff-ink); }
+  .cta.secondary { color: var(--ff-cream); border-color: var(--ff-cream); }
+  .wl-note, .demo-note { color: var(--ff-cream); }
+  .sun { opacity: .45; }
+  .c-link { border: 0; text-align: left; grid-template-rows: auto auto 1fr; padding: 14px 16px 16px; box-shadow: 0 4px 0 rgba(0,0,0,.25); }
+  .c-ico svg { margin: 0; }
+  .c-title { font-size: 1.6rem; }
+  .c-go { position: absolute; right: 14px; bottom: 14px; margin: 0; }
+  .c-link .c-title { padding-right: 52px; }
+  .c-mustard .c-link { background: var(--ff-mustard); } .c-mustard .c-go { background: var(--ff-plum); }
+  .c-cream .c-link { background: var(--ff-cream); } .c-cream .c-go { background: var(--ff-rust); }
+  .c-olive .c-link { background: var(--ff-olive-fill); } .c-olive .c-go { background: var(--ff-plum); }
+  .c-rust .c-link { background: var(--ff-rust); color: #fff; } .c-rust .c-title { color: #fff; } .c-rust .c-label { color: #fbe9dc; } .c-rust .c-go { background: #fff; color: var(--ff-rust); }
+  .c-label { color: rgba(42,26,44,.85); }
+  .more a { color: var(--ff-cream); }
+  .stripes::before { background: radial-gradient(circle at 50% 100%, #f1e7cf 0 6px, transparent 6.5px) 0 0 / 18px 12px repeat-x; }
+  @media (max-width: 520px) { .c-go { position: static; } .c-link .c-title { padding-right: 0; } }
+'''
+
+SURPRISE = r'''
+<script>
+(function () {
+  // Surprise me: opens one of the example archive's rooms at random. Without script the link opens Finds.
+  var rooms = ['wheel.html', 'storymap.html', 'across.html', 'discoveries.html?view=album', 'discoveries.html?view=stories',
+               'discoveries.html?view=papers', 'discoveries.html?view=records', 'mysteries.html', 'calendar.html'];
+  var a = document.querySelector('[data-surprise]');
+  if (!a) return;
+  a.addEventListener('click', function (e) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    e.preventDefault();
+    location.href = '/mustermann-vandersample/' + rooms[Math.floor(Math.random() * rooms.length)];
+  });
+})();
+</script>
+'''
+
+wordmark2 = wordmark.replace('<h1 class="wordmark">', '<p class="wordmark"><img src="/favicon.svg" alt="">').replace('</h1>', '</p>')
+tree2 = tree.replace('class="tree"', 'class="tree"')
+
+head = h[:h.index('<style>')]
+head = head.replace('<title>Four Frogs Family</title>', '<title>Four Frogs Family</title>\n<link rel="stylesheet" href="/fonts/fonts.css">\n<link rel="stylesheet" href="/assets/engine/tokens/v1.0.0/ff-tokens.css">')
+desc = 'Four Frogs Family is building a new way to preserve and explore family history. Explore an example family, or join the waitlist to bring your own.'
+head = re.sub(r'(name="description" content=")[^"]*', r'\g<1>' + desc, head)
+
+page = f'''{head}<style>
+{fontface}{wm_css}{CSS}{CSS_B if look == 'b' else ''}
+  .wm-break {{ display: none !important; }}
+</style>
+</head>
+<body class="look-{look}">
+<header class="ffl-wrap"><div id="ff-topset"></div><a class="login" data-btn="home-login" href="/sandbox-preview/">Tester log in</a></header>
+<main>
+<section class="hero" aria-labelledby="hello">
+  <div class="words">
+    {wordmark2}
+    <h1 class="hello" id="hello">{LOOK['h1']}</h1>
+    <p class="lede">{LOOK['lede']}</p>
+    <div class="ctas">
+      <a data-btn="home-example" class="cta primary" href="{EX}">Explore an example family</a>
+      <a data-btn="home-waitlist" class="cta secondary" href="/your-family/#waitlist">Bring your family</a>
+    </div>
+    <p class="wl-note">Bring your family joins the waitlist. We&rsquo;ll write when we open.</p>
+  </div>
+  <div class="stage"><div class="sun" aria-hidden="true"></div>
+{tree2}
+  </div>
+</section>
+
+<h2 class="sr">Ways into the example family</h2>
+<ul class="ways">
+  {cards}
+</ul>
+<p class="demo-note">These open our example family. Everyone in it is made up.</p>
+<p class="more"><a data-btn="home-migrations" href="/migrations/">Explore historical migrations</a></p>
+<!-- Optional feature slot: stays hidden unless the "Site buttons" sheet turns on a "home-feature" row (for example Silly Gilly). -->
+<p class="more feature" hidden><a data-btn="home-feature" href="/">Feature</a></p>
+</main>
+<div class="stripes" aria-hidden="true"></div>
+{scripts}{SURPRISE}</body>
+</html>
+'''
+open(out, 'w', encoding='utf-8').write(page)
+print(out, len(page))
