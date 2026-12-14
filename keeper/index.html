@@ -57,6 +57,17 @@ input[type=email],input[type=password],input[type=text],textarea{width:100%;font
 details{margin-top:6px}summary{cursor:pointer;font-size:15px;color:var(--soft);min-height:44px;display:flex;align-items:center;gap:6px;list-style:none}summary::-webkit-details-marker{display:none}summary::before{content:'▸';font-size:14px}details[open]>summary::before{content:'▾'}
 .narrow{max-width:460px}
 footer{font-size:15px;color:var(--soft);padding:0 16px 32px}
+button.zoom{all:unset;display:block;cursor:zoom-in;border-radius:6px;position:relative}
+button.zoom:focus-visible{outline:3px solid #2d6cdf;outline-offset:2px}
+button.zoom::after{content:'⤢ Enlarge';position:absolute;right:6px;bottom:6px;background:rgba(31,20,32,.82);color:#fff;font-size:14px;font-weight:600;padding:2px 8px;border-radius:99px}
+.cand button.zoom img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:var(--line);display:block}
+.pre>button.zoom{grid-area:img}.pre>button.zoom img{width:130px;aspect-ratio:4/3;object-fit:cover;border-radius:6px;display:block}
+@media(max-width:760px){.pre>button.zoom img{width:110px}}
+.story a{color:var(--ink);font-weight:600}
+dialog#zoomDlg{width:min(96vw,1100px);max-height:94vh;border:0;border-radius:12px;padding:12px;background:var(--card);color:var(--ink)}
+dialog#zoomDlg::backdrop{background:rgba(20,12,22,.75)}
+.zbar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:8px}.zbar h2{margin:0;font-size:20px}
+#zImg{display:block;max-width:100%;max-height:72vh;margin:0 auto;border-radius:6px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -122,6 +133,7 @@ footer{font-size:15px;color:var(--soft);padding:0 16px 32px}
 </div>
 </section>
 </main>
+<dialog id="zoomDlg" aria-labelledby="zT"><div class="zbar"><h2 id="zT"></h2><button type="button" id="zX">Close</button></div><img id="zImg" alt=""><p class="meta" id="zC"></p></dialog>
 <footer class="w">Pictures are old public-domain images; each one links to where it came from.</footer>
 
 <script src="/keeper/vendor/supabase-2.45.4.js"></script>
