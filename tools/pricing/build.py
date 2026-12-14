@@ -28,10 +28,10 @@ CHECKOUT = {
     'build': '',
     'support': '',   # customer chooses amount, no preset; hidden until Counsel clears the wording   # optional support: a Stripe Payment Link where the customer chooses the amount (no presets)
 }
-STATUS_TEST = True
+STATUS_TEST = True   # True while CHECKOUT holds test-mode links: the page says plainly that no real payment is taken.
 # Family preview (founder copy, 14 Dec 2026, 2:31 am PT, "for https://fourfrogs.family/pricing/"): /pricing/ shows her
 # preview text in her words. False brings back the price cards above (the approved prices stay in PRICES).
-FAMILY_PREVIEW = True   # True while CHECKOUT holds test-mode links: the page says plainly that no real payment is taken.
+FAMILY_PREVIEW = True
 
 SRC = (ROOT / 'your-family' / 'index.html').read_text()
 CSS = SRC[SRC.index('<style>') + 7:SRC.index('</style>')]
