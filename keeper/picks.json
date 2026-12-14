@@ -1,216 +1,306 @@
 {
-"sets": [
-{
-"set": "clint",
-"archive": "HLA",
-"slots": [
-{
-"id": "emigrant-ship",
-"label": "Forty days on the Elizabeth Bentley (1848)",
-"context": "John William Stenson, 19 and alone, sails from Liverpool to New York with about 400 passengers. Three equal period engravings of emigrants on board.",
-"kind": "ask",
-"cands": [
-{
-"id": "c1",
-"title": "Emigrants on deck, 1849",
-"credit": "After a sketch by John Skinner Prout; The Illustrated London News, 20 Jan 1849",
-"licence": "Public domain",
-"source": "https://commons.wikimedia.org/wiki/File:Emigrants_on_deck_-_ILN_1849.jpg",
-"note": "Everyday life on deck mid-voyage, closest to his forty days at sea. Smallest original (858 px).",
-"img": "img/emigrant-ship-c1-t.jpg"
-},
-{
-"id": "c2",
-"title": "Quarter-deck of an emigrant ship: the roll call, 1850",
-"credit": "The Illustrated London News, 1850 (Library of Congress)",
-"licence": "Public domain",
-"source": "https://commons.wikimedia.org/wiki/File:Quarter-deck_of_an_emigrant_ship_-_the_roll_call_LCCN2003670834.jpg",
-"note": "The roll call at sea, crowded deck. Has a column of newspaper text along the top.",
-"img": "img/emigrant-ship-c2-t.jpg"
-},
-{
-"id": "c3",
-"title": "The departure, 1850",
-"credit": "The Illustrated London News, 6 Jul 1850 (Library of Congress)",
-"licence": "Public domain",
-"source": "https://commons.wikimedia.org/wiki/File:The_departure_LCCN2003670835.jpg",
-"note": "Emigrants crowd the deck as the ship leaves Liverpool. Strong match for the start of his crossing.",
-"img": "img/emigrant-ship-c3-t.jpg"
-}
-]
-},
-{
-"id": "wagon-road",
-"label": "Down the Great Wagon Road (map page)",
-"context": "Families moving from Pennsylvania down the Shenandoah Valley in the 1700s. No period picture of the travellers exists on Commons: an old map or a later painting.",
-"kind": "ask",
-"cands": [
-{
-"id": "c1",
-"title": "Fry–Jefferson map of Virginia, 1755",
-"credit": "Joshua Fry and Peter Jefferson, 1755 (Library of Congress)",
-"licence": "Public domain",
-"source": "https://commons.wikimedia.org/wiki/File:Kitfry-1-.jpg",
-"note": "The exact record: this map labels \"the Great Waggon Road to Philadelphia\". It is a map rather than a picture of people.",
-"img": "img/wagon-road-c1-t.jpg"
-},
-{
-"id": "c2",
-"title": "Conestoga wagon on the road, 1883 painting",
-"credit": "Painting, 1883; artist not named on Commons",
-"licence": "Public domain",
-"source": "https://commons.wikimedia.org/wiki/File:Conestoga_Wagon_1883_-_512px.jpg",
-"note": "The kind of wagon people used, but painted about 120 years after the road was busy. The caption would need to say that.",
-"img": "img/wagon-road-c2-t.jpg"
-}
-]
-},
-{
-"id": "homestead",
-"label": "A homestead on the Neosho (Kansas, 1878)",
-"context": "Winfield Scott Harris and his brother Oscar take up a homestead in Kansas. Neither candidate is a clean fit; tap None of these if you prefer no picture.",
-"kind": "ask",
-"cands": [
-{
-"id": "c1",
-"title": "\"Homestead in 1876\", Downs, Osborne County, Kansas",
-"credit": "L.H. Everts & Co. county atlas lithograph (David Rumsey collection)",
-"licence": "Public domain",
-"source": "https://commons.wikimedia.org/wiki/File:Bank_of_Downs,_of_Downs,_Osborne_Co.,_Kansas._(with)_Homestead_in_1876._(with)_Res._of_J.W._Huff,_Downs_(IA_dr_bank-of-downs-of-downs-osborne-co-kansas-with-homestead-in-1876-wi-00844077).jpg",
-"note": "A small 1876 homestead inset on an atlas page; the main picture is a bank building. We would crop to the homestead.",
-"img": "img/homestead-c1-t.jpg"
-},
-{
-"id": "c2",
-"title": "Sod house in Nicodemus, Kansas, 1860s–1880s",
-"credit": "Kansas State Historical Society (NPGallery)",
-"licence": "Public domain",
-"source": "https://commons.wikimedia.org/wiki/File:This_photograph_depicts_a_sod_house_in_Nicodemus,_Graham_County._Nicodemus_was_settled_by_freed_people_during_the_post-Civil_War_(f30b3d80-548b-4b3e-b8f9-a570999e5364).jpg",
-"note": "A real period Kansas homestead house. Caveat: Nicodemus was settled by freed Black families, so using it for a white family's homestead would borrow another community's history. Needs care in the caption.",
-"img": "img/homestead-c2-t.jpg"
-}
-]
-},
-{
-"id": "pre-wire",
-"label": "The barbed-wire chance (DeKalb, 1874)",
-"context": "",
-"kind": "pre",
-"cands": [
-{
-"id": "c1",
-"title": "Glidden barbed-wire patent drawing, 24 Nov 1874 (National Archives)",
-"credit": "",
-"licence": "Public domain",
-"source": "https://commons.wikimedia.org/wiki/File:Patent_Drawing_for_Joseph_F._Glidden%27s_Improvement_to_Barbed_Wire_-_NARA_-_302051.jpg",
-"note": "The original patent drawing itself",
-"img": "img/pre-wire-t.jpg"
-}
-]
-},
-{
-"id": "pre-flood",
-"label": "The last man off Summer Street (Hamilton, Ohio, 1913)",
-"context": "",
-"kind": "pre",
-"cands": [
-{
-"id": "c1",
-"title": "Main Street from A Street looking west, flood at Hamilton, 25 Mar 1913 (Columbus Metropolitan Library)",
-"credit": "",
-"licence": "No restrictions",
-"source": "https://commons.wikimedia.org/wiki/File:Main_Street_from_A_Street_looking_west,_flood_at_Hamilton,_Ohio,_March_25,_1913_-_DPLA_-_72c9989a86dbb3c1e24d58e77d81f19d_(page_1).jpg",
-"note": "Same town, same day; only Hamilton flood street photo found",
-"img": "img/pre-flood-t.jpg"
-}
-]
-},
-{
-"id": "pre-chicago",
-"label": "His first ride in an auto (Chicago, 1902)",
-"context": "",
-"kind": "pre",
-"cands": [
-{
-"id": "c1",
-"title": "State Street north from Madison, Chicago, about 1900 (Detroit Publishing, Library of Congress)",
-"credit": "",
-"licence": "Public domain",
-"source": "https://commons.wikimedia.org/wiki/File:State_Street,_north_from_Madison,_Chicago-LCCN2008678298.jpg",
-"note": "Period photo of the city he describes; people in the street",
-"img": "img/pre-chicago-t.jpg"
-}
-]
-},
-{
-"id": "pre-rosalia",
-"label": "A trade between brothers (Rosalia, 1886)",
-"context": "",
-"kind": "pre",
-"cands": [
-{
-"id": "c1",
-"title": "William P. Harthill and freight wagon hauling sacked wheat to Rosalia, about 1900 (via DPLA)",
-"credit": "",
-"licence": "Public domain",
-"source": "https://commons.wikimedia.org/wiki/File:William_P._Harthill_and_freight_wagon,_Rosalia,_Washington,_circa_1900_-_DPLA_-_6512bf84eac21d1f0ae2539e26f600c1.jpg",
-"note": "Real people, exact town, wheat country",
-"img": "img/pre-rosalia-t.jpg"
-}
-]
-},
-{
-"id": "pre-spokane",
-"label": "A farm on Hangman Creek (Spokane, 1889)",
-"context": "",
-"kind": "pre",
-"cands": [
-{
-"id": "c1",
-"title": "Spokane Falls, Washington Territory, 1882 (British Library Mechanical Curator scan)",
-"credit": "",
-"licence": "Public domain",
-"source": "https://commons.wikimedia.org/wiki/File:(1882)_SPOKANE_FALLS,_WASHINGTON_TERRITORY.jpg",
-"note": "Only period view of Spokane Falls found; years close",
-"img": "img/pre-spokane-t.jpg"
-}
-]
-},
-{
-"id": "pre-erie",
-"label": "Every kind of boat to Canton (Erie Canal, 1848)",
-"context": "",
-"kind": "pre",
-"cands": [
-{
-"id": "c1",
-"title": "Lockport, Erie Canal, W.H. Bartlett, American Scenery, 1840",
-"credit": "",
-"licence": "Public domain",
-"source": "https://commons.wikimedia.org/wiki/File:Lockport,_Erie_Canal_-_Bartlett,_American_Scenery,_vol._I,_1840.jpg",
-"note": "Boats and people on his route; preferred over the empty Little Falls view",
-"img": "img/pre-erie-t.jpg"
-}
-]
-},
-{
-"id": "pre-grove",
-"label": "Spring Grove Cemetery (graveyards page; Leonard B. Harris)",
-"context": "",
-"kind": "pre",
-"cands": [
-{
-"id": "c1",
-"title": "Entrance to Spring Grove Cemetery, Cincinnati, after 1898 (Detroit Publishing, NYPL)",
-"credit": "",
-"licence": "Public domain",
-"source": "https://commons.wikimedia.org/wiki/File:Entrance_to_Spring_Grove_Cemetery,_Cincinnati,_Ohio_(NYPL_b12647398-62901).tiff",
-"note": "Place identity; the other view has a stranger's handwritten note on it",
-"img": "img/pre-grove-t.jpg"
-}
-]
-}
-]
-}
-]
+ "sets": [
+  {
+   "set": "clint",
+   "archive": "HLA",
+   "slots": [
+    {
+     "id": "emigrant-ship",
+     "label": "Forty days on the Elizabeth Bentley (1848)",
+     "context": "John William Stenson, 19 and alone, sails from Liverpool to New York with about 400 passengers. Three equal period engravings of emigrants on board.",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "Emigrants on deck, 1849",
+       "credit": "After a sketch by John Skinner Prout; The Illustrated London News, 20 Jan 1849",
+       "licence": "Public domain",
+       "source": "https://commons.wikimedia.org/wiki/File:Emigrants_on_deck_-_ILN_1849.jpg",
+       "note": "Everyday life on deck mid-voyage, closest to his forty days at sea. Smallest original (858 px).",
+       "img": "img/emigrant-ship-c1-t.jpg",
+       "full": "img/emigrant-ship-c1-f.jpg"
+      },
+      {
+       "id": "c2",
+       "title": "Quarter-deck of an emigrant ship: the roll call, 1850",
+       "credit": "The Illustrated London News, 1850 (Library of Congress)",
+       "licence": "Public domain",
+       "source": "https://commons.wikimedia.org/wiki/File:Quarter-deck_of_an_emigrant_ship_-_the_roll_call_LCCN2003670834.jpg",
+       "note": "The roll call at sea, crowded deck. Has a column of newspaper text along the top.",
+       "img": "img/emigrant-ship-c2-t.jpg",
+       "full": "img/emigrant-ship-c2-f.jpg"
+      },
+      {
+       "id": "c3",
+       "title": "The departure, 1850",
+       "credit": "The Illustrated London News, 6 Jul 1850 (Library of Congress)",
+       "licence": "Public domain",
+       "source": "https://commons.wikimedia.org/wiki/File:The_departure_LCCN2003670835.jpg",
+       "note": "Emigrants crowd the deck as the ship leaves Liverpool. Strong match for the start of his crossing.",
+       "img": "img/emigrant-ship-c3-t.jpg",
+       "full": "img/emigrant-ship-c3-f.jpg"
+      }
+     ],
+     "story": {
+      "title": "Forty days on the Elizabeth Bentley",
+      "when": "1848",
+      "place": "New York City",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=3",
+      "where": "Bookshelf",
+      "excerpt": "In March 1848 John William Stenson, 19 and alone, sailed from Liverpool on the Elizabeth Bentley, a full-rigged sailing ship on her first voyage, with about four hundred passengers."
+     }
+    },
+    {
+     "id": "wagon-road",
+     "label": "Down the Great Wagon Road (map page)",
+     "context": "Families moving from Pennsylvania down the Shenandoah Valley in the 1700s. No period picture of the travellers exists on Commons: an old map or a later painting.",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "Fry–Jefferson map of Virginia, 1755",
+       "credit": "Joshua Fry and Peter Jefferson, 1755 (Library of Congress)",
+       "licence": "Public domain",
+       "source": "https://commons.wikimedia.org/wiki/File:Kitfry-1-.jpg",
+       "note": "The exact record: this map labels \"the Great Waggon Road to Philadelphia\". It is a map rather than a picture of people.",
+       "img": "img/wagon-road-c1-t.jpg",
+       "full": "img/wagon-road-c1-f.jpg"
+      },
+      {
+       "id": "c2",
+       "title": "Conestoga wagon on the road, 1883 painting",
+       "credit": "Painting, 1883; artist not named on Commons",
+       "licence": "Public domain",
+       "source": "https://commons.wikimedia.org/wiki/File:Conestoga_Wagon_1883_-_512px.jpg",
+       "note": "The kind of wagon people used, but painted about 120 years after the road was busy. The caption would need to say that.",
+       "img": "img/wagon-road-c2-t.jpg",
+       "full": "img/wagon-road-c2-f.jpg"
+      }
+     ],
+     "story": {
+      "title": "Down the Great Wagon Road",
+      "url": "/harris-ledford-archive/wagon-road.html",
+      "where": "map page",
+      "excerpt": "The map page that follows families from Pennsylvania down the Shenandoah Valley in the 1700s."
+     }
+    },
+    {
+     "id": "homestead",
+     "label": "A homestead on the Neosho (Kansas, 1878)",
+     "context": "Winfield Scott Harris and his brother Oscar take up a homestead in Kansas. Neither candidate is a clean fit; tap None of these if you prefer no picture.",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "\"Homestead in 1876\", Downs, Osborne County, Kansas",
+       "credit": "L.H. Everts & Co. county atlas lithograph (David Rumsey collection)",
+       "licence": "Public domain",
+       "source": "https://commons.wikimedia.org/wiki/File:Bank_of_Downs,_of_Downs,_Osborne_Co.,_Kansas._(with)_Homestead_in_1876._(with)_Res._of_J.W._Huff,_Downs_(IA_dr_bank-of-downs-of-downs-osborne-co-kansas-with-homestead-in-1876-wi-00844077).jpg",
+       "note": "A small 1876 homestead inset on an atlas page; the main picture is a bank building. We would crop to the homestead.",
+       "img": "img/homestead-c1-t.jpg",
+       "full": "img/homestead-c1-f.jpg"
+      },
+      {
+       "id": "c2",
+       "title": "Sod house in Nicodemus, Kansas, 1860s–1880s",
+       "credit": "Kansas State Historical Society (NPGallery)",
+       "licence": "Public domain",
+       "source": "https://commons.wikimedia.org/wiki/File:This_photograph_depicts_a_sod_house_in_Nicodemus,_Graham_County._Nicodemus_was_settled_by_freed_people_during_the_post-Civil_War_(f30b3d80-548b-4b3e-b8f9-a570999e5364).jpg",
+       "note": "A real period Kansas homestead house. Caveat: Nicodemus was settled by freed Black families, so using it for a white family's homestead would borrow another community's history. Needs care in the caption.",
+       "img": "img/homestead-c2-t.jpg",
+       "full": "img/homestead-c2-f.jpg"
+      }
+     ],
+     "story": {
+      "title": "A homestead on the Neosho",
+      "when": "1878",
+      "place": "Dunlap, Kansas",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=12",
+      "where": "Bookshelf",
+      "excerpt": "On 7 March 1878 Winfield Scott Harris, 26, and his brother Oscar took up a homestead on the Neosho River in Kansas. His hands told of Ohio."
+     }
+    },
+    {
+     "id": "pre-wire",
+     "label": "The barbed-wire chance (DeKalb, 1874)",
+     "context": "",
+     "kind": "pre",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "Glidden barbed-wire patent drawing, 24 Nov 1874 (National Archives)",
+       "credit": "",
+       "licence": "Public domain",
+       "source": "https://commons.wikimedia.org/wiki/File:Patent_Drawing_for_Joseph_F._Glidden%27s_Improvement_to_Barbed_Wire_-_NARA_-_302051.jpg",
+       "note": "The original patent drawing itself",
+       "img": "img/pre-wire-t.jpg",
+       "full": "img/pre-wire-f.jpg"
+      }
+     ],
+     "story": {
+      "title": "The barbed-wire chance",
+      "when": "1874",
+      "place": "DeKalb, Illinois",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=10",
+      "where": "Bookshelf",
+      "excerpt": "John William Stenson called it the one great chance of his life. He had farmed near DeKalb, Illinois, for about ten years when he stopped into a little shop on Main Street where Isaac Ellwood and Joseph Glidden were just starting…"
+     }
+    },
+    {
+     "id": "pre-flood",
+     "label": "The last man off Summer Street (Hamilton, Ohio, 1913)",
+     "context": "",
+     "kind": "pre",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "Main Street from A Street looking west, flood at Hamilton, 25 Mar 1913 (Columbus Metropolitan Library)",
+       "credit": "",
+       "licence": "No restrictions",
+       "source": "https://commons.wikimedia.org/wiki/File:Main_Street_from_A_Street_looking_west,_flood_at_Hamilton,_Ohio,_March_25,_1913_-_DPLA_-_72c9989a86dbb3c1e24d58e77d81f19d_(page_1).jpg",
+       "note": "Same town, same day; only Hamilton flood street photo found",
+       "img": "img/pre-flood-t.jpg",
+       "full": "img/pre-flood-f.jpg"
+      }
+     ],
+     "story": {
+      "title": "The last man off Summer Street",
+      "when": "1913",
+      "place": "Hamilton, Ohio",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=31",
+      "where": "Bookshelf",
+      "excerpt": "When the Great Flood came in late March 1913, Lucy Brewer Lunsford was weeks from having her first baby. She and her mother-in-law, Susan Dixon Lunsford, were taken out the kitchen window in a boat. Johnny stayed."
+     }
+    },
+    {
+     "id": "pre-chicago",
+     "label": "His first ride in an auto (Chicago, 1902)",
+     "context": "",
+     "kind": "pre",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "State Street north from Madison, Chicago, about 1900 (Detroit Publishing, Library of Congress)",
+       "credit": "",
+       "licence": "Public domain",
+       "source": "https://commons.wikimedia.org/wiki/File:State_Street,_north_from_Madison,_Chicago-LCCN2008678298.jpg",
+       "note": "Period photo of the city he describes; people in the street",
+       "img": "img/pre-chicago-t.jpg",
+       "full": "img/pre-chicago-f.jpg"
+      }
+     ],
+     "story": {
+      "title": "His first ride in an auto",
+      "when": "1902",
+      "place": "Chicago, Illinois",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=21",
+      "where": "Bookshelf",
+      "excerpt": "Back in Chicago in 1902, 54 years after he first passed through, John William Stenson found a city of over two million."
+     }
+    },
+    {
+     "id": "pre-rosalia",
+     "label": "A trade between brothers (Rosalia, 1886)",
+     "context": "",
+     "kind": "pre",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "William P. Harthill and freight wagon hauling sacked wheat to Rosalia, about 1900 (via DPLA)",
+       "credit": "",
+       "licence": "Public domain",
+       "source": "https://commons.wikimedia.org/wiki/File:William_P._Harthill_and_freight_wagon,_Rosalia,_Washington,_circa_1900_-_DPLA_-_6512bf84eac21d1f0ae2539e26f600c1.jpg",
+       "note": "Real people, exact town, wheat country",
+       "img": "img/pre-rosalia-t.jpg",
+       "full": "img/pre-rosalia-f.jpg"
+      }
+     ],
+     "story": {
+      "title": "A trade between brothers",
+      "when": "1886",
+      "place": "Rosalia, Washington",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=13",
+      "where": "Bookshelf",
+      "excerpt": "When his son Leonard was three, Winfield Scott Harris left Kansas to join his brother-in-law, Frank Campbell, homesteading wheat country near Rosalia, Washington."
+     }
+    },
+    {
+     "id": "pre-spokane",
+     "label": "A farm on Hangman Creek (Spokane, 1889)",
+     "context": "",
+     "kind": "pre",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "Spokane Falls, Washington Territory, 1882 (British Library Mechanical Curator scan)",
+       "credit": "",
+       "licence": "Public domain",
+       "source": "https://commons.wikimedia.org/wiki/File:(1882)_SPOKANE_FALLS,_WASHINGTON_TERRITORY.jpg",
+       "note": "Only period view of Spokane Falls found; years close",
+       "img": "img/pre-spokane-t.jpg",
+       "full": "img/pre-spokane-f.jpg"
+      }
+     ],
+     "story": {
+      "title": "A farm on Hangman Creek",
+      "when": "1889",
+      "place": "Spokane, Washington",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=15",
+      "where": "Bookshelf",
+      "excerpt": "John William Stenson landed in Spokane on 4 March 1889 with a mortgage on his Kansas farm and little else. A son and a daughter were already farming in the Palouse near Waverly, so he went to them."
+     }
+    },
+    {
+     "id": "pre-erie",
+     "label": "Every kind of boat to Canton (Erie Canal, 1848)",
+     "context": "",
+     "kind": "pre",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "Lockport, Erie Canal, W.H. Bartlett, American Scenery, 1840",
+       "credit": "",
+       "licence": "Public domain",
+       "source": "https://commons.wikimedia.org/wiki/File:Lockport,_Erie_Canal_-_Bartlett,_American_Scenery,_vol._I,_1840.jpg",
+       "note": "Boats and people on his route; preferred over the empty Little Falls view",
+       "img": "img/pre-erie-t.jpg",
+       "full": "img/pre-erie-f.jpg"
+      }
+     ],
+     "story": {
+      "title": "Every kind of boat to Canton",
+      "when": "1848",
+      "place": "Canton, Illinois",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=2",
+      "where": "Bookshelf",
+      "excerpt": "That October John William Stenson set out west to clerk in a cousin's store in Canton, Illinois, and he got there by nearly every kind of travel going."
+     }
+    },
+    {
+     "id": "pre-grove",
+     "label": "Spring Grove Cemetery (graveyards page; Leonard B. Harris)",
+     "context": "",
+     "kind": "pre",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "Entrance to Spring Grove Cemetery, Cincinnati, after 1898 (Detroit Publishing, NYPL)",
+       "credit": "",
+       "licence": "Public domain",
+       "source": "https://commons.wikimedia.org/wiki/File:Entrance_to_Spring_Grove_Cemetery,_Cincinnati,_Ohio_(NYPL_b12647398-62901).tiff",
+       "note": "Place identity; the other view has a stranger's handwritten note on it",
+       "img": "img/pre-grove-t.jpg",
+       "full": "img/pre-grove-f.jpg"
+      }
+     ],
+     "story": {
+      "title": "Graveyards",
+      "url": "/harris-ledford-archive/graveyards.html",
+      "where": "graveyards page",
+      "excerpt": "Where the family is buried. This picture would head the Spring Grove Cemetery entry for Leonard B. Harris."
+     }
+    }
+   ]
+  }
+ ]
 }
