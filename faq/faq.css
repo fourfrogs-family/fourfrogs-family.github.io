@@ -45,8 +45,10 @@ body.faq{margin:0;background:#F8F5EE;color:#2A1A2C;font:400 17px/1.6 Inter,syste
 .faq .btn{color:#2A1A2C}
 .results .count{margin:0 0 10px;font-size:15px}
 .answer{max-width:680px}
-.kicker{margin:0 0 6px;font-size:15px;font-weight:600}
 .answer p{margin:14px 0 0}
+.faq h1.ph.q{font-size:20px;line-height:1.35;padding:6px 0}
+.steps{margin:12px 0 0;padding-left:1.6em;display:grid;gap:6px}
+.steps li{padding-left:4px}
 .teach{padding-top:14px;border-top:1px solid #E4DCCF;margin-top:22px!important;font-size:15px}
 .related{max-width:680px}
 .related .cards.two{margin-top:0}

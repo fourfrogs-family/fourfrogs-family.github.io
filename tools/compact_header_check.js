@@ -29,7 +29,6 @@ const ROOT = path.resolve(__dirname, '..');
 // Design Bible 04 §1 exceptions, in full. Each entry: path prefix -> reason.
 const ALLOW = {
   'index.html': 'home page keeps one headline (§1, home page)',
-  'faq/q/': 'the question is the article’s own content title (§1)',
   'migrations/': 'each close-up’s journey name is its content title (§1); the globe page hides its h1',
   'our-philosophy/': 'founder’s verbatim essay; title is content (her call, flagged 14 Dec)',
   'resources/': 'Counsel/Marketing controlling text; flagged to its owner 14 Dec',
@@ -54,7 +53,8 @@ const OWED = {
 
 
 // Runs in the page. Start = the bottom of the visible h1 (or, when the h1 is visually hidden, of the site header).
-// First choice = the first card/section/form/list item/details, or the first link/button/field, after the start.
+// First choice = the first card/section/form/list item/details, or the first link/button/field, after the start;
+// on an article page, the article's first block after its h1.
 // Anything visible between the two (text, a heading, an empty spacer) is reported, except a §2.5 notice class.
 const NOTICE = ['ask-note', 'form-line', 'notice', 'wl-msg', 'test', 'skip', 'ffcf-skip'];   // §2.5 form line and notices
 function MEASURE(NOTICE_) {
@@ -79,6 +79,8 @@ function MEASURE(NOTICE_) {
     if (!vis(e) || e.matches('script,style')) continue;
     if (e.getBoundingClientRect().top < startBottom - 1) continue;
     if (e.matches(CHOICE)) { choice = e; break; }
+    // On an article page (a Help answer, a story) the article's own text is the content.
+    if (startEl && e.parentElement && e.parentElement.matches('article') && e.parentElement.contains(startEl)) { choice = e; break; }
   }
   if (!choice) return out;
   const cb = choice.getBoundingClientRect();
