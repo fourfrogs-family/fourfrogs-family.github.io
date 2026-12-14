@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Four Frogs admin</title>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+/* Founder admin v2.6 build (Halley 12 Dec 2026: "i just want the admin workspace to work"). Founder only: shown after the
+   database returns Founder Desk offices (founder, 2-step session; migration 0021). Real data: Desk, site buttons, vendor links.
+   Everything else is labelled practice data until its database pieces exist. Tokens: Design Bible ch 02. Compact admin density (Halley 7 Dec). Text >= 15px, targets 44px, status = word + shape. v2 (12 Dec).
+   v2.8 (14 Dec, Council signed-in review): exact-record links and search, return context, Content destinations and button placements,
+   blocker-first deliverables, practice context on shared badges, quieter lime, grouped navigation. */
+:root{color-scheme:light dark;--bg:light-dark(#f8f5ee,#1a1220);--card:light-dark(#fff,#26192a);--ink:light-dark(#2a1a2c,#f1e7cf);--mut:light-dark(#4a4250,#e9dcea);--line:light-dark(#e4dccf,#4a2f4e);--lav:#8a6a8d;--plum:#351f38;--deep:#4a2f4e;--lime:#cad942;--rib:light-dark(#f1e7cf,#3a2540);--pond:light-dark(#351f38,#cad942);--gap:10px;--pad:10px 12px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-density=roomy]{--gap:16px;--pad:16px 18px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--pond)}
+h1,h2,h3{margin:0}
+h1{font:700 22px/1.15 "Playfair Display",Georgia,serif}
+h2{font:700 16px/1.25 Inter,sans-serif}
+h3{font:700 15px/1.25 Inter,sans-serif;color:var(--mut)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 12px;border-radius:8px;border:2px solid var(--pond);background:var(--pond);color:light-dark(#f8f5ee,#2a1a2c);font-weight:700;font-size:15px;cursor:pointer}
+button.q{background:transparent;color:var(--pond)}
+button.t{border-color:transparent;background:transparent;color:var(--pond);text-decoration:underline;padding:0 6px}
+button:disabled{opacity:.55;cursor:not-allowed}
+input,select,textarea{min-height:44px;border:2px solid var(--lav);border-radius:8px;background:var(--card);padding:0 10px;font-size:16px}
+textarea{padding:8px 10px;min-height:80px;width:100%}
+:focus-visible{outline:3px solid var(--pond);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-60px;z-index:20;background:var(--lime);color:#2a1a2c;padding:0 14px;min-height:44px;display:inline-flex;align-items:center;border-radius:8px;font-weight:700}
+.skip:focus{top:6px}
+/* top bar (only sticky element on narrow screens) */
+.top{position:sticky;top:0;z-index:5;background:var(--plum);color:#f8f5ee;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:4px 12px;min-height:52px}
+.brand{display:flex;align-items:center;gap:8px;color:#f8f5ee;text-decoration:none;font:700 17px "Playfair Display",serif;min-height:44px;flex:none}
+.top form{flex:1;max-width:520px;display:flex}
+.top input{width:100%;background:#4a2f4e;border-color:#8a6a8d;color:#f8f5ee}
+.top input::placeholder{color:#e9dcea}
+.top button{border-color:#8a6a8d;background:transparent;color:#f8f5ee;flex:none}
+.top form button{margin-left:4px}
+.top button:focus-visible,.top a:focus-visible,.top input:focus-visible{outline-color:var(--lime)}
+.top .acct{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:2px solid #8a6a8d;border-radius:8px;color:#f8f5ee;font-weight:700;font-size:15px;text-decoration:none;flex:none}
+.top .alert{background:transparent;border-color:var(--lime);color:#f8f5ee}.top .alert b{color:var(--lime)}
+.who{width:36px;height:36px;border-radius:50%;background:var(--lime);color:#2a1a2c;display:grid;place-items:center;font-weight:700;font-size:15px;flex:none}
+.ban{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:var(--lime);color:#2a1a2c;margin:0 -12px -4px;padding:4px 12px;font-weight:700;font-size:15px}
+.ban:empty{display:none}
+.ban button{background:#2a1a2c;color:#f8f5ee;border-color:#2a1a2c}
+.ban .sp{flex:1}
+/* shell */
+.shell{display:grid;grid-template-columns:214px minmax(0,1fr);max-width:1440px;margin:0 auto}
+nav.rail{position:sticky;top:var(--topH,52px);align-self:start;max-height:calc(100vh - var(--topH,52px));overflow:auto;padding:10px 8px;border-right:1.5px solid var(--line)}
+.rail h3{margin:14px 6px 4px;padding:10px 4px 0;border-top:1.5px solid var(--line);font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#6b4f6e}
+.rail h3+a{margin-top:2px}.rail h3:first-child{margin-top:0;border-top:0;padding-top:0}
+a.chipl{text-decoration:none;display:inline-flex;min-height:44px;align-items:center}a.chipl:hover .chip,a.chipl:focus-visible .chip{outline:2px solid var(--plum);outline-offset:1px}
+#menuBtn{display:none}
+.rail a{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.rail a:hover{background:var(--rib)}
+.rail a[aria-current=page]{background:var(--plum);color:#fff}
+.rail .n{font-weight:700;font-size:15px;padding:0 7px;border-radius:99px;background:var(--rib);color:var(--ink)}
+.rail a[aria-current=page] .n{background:var(--lime);color:#2a1a2c}
+.rail .later{font-weight:400;font-style:italic;font-size:15px}
+main{padding:12px 16px 40px;overflow-x:clip}
+main:focus{outline:0}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:10px}
+.head .sp{flex:1}
+.pd{font-size:15px;font-weight:600;padding:1px 8px;border-radius:6px;background:var(--rib);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:var(--gap);align-items:start}
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:var(--pad);container-type:inline-size}
+.box.w{grid-column:1/-1}
+.box>h2{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:6px}
+.box>h2 .sp{flex:1}
+.mut{color:var(--mut);font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--mut);padding:5px 8px 5px 0;border-bottom:1.5px solid var(--line);white-space:nowrap}
+td{padding:4px 8px 4px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+table.kv thead{display:none}table.kv td:first-child{font-weight:600;width:42%}
+.scroll{overflow-x:auto;position:relative}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.filters{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 8px;align-items:center}
+.filters button{font-size:15px}
+.filters button[aria-pressed=false]{background:transparent;color:var(--pond);border-color:var(--line)}
+/* status chips: word + shape */
+.s{display:inline-flex;align-items:center;gap:5px;font-size:15px;font-weight:700;padding:0 8px;border-radius:99px;border:1.5px solid var(--lav);white-space:nowrap;background:var(--card);line-height:1.6}
+.s::before{content:"";width:8px;height:8px;border:2px solid currentColor;border-radius:50%;flex:none}
+.s.hi{background:var(--plum);border-color:var(--plum);color:#fff}.s.hi::before{border-radius:0;transform:rotate(45deg);background:var(--lime);border-color:var(--lime)}
+.s.att{background:var(--lime);border-color:var(--lime);color:#2a1a2c}.s.att::before{border-radius:0;background:currentColor}
+.s.ok::before{background:currentColor}
+.s.unk{border-style:dashed}.s.unk::before{content:"?";border:0;width:auto;height:auto}
+.s.off::before{border-radius:0}
+.s.blk::before{border-radius:0;border:0;width:11px;height:3px;background:currentColor}
+.s.na{border-color:transparent;font-weight:600;color:var(--mut)}.s.na::before{content:"–";border:0;width:auto;height:auto}
+/* stage track */
+.track{display:flex;flex-wrap:wrap;gap:2px;margin:0;padding:0;list-style:none}
+.track li{font-size:15px;padding:0 6px;border-radius:6px;border:1.5px solid var(--lav);white-space:nowrap}
+.track .y{background:var(--plum);color:#fff;border-color:var(--plum)}
+.track .u{border-style:dashed}
+.track .x{color:var(--mut)}
+details.dec>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:52px 112px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:44px;border-bottom:1px solid var(--line)}
+details.dec>summary::-webkit-details-marker{display:none}
+details.dec[open]>summary{border-bottom:0}
+details.dec .body{padding:4px 0 10px;border-bottom:1px solid var(--line);display:grid;gap:6px}
+details.dv>summary{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) 90px}
+.need{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;min-height:44px;border-bottom:1px solid var(--line)}
+.need:last-child{border-bottom:0}
+.need a,.row a,td a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+.row>*{max-width:100%}fieldset{min-width:0;border:0;padding:0;margin:6px 0}
+.msg{font-weight:600;min-height:0;margin:0 0 8px}.msg:empty{display:none}
+.arr li{display:flex;gap:6px;align-items:center;min-height:44px;border-bottom:1px solid var(--line)}
+.arr ol{padding:0;margin:0;list-style:none}
+.arr li span{flex:1}
+dialog{border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);width:min(560px,94vw);padding:14px}
+dialog::backdrop{background:rgb(42 26 44/.45)}
+label{font-weight:600;font-size:15px;display:block;margin:6px 0 3px}
+.opt{display:flex;gap:8px;align-items:center;min-height:44px;font-weight:600;font-size:15px;margin:0}
+.opt input{min-height:0;width:20px;height:20px;accent-color:var(--plum)}
+[hidden]{display:none!important}
+.full{width:100%}
+.gate{max-width:560px;margin:12vh auto;padding:24px;background:var(--card);border:1.5px solid var(--line);border-radius:12px}
+.gate h1{margin-bottom:8px}
+.pd.live{background:var(--lime);color:#2a1a2c}
+.q2{white-space:pre-wrap;margin:4px 0}
+.reply{border-left:3px solid var(--lime);padding:2px 0 2px 10px;margin:6px 0;white-space:pre-wrap}
+.grip{min-width:44px;padding:0;border-color:transparent;background:transparent;color:var(--mut);cursor:grab;display:inline-grid;place-items:center}
+.grip:hover{background:var(--rib)}
+section.drop{outline:3px dashed var(--lav);outline-offset:2px}
+section.dragging{opacity:.45}
+.ev{display:grid;gap:2px;margin:0;padding:0;list-style:none}
+.hit{box-shadow:inset 4px 0 0 var(--pond);background:var(--rib)}details.hit,section.hit{padding-left:10px}.hit{scroll-margin-top:calc(var(--topH,52px) + 8px)}
+.back{margin:0 0 4px}.back a{display:inline-flex;align-items:center;min-height:44px}
+.tag{font-size:15px;font-weight:600;padding:0 6px;border-radius:6px;border:1.5px dashed var(--lav);white-space:nowrap}.tag.live{border-style:solid;border-color:var(--pond)}
+.now{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;margin:0 0 6px;padding:6px 8px;border-radius:8px;background:var(--rib)}.now dt{font-weight:700}.now dd{margin:0}
+ul.res{list-style:none;padding:0;margin:0}ul.res li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;border-bottom:1px solid var(--line)}ul.res li:last-child{border-bottom:0}
+@container (max-width:400px){
+ .stack thead{display:none}.stack tr{display:grid;padding-block:6px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8.5em}
+ .stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut);font-weight:600}.stack td:empty{display:none}
+ .stack td.b{padding-inline-start:0}.stack td.b::before{display:none}
+ details.dv>summary{grid-template-columns:minmax(0,1fr) auto}details.dv>summary>:nth-child(3),details.dv>summary>:nth-child(4){grid-column:1/-1}
+}
+@media (max-width:900px){
+ .shell{grid-template-columns:minmax(0,1fr)}
+ nav.rail{position:static;max-height:none;display:flex;flex-wrap:wrap;gap:2px;background:var(--bg);border-right:0;border-bottom:1.5px solid var(--line);padding:6px 8px}
+ .rail h3{display:none}.rail a{flex:none}
+ #menuBtn{display:inline-flex;align-items:center;gap:6px;width:100%;justify-content:space-between}
+ nav.rail:not(.open) a,nav.rail:not(.open) h3{display:none}
+ nav.rail.open{padding-bottom:8px}
+ .top form{order:5;flex-basis:100%;max-width:none;padding-bottom:6px}.brand span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ .top .push{margin-left:auto}.ban{order:6}
+ details.dec>summary{grid-template-columns:44px minmax(0,1fr) auto}details.dec>summary .lv{grid-column:2}
+}
+@media (max-height:500px){.top{position:static}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#home" id="skip">Skip to content</a>
+<main class="gate" id="gate" aria-live="polite"><h1>Four Frogs admin</h1><p id="gateMsg">Checking your sign-in…</p></main>
+<header class="top" id="top" hidden>
+  <a class="brand" href="#home"><svg width="26" height="25" viewBox="0 0 64 62" aria-hidden="true"><ellipse cx="32" cy="40" rx="26" ry="19" fill="#cad942"/><circle cx="18" cy="20" r="11" fill="#cad942"/><circle cx="46" cy="20" r="11" fill="#cad942"/><circle cx="18" cy="19" r="5" fill="#f1e7cf"/><circle cx="46" cy="19" r="5" fill="#f1e7cf"/><circle cx="18" cy="19" r="2.4" fill="#2a1a2c"/><circle cx="46" cy="19" r="2.4" fill="#2a1a2c"/><path d="M22 42 Q32 50 42 42" stroke="#2a1a2c" stroke-width="3" fill="none" stroke-linecap="round"/></svg><span>Four Frogs admin</span></a>
+  <form role="search" id="search"><label for="q" class="sr">Search the admin (press / )</label><input id="q" type="search" placeholder="Search questions, records, pages  ( / )" autocomplete="off"><button type="submit" id="qGo">Search</button></form>
+  <button type="button" class="alert push" id="alerts"></button>
+  <button type="button" id="big" aria-pressed="false" aria-label="A+ bigger text">A+</button>
+  <a class="acct" id="acctLink" href="../#account">My account</a>
+  <button type="button" id="signOut">Sign out</button>
+  <span class="s unk" id="envTag" style="background:transparent;color:#f8f5ee;border-color:#8a6a8d">Sandbox</span>
+  <span class="who" aria-hidden="true">HG</span>
+  <div class="ban" id="ban" role="region" aria-label="Active session" aria-live="polite"></div>
+</header>
+<div class="shell" id="shellBox" hidden>
+  <nav class="rail" id="rail" aria-label="Admin"></nav>
+  <main id="main" tabindex="-1"></main>
+</div>
+<dialog id="dlg" aria-labelledby="dlgT"><h2 id="dlgT"></h2><div id="dlgB"></div><div class="row" style="margin-top:10px" id="dlgF"><button type="button" id="dlgX" class="q">Close</button></div></dialog>
+<script src="/keeper/vendor/supabase-2.45.4.js"></script>
+<script>
+{
+// One page, two homes (founder card 13 Dec 2026, 8:23 pm PT, "One real sign-in"):
+//   fourfrogs.family/admin/                 -> real database (family-archive), shared sign-in at /keeper/
+//   fourfrogs.family/sandbox-preview/admin/ -> sandbox (fictional data only), tester sign-in
+// Keys are publishable: public by design; database rules decide access (0021: founder + aal2 only).
+const REAL = location.pathname.startsWith('/admin/');
+const CFG = REAL
+  ? { url: 'https://nxxbizvubhudwqahkgbg.supabase.co', key: 'sb_publishable__l5J_qsoTzeSNX6CfrCviA_U_4ZDwq8', storageKey: 'fff-signin', stayKey: 'fff-signin-stay', home: '/keeper/', homeName: 'the sign-in page', env: 'Real data' }
+  : { url: 'https://dnjxgiwamvvvcgoxjvxo.supabase.co', key: 'sb_publishable_cvi4nkjLd6iqIEqUc7hCXA_1iHIpa4t', storageKey: 'fff-tester', stayKey: 'fff-stay', home: '../', homeName: 'the tester page', env: 'Sandbox' };
+const SB_URL = CFG.url, SB_KEY = CFG.key;
+document.getElementById('envTag').textContent = CFG.env;
+if (REAL) document.getElementById('acctLink').href = CFG.home;
+const safeStore = st => { try { st.setItem('_t','1'); st.removeItem('_t'); return st; } catch { return undefined; } };
+let STAY = false; try { STAY = localStorage.getItem(CFG.stayKey) === '1'; } catch {}
+const sbStore = safeStore(STAY ? localStorage : sessionStorage);
+const sb = window.supabase ? supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: !!sbStore, storage: sbStore, autoRefreshToken: true, storageKey: CFG.storageKey } }) : null;
+const BTN_EP = 'https://script.google.com/macros/s/AKfycbwFD29exRQ9k-Oqk-W1jYpea9bSLcPtEfwSwzsEL4YVQOd0YQrM9ILty4FtaCMsmJcw/exec';
+let OFFICES = [], DESK = null, LIVEBTNS = null;
+// ---------- practice data (design prototype; frog-family fixture names; no real records) ----------
+const NOW = 'Sat 12 Dec, 4:20 pm PT';
+const DEC = [
+ {id:'D-41',age:6,lvl:'Critical',t:'Restore drill: monthly or weekly cadence',office:'Archives',rec:'Monthly, with a drill after every schema change',opts:['Monthly','Weekly'],later:'Decide later',ev:'Practice example: 1 drill run, 6 of 6 records matched. Not current evidence.',dis:'Finance prefers monthly for cost; Security prefers weekly',brief:['Council','Security'],rev:true},
+ {id:'D-44',age:3,lvl:'Sensitive',t:'Help answer: what happens if I lose my email and 2-step',office:'Support',rec:'Publish with Counsel’s wording',opts:['Publish','Revise'],later:'Hold',ev:'Simulated: 4 persona reads, no human tests',dis:'None recorded',brief:[],rev:true},
+ {id:'D-47',age:2,lvl:'Sensitive',t:'Public rule for one family line: show deceased members’ obituaries',office:'Council',rec:'Allow for people dead 25+ years; keep living people private',opts:['Approve','Revise','Reject'],later:'Defer',ev:'Counsel and Council briefs; current permissions attached',dis:'Heritage dissents: 25 years is arbitrary',brief:['Council','Counsel'],rev:false},
+ {id:'PR-31',age:0,lvl:'Sensitive',t:'Merge: frog-family photos on the wheel (PR 31)',office:'Wheel photos thread',rec:'Give the go; QA passed on this exact head',opts:['Give the go to merge'],later:'Hold',ev:'QA PASS report v1 on head 4f2a9c1',scope:[['Repository','mustermann-vandersample'],['Pull request','31'],['Head','4f2a9c1'],['Into','main at 9be07d3'],['Action','Merge only (not release)'],['Expires','24 h, or if the head or base changes']],dis:'None recorded',brief:[],rev:false,go:true},
+ {id:'D-48',age:1,lvl:'Routine',t:'Button text: “Join the waitlist” → “Save my family’s place”',office:'Marketing',rec:'Approve; preview ready',opts:['Approve','Revise'],later:null,ev:'Preview checked at 320 and 1280',dis:'None recorded',brief:[],rev:true},
+];
+const STG = ['Filed','Read back','Can open','Seen','Accepted','Built','QA passed','Live checked'];
+const REFRESH = {at:'4:02 pm',every:'hourly',next:'5:02 pm',limit:'Within hourly limit'};
+const DELIV = [
+ {id:'DL-12',t:'Sitemap v1.0 staff areas',init:'Cross-Pollination',owner:'Strategy',ver:'v4',st:['y','y','x','x','x','na','na','na'],next:'Fix recipient access',nextOwner:'CAF',moved:'2 d ago',stale:true,held:'H1',deps:['Recipient access to v4 file (CAF)'],evid:['Filed: handbook inbox, v4','Readback: matched, 10 Dec'],hist:['v3 accepted 9 Dec','v4 filed 10 Dec','Access failed 10 Dec'],run:'No scheduled run'},
+ {id:'DL-15',t:'Compact admin',init:'Admin workspace',owner:'CTO',ver:'PR 10',st:['y','y','y','y','y','y','y','u'],next:'Independent live check',nextOwner:'QA',moved:'8 min ago',deps:[],evid:['QA PASS report, 12 Dec','Merge 0e04023'],hist:['Built 12 Dec','QA partial, fixed, PASS','Deployed 12 Dec'],run:'Live check queued, 5 pm'},
+ {id:'DL-09',t:'Restore drill report',init:'Operation Continuity',owner:'Archives',ver:'r2',st:['y','y','y','y','x','na','na','na'],next:'Decide cadence',nextOwner:'You',moved:'6 d ago',stale:true,deps:['Decision D-41'],evid:['Drill log: 6 of 6 matched'],hist:['r1 filed 4 Dec','r2 filed 6 Dec'],run:'No scheduled run'},
+ {id:'DL-17',t:'Help answer: lost email and 2-step',init:'Help centre',owner:'Support',ver:'v2',st:['y','y','y','x','x','x','x','x'],next:'Wording',nextOwner:'Counsel',moved:'3 d ago',stale:true,held:'H2',deps:['Counsel wording'],evid:['Draft v2 filed'],hist:['v1 9 Dec','v2 9 Dec'],run:'No scheduled run'},
+ {id:'DL-04',t:'Waitlist confirmation email',init:'Launch',owner:'Site',ver:'v8',st:['y','y','y','y','y','y','y','y'],next:'None',nextOwner:'—',moved:'1 d ago',deps:[],evid:['Live check: QA, 11 Dec, test sign-up received'],hist:['v8 live 10 Dec'],run:'Runs on each sign-up'},
+];
+const HELD = [
+ {id:'H1',kind:'Waiting for access',blocker:'Recipient can’t open the v4 file',owner:'CAF',resolves:'COO resolves',sinceH:48,since:'2 d',up:'Drive sharing on the v4 file',contact:'Asked CAF 10 Dec, 9 pm',move:'10 Dec (file filed)',esc:'Reminder sent once',evidence:'Access error, 10 Dec',affects:['Sitemap v1.0 staff areas','Staff page wireframes'],nextCheck:'Tomorrow 9 am',you:false},
+ {id:'H2',kind:'Waiting for input',blocker:'Counsel wording for the lost-email answer',owner:'Counsel',resolves:'COO resolves',sinceH:72,since:'3 d',up:'Counsel review queue',contact:'9 Dec',move:'9 Dec (draft v2)',esc:'Not escalated',evidence:'Draft v2',affects:['Help answer: lost email and 2-step'],nextCheck:'Not scheduled',you:false},
+ {id:'H3',kind:'Planned hold',blocker:'Real family data waits for the privacy review',owner:'Security',resolves:'Planned',sinceH:120,since:'5 d',up:'Privacy and security review',contact:'7 Dec',move:'7 Dec (plan filed)',esc:'Not needed',evidence:'Founder rule, 7 Dec',affects:['Tree merge','Archive import'],nextCheck:'Review on 16 Dec',you:false},
+ {id:'H4',kind:'Technical failure',blocker:'Nightly backup sent no report',owner:'Platform',resolves:'Founder needed',sinceH:26,since:'26 h',up:'Backup job on the database host',contact:'Platform paged 2:10 am',move:'None since failure',esc:'Escalated to you',evidence:'No report received',affects:['Restore drill report','Continuity'],nextCheck:'Next run 2 am',you:true},
+];
+const PERIODS=['Last 7 days','This week','Last 30 days'];const BOUNDS={'Last 7 days':'5 Dec 4:20 pm – 12 Dec 4:20 pm PT','This week':'Mon 7 Dec 12:00 am – Sat 12 Dec 4:20 pm PT','Last 30 days':'12 Nov 4:20 pm – 12 Dec 4:20 pm PT'};
+// Period buttons map to the source windows; no source reports by calendar week, so This week is No data (never inferred).
+const PKEY={'Last 7 days':'7 d','This week':null,'Last 30 days':'30 d'};const incOf=(c,p)=>PKEY[p]?c.inc[PKEY[p]]:null;
+const CHECKS = [
+ {s:'Website',now:['Up','ok'],inc:{'24 h':'None','7 d':'1 resolved','30 d':'2 resolved'},ver:true,lastOk:'5 min ago',lastTry:'5 min ago',src:'UptimeRobot',hist:[['Tue 9 Dec, 3:10 pm','3:52 pm','42 min','Host restart','Recovered, checked 3:55 pm'],['Thu 27 Nov, 1:02 am','1:09 am','7 min','Unknown','Recovered, checked 1:10 am']]},
+ {s:'Domain and edge',now:['Not monitored','unk'],inc:{'24 h':null,'7 d':null,'30 d':null},lastOk:'Never',lastTry:'Never',src:'Cloudflare (not connected)',owner:'Platform',next:'Connect a read-only Cloudflare check',hist:[]},
+ {s:'Sandbox database',now:['Up','ok'],inc:{'24 h':null,'7 d':null,'30 d':null},lastOk:'1 h ago',lastTry:'1 h ago',src:'Supabase status (no incident feed)',owner:'Platform',next:'Add an incident feed',hist:[]},
+ {s:'Backups',now:['No data','unk'],inc:{'24 h':null,'7 d':null,'30 d':null},lastOk:'2 d ago',lastTry:'26 h ago, no report',src:'Backup job',owner:'Platform',next:'Next run 2 am; escalated to you (Held up H4)',hist:[]},
+ {s:'Site builds',now:['Passing','ok'],inc:{'24 h':'None','7 d':'2 failed, both fixed','30 d':'5 failed, all fixed'},ver:true,lastOk:'20 min ago',lastTry:'20 min ago',src:'GitHub',hist:[['Wed 10 Dec, 6:40 pm','6:58 pm','18 min','Broken link check','Next build passed'],['Mon 8 Dec, 11:02 am','11:20 am','18 min','Unknown','Next build passed']]},
+ {s:'Waitlist email',now:['Last run ok, delivery unknown','ok'],inc:{'24 h':'None','7 d':'1 failed run','30 d':'1 failed run'},ver:true,lastOk:'3 h ago',lastTry:'3 h ago',src:'Apps Script executions',extra:'Today: 3 sign-ups saved · 3 sends attempted · 3 accepted by Google · delivery unknown · 0 failed (covered runs only) · quota 3 of 100',hist:[['Mon 8 Dec, 9:14 pm','9:15 pm','1 min','Quota read error','Next run sent']]},
+];
+const MAIL = [
+ {b:'To Claude',read:'12 min ago',waiting:2,old:'1 d',src:'Handbook inbox'},
+ {b:'To ChatGPT',read:null,waiting:null,old:null,src:'No read receipts'},
+ {b:'Drive to-CAF',read:'3 h ago',waiting:5,old:'2 d',src:'Drive folder'},
+];
+const REVIEW = [['Staff tab layout','Design','PR 9','deliverables'],['County archives list','Research','Resource list','content'],['Price page copy','Marketing','v3','content']];
+const AUD = [
+ {id:'A-311',when:'8 min ago',who:'CTO',what:'Compact admin deployed',scope:'Tester page, admin only',before:'Staff tab layout',after:'Compact layout',reason:'Founder ask, 12 Dec',rev:'Yes: revert the merge',state:'Applied'},
+ {id:'A-309',when:'2 h ago',who:'Council',what:'Brief filed for the obituary rule',scope:'Decisions',before:'No brief',after:'Brief attached',reason:'Requested by you',rev:'Not needed',state:'Applied'},
+ {id:'A-305',when:'1 d ago',who:'Pip Lilypad (staff)',what:'Looked as member for case C-1042',scope:'Lilypad family, view only, 30 min',before:'—',after:'Session ended after 22 min',reason:'Photo upload fault',rev:'Not needed',state:'Applied'},
+];
+const ASKS = [
+ {q:'Can we ship the compact admin this week?',when:'Yesterday',mode:'Informed',to:[{w:'Design',path:'Handoff (manual)',st:'Answer filed',ans:'Yes, after the phone fixes.',dis:'None',src:'QA report'},{w:'QA',path:'Handoff (manual)',st:'Handoff sent, no answer',ans:null}]},
+ {q:'What would a first-time user miss on Home?',when:'Today',mode:'Blind',to:[{w:'P17 Richard Osei · non-user rights',path:'Simulated',st:'Answer filed',ans:'Couldn’t tell whether a hidden relative’s record was still shown on Home.',dis:'—',src:'Simulated, not a human test'},{w:'Council: Accessibility',path:'Handoff (manual)',st:'Handoff sent, no answer',ans:null}]},
+];
+const MEMBERS = [
+ {ref:'M-2201',kind:'Living owner',vis:'Public',name:'Pip Lilypad',mask:'P•• L••••••',email:'pip@example.test',loc:'Portland, Oregon, US',tree:'LILY-4821',rels:['Lotus Lilypad 1952','Rush Lilypad 1949'],ver:[['10 Dec','Identity verified (keeper)','Passed','ID check'],['10 Dec','Email confirmed','Passed','Code'],['11 Dec','2-step turned on','Passed','App']],archives:[['Lilypad family','Keeper']],pay:'Does not pay',signin:'Password + 2-step',backup:'Set',last:'Yesterday',cases:['C-1042'],grantView:'Approved by keeper',grantAct:'Approved by keeper',sess:['Looked as member, 1 d ago, 22 min']},
+ {ref:'M-2207',kind:'Member',vis:'Public',name:'Wren Marsh',mask:'W••• M••••',email:'wren@example.test',loc:'Manila, Philippines',tree:'LILY-4821',ver:[['9 Dec','Email confirmed','Passed','Code'],['9 Dec','Invited by keeper','Accepted','Invite link'],['11 Dec','Identity check','Not started','—']],archives:[['Lilypad family','Member, view']],pay:'Does not pay',signin:'Password',backup:'Not set',last:'3 d ago',cases:['C-1051'],grantView:'Approved by keeper',grantAct:'Waiting for keeper',sess:[]},
+ {ref:'M-2214',kind:'Living owner',vis:'Hidden',name:'Moss Tadley',mask:'M••• T•••••',email:'moss@example.test',loc:'Asheville, North Carolina, US',tree:'TADL-1190',rels:['Marigold Tadley 1931'],ver:[['8 Dec','Email confirmed','Passed','Code'],['8 Dec','Identity verified (owner)','Passed','ID check']],archives:[['Tadley family','Owner']],pay:'Pays for Lilypad family',signin:'Password + 2-step',backup:'Set',last:'Today',cases:['C-1047'],grantView:'Approved by keeper',grantAct:'Approved by keeper',sess:[]},
+ {ref:'M-2230',kind:'Member',vis:'Hidden',name:'Fern Croaker',mask:'F••• C••••••',email:'fern@example.test',loc:'Chennai, India',tree:'TADL-1190',ver:[['11 Dec','Email confirmed','Passed','Code']],archives:[['Tadley family','Member, view']],pay:'Does not pay',signin:'Password',backup:'Not set',last:'1 d ago',cases:[],grantView:'Waiting for keeper',grantAct:'Waiting for keeper',sess:[]},
+ {ref:'M-2241',kind:'Living owner',vis:'Public',name:'Reed Bullfrog',mask:'R••• B•••••••',email:'reed@example.test',loc:'Cebu, Philippines',tree:'BULL-3307',ver:[['5 Dec','Email confirmed','Passed','Code'],['6 Dec','Identity check','Not started','—']],archives:[['Bullfrog family','Owner']],pay:'Does not pay',signin:'Password',backup:'Not set',last:'6 d ago',cases:[],grantView:'Approved by keeper',grantAct:'Waiting for keeper',sess:[]}
+];
+const CASES = [
+ ['C-1042','Support','Can’t upload a photo','M-2201','Pip Lilypad','2 h'],
+ ['C-1047','Trust and safety','Report on a shared story','Visitor','Moss Tadley','1 d'],
+ ['C-1051','Rights request','Export request','M-2207','Wren Marsh','3 d'],
+];
+const JOBS = [['Restore 6 records','Done','ok','6 of 6 match · evidence saved'],['Export: Lilypad family','Running','att','412 of 900 items'],['Import: Tadley family file','Failed','hi','12 records need review; nothing merged'],['Nightly backup','No data','unk','No report received'],['Fixity check','Queued','off','Starts 2 am']];
+const HIDE = [['Photo in a shared story','Verified hidden','ok'],['Obituary listing','Hiding: 3 of 5 places','att'],['Old export link','No data','unk']];
+const CONT = [['Last backup','No data','unk','Expected 2 am; no report'],['Last good backup','2 d ago','ok','Database host'],['Last verified restore','6 Dec · 6 of 6 records matched','ok','Restore drill r2'],['Photos and files covered','No data','unk','Storage not in the backup report'],['Copy outside the host','None','off','Not set up'],['Family export check','Passed 6 Dec','ok','1 test archive']];
+const PAGES = ['/','/about/','/help/','/your-family/','/examples/','/sandbox-preview/'];
+// Where each sheet button appears. Read from fourfrogs-family.github.io at c4ce287 (14 Dec 2026). Waitlist buttons whose page
+// link ends in #waitlist are locked by ff-buttons.js: the sheet can't hide them or send them elsewhere.
+const SITE_SRC='c4ce287';
+const BTNPLACE={'home-login':['/','Top bar, beside the logo'],'home-waitlist':['/','Main buttons under the welcome',1],'home-migrations':['/','Main buttons under the welcome'],'home-feature':['/','Optional feature slot (shows only when on)'],
+ 'home-archive':[null,'Button trial page only (not served)'],'home-testimonial':[null,'Button trial page only (not served)'],'home-built':[null,'Button trial page only (not served)'],
+ 'about-waitlist':['/about/','End of the page (About is off the site)',1],'philosophy-waitlist':['/our-philosophy/','End of the page',1],'built-waitlist':['/how-i-built-this/','End of the page',1],'built-linkedin':['/how-i-built-this/','End of the page'],'privacy-waitlist':['/privacy/','End of the page',1],
+ 'stories-send':['/family-stories/','Share-your-story box'],'stories-archive':['/family-stories/','Next steps, under the stories'],'stories-waitlist':['/family-stories/','Next steps, under the stories',1],
+ 'hello-archive':['/hello/','Example archive box'],'hello-feedback':['/hello/','End of the page'],'hello-waitlist':['/hello/','End of the page',1]};
+const BTN_SHEET='https://docs.google.com/spreadsheets/d/1lsKkPibjVvsMmorHdBespOLavyXGfIU6p377CyG_2hA/edit';
+const HELP = [['Lost email and 2-step','Help answer','Review','att','Counsel'],['When someone dies','Help answer','Ready','ok','Support'],['Family history societies','Resource','Later','off','Research']];
+const MONEY = [['Payments taken','Off (free launch)',null],['Revenue this month','Not connected','unk'],['Costs this month','Not connected','unk'],['Spend without approval','No data','unk'],['Reserves','Not set','unk']];
+const RELS = [['Compact admin','PR 10','0e04023','0e04023','QA passed','Deployed','Not checked live'],['Staff tab','PR 9','09bc34e','09bc34e','QA passed','Deployed','Checked live · QA 11 Dec']];
+const VENDORS = [['Live site','https://fourfrogs.family/'],['GitHub','https://github.com/fourfrogs-family'],['Frog mailbox','https://github.com/fourfrogs-family/engineering-handbook'],['Cloudflare','https://dash.cloudflare.com/'],['UptimeRobot','https://dashboard.uptimerobot.com/monitors'],['Supabase sandbox','https://supabase.com/dashboard/project/dnjxgiwamvvvcgoxjvxo'],['Security warnings','https://supabase.com/dashboard/project/dnjxgiwamvvvcgoxjvxo/advisors/security'],['Google Admin','https://admin.google.com/'],['Drive','https://drive.google.com/'],['Apps Script runs','https://script.google.com/home/executions'],['Tester page',REAL?'/sandbox-preview/':'../']].concat(REAL?[['Supabase real database','https://supabase.com/dashboard/project/nxxbizvubhudwqahkgbg'],['Real database warnings','https://supabase.com/dashboard/project/nxxbizvubhudwqahkgbg/advisors/security']]:[]);
+const STAFF = [['Pip Lilypad','Support','Cases, accounts','Reviewed 1 Dec','Active'],['Moss Tadley','Safety','Cases','Reviewed 1 Dec','Active'],['Reed Bullfrog','Support','Cases','Due now','Leaving: 41 open cases to transfer']];
+const DEMAND = [['United States','312','United States','English'],['Philippines','48','Philippines','English, Filipino'],['India','27','India','English, Tamil'],['Other (under 5 each)','Hidden','—','—']];
+const SUPER = true; // founder is the only super admin
+const TEAM = [['Halley G.','Super admin','All','All','All','All','All','All','All','On','Now'],['Pip Lilypad','Support','Edit','Edit','None','View','None','None','None','On','2 h ago'],['Moss Tadley','Trust and safety','View','Edit','None','None','None','None','None','On','1 d ago'],['Reed Bullfrog','Support (leaving)','Edit','Edit','None','None','None','None','None','Off','6 d ago']];
+const AREAS=['People','Cases','Archives','Content','Money','Platform','Team'];
+const SPECIAL=[['Look as member (read only, logged)',0],['See verification history',0],['Send password reset links',0],['Edit member details',1],['Add or change team members',1]];
+const PRESETS={Support:['Edit','Edit','None','View','None','None','None'],'Trust and safety':['View','Edit','None','None','None','None','None'],'Archives keeper':['View','View','Edit','None','None','None','None'],Finance:['None','None','None','None','Edit','None','None']};
+const GRANTS=[[],['Look as member (read only, logged)','See verification history','Send password reset links'],['Look as member (read only, logged)'],[]];
+const INVITES=[];
+const FROGS=[['CTO','Claude','Engineering, security, technical QA','Thread + handbook','Today','2 open'],['Strategy (CSO)','ChatGPT','Strategy and reconciliation','Handbook mailbox','Today','1 open'],['Operations (COO)','ChatGPT','Execution and dependencies','Handbook mailbox','Yesterday','3 open'],['Council','ChatGPT','Independent challenge','Handbook mailbox','Today','0 open'],['CAF','Gemini','Custody and registration','Drive to-CAF',null,'5 waiting'],['Gem Design','Gemini','Visual design','Drive',null,'No data'],['06 QA','Claude','Independent QA and accessibility','Thread','Today','1 open']];
+const UPDATES=[['Frog','CTO','Admin prototype v2.2 filed for Council','handbook 8c2d084','Today 6:50 pm'],['Frog','Strategy','Admin remap: accepted with changes','handbook 2ba44ac','Today 6:40 pm'],['Polliwog','Wheel photos','PR 31 waiting for your go','PR 31','Today 5:10 pm'],['Frog','Council','Approval-record rules for merges (C3)','handbook 758b231','Today 6:45 pm'],['Polliwog','Research newspaper','3 obituary clippings matched','research notes','Yesterday']];
+const WIDGETS=[['Users','Accounts','27','ok','Supabase auth'],['Users','Waitlist','387','ok','Waitlist sheet'],['Users','Family archives','6','ok','Database'],['Users','Signed in this week','14','ok','Supabase auth'],['GitHub','Open pull requests','4','ok','GitHub'],['GitHub','Last site build','Passing','ok','GitHub Actions'],['UptimeRobot','Website uptime, 7 days','99.6%','ok','UptimeRobot'],['Cloudflare','Edge traffic and threats','Not connected','unk','—'],['Supabase','Security advisor','0 warnings','ok','Supabase'],['Supabase','Database size','No data','unk','Not read yet'],['Google Analytics','Visitors, 7 days','No data','unk','Consent mode; not connected here'],['Apps Script','Waitlist email runs today','3 ok, 0 failed','ok','Apps Script'],['Stripe','Payments','Off (free launch)','off','—'],['Support','Open cases','3','att','Cases']];
+const ROLES = {Support:['home','people','content','account'],Safety:['home','people','account'],'Archives keeper':['home','archives','account'],Finance:['home','money','account']};
+
+// ---------- state ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const chip = (w, k) => `<span class="s ${k||''}">${esc(w)}</span>`;
+const nd = v => v==null ? chip('No data','unk') : esc(v);
+const lvl = l => chip(l, l === 'Critical' ? 'hi' : l === 'Sensitive' ? 'att' : 'ok');
+const tbl = (head, rows, cls='stack') => `<div class="scroll"><table class="${cls}"><thead><tr>${head.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td data-l="${esc(head[i])}"${/^<(button|a )/.test(String(c))&&!head[i]?' class="b"':''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const kv = rows => tbl(['',''], rows, 'kv');
+const box = (title, inner, cls='', extra='') => `<section class="box ${cls}" aria-label="${esc(title.replace(/<[^>]+>/g,''))}"><h2>${title}<span class="sp"></span>${extra}</h2>${inner}</section>`;
+let VERIFIED_AT=0, memKind='All', wlSort='Newest first', wlFilter='All', wlSel=new Set(), caseType='All', SESSION=null, PREVIEW=null, period='Last 7 days', verified=null, aiReq='Off';
+let lastMsg='';
+function say(t){lastMsg=t;const m=$('msg');if(!m)return;m.textContent='';setTimeout(()=>m.textContent=t,30)}
+function dialog(t, html, foot=''){$('dlgT').textContent=t;$('dlgB').innerHTML=html;$('dlgF').innerHTML=foot+'<button type="button" id="dlgX" class="q">Cancel</button>';if(!foot)$('dlgX').textContent='Close';$('dlgX').onclick=()=>$('dlg').close();$('dlgB').onclick=null;$('dlg').showModal();}
+const audit = (what, scope, extra={}) => {const a={id:'A-'+(312+AUD.length),when:'Just now',who:'You',what,scope,before:'—',after:'—',reason:'—',rev:'—',state:'Applied',...extra};if(!/^Practice/.test(a.state))a.state='Practice: '+a.state.replace(/^./,c=>c.toLowerCase());AUD.unshift(a);};
+const pending = () => DEC.filter(d=>!d.done);
+const moving = () => HELD.filter(h=>h.kind!=='Planned hold');
+const crit = () => pending().filter(d=>d.lvl==='Critical').length + HELD.filter(h=>h.you).length;
+
+// ---------- navigation (B0 first, B1–B7 operations, B8–B9 later) ----------
+const NAV = () => [
+ ['Desk',[['home','Home'],['decisions','Decisions',pending().length],['deliverables','Deliverables'],['held','Held up',moving().length],['updates','Updates'],['ask','Ask']]],
+ ['Daily work',[['people','People & cases'],['waitlist','Waitlist'],['archives','Archives & data'],['content','Content & site']]],
+ ['Company',[['health','Company health'],['team','Team & access'],['money','Money'],['platform','Platform'],['staff','Insight'],['audit','Audit log']]],
+ ['Later',[['research','Research',null,1],['orgs','Organizations',null,1]]],
+ [null,[['account','Alerts & display']]],
+];
+const LABEL = k => (NAV().flatMap(g=>g[1]).find(i=>i[0]===k)||[0,k==='search'?'Search':k])[1];
+const allowed = k => !PREVIEW || ROLES[PREVIEW].includes(k);
+function rail(cur){const open=$('rail').classList.contains('open');const lab=(NAV().flatMap(g=>g[1]).find(i=>i[0]===cur)||[0,'Not available'])[1];const due=pending().length+moving().length;
+ $('rail').innerHTML=`<button type="button" class="q" id="menuBtn" aria-expanded="${open}" aria-controls="rail"><span>Menu · ${esc(lab)}</span><span>${due} waiting</span></button>`+NAV().map(([g,items])=>{const it=items.filter(i=>allowed(i[0]));if(!it.length)return'';return (g?`<h3>${esc(g)}</h3>`:'')+it.map(([k,l,n,later])=>`<a href="#${k}"${k===cur?' aria-current="page"':''}><span>${esc(l)}</span>${n?`<span class="n" aria-label="${n} waiting">${n}</span>`:''}${later?'<span class="later">later</span>':''}</a>`).join('')}).join('');}
+const head = (t, extra='', live=false) => (OPENID&&FROM&&!/^item\//.test(location.hash.slice(1))?backLink('home','Home'):'')+`<div class="head"><h1>${esc(t)}</h1>${live==='mixed'?'<span class="pd">Practice data, with live parts marked</span>':live?'<span class="pd live">Live data</span>':'<span class="pd">Practice data</span>'}<span class="sp"></span>${extra}</div><p class="msg" id="msg" role="status"></p>`;
+
+
+// ---------- Item pages: everything that can be dug into opens here, inside the workspace ----------
+let ITEM={kind:'',key:''};const ACTST={};
+let FROM=null, OPENID=null, CAMEBACK=null;
+const backLink=(fb,fl)=>{const f=FROM&&FROM.h!==location.hash.slice(1)?FROM:null;return `<p class="back"><a href="#${esc(f?f.h:fb)}" data-back="1">← Back to ${esc(f?f.l:fl)}</a></p>`;};
+const ilink=(kind,key,label)=>`<a href="#item/${kind}/${encodeURIComponent(key)}">${label}</a>`;
+const HELPTXT={'Lost email and 2-step':'If you lose both your email and your 2-step device, we can still help. We will ask questions only you or your family keeper can answer, and we never change your sign-in over the phone. It can take up to 5 working days.','When someone dies':'You can tell us a member has died. Nothing changes on their pages until a family keeper confirms it. Their archive stays safe and private.','Family history societies':'A short list of free, independent family history societies, with what each one offers.'};
+const ITEMS={
+ help:{area:'content',back:['content','Content & site'],get:k=>HELP[+k],title:h=>h[0],
+   rows:h=>[['Kind',esc(h[1])],['State',chip(ACTST['help/'+HELP.indexOf(h)]||h[2],h[3])],['Reviewer',esc(h[4])],['Version','v2 · practice text'],['Where it shows','Help page, and in the sign-in help link']],
+   more:h=>box('The text as members will read it',`<p style="margin:0;max-width:62ch">${esc(HELPTXT[h[0]]||'No text yet.')}</p>`,'w')+box('History',tbl(['When','Who','What'],[['9 Dec','Support','Draft v1'],['9 Dec','Support','Draft v2 after persona reads'],['10 Dec','Counsel','Asked to review']].map(r=>r.map(esc))),'w'),
+   acts:['Approve for the site','Send back with a note','Ask the reviewer']},
+ review:{area:'decisions',back:['home','Home'],get:k=>REVIEW[+k],title:r=>r[0],
+   rows:r=>[['From',esc(r[1])],['Version',esc(r[2])],['State',chip(ACTST['review/'+REVIEW.indexOf(r)]||'Ready for your review','att')],['Related area',`<a href="#${r[3]}">${esc(r[3][0].toUpperCase()+r[3].slice(1))}</a>`]],
+   more:r=>box('What changed',`<p style="margin:0">Practice summary: ${esc(r[1])} sent ${esc(r[2])} of “${esc(r[0])}”. The real version links here once the work queue is connected.</p>`,'w'),
+   acts:['Approve','Send back with a note']},
+ case:{area:'people',back:['people','People & cases'],get:k=>CASES.find(c=>c[0]===k),title:c=>`${c[0]} · ${c[2]}`,
+   rows:c=>[['Type',esc(c[1])],['Member',c[3].startsWith('M-')?`${esc(c[3])} <span class="mut">(open from People & cases with a reason)</span>`:esc(c[3])],['With',esc(c[4])],['Open for',esc(c[5])],['State',chip(ACTST['case/'+c[0]]||'Open','att')]],
+   more:c=>box('Timeline',tbl(['When','Who','What'],[[c[5]+' ago','Member','Opened the case'],['Soon after',c[4],'Picked it up']].map(r=>r.map(esc))),'w'),
+   acts:['Add a note','Reassign','Close the case']},
+ job:{area:'archives',back:['archives','Archives & data'],get:k=>JOBS[+k],title:j=>j[0],
+   rows:j=>[['State',chip(j[1],j[2])],['Result',esc(j[3])],['Evidence','Practice: saved with the job']],acts:['Run again','Ask Platform about it']},
+ svc:{area:'platform',back:['platform','Platform'],get:k=>CHECKS[+k],title:c=>c.s,
+   rows:c=>[['Now',chip(...c.now)],...(c.owner?[['Owner',esc(c.owner)],['Next',esc(c.next)]]:[]),['Last 7 days',nd(incOf(c,'Last 7 days'))],['Last 30 days',nd(incOf(c,'Last 30 days'))],['Last good check',esc(c.lastOk)],['Source',esc(c.src)]],
+   more:c=>box('Incidents',c.hist.length?tbl(['Opened','Resolved','Lasted','Cause','Recovery check'],c.hist.map(r=>r.map(esc))):'<p class="mut" style="margin:0">No incidents reported by this source.</p>','w'),acts:[]},
+ aud:{area:'audit',back:['audit','Audit log'],get:k=>AUD.find(a=>a.id===k),title:a=>a.what,
+   rows:a=>[['When',esc(a.when)],['Who',esc(a.who)],['Scope',esc(a.scope)],['Before',esc(a.before)],['After',esc(a.after)],['Reason',esc(a.reason)],['Undo',esc(a.rev)],['State',chip(a.state,a.state==='Applied'?'ok':'att')],['Record',esc(a.id)]],acts:[]},
+ wl:{area:'waitlist',back:['waitlist','Waitlist'],get:k=>WL.find(w=>w[0]===k),title:w=>`${w[2]} · ${w[0]}`,
+   rows:w=>[['Signed up',esc(w[1])],['Email',esc(w[3])],['Place',esc(w[4])],['Came from',esc(w[5])],['Invite',chip(w[6],/Accepted/.test(w[6])?'ok':/Not/.test(w[6])?'off':'att')]],
+   more:w=>`<div class="row"><button type="button" data-inv="${w[0]}">${/Not/.test(w[6])?'Invite':'Resend invite'}</button><button type="button" class="q" data-off="${w[0]}">Take off the list</button></div>`,acts:[]},
+ team:{area:'team',back:['team','Team & access'],get:k=>TEAM[+k],title:t=>t[0],
+   rows:t=>[['Role',esc(t[1])],...AREAS.map((a,i)=>[esc(a),esc(t[i+2])]),['2-step',esc(t[9])],['Last used',esc(t[10])]],
+   more:t=>TEAM.indexOf(t)?`<div class="row"><button type="button" class="q" data-team="${TEAM.indexOf(t)}">Edit access</button></div>`:'',acts:[]},
+};
+function itemV(){const I=ITEMS[ITEM.kind],x=I&&I.get(ITEM.key);if(!x)return head('Not found')+box('Not found',`<p style="margin:0"><a href="#${I?I.back[0]:'home'}">Back</a></p>`,'w');
+  return backLink(I.back[0],I.back[1])+head(I.title(x))+`<div class="grid">`+box('Details',kv(I.rows(x)),'w')+(I.more?I.more(x):'')+(I.acts.length?box('Actions',`<div class="row">${I.acts.map(a=>`<button type="button"${a===I.acts[0]?'':' class="q"'} data-act="${esc(a)}"${PREVIEW?' aria-disabled="true" style="opacity:.55"':''}>${esc(a)}</button>`).join('')}</div><p class="mut" style="margin:6px 0 0">${PREVIEW?'Preview: read only.':'Practice: logged in the audit list; nothing leaves the workspace.'}</p>`,'w'):'')+`</div>`;}
+function actDlg(a){const I=ITEMS[ITEM.kind],x=I.get(ITEM.key),need=/note|Reassign|Ask/.test(a);
+  dialog(`${a}: ${I.title(x)}`,`<label for="actn">${need?'Note (required)':'Note (optional)'}</label><textarea id="actn"></textarea><p class="msg" id="actm" role="alert"></p>`,`<button type="button" id="dlgOk">${esc(a)}</button>`);
+  $('dlgOk').onclick=()=>{const n=$('actn').value.trim();if(need&&!n){$('actm').textContent='Write a note.';return;}const st={'Approve for the site':'Approved','Approve':'Approved','Send back with a note':'Sent back','Close the case':'Closed','Reassign':'Reassigned','Ask the reviewer':'Question sent','Add a note':'Note added','Run again':'Queued','Ask Platform about it':'Question sent'}[a]||a;ACTST[ITEM.kind+'/'+ITEM.key]=st;audit(`${a}: ${I.title(x)}`,I.back[1],{reason:n||'Founder',state:'Practice: '+st});$('dlg').close();render();refocus(`[data-act="${CSS.escape(a)}"]`);say(`${st}. Logged. Practice only.`);};}
+function refocus(sel){const t=(sel&&$('main').querySelector(sel))||$('main').querySelector('h1');if(!t)return;if(t.tagName==='H1')t.tabIndex=-1;t.focus();}
+
+// ---------- Home ----------
+const DEF=['needs','users','held','checks','ai','review','mail','changed','deliv'];
+let ORDER = DEF.slice(), HIDDEN = new Set();
+try { const s = JSON.parse(localStorage.getItem('ffa-home')||'null'); if (s && Array.isArray(s.o)) { const o=[...new Set(s.o.filter(k=>typeof k==='string'&&DEF.includes(k)&&k!=='needs'))]; ORDER = ['needs',...o,...DEF.filter(k=>k!=='needs'&&!o.includes(k))]; HIDDEN = new Set((Array.isArray(s.h)?s.h:[]).filter(k=>DEF.includes(k)&&k!=='needs')); } } catch { ORDER=DEF.slice(); HIDDEN=new Set(); }
+const save = () => { try { localStorage.setItem('ffa-home', JSON.stringify({o:ORDER,h:[...HIDDEN]})); } catch {} };
+const CARDS = {
+ needs:['Needs you now',()=>{
+   const rows = [
+     ...HELD.filter(h=>h.you).map(h=>`<div class="need">${chip('Critical','hi')}<span>${esc(h.blocker)} <span class="mut">· ${esc(h.owner)} · ${esc(h.since)}</span></span><a href="#held/${h.id}">Open<span class="sr"> ${esc(h.blocker)}</span></a></div>`),
+     ...pending().sort((a,b)=>b.age-a.age).map(decRow)];
+   return rows.join('')||'<p class="mut" style="margin:0">Nothing needs you.</p>';}, true],
+ users:['Users',()=>{const to={Accounts:'people',Waitlist:'waitlist','Family archives':'archives','Signed in this week':'people'};return kv(WIDGETS.filter(w=>w[0]==='Users').map(w=>[`<a href="#${to[w[1]]||'health'}">${esc(w[1])}</a>`,chip(w[2],w[3])]))+`<div class="row"><a href="#health">Company health</a></div>`;}],
+ held:['Held up',()=>tbl(['Blocker','Owner','Waiting'],moving().map(h=>[`<a href="#held/${h.id}">${esc(h.blocker)}</a>`,esc(h.owner),esc(h.since)]))],
+ checks:['Checks',()=>tbl(['Service','Now','Incidents, last 7 days'],CHECKS.map((c,i)=>[ilink('svc',i,esc(c.s))+`<div class="mut">Good ${esc(c.lastOk)}</div>`,chip(...c.now),nd(incOf(c,'Last 7 days'))]))],
+ ai:['AI changes to living people’s records',()=>kv([['Asked for',esc(aiReq)],['In effect',chip('Blocked','blk')],['Last server test','Refused, 2 min ago']])+`<div class="row"><a href="#platform">Open the switch</a></div>`],
+ review:['Ready for your review',()=>tbl(['Item','From','Version'],REVIEW.map((r,i)=>[ilink('review',i,esc(r[0])),esc(r[1]),esc(r[2])]))],
+ mail:['Mailboxes',()=>tbl(['Mailbox','Last read','Not yet seen','Oldest'],MAIL.map(m=>[esc(m.b),nd(m.read),nd(m.waiting),nd(m.old)]))],
+ changed:['Changed since you last looked',()=>tbl(['What','Who','When'],AUD.slice(0,3).map(a=>[ilink('aud',a.id,esc(a.what)),esc(a.who),esc(a.when)]))],
+ deliv:['Deliverables',()=>tbl(['Deliverable','Next','Moved'],DELIV.map(d=>[`<a href="#deliverables/${d.id}">${esc(d.t)}</a>`,`${esc(d.next)} <span class="mut">· ${esc(d.nextOwner)}</span>`,esc(d.moved)]))],
+};
+function home(){
+  return head('Home',`<span class="mut">Updated ${NOW}</span>${PREVIEW?'':'<button type="button" class="q" id="arrange">Arrange</button>'}`)+
+   `<div class="grid" id="homeGrid">${vis().map((k,i,a)=>box(esc(CARDS[k][0]),COLL.has(k)?'':CARDS[k][1](),k==='needs'?'w':'',k==='needs'||PREVIEW?'':`<button type="button" class="grip" data-grip="${k}" aria-label="Move ${esc(CARDS[k][0])}, position ${i+1} of ${a.length}. Arrow keys move it; Enter shows options." aria-haspopup="dialog"><svg width="14" height="20" viewBox="0 0 14 20" aria-hidden="true"><g fill="currentColor"><circle cx="3" cy="3" r="2"/><circle cx="11" cy="3" r="2"/><circle cx="3" cy="10" r="2"/><circle cx="11" cy="10" r="2"/><circle cx="3" cy="17" r="2"/><circle cx="11" cy="17" r="2"/></g></svg></button>`).replace('<section ',`<section data-card="${k}" `)).join('')}</div>`;
+}
+const COLL=new Set();
+const CARDAREA={needs:'decisions',users:'people',held:'held',checks:'platform',ai:'platform',review:'decisions',mail:'ask',changed:'audit',deliv:'deliverables'};
+const vis=()=>ORDER.filter(k=>(!HIDDEN.has(k)||CARDS[k][2])&&(!PREVIEW||allowed(CARDAREA[k])));
+function moveCard(k,to){if(PREVIEW||k==='needs')return;const v=vis();const from=v.indexOf(k);to=Math.max(1,Math.min(v.length-1,to));if(from===to)return;const tgt=v[to];ORDER.splice(ORDER.indexOf(k),1);ORDER.splice(ORDER.indexOf(tgt)+(to>from?1:0),0,k);save();render();const g=document.querySelector(`[data-grip="${k}"]`);g&&g.focus();say(`${CARDS[k][0]} moved to position ${to+1} of ${v.length}.`);}
+function gripMenu(k){if(PREVIEW||k==='needs')return;const v=vis(),i=v.indexOf(k);dialog(`Move ${CARDS[k][0]}`,`<div class="row"><button type="button" class="q" data-mv2="1" ${i<=1?'disabled':''}>Move to top</button><button type="button" class="q" data-mv2="${i-1}" ${i<=1?'disabled':''}>Move earlier</button><button type="button" class="q" data-mv2="${i+1}" ${i===v.length-1?'disabled':''}>Move later</button>${CARDS[k][2]?'':'<button type="button" class="q" data-hd="1">Hide</button>'}<button type="button" class="q" data-col="1">${COLL.has(k)?'Expand':'Collapse'}</button></div>`);
+  $('dlgB').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('dlg').close();if(b.dataset.col){COLL.has(k)?COLL.delete(k):COLL.add(k);render();return;}if(b.dataset.hd){HIDDEN.add(k);save();render();$('arrange')?.focus();return say(`${CARDS[k][0]} hidden. Show it again from Arrange.`);}moveCard(k,+b.dataset.mv2);};}
+function arrange(){
+  const draw=()=>`<div class="arr"><ol>${ORDER.map((k,i)=>`<li><span>${esc(CARDS[k][0])}${CARDS[k][2]?' <span class="mut">(always first, always shown)</span>':''}</span>
+   ${CARDS[k][2]?'':`<button type="button" class="q" data-hide="${k}" aria-pressed="${HIDDEN.has(k)}" aria-label="Hide ${esc(CARDS[k][0])}">${HIDDEN.has(k)?'Hidden':'Shown'}</button>`}</li>`).join('')}</ol>
+   <div class="row" style="margin-top:8px"><button type="button" class="q" id="reset">Reset</button></div></div>`;
+  dialog('Show or hide cards',draw());
+  $('dlgB').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.mv){const i=+b.dataset.mv,j=i+ +b.dataset.d;[ORDER[i],ORDER[j]]=[ORDER[j],ORDER[i]];}
+    else if(b.dataset.hide){HIDDEN.has(b.dataset.hide)?HIDDEN.delete(b.dataset.hide):HIDDEN.add(b.dataset.hide);}
+    else if(b.id==='reset'){ORDER=DEF.slice();HIDDEN.clear();}
+    else return;
+    if(ORDER[0]!=='needs'){ORDER=['needs',...ORDER.filter(x=>x!=='needs')];}
+    save();const lbl=b.getAttribute('aria-label')||b.textContent;$('dlgB').innerHTML=draw();render();
+    ([...$('dlgB').querySelectorAll('button')].find(x=>(x.getAttribute('aria-label')||x.textContent)===lbl&&!x.disabled)||$('dlgX')).focus();};
+}
+
+// ---------- Decisions: risk-proportionate, decided ≠ applied, audit + undo ----------
+let decFilter='All';
+function decRow(d){
+  return `<details class="dec" id="${d.id}"><summary><span>${d.age} d</span><span class="lv">${lvl(d.lvl)}</span><span><b>${esc(d.t)}</b> <span class="mut">· ${esc(d.office)}</span>${d.hold?' '+chip(d.hold,'att'):''}</span><span class="mut">Open</span></summary>
+   <div class="body"><div><b>Recommended:</b> ${esc(d.rec)}</div><div><b>Evidence:</b> ${esc(d.ev)}</div><div><b>Dissent:</b> ${esc(d.dis)}</div>
+   ${d.brief.length?`<div class="row">${d.brief.map(b=>`<button type="button" class="t" data-brief="${d.id}|${b}">${esc(b)} brief</button>`).join('')}</div>`:''}
+   <div class="row">${d.opts.map(o=>`<button type="button" data-pick="${d.id}" data-o="${esc(o)}">${esc(o)}</button>`).join('')}${d.later?`<button type="button" class="q" data-pick="${d.id}" data-o="${esc(d.later)}">${esc(d.later)}</button>`:''}<button type="button" class="t" data-ask="${d.id}">Ask about this</button></div></div></details>`;
+}
+function decisions(){
+  const lv=['All','Critical','Sensitive','Routine'];
+  const list=pending().filter(d=>decFilter==='All'||d.lvl===decFilter).sort((a,b)=>b.age-a.age);
+  const done=DEC.filter(d=>d.done);
+  return head('Decisions',`<span class="mut">Oldest first</span>`)+`<p class="mut" style="margin:0 0 8px">These are practice decisions. Your real decision answers are saved on the <a href="https://claude.ai/artifact/FfgiSf7xRH1UKDTEM9WiCS" target="_blank" rel="noopener">Four Frogs Admin page<span class="sr"> (opens in a new tab)</span> ↗</a>.</p>`+`<div class="filters" role="group" aria-label="Level">${lv.map(l=>`<button type="button" data-f="${l}" aria-pressed="${decFilter===l}">${l}</button>`).join('')}</div>`+
+  `<div class="grid">`+box('Waiting on you',list.map(decRow).join('')||'<p class="mut" style="margin:0">Nothing waiting.</p>','w')+
+  (done.length?box('Decided',tbl(['Decision','Your choice','State','Audit',''],done.map(d=>[esc(d.t)+(d.go?`<ol class="track" aria-label="Go stages">${['Reviewed','Go recorded','Handed off','Received','Merged','Live checked'].map((x,k)=>`<li class="${k<2?'y':'x'}">${x}: ${k<2?'yes':'not yet'}</li>`).join('')}</ol>`:''),esc(d.done.choice),chip(d.done.state,d.done.state==='Applied'?'ok':'att'),`<a href="#audit">${esc(d.done.aud)}</a>`,d.rev&&d.done.state!=='Applied'?`<button type="button" class="q" data-undo="${d.id}">Undo<span class="sr"> ${esc(d.t)}</span></button>`:chip(d.rev?'Applied':'Can’t undo','na')])),'w'):'')+`</div>`;
+}
+function pick(d,o){
+  const commit=()=>{const id='A-'+(312+AUD.length);d.done={choice:o,state:d.go?'Go recorded · handoff pending':'Decided, not yet applied',aud:id};audit(`Decided: ${d.t}`,`${d.office} applies it`,{after:o,reason:'Founder decision',rev:d.rev?'Yes, until applied':'No',state:'Decided, not yet applied'});render();say(d.go?`Go recorded for this exact head. Handoff to ${d.office} is pending; it checks the head again before merging.`:`Recorded “${o}”. ${d.office} applies it. ${d.rev?'You can undo until then.':''}`);};
+  if(o===d.later){d.hold=o;audit(`${o}: ${d.t}`,'Decisions',{after:o,reason:'Founder',state:'Still waiting on you; nothing sent to '+d.office});render();return say(`${o}. It stays in Waiting on you. Nothing was sent to ${d.office}.`);}
+  dialog(`Confirm: ${o}`,`<p style="margin:0 0 6px"><b>${esc(d.t)}</b></p>${kv([...(d.scope||[]).map(([k,v])=>[esc(k),esc(v)]),['Level',lvl(d.lvl)],['Your choice',esc(o)],['Recommended',esc(d.rec)],['Dissent',esc(d.dis)],['Who applies it',esc(d.office)],['Undo',d.rev?'Possible until applied':'<b>Not possible after confirm</b>']])}`,`<button type="button" id="dlgOk">Confirm ${esc(o)}</button>`);
+  $('dlgOk').onclick=()=>{$('dlg').close();commit();};
+}
+
+// ---------- Deliverables ----------
+let dvFilter='All', dvOwner='All';
+function deliverables(){
+  const f={All:()=>1,'Needs you':d=>d.nextOwner==='You','Held up':d=>d.held,'Not moving':d=>d.stale,Done:d=>d.st.every(x=>x==='y'||x==='na')};
+  const owners=['All',...new Set(DELIV.map(d=>d.owner))];
+  const list=DELIV.filter(f[dvFilter]).filter(d=>dvOwner==='All'||d.owner===dvOwner);
+  const inits=[...new Set(list.map(d=>d.init))];
+  const reached=d=>{let i=d.st.lastIndexOf('y');return i<0?'Not filed':STG[i];};
+  const blk=d=>d.held&&HELD.find(h=>h.id===d.held);
+  const nowChip=d=>{const h=blk(d);return h?`${chip('Held up','att')} ${esc(h.blocker)}`:chip('Reached: '+reached(d),d.st.includes('u')?'unk':'ok');};
+  return head('Deliverables',`<span class="mut">Source refreshed ${REFRESH.at} · ${REFRESH.every} · next ${REFRESH.next}</span>`)+
+  `<div class="filters" role="group" aria-label="Show">${Object.keys(f).map(k=>`<button type="button" data-dv="${k}" aria-pressed="${dvFilter===k}">${k}</button>`).join('')}<label for="dvo" class="sr">Owner</label><select id="dvo">${owners.map(o=>`<option${o===dvOwner?' selected':''}>${esc(o)}</option>`).join('')}</select></div>`+
+  `<div class="grid">${inits.map(i=>box(esc(i),list.filter(d=>d.init===i).map(d=>`<details class="dec dv" id="${d.id}"><summary><span><b>${esc(d.t)}</b> <span class="mut">${esc(d.ver)}</span></span><span>${nowChip(d)}</span><span>Next: ${esc(d.next)} <span class="mut">· ${esc(d.nextOwner)}</span></span><span class="mut">${esc(d.moved)}</span></summary>
+   <div class="body">${blk(d)?`<dl class="now"><dt>Held up</dt><dd>${esc(blk(d).blocker)} <a href="#held/${d.held}">Open<span class="sr"> held-up item ${esc(d.held)}</span></a></dd><dt>Next</dt><dd>${esc(d.next)} · ${esc(d.nextOwner)}</dd><dt>Next check</dt><dd>${esc(blk(d).nextCheck)}</dd></dl>`:''}<ol class="track" aria-label="Stages recorded (furthest: ${esc(reached(d))})">${d.st.map((s,k)=>`<li class="${s==='y'?'y':s==='u'?'u':'x'}">${esc(STG[k])}: ${s==='y'?'yes':s==='u'?'unknown':s==='na'?'n/a':'no'}</li>`).join('')}</ol>
+   ${kv([['Owner',esc(d.owner)],['Depends on',d.deps.length?d.deps.map(esc).join('<br>'):'Nothing'],['Evidence',d.evid.map(esc).join('<br>')],['History',d.hist.map(esc).join('<br>')],['Next run',esc(d.run)],['Held up',d.held?`<a href="#held/${d.held}">${esc(HELD.find(h=>h.id===d.held).blocker)}</a>`:'No']])}</div></details>`).join(''),'w')).join('')||box('Deliverables','<p class="mut" style="margin:0">None match.</p>','w')}</div>`;
+}
+
+// ---------- Held up ----------
+let heldSort='Longest waiting';
+function held(){
+  const S={'Longest waiting':(a,b)=>b.sinceH-a.sinceH,'Needs you first':(a,b)=>(b.resolves==='Founder needed')-(a.resolves==='Founder needed')||b.sinceH-a.sinceH,'Owner':(a,b)=>a.owner.localeCompare(b.owner)};
+  const list=HELD.slice().sort(S[heldSort]);
+  const dl=t=>{const d=DELIV.find(x=>x.t===t);return d?`<a href="#deliverables/${d.id}">${esc(t)}</a>`:esc(t);};
+  return head('Held up',`<label for="hs" class="sr">Sort</label><select id="hs">${Object.keys(S).map(k=>`<option${k===heldSort?' selected':''}>${k}</option>`).join('')}</select>`)+`<div class="grid">${list.map(h=>box(`${esc(h.blocker)}`,
+   `<div class="row" style="margin-bottom:6px">${chip(h.kind,h.kind==='Planned hold'?'off':h.kind==='Technical failure'?'hi':'att')}${chip(h.resolves,h.resolves==='Founder needed'?'hi':'na')}</div>`+
+   `<dl class="now"><dt>Owner</dt><dd>${esc(h.owner)}</dd><dt>Next check</dt><dd>${esc(h.nextCheck)}</dd></dl>`+kv([['Waiting',esc(h.since)],['Waiting on',esc(h.up)],['Last contact',esc(h.contact)],['Last real move',esc(h.move)],['Escalation',esc(h.esc)],['Evidence',esc(h.evidence)],['Holds up',h.affects.map(dl).join('<br>')]])).replace('<section ',`<section id="${h.id}" tabindex="-1" `)).join('')}</div>`;
+}
+
+// ---------- Ask ----------
+const TO=[['The Board','Handoff (manual)',['The Board (all advisers)']],['Offices','Handoff (manual)',['Design','Security','QA','Strategy','Operations','Counsel','Finance']],['Council groups','Handoff (manual)',['Accessibility','Reliability','Privacy','Commercial']],['Council personas','Simulated',['P17 Richard Osei · non-user rights','P66 Owen Petrie · non-user rights']]];
+let ASKPRE='';
+function ask(){
+  const groups=[['mailbox_to_claude','Claude offices'],['mailbox_to_chatgpt','ChatGPT offices'],['none','No channel yet']];
+  const ST={saved:['Saved','att'],filed:['Filed','ok'],no_channel:['No channel yet','unk'],replied:['Replied','ok']};
+  const name=id=>OFFICES.find(o=>o.id===id)?.name||'Office';
+  let list='<p class="mut" style="margin:0">Loading…</p>';
+  if(DESK&&DESK.err)list=`<p class="mut" style="margin:0">${chip('Couldn’t load','unk')} Try Refresh.</p>`;
+  else if(DESK)list=DESK.msgs.map(m=>{const rs=DESK.recs.filter(x=>x.message_id===m.id),ps=DESK.reps.filter(x=>x.message_id===m.id);
+    return `<details class="dec" id="q-${esc(m.id)}"><summary style="grid-template-columns:minmax(0,1fr) auto"><span><b>${esc(m.body.length>110?m.body.slice(0,110)+'…':m.body)}</b> <span class="mut">· ${esc(new Date(m.created_at).toLocaleString([],{dateStyle:'medium',timeStyle:'short'}))}</span></span><span class="mut">${ps.length} of ${rs.length} replied</span></summary>
+    <div class="body"><p class="q2">${esc(m.body)}</p><div class="row">${rs.map(x=>chip(`${name(x.office_id)}: ${(ST[x.status]||[x.status])[0]}`,(ST[x.status]||[0,'na'])[1])).join('')}</div>
+    ${rs.some(x=>x.status==='no_channel')?`<div class="row"><button type="button" class="t" data-copyq="${esc(m.id)}">Copy the question</button><span class="mut">for offices with no channel yet</span></div>`:''}
+    ${ps.map(p=>`<div class="reply"><b>${esc(name(p.office_id))}</b>\n${esc(p.body)}${p.source_ref?`\n<span class="mut">${esc(p.source_ref)}</span>`:''}</div>`).join('')}</div></details>`;}).join('')||'<p class="mut" style="margin:0">No questions yet.</p>';
+  return head('Ask','<button type="button" class="q" id="deskRefresh">Refresh</button>',true)+`<div class="grid"><form class="box" id="askF" aria-label="New question"><h2>New question</h2><label for="aq">Question</label><textarea id="aq">${esc(ASKPRE)}</textarea>
+   ${groups.map(([ch,t])=>{const l=OFFICES.filter(o=>o.channel===ch);return l.length?`<fieldset><legend class="mut">${esc(t)}</legend><div class="row">${l.map(o=>`<label class="opt"><input type="checkbox" value="${esc(o.id)}">${esc(o.name)}</label>`).join('')}</div></fieldset>`:'';}).join('')}
+   <div class="row"><button type="submit" id="deskSend">Send</button></div></form>`+box('Asked before',list)+`</div>`;
+}
+async function loadDesk(){
+  const [m,rc,rp]=await Promise.all([
+    sb.from('desk_message').select('id, ref, body, created_at').order('created_at',{ascending:false}).limit(50),
+    sb.from('desk_recipient').select('message_id, office_id, status, filed_ref, filed_at'),
+    sb.from('desk_reply').select('message_id, office_id, body, source_ref, recorded_at').order('recorded_at')]);
+  DESK=(m.error||rc.error||rp.error)?{err:true}:{msgs:m.data||[],recs:rc.data||[],reps:rp.data||[]};
+  if(cur==='ask'||cur==='search')render();
+}
+async function loadBtns(){
+  try{const d=await (await fetch(BTN_EP+'?t='+Date.now())).json();LIVEBTNS=Object.entries(d.buttons||{}).map(([k,b])=>{const pl=BTNPLACE[k]||[null,'Not found in the site source'];
+    return {k,t:b.t||k,u:(b.u||'').replace(/^https:\/\/fourfrogs\.family/,'').replace(/^mailto:([^?]*).*/,'$1')||'/',st:b.on===false?'Hidden':'Shown',c:b.on===false?'off':'ok',page:pl[0],where:pl[1],locked:!!pl[2]};});}
+  catch{LIVEBTNS='err';}
+  if(cur==='content'||cur==='search')render();
+}
+
+// ---------- People & cases: one profile, verified before shown, view/act-as with case + scope + banner ----------
+function memberCard(m){
+  return box(`${esc(m.name)} <span class="mut">${esc(m.ref)}</span>`,kv([['Kind',`${esc(m.kind)} · ${chip(m.vis+' profile',m.vis==='Hidden'?'off':'ok')}`],['Archives and role',m.archives.map(a=>`<a href="#archives">${esc(a[0])}</a>: ${esc(a[1])}`).join('<br>')],['Payment',esc(m.pay)],['Sign-in',esc(m.signin)],['Backup email',m.backup==='Set'?'Set':chip('Not set','unk')],['Last signed in',esc(m.last)],['Open cases',m.cases.length?m.cases.map(c=>ilink('case',c,esc(c))).join(', '):'None'],['Look as member',chip(m.grantView,m.grantView.startsWith('Approved')?'ok':'att')],['Act for member',chip(m.grantAct,m.grantAct.startsWith('Approved')?'ok':'att')],['Past sessions',m.sess.length?m.sess.map(esc).join('<br>'):'None']])+`<h3 style="margin:8px 0 2px">Basic details ${chip('Super admin only','hi')}</h3>`+kv([['Name',esc(m.name)],['Email',esc(m.email)],['Place',esc(m.loc)],['Tree code',esc(m.tree)],['Password','Never shown']])+`<div class="row" style="margin-top:6px"><button type="button" class="q" data-basic="${m.ref}">Edit details</button><button type="button" class="q" data-reset="${m.ref}">Send password reset</button></div><h3 style="margin:8px 0 2px">Account recovery</h3>`+kv([['Locked','No'],['Recovery requests','None open'],['Backup email',m.backup==='Set'?'Set, verified':chip('Not set','unk')]])+`<div class="row" style="margin-top:6px"><button type="button" class="q" data-reset="${m.ref}">Reset sign-in</button><button type="button" class="q" data-say="2-step reset needs identity re-check and a second staff approval. Practice only.">Reset 2-step</button><button type="button" class="q" data-say="Account locked and sessions ended. Practice only.">Lock account</button></div><h3 style="margin:8px 0 2px">Verification history</h3>`+tbl(['Date','Step','Result','How'],m.ver.map(v=>[esc(v[0]),esc(v[1]),chip(v[2],v[2]==='Passed'||v[2]==='Accepted'?'ok':'unk'),esc(v[3])]))+
+   `<div class="row" style="margin-top:6px"><button type="button" data-sess="${m.ref}|view">Look as member</button><button type="button" class="q" data-sess="${m.ref}|act">Edit with keeper’s grant</button><button type="button" class="q" data-hidef="${m.ref}">Hide something</button></div>`,'w');
+}
+function people(){
+  const m=verified&&MEMBERS.find(x=>x.ref===verified);
+  return head('People & cases')+`<div class="grid">`+
+  `<form class="box" id="findF" aria-label="Find a member"><h2>Find a member ${chip('Super admin','hi')}</h2><div class="row"><div style="flex:3 1 220px"><label for="fn">Name, email, place, tree code or member ID</label><input id="fn" type="search" class="full"></div><div style="flex:2 1 200px"><label for="frel">Or a relative’s name and birth year</label><input id="frel" class="full" placeholder="e.g. daughter’s name, 1952"></div><div style="flex:1 1 120px"><label for="fc">Case (optional)</label><input id="fc" placeholder="C-1042" class="full"></div></div><div class="row" style="margin-top:6px"><button type="submit">Search</button><span class="mut">Every search is logged</span></div><div id="found"></div></form>`+
+  box(`Every member <span class="mut">${MEMBERS.length}</span>`,`<div class="filters" role="group" aria-label="Show">${['All','Living owners','Members','Hidden profiles'].map(t=>`<button type="button" data-mk="${t}" aria-pressed="${memKind===t}">${t}</button>`).join('')}</div>`+tbl(['Member','Kind','Profile','Country','Last active','Open cases',''],MEMBERS.filter(x=>memKind==='All'||(memKind==='Living owners'&&x.kind==='Living owner')||(memKind==='Members'&&x.kind==='Member')||(memKind==='Hidden profiles'&&x.vis==='Hidden')).sort((a,b)=>(b.kind==='Living owner')-(a.kind==='Living owner')).map(x=>[`${esc(x.mask)} <span class="mut">${esc(x.ref)}</span>`,esc(x.kind),chip(x.vis,x.vis==='Hidden'?'off':'ok'),esc(x.loc.split(', ').pop()),esc(x.last),x.cases.length?x.cases.map(esc).join(', '):'None',`<button type="button" class="q" data-openm="${x.ref}">Verify and open<span class="sr"> ${esc(x.mask)}</span></button>`])),'w')+
+  box('Cases',`<div class="filters" role="group" aria-label="Case type">${['All','Support','Trust and safety','Rights request'].map(t=>`<button type="button" data-ct="${t}" aria-pressed="${caseType===t}">${t}</button>`).join('')}</div>`+tbl(['Case','Type','Summary','Member','With','Age'],CASES.filter(r=>caseType==='All'||r[1]===caseType).map(r=>[ilink('case',r[0],esc(r[0])),esc(r[1]),esc(r[2]),esc(r[3]),esc(r[4]),esc(r[5])])))+
+  (m?memberCard(m):'')+`</div>`;
+}
+function sessionDlg(ref,mode){
+  const m=MEMBERS.find(x=>x.ref===ref), act=mode==='act', grant=act?m.grantAct:(SUPER?'Super admin, read only':m.grantView), ok=act?grant.startsWith('Approved'):(SUPER||grant.startsWith('Approved'));
+  dialog(act?`Edit for ${m.name} (support grant)`:`Look as ${m.name} (read only)`,
+   `${kv([['Member',`${esc(m.name)} · ${esc(m.ref)}`],['Keeper grant',chip(grant,ok?'ok':'att')]])}
+   <label for="sc">Case${SUPER?' (optional for super admin)':' (required)'}</label><select id="sc" class="full"><option value="">${SUPER?'No case':'Choose a case'}</option>${m.cases.map(c=>`<option>${esc(c)}</option>`).join('')}</select>
+   <label for="sa">Archive</label><select id="sa" class="full">${m.archives.map(a=>`<option>${esc(a[0])}</option>`).join('')}</select>
+   <fieldset><legend class="mut">Allowed</legend>${act?`<label class="opt"><input type="checkbox" value="Edit their pages" checked>Edit their pages</label><label class="opt"><input type="checkbox" value="Edit photos and captions" checked>Edit photos and captions</label><label class="opt"><input type="checkbox" value="Change their settings">Change their settings</label>`:`<label class="opt"><input type="checkbox" checked disabled>View only</label>`}</fieldset>
+   <label for="st">Ends after</label><select id="st" class="full"><option>15 min</option><option selected>30 min</option></select>
+   <label for="sw">Reason (required)</label><textarea id="sw"></textarea>${act?'<label for="s2">Your 2-step code (required)</label><input id="s2" class="full" inputmode="numeric" autocomplete="one-time-code">':''}<p class="mut" style="margin:6px 0 0">The member and their keeper see this session in their history. You never sign in as them.</p><p class="msg" id="smsg" role="alert"></p>`,
+   `<button type="button" id="dlgOk"${ok?'':' disabled'}>Start</button>`);
+  if(!ok)$('smsg').textContent='Edits need the keeper’s support grant. Ask the keeper from the case.';
+  $('dlgOk').onclick=()=>{const c=$('sc').value||'none',w=$('sw').value.trim();if((!SUPER&&c==='none')||!w){$('smsg').textContent=SUPER?'Write a reason.':'Choose a case and write a reason.';return;}if(act&&!/^\d{6}$/.test(($('s2')||{}).value||'')){$('smsg').textContent='Enter your 6-digit 2-step code.';return;}
+    const mins=parseInt($('st').value),scope=act?[...$('dlgB').querySelectorAll('fieldset input:checked')].map(i=>i.value).join(', ')||'Nothing':'View only';
+    SESSION={m,mode:act?'Acting for':'Looking as',case:c,arch:$('sa').value,scope,ends:Date.now()+mins*60000};
+    audit(`${SESSION.mode} member, case ${c}`,`${SESSION.arch}, ${scope}, ${mins} min`,{reason:w,state:'In progress'});
+    $('dlg').close();banner();render();$('ban').querySelector('button')?.focus();};
+}
+function endSession(why){if(!SESSION)return;audit(`Ended: ${SESSION.mode.toLowerCase()} member, case ${SESSION.case}`,SESSION.arch,{reason:why});SESSION=null;banner();render();say(`Session ended (${why}). Logged.`);}
+function banText(){const left=Math.max(0,Math.ceil((SESSION.ends-Date.now())/60000));return `${SESSION.mode} ${SESSION.m.name} · ${SESSION.arch} · ${SESSION.scope} · ${SESSION.case==='none'?'No case':'Case '+SESSION.case} · ${left} min left · Logged`;}
+function banner(){
+  const b=$('ban');
+  if(SESSION){
+    b.innerHTML=`<span id="banT">${esc(banText())}</span><span class="sp"></span><button type="button" id="endS">End session</button>`;}
+  else if(PREVIEW){b.innerHTML=`<span>Previewing as ${esc(PREVIEW)} · Read only</span><span class="sp"></span><button type="button" id="endP">End preview</button>`;}
+  else b.innerHTML='';
+  document.documentElement.style.setProperty('--topH',$('top').offsetHeight+'px');
+}
+setInterval(()=>{if(SESSION){if(Date.now()>=SESSION.ends)endSession('time limit');else{const t=$('banT');if(t)t.textContent=banText();}}},30000);
+
+// ---------- Archives & data ----------
+function archives(){
+  return head('Archives & data')+`<div class="grid">`+box('Jobs',tbl(['Job','State','Result'],JOBS.map((j,i)=>[ilink('job',i,esc(j[0])),chip(j[1],j[2]),esc(j[3])])),'w')+
+  box('Archive tools',tbl(['Tool','State'],[['Keeper handover','1 waiting period'],['Recover one item','Ready'],['Imports','1 needs review'],['Merges (reversible)','None open'],['Duplicate accounts','1 to review'],['Retract a fact (keeps the source chain)','Ready'],['Erase (rights request, separate approval)','None open'],['Export check','Passed 6 Dec']].map(r=>[esc(r[0]),esc(r[1])])))+
+  box('Continuity',tbl(['Check','State','Source'],CONT.map(c=>[esc(c[0]),chip(c[1],c[2]),esc(c[3])])))+
+  box('Protective hiding',tbl(['Item','State'],HIDE.map(h=>[esc(h[0]),chip(h[1],h[2])])),'',`<button type="button" class="q" data-hidef="">Hide something</button>`)+
+  box('Archive spaces',tbl(['Archive','State','Keeper handover'],[['Frogerson example','Read-only','—'],['Lilypad family','Active','Waiting period · 9 d'],['Tadley family','Export only','Death reported · not verified']].map(r=>r.map(esc))))+`</div>`;
+}
+function hideDlg(){
+  dialog('Hide something',`<label for="hc">Case (required)</label><select id="hc" class="full"><option value="">Choose a case</option>${CASES.map(c=>`<option>${esc(c[0])}</option>`).join('')}</select><label for="hi">What to hide</label><input id="hi" class="full"><label for="hr">Reason (required)</label><textarea id="hr"></textarea><p class="msg" id="hmsg" role="alert"></p>`,`<button type="button" id="dlgOk">Start hiding (practice)</button>`);
+  $('dlgOk').onclick=()=>{if(!$('hc').value||!$('hi').value.trim()||!$('hr').value.trim()){$('hmsg').textContent='Choose a case, name the item and give a reason.';return;}
+   HIDE.unshift([$('hi').value.trim(),'Hiding: 0 of 5 places','att']);audit(`Hid: ${$('hi').value.trim()}`,`Case ${$('hc').value}`,{reason:$('hr').value.trim(),rev:'Yes: restore',state:'In progress'});$('dlg').close();location.hash='archives';render();say('Practice only: nothing was hidden. When connected, each place is checked before it shows Verified hidden.');};
+}
+
+// ---------- Content & site ----------
+function content(){
+  const bt=LIVEBTNS==null?'<p class="mut" style="margin:0">Loading…</p>':LIVEBTNS==='err'?`<p class="mut" style="margin:0">${chip('Couldn’t reach the buttons sheet','unk')} Nothing below is current. Try again later.</p>`:
+   tbl(['Page','Where on the page','Button','Sheet link','Visitors get','State'],LIVEBTNS.slice().sort((a,b)=>(a.page||'~').localeCompare(b.page||'~')).map(b=>[b.page?`<a href="${esc(b.page)}" id="btn-${esc(b.k)}">${esc(b.page)}</a>`:`<span id="btn-${esc(b.k)}" class="mut">Not served</span>`,esc(b.where),`<b>${esc(b.t)}</b>`,esc(b.u),b.locked?'/your-family/#waitlist <span class="mut">(locked in the page)</span>':esc(b.u),chip(b.st,b.c)]));
+  return head('Content & site','','mixed')+`<div class="grid">`+box('Site buttons <span class="pd live">Live data</span>',bt+`<p class="mut" style="margin:6px 0 0">Placements read from the public site source (${SITE_SRC}). Read only here. Changes are made in the buttons sheet and show on the site within a few minutes.</p><div class="row"><a href="${BTN_SHEET}" target="_blank" rel="noopener">Edit in the buttons sheet<span class="sr"> (opens in a new tab)</span> ↗</a><button type="button" class="q" id="btnRefresh">Refresh</button></div>`,'w')+
+  box('Help answers and resources',tbl(['Title','Kind','State','Reviewer'],HELP.map((h,i)=>[ilink('help',i,esc(h[0])),esc(h[1]),`<a href="#item/help/${i}" class="chipl" aria-label="${esc(ACTST['help/'+i]||h[2])}: open ${esc(h[0])}">${chip(ACTST['help/'+i]||h[2],h[3])}</a>`,esc(h[4])])))+
+  box('Addresses',tbl(['Address','Old addresses','Links','State'],[['/your-family/','/join/ → here','All working','Live'],['/examples/','—','1 broken link','Needs fix'],['/sandbox-preview/','—','All working','Live']].map(a=>[esc(a[0]),esc(a[1]),a[2].includes('broken')?chip(a[2],'att'):esc(a[2]),chip(a[3],a[3]==='Live'?'ok':'att')])))+
+  box('Changes on the page <span class="pd">Practice data</span>',tbl(['Change','Where','State'],[['Footer link text','Every page',chip('Preview','att')],['Person: birth year','Test family',chip('Draft','off')]]))+
+  box('Test family and pictures',tbl(['Open','What it is','Where'],[
+    ['<a href="../#family">Test family</a>','The practice family on the tester page: stats, stories and people search','Tester page, same tab'],
+    ['<a href="/mustermann-vandersample/">Example family archive</a>','The public fictional example archive','fourfrogs.family, same tab'],
+    ['<a href="https://claude.ai/artifact/FfgiSf7xRH1UKDTEM9WiCS" target="_blank" rel="noopener">Image picker and decisions<span class="sr"> (opens in a new tab)</span> ↗</a>','Your Four Frogs Admin page, where picture picks and decision answers are saved','In Claude, outside this workspace'],
+    ['Picture editing in this workspace',chip('Not built','off'),'Use the image picker above']]),'w')+`</div>`;
+}
+// ---------- Money ----------
+function money(){return head('Money')+`<div class="grid">`+box('Overview',kv(MONEY.map(([k,v,c])=>[esc(k),c?chip(v,c):esc(v)])))+box('Free launch',kv([['Checkout',chip('Off','off')],['Card collection',chip('Off','off')],['Launch codes',chip('On','ok')]]))+box('What each change does',tbl(['Change','Money','Archive access'],[['Change coverage','Billing changes','No change'],['Refund','Money returned','No change'],['Change an archive grant','No change','Access changes']].map(r=>r.map(esc))))+box('Lilypad family',tbl(['Role','Person','Archive access'],[['Pays','Moss Tadley','None'],['Keeper','Pip Lilypad','Full'],['Member','Wren Marsh','View']].map(r=>r.map(esc))))+`</div>`;}
+
+// ---------- Platform: incident truth ----------
+function platform(){
+  return head('Platform',`<div class="filters" role="group" aria-label="Period" style="margin:0">${PERIODS.map(p=>`<button type="button" data-per="${p}" aria-pressed="${period===p}">${p}</button>`).join('')}</div>`)+`<div class="grid">`+
+  `<p class="mut" style="margin:0 0 8px">${esc(period)}: ${BOUNDS[period]}. Counts only where the source covers the whole window.</p>`+box('Services',tbl(['Service','Now',`Incidents, ${period}`,'Last good check','Last attempt','Source','Owner · next',''],CHECKS.map((c,i)=>[ilink('svc',i,esc(c.s))+(c.extra?`<div class="mut">${esc(c.extra)}</div>`:''),chip(...c.now),incOf(c,period)==null?chip('No data','unk'):esc(incOf(c,period))+(incOf(c,period)==='None'?' <span class="mut">(source reports none)</span>':''),esc(c.lastOk),esc(c.lastTry),esc(c.src),c.owner?`${esc(c.owner)} <span class="mut">· ${esc(c.next)}</span>`:'<span class="mut">—</span>',c.hist.length?`<button type="button" class="q" data-inc="${i}">History<span class="sr"> ${esc(c.s)}</span></button>`:''])),'w')+
+  box('Site switches',tbl(['Switch','Sandbox','Live site'],[['Maintenance page','Off','Off'],['Read-only mode','Off','Off'],['Family Wheel','On','Preview only'],['Memory Hopper','On','Off'],['Payments','Off','Off']].map(r=>[esc(r[0]),chip(r[1],r[1]==='On'?'ok':'off'),chip(r[2],r[2]==='On'?'ok':r[2]==='Off'?'off':'att')])))+
+  box('AI changes to living people’s records',kv([['Asked for',esc(aiReq)],['In effect',chip('Blocked','blk')],['Where it’s enforced','Database rule on living-person records'],['Last server test','Test write refused, 2 min ago'],['Turns off','On reload, sign-out, or after 1 hour']])+`<div class="row" style="margin-top:6px"><button type="button" class="q" id="aiOn">Turn on…</button></div>`)+
+  box('Releases',tbl(['Change','Tested','Deployed','QA','Live'],RELS.map(r=>[`${esc(r[0])} <span class="mut">${esc(r[1])}</span>`,`<code>${esc(r[2])}</code>`,`<code>${esc(r[3])}</code>${r[2]!==r[3]?' '+chip('Mismatch','hi'):''}`,chip(r[4],'ok'),chip(r[6],r[6].startsWith('Not')?'unk':'ok')])),'w')+
+  box('Mailboxes',CARDS.mail[1]())+
+  box('Vendor consoles <span class="pd live">Live links</span>',`<div class="row">${VENDORS.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}<span class="sr"> (opens in a new tab)</span> ↗</a>`).join('')}</div>`)+`</div>`;
+}
+function aiDlg(){
+  dialog('Turn on AI changes',`${kv([['Lasts','1 hour, then Off'],['Needs','A second person and a server check']])}<label for="ar">Reason (required)</label><textarea id="ar"></textarea><label for="a2">Second person</label><select id="a2" class="full"><option value="">Choose</option><option>Security office</option><option>CTO</option></select><label for="at">Type TURN ON</label><input id="at" class="full" autocomplete="off"><p class="msg" id="amsg" role="alert"></p>`,`<button type="button" id="dlgOk">Ask to turn on</button>`);
+  $('dlgOk').onclick=()=>{if(!$('ar').value.trim()||!$('a2').value||$('at').value.trim()!=='TURN ON'){$('amsg').textContent='Give a reason, choose a second person and type TURN ON.';return;}
+    aiReq='On, waiting for '+$('a2').value;audit('Asked to turn on AI changes','Living-person records, 1 h',{reason:$('ar').value.trim(),state:'Waiting for second person'});$('dlg').close();render();say('Asked. Still blocked until the second person agrees and the server confirms.');};
+}
+
+// ---------- Staff & insight, Audit ----------
+function staff(){return head('Insight')+`<div class="grid">`+
+  box('Preview a role (read only)',`<div class="row"><label for="pr" class="sr">Role</label><select id="pr">${Object.keys(ROLES).map(r=>`<option>${esc(r)}</option>`).join('')}</select><button type="button" id="prGo">Preview</button></div>`)+
+  box('Waitlist <a href="#waitlist" style="display:inline-flex;align-items:center;min-height:44px;padding:0 8px;font-size:15px">Open<span class="sr"> the waitlist</span></a>',kv([['Confirmed sign-ups','387'],['Repeats or bots removed','23'],['Opted out','4'],['From the homepage','61%'],['From shared links','28%'],['Kept until','Customer system handover (not forever)']]))+
+  box('Demand, last 30 days · proposed, needs privacy review',tbl(['Sign-up location','Waitlist','Region chosen','Language chosen'],DEMAND.map(r=>r.map(esc))))+
+  box('Counts',kv([['Exports that worked','6 of 6'],['Support minutes per case',chip('No data','unk')],['Private content tracked',chip('No data','unk')]]))+`</div>`;}
+function auditV(){return head('Audit log')+box('Every change',tbl(['When','Who','What','Scope','Before','After','Reason','Undo','State'],AUD.map(a=>[esc(a.when),esc(a.who),`${ilink('aud',a.id,'<b>'+esc(a.what)+'</b>')} <span class="mut">${esc(a.id)}</span>`,esc(a.scope),esc(a.before),esc(a.after),esc(a.reason),esc(a.rev),chip(a.state,a.state==='Applied'?'ok':/^Practice/.test(a.state)?'off':'att')])),'w');}
+const later=(t,items)=>head(t)+box('Later',tbl(['Will hold','State'],items.map(i=>[esc(i),chip('Not built','off')])),'w');
+
+// ---------- Account & alerts ----------
+const ALERTS=[['Critical','Right away',1],['Decisions','Daily digest, 8 am'],['Deliverables moved','Daily digest, 8 am'],['Held up changes','Daily digest, 8 am'],['Mailbox problems','Right away'],['Everything else','Off']];
+const CH=['Right away','Daily digest, 8 am','Weekly, Monday','Off'];
+let backup='Not set';
+function account(){return head('Alerts & display')+`<div class="grid">`+
+  box('Alerts',tbl(['Kind','When','By'],ALERTS.map(([k,v,lock],i)=>[esc(k),`<label class="sr" for="al${i}">${esc(k)} alerts</label><select id="al${i}" data-al="${i}">${CH.filter(c=>!(lock&&c==='Off')).map(c=>`<option${c===v?' selected':''}>${c}</option>`).join('')}</select>`,'In the admin and by email'])))+
+  box('Your sign-in',`<p style="margin:0">Your password, 2-step and backup email are on <a href="../#account">My account</a>. This page only holds alerts and display choices for the admin workspace.</p>`)+
+  box('Display',kv([['Density',`<div class="row" role="group" aria-label="Density"><button type="button" class="q" data-den="compact" aria-pressed="${(document.documentElement.dataset.density||'compact')==='compact'}">Compact</button><button type="button" class="q" data-den="roomy" aria-pressed="${document.documentElement.dataset.density==='roomy'}">Roomy</button></div>`],['Theme',`<label class="sr" for="th">Theme</label><select id="th">${['System','Light','Dark'].map(t=>`<option${(document.documentElement.dataset.theme||'system')===t.toLowerCase()?' selected':''}>${t}</option>`).join('')}</select>`],['Home',`<button type="button" class="q" id="arrange2">Arrange Home</button>`]]))+
+  box('Saved views',`<div class="row"><a href="#decisions" data-view="Sensitive">Sensitive decisions</a><a href="#deliverables" data-view2="Needs you">Deliverables that need you</a><a href="#held">Held up: needs you first</a></div>`)+`</div>`;}
+
+function basicDlg(ref){const m=MEMBERS.find(x=>x.ref===ref);
+  dialog(`Edit details: ${m.name}`,`<label for="bn">Name</label><input id="bn" class="full" value="${esc(m.name)}"><label for="be2">Email</label><input id="be2" type="email" class="full" value="${esc(m.email)}"><label for="bl">Place</label><input id="bl" class="full" value="${esc(m.loc)}"><label for="br">Reason (required)</label><textarea id="br"></textarea><label for="bc">Your 2-step code (required)</label><input id="bc" class="full" inputmode="numeric" autocomplete="one-time-code"><p class="mut" style="margin:6px 0 0">A new email must be confirmed by the member before it is used. The old address is told.</p><p class="msg" id="bm" role="alert"></p>`,`<button type="button" id="dlgOk">Save</button>`);
+  $('dlgOk').onclick=()=>{if(!$('br').value.trim()||!/^\d{6}$/.test($('bc').value)){$('bm').textContent='Give a reason and your 6-digit code.';return;}
+   const before=`${m.name} · ${m.email} · ${m.loc}`;const ne=$('be2').value.trim();m.name=$('bn').value.trim()||m.name;m.loc=$('bl').value.trim()||m.loc;
+   audit(`Details edited: ${m.ref}`,'Member basic details',{before,after:`${m.name} · ${ne!==m.email?ne+' (waiting for confirmation)':m.email} · ${m.loc}`,reason:$('br').value.trim(),rev:'Yes: edit back'});$('dlg').close();render();say('Practice only: saved in the audit list. Nothing changed on the server and no email was sent.');};}
+function health(){const groups=[...new Set(WIDGETS.map(w=>w[0]))];
+  return head('Company health',`<span class="mut">Updated ${NOW}</span>`)+`<div class="grid">${groups.map(g=>box(esc(g),tbl(['Measure','Now','Source'],WIDGETS.filter(w=>w[0]===g).map(w=>[esc(w[1]),chip(w[2],w[3]),esc(w[4])])),g==='Users'?'w':'')).join('')}`+box('Services',CARDS.checks[1]())+`</div>`;}
+let upF='All';
+function updates(){const list=UPDATES.filter(u=>upF==='All'||u[0]===upF);
+  return head('Updates')+`<div class="filters" role="group" aria-label="From">${['All','Frog','Polliwog'].map(f=>`<button type="button" data-uf="${f}" aria-pressed="${upF===f}">${f==='All'?'All':f+'s'}</button>`).join('')}</div>`+box('Who each Frog is',tbl(['Office','Runs on','Duties','Reach by','Last check-in','Pending'],FROGS.map(f=>[`<b>${esc(f[0])}</b>`,esc(f[1]),esc(f[2]),esc(f[3]),nd(f[4]),f[5]==='No data'?chip('No data','unk'):esc(f[5])])),'w')+box('Latest first',tbl(['From','Who','Update','Record','When'],list.map(u=>[chip(u[0],u[0]==='Frog'?'ok':'off'),esc(u[1]),`<b>${esc(u[2])}</b>`,esc(u[3]),esc(u[4])])),'w');}
+const LV=['None','View','Edit'];const ENDS={};
+function team(){
+  return head('Team & access',`<button type="button" id="addAdmin">Add a team member</button>`)+`<div class="grid">`+
+  box('All admin access at a glance',tbl(['Person','Role',...AREAS,'Special','2-step','Last used',''],TEAM.map((t,i)=>[ilink('team',i,'<b>'+esc(t[0])+'</b>'),esc(t[1]),...t.slice(2,9).map(v=>chip(v,v==='None'?'na':v==='All'||v==='Edit'?'att':'ok')),(i?(GRANTS[i].length?GRANTS[i].map(esc).join('<br>'):chip('None','na')):'All')+(ENDS[i]&&ENDS[i]!=='No end date'?`<div class="mut">Ends: ${esc(ENDS[i])}</div>`:''),chip(t[9],t[9]==='On'?'ok':'hi'),esc(t[10]),i?`<button type="button" class="q" data-team="${i}">Edit<span class="sr"> ${esc(t[0])}</span></button>`:chip('Only you','na')])),'w')+
+  (INVITES.length?box('Invites waiting',tbl(['Who','Role','Expires','State'],INVITES.map(v=>v.map(esc))),'w'):'')+
+  box('Departures',tbl(['Person','Open work','Access ends'],[['Reed Bullfrog','41 open cases to transfer','When cases are moved']].map(r=>r.map(esc))))+
+  box('Preview a role (read only)',`<div class="row"><label for="pr" class="sr">Role</label><select id="pr">${Object.keys(ROLES).map(r=>`<option>${esc(r)}</option>`).join('')}</select><button type="button" id="prGo">Preview</button></div>`)+`</div>`;}
+function teamDlg(i){const t=TEAM[i];
+  dialog(`Access: ${t[0]}`,`<label for="tp">Start from a role</label><select id="tp" class="full"><option value="">Keep current</option>${Object.keys(PRESETS).map(k=>`<option>${esc(k)}</option>`).join('')}</select><h3 style="margin:8px 0 0">Areas</h3>${AREAS.map((a,k)=>`<label for="ta${k}">${esc(a)}</label><select id="ta${k}" class="full">${LV.map(l=>`<option${l===t[k+2]?' selected':''}>${l}</option>`).join('')}</select>`).join('')}<fieldset><legend class="mut">Special permissions</legend>${SPECIAL.map(([g,sup],k)=>`<label class="opt"><input type="checkbox" id="sp${k}" ${GRANTS[i].includes(g)?'checked':''} ${sup?'disabled':''}>${esc(g)}${sup?' <span class="mut">(super admin only)</span>':''}</label>`).join('')}</fieldset><label for="tx">Access ends</label><select id="tx" class="full">${['No end date','In 30 days','In 90 days'].map(x=>`<option${(ENDS[i]||'No end date')===x?' selected':''}>${x}</option>`).join('')}</select><label for="tc">Your 2-step code (required)</label><input id="tc" class="full" inputmode="numeric" autocomplete="one-time-code"><p class="mut" style="margin:6px 0 0">Practice: nothing changes on the server. When connected, it takes effect at once and their open sessions restart.</p><p class="msg" id="tm" role="alert"></p>`,`<button type="button" id="dlgOk">Save access</button><button type="button" class="q" id="tRemove">Remove all access</button>`);
+  const fin=(vals,what)=>{if(!/^\d{6}$/.test($('tc').value)){$('tm').textContent='Enter your 6-digit code.';return;}const before=t.slice(2,9).join('/');vals.forEach((v,k)=>t[k+2]=v);audit(`${what}: ${t[0]}`,'Team access',{before,after:t.slice(2,9).join('/')+(ENDS[i]?' · ends: '+ENDS[i]:''),reason:'Super admin',rev:'Yes: change back'});$('dlg').close();render();say('Practice only: saved in the audit list. Nothing changed on the server.');};
+  $('tp').onchange=()=>{const v=PRESETS[$('tp').value];if(v)v.forEach((x,k)=>$('ta'+k).value=x);};
+  $('dlgOk').onclick=()=>{if(!/^\d{6}$/.test($('tc').value)){$('tm').textContent='Enter your 6-digit code.';return;}const g=SPECIAL.filter((x,k)=>$('sp'+k).checked).map(x=>x[0]);const before=GRANTS[i].join(', ');GRANTS[i]=g;ENDS[i]=$('tx').value;if(before!==g.join(', '))audit(`Special permissions: ${t[0]}`,'Team access',{before:before||'None',after:g.join(', ')||'None',reason:'Super admin',rev:'Yes'});fin(AREAS.map((a,k)=>$('ta'+k).value),'Access changed');};
+  $('tRemove').onclick=()=>{if(!/^\d{6}$/.test($('tc').value)){$('tm').textContent='Enter your 6-digit code.';return;}GRANTS[i]=[];fin(AREAS.map(()=> 'None'),'Access removed');};}
+let NPICK=null;
+const npList=q=>{q=q.trim().toLowerCase();const hit=q?MEMBERS.filter(m=>[m.name,m.ref,m.email,m.loc].join(' ').toLowerCase().includes(q)&&!TEAM.some(t=>t[0]===m.name)):[];return hit.length?hit.slice(0,6).map(m=>`<button type="button" class="q" data-npick="${m.ref}" style="justify-content:flex-start;text-align:left;width:100%">${esc(m.name)} <span class="mut">· ${esc(m.ref)} · ${esc(m.loc)}</span></button>`).join(''):q?'<p class="mut" style="margin:0">No member found. Use an email below instead.</p>':'';};
+function addAdminDlg(){NPICK=null;
+  dialog('Add a team member',`<label for="nsrch">Find them in the member list</label><input id="nsrch" type="search" class="full" placeholder="Name, email, place or member ID" autocomplete="off"><p id="npC" class="mut" role="status" style="margin:4px 0 0"></p><div id="npL" class="stackl" style="display:grid;gap:4px;margin-top:4px"></div><p id="npSel" style="margin:6px 0 0" aria-live="polite">No one picked yet.</p><details style="margin-top:6px"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer">Not a member yet? Invite by email</summary><label for="ne">Their email</label><input id="ne" type="email" class="full"></details><label for="nr">Role</label><select id="nr" class="full">${Object.keys(ROLES).map(r=>`<option>${esc(r)}</option>`).join('')}</select><label for="nx">Invite expires</label><select id="nx" class="full"><option>48 hours</option><option>7 days</option></select><label for="nc">Your 2-step code (required)</label><input id="nc" class="full" inputmode="numeric" autocomplete="one-time-code"><p class="mut" style="margin:6px 0 0">They must sign in with 2-step before any access starts. Only you can add team members.</p><p class="msg" id="nm" role="alert"></p>`,`<button type="button" id="dlgOk">Send invite</button>`);
+  $('nsrch').oninput=()=>{$('npL').innerHTML=npList($('nsrch').value);const n=$('npL').querySelectorAll('[data-npick]').length;$('npC').textContent=$('nsrch').value.trim()?(n===1?'1 member found':n+' members found'):'';};
+  $('dlgOk').onclick=()=>{const pm=NPICK&&MEMBERS.find(x=>x.ref===NPICK);const e=pm?pm.name+' ('+pm.ref+')':$('ne').value.trim();if((!pm&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))||!/^\d{6}$/.test($('nc').value)){$('nm').textContent='Pick a member (or enter an email) and your 6-digit code.';return;}
+   INVITES.push([e,$('nr').value,$('nx').value,'Waiting']);audit(`Invited ${e}`,`Role ${$('nr').value}`,{reason:'Super admin',state:'Invite waiting'});$('dlg').close();render();say('Invite saved. Practice only: nothing was sent.');};}
+const WL=[
+ ['W-0391','2026-12-12','Maya','m•••@example.test','Austin, Texas, US','Homepage','Not sent'],
+ ['W-0390','2026-12-11','Jun','j•••@example.test','Quezon City, Philippines','Shared link','Not sent'],
+ ['W-0388','2026-12-11','Priya','p•••@example.test','Chennai, India','Homepage','Not sent'],
+ ['W-0384','2026-12-10','Tom','t•••@example.test','Dayton, Ohio, US','Family Stories','Sent 11 Dec'],
+ ['W-0377','2026-12-09','Ana','a•••@example.test','Cebu, Philippines','Shared link','Accepted'],
+ ['W-0370','2026-12-08','Lou','l•••@example.test','Portland, Oregon, US','Homepage','Sent 9 Dec'],
+ ['W-0362','2026-12-06','Bea','b•••@example.test','Manila, Philippines','Homepage','Expired'],
+ ['W-0355','2026-12-05','Sam','s•••@example.test','Toronto, Canada','Homepage','Not sent']];
+function waitlist(){
+  const F={All:()=>1,'Not invited':w=>w[6]==='Not sent','Invited':w=>w[6].startsWith('Sent'),'Accepted':w=>w[6]==='Accepted','Expired':w=>w[6]==='Expired'};
+  const S={'Newest first':(a,b)=>b[1].localeCompare(a[1]),'Oldest first':(a,b)=>a[1].localeCompare(b[1]),'Place':(a,b)=>a[4].split(', ').pop().localeCompare(b[4].split(', ').pop())||a[4].localeCompare(b[4]),'Invite status':(a,b)=>a[6].localeCompare(b[6])};
+  const list=WL.filter(F[wlFilter]).sort(S[wlSort]);
+  return head('Waitlist',`<label for="wls" class="sr">Sort</label><select id="wls">${Object.keys(S).map(k=>`<option${k===wlSort?' selected':''}>${k}</option>`).join('')}</select><button type="button" id="invSel">Invite selected${wlSel.size?' ('+wlSel.size+')':''}</button>`)+
+  `<div class="filters" role="group" aria-label="Show">${Object.keys(F).map(k=>`<button type="button" data-wf="${k}" aria-pressed="${wlFilter===k}">${k} <span class="mut">${WL.filter(F[k]).length}</span></button>`).join('')}</div>`+
+  box(`${list.length} on the list`,tbl(['','Signed up','Name','Email','Place','Came from','Invite',''],list.map(w=>[`<label class="opt"><input type="checkbox" data-wsel="${w[0]}" ${wlSel.has(w[0])?'checked':''}><span class="sr">Select ${esc(w[2])}</span></label>`,esc(new Date(w[1]+'T12:00:00').toLocaleDateString([],{month:'short',day:'numeric'})),ilink('wl',w[0],esc(w[2])),esc(w[3]),esc(w[4]),esc(w[5]),chip(w[6],w[6]==='Accepted'?'ok':w[6]==='Expired'?'unk':w[6]==='Not sent'?'na':'att'),`<div class="row">${w[6]==='Accepted'?'':`<button type="button" class="q" data-inv="${w[0]}">${w[6]==='Not sent'?'Invite':'Resend'}<span class="sr"> ${esc(w[2])}</span></button>`}<button type="button" class="t" data-off="${w[0]}">Take off<span class="sr"> ${esc(w[2])}</span></button></div>`])),'w');
+}
+function inviteDlg(ids){const ws=WL.filter(w=>ids.includes(w[0]));
+  dialog(ws.length===1?`Invite ${ws[0][2]}`:`Invite ${ws.length} people`,`${kv([['Who',ws.map(w=>esc(w[2])).join(', ')],['What they get','One email with a private invite link to start their family'],['Link lasts','14 days, then it expires'],['After they join','They leave the waitlist automatically'],['Nothing else','No other emails, no promotions']])}<p class="mut" style="margin:6px 0 0">Practice data: nothing is sent yet. Real invites need the invite email approved first.</p>`,`<button type="button" id="dlgOk">Send ${ws.length===1?'invite':ws.length+' invites'}</button>`);
+  $('dlgOk').onclick=()=>{ws.forEach(w=>w[6]='Sent today');wlSel.clear();audit(`Invited ${ws.length} from the waitlist`,'Waitlist',{after:ws.map(w=>w[0]).join(', '),state:'Practice: not sent'});$('dlg').close();setTimeout(()=>refocus(ids.length===1?`[data-inv="${CSS.escape(ids[0])}"]`:'#invSel'),0);render();say(`${ws.length} marked invited. Practice only: no email was sent.`);};}
+function offDlg(id){const w=WL.find(x=>x[0]===id);
+  dialog(`Take ${w[2]} off the waitlist`,`<label for="wor">Why</label><select id="wor" class="full"><option>Joined</option><option>Asked to leave</option><option>Duplicate</option><option>Not a real sign-up</option></select><p class="mut" style="margin:6px 0 0">Their sign-up is kept in the audit list, not deleted.</p>`,`<button type="button" id="dlgOk">Take off the list</button>`);
+  $('dlgOk').onclick=()=>{WL.splice(WL.indexOf(w),1);wlSel.delete(id);audit(`Taken off waitlist: ${id}`,'Waitlist',{reason:$('wor').value,rev:'Yes: add back'});$('dlg').close();if(cur==='item'){const why=$('wor').value;window.addEventListener('hashchange',()=>setTimeout(()=>{refocus('#wls');say(`${w[2]} is off the list (${why}).`);},0),{once:true});location.hash='waitlist';return;}setTimeout(()=>refocus('#wls'),0);render();say(`${w[2]} is off the list (${$('wor').value}).`);};}
+let SQ='';
+const areaOf=h=>{const [v,k]=h.split('/');return v==='item'?(ITEMS[k]||{}).area||'home':v;};
+function searchIndex(){
+  const P='practice',L='live';
+  const team=n=>{const i=TEAM.findIndex(t=>t[0]===n);return i>0?`item/team/${i}`:'team';};
+  return [
+    ...NAV().flatMap(g=>g[1]).map(([k,l])=>['Pages',l,k,'page']),
+    ...(DESK&&!DESK.err?DESK.msgs.map(m=>['Ask questions',m.body.length>120?m.body.slice(0,120)+'…':m.body,`ask/q-${m.id}`,L,[m.body,m.ref,...DESK.reps.filter(r=>r.message_id===m.id).map(r=>r.body)].join(' ')]):[]),
+    ...(Array.isArray(LIVEBTNS)?LIVEBTNS.map(b=>['Site buttons',`${b.t} · ${b.page||'not served'} · ${b.where}`,`content/btn-${b.k}`,L,b.k+' '+b.u]):[]),
+    ...DEC.map(d=>['Decisions',`${d.id} ${d.t}`,`decisions/${d.id}`,P]),...DELIV.map(d=>['Deliverables',`${d.id} ${d.t}`,`deliverables/${d.id}`,P,d.init+' '+d.owner]),
+    ...HELD.map(h=>['Held up',`${h.id} ${h.blocker}`,`held/${h.id}`,P,h.owner]),...CASES.map(c=>['Cases',`${c[0]} ${c[2]}`,`item/case/${c[0]}`,P,c[1]]),
+    ...MEMBERS.map(m=>['Members',`${m.ref} ${m.mask} (verify to open)`,'people',P,m.name]),...STAFF.map(s=>['Staff',`${s[0]} · ${s[1]}`,team(s[0]),P]),
+    ...HELP.map((h,i)=>['Help answers',h[0],`item/help/${i}`,P,HELPTXT[h[0]]||'']),...REVIEW.map((r,i)=>['Ready for review',r[0],`item/review/${i}`,P,r[1]]),
+    ...WL.map(w=>['Waitlist',`${w[0]} ${w[2]} · ${w[4]}`,`item/wl/${w[0]}`,P]),
+    ...JOBS.map((j,i)=>['Jobs',j[0],`item/job/${i}`,P]),...RELS.map(r=>['Releases',`${r[0]} ${r[1]} ${r[2]}`,'platform',P]),...CHECKS.map((c,i)=>['Services',c.s,`item/svc/${i}`,P]),
+    ...AUD.map(a=>['Audit',`${a.id} ${a.what}`,`item/aud/${a.id}`,P]),
+    ...[['Alerts','account'],['Density','account'],['Theme','account'],['AI changes switch','platform'],['Preview as a role','staff'],['Continuity and backups','archives']].map(([t,v])=>['Settings',t,v,'page'])];
+}
+const TAG={live:'<span class="tag live">Live data</span>',practice:'<span class="tag">Practice data</span>',page:''};
+function searchV(){
+  const q=SQ.trim().toLowerCase();
+  const hits=q?searchIndex().filter(h=>allowed(areaOf(h[2]))).filter(h=>h[1].toLowerCase().includes(q)||(h[4]||'').toLowerCase().includes(q)):[];
+  const order=['Ask questions','Site buttons','Pages'];
+  const groups=[...new Set(hits.map(h=>h[0]))].sort((a,b)=>((order.indexOf(a)+1)||9)-((order.indexOf(b)+1)||9));
+  const st=(n,v,okTxt)=>v==null?chip(n+': still loading','unk'):(v==='err'||v.err)?chip(n+': couldn’t search','unk'):`<span class="mut">${okTxt}</span>`;
+  return head('Search','', 'mixed')+
+   `<p class="mut" style="margin:0 0 8px">${q?`${hits.length} result${hits.length===1?'':'s'} for “${esc(SQ.trim())}”.`:'Type in the search box and press Enter or Search.'} Searched: ${st('Ask questions',DESK,'your latest 50 Ask questions and replies (live)')} · ${st('Site buttons',LIVEBTNS,'site buttons (live)')} · practice records · pages.</p>`+
+   (q&&!hits.length?box('No matches',`<p style="margin:0">Nothing matched. Try fewer words${DESK==null||LIVEBTNS==null?', or search again once live data has loaded':''}.</p>`,'w'):
+    `<div class="grid">${groups.map(g=>box(esc(g)+` <span class="mut">${hits.filter(h=>h[0]===g).length}</span>`,`<ul class="res">${hits.filter(h=>h[0]===g).map(h=>`<li><a href="#${esc(h[2].split('/').map(encodeURIComponent).join('/'))}">${esc(h[1])}</a>${TAG[h[3]]}</li>`).join('')}</ul>`,g==='Ask questions'?'w':'')).join('')}</div>`);
+}
+const VIEWS={search:searchV,item:()=>itemV(),waitlist,health,updates,team,home,decisions,deliverables,held,ask,people,archives,content,money,platform,staff,audit:auditV,research:()=>later('Research',['Research requests','Source checks','Resource library']),orgs:()=>later('Organizations',['Organization accounts','Shared collections']),account};
+let cur='home';
+function render(){
+  if(SESSION&&Date.now()>=SESSION.ends)return endSession('time limit');
+  if(cur!=='people')verified=null;
+  if(verified&&(!VERIFIED_AT||Date.now()-VERIFIED_AT>15*60000)){verified=null;}
+  $('alerts').hidden=!!PREVIEW;$('alerts').innerHTML=`<b>${crit()} critical</b> · practice`;$('alerts').setAttribute('aria-label',`${crit()} critical, practice data. Open Home`);
+  if(cur==='search'&&document.activeElement!==$('q'))$('q').value=SQ;
+  const area=cur==='item'?ITEMS[ITEM.kind].area:cur==='search'?'home':cur;
+  $('main').innerHTML=allowed(area)?VIEWS[cur]():head('Not available')+box('No access',`<p style="margin:0">${esc(PREVIEW)} can’t open this area.</p>`,'w');
+  rail(cur==='item'?ITEMS[ITEM.kind].area:cur);
+  $('main').querySelectorAll('.scroll').forEach(d=>{if(d.scrollWidth>d.clientWidth+1){const h=d.closest('section')?.getAttribute('aria-label')||'Table';d.tabIndex=0;d.setAttribute('role','region');d.setAttribute('aria-label',h+' (scrolls sideways)');}});
+  if(lastMsg&&$('msg')){$('msg').textContent=lastMsg;}
+  if(OPENID)openTarget();
+}
+// Open the exact record named in the address (#decisions/D-41, #held/H1, #ask/q-…, #content/btn-…), highlight it and move focus there.
+function openTarget(){const el=document.getElementById(OPENID);
+  if(!el){if(cur==='ask'&&!DESK)return;OPENID=null;return say('That item isn’t here any more, or this view can’t show it.');}
+  OPENID=null;document.querySelectorAll('.hit').forEach(x=>x.classList.remove('hit'));
+  if(el.tagName==='DETAILS')el.open=true;const row=el.closest('tr')||el;row.classList.add('hit');
+  const f=el.tagName==='DETAILS'?el.querySelector('summary'):el.tagName==='A'?el:el.querySelector('h2')||el;if(f.tagName==='H2'){f.tabIndex=-1;}
+  setTimeout(()=>{f.focus({preventScroll:true});row.scrollIntoView({block:'start'});},0);}
+function go(){$('rail').classList.remove('open');OPENID=null;const raw=location.hash.slice(1),h=decodeURIComponent(raw);
+  if(h.startsWith('item/')){const [,k,...r]=raw.split('/');ITEM={kind:k,key:decodeURIComponent(r.join('/'))};cur=ITEMS[k]?'item':'home';}
+  else if(h.startsWith('search/')){SQ=h.slice(7);cur='search';}
+  else{const [v,...r]=h.split('/');cur=VIEWS[v]&&v!=='item'&&v!=='search'?v:'home';
+    if(cur===v&&r.length){OPENID=r.join('/');if(v==='decisions')decFilter='All';if(v==='deliverables'){dvFilter='All';dvOwner='All';}}}
+  render();}
+const hashLabel=h=>{const d=decodeURIComponent(h);if(d.startsWith('search/'))return `search results for “${d.slice(7)}”`;
+  if(d.startsWith('item/')){const [,k,...r]=h.split('/');const I=ITEMS[k],x=I&&I.get(decodeURIComponent(r.join('/')));return x?I.title(x):'the previous page';}
+  return LABEL(d.split('/')[0]||'home');};
+window.addEventListener('hashchange',e=>{lastMsg='';const old=(e.oldURL.split('#')[1]||'home');
+  FROM=old!==location.hash.slice(1)?{h:old,l:hashLabel(old)}:null;go();
+  if(document.activeElement&&$('main').contains(document.activeElement)&&document.activeElement!==$('main'))return;
+  // Coming back: put focus on the link you left from, if it is still shown.
+  const back=[...$('main').querySelectorAll('a[href^="#"]')].find(a=>a.getAttribute('href').slice(1)===old&&!a.dataset.back);
+  if(back){back.focus({preventScroll:true});back.scrollIntoView({block:'center'});return;}
+  $('main').focus({preventScroll:true});window.scrollTo(0,0);});
+async function gate(){
+  const msg=t=>{$('gateMsg').innerHTML=t;};
+  if(!sb)return msg('Couldn’t load the sign-in service. Check your connection and reload.');
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session)return msg(`Please <a href="${CFG.home}">sign in on ${CFG.homeName}</a> first.`);
+  const {data,error}=await sb.from('desk_office').select('id, name, platform, channel, note, active').eq('active',true).order('name');
+  if(error||!data||!data.length)return msg(`This page is only for the founder, signed in with 2-step. <a href="${CFG.home}">Back to ${CFG.homeName}</a>.`);
+  OFFICES=data;$('gate').remove();$('top').hidden=false;$('shellBox').hidden=false;
+  banner();go();loadDesk();loadBtns();
+  sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')location.href=CFG.home;});
+}
+gate();
+window.addEventListener('resize',()=>document.documentElement.style.setProperty('--topH',$('top').offsetHeight+'px'));
+
+// ---------- interactions ----------
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,a');if(!b)return;
+  if(b.id==='deskRefresh'){DESK=null;render();return loadDesk();}
+  if(b.id==='btnRefresh'){LIVEBTNS=null;render();return loadBtns();}
+  if(b.dataset.copyq){const m=DESK.msgs.find(x=>x.id===b.dataset.copyq);navigator.clipboard?.writeText(`Founder Desk question ${m.ref}:\n\n${m.body}`).then(()=>b.textContent='Copied',()=>b.textContent='Select and copy the text');return;}
+  if(b.id==='signOut'){sb.auth.signOut().finally(()=>{try{sessionStorage.setItem('fff-signed-out','1');}catch{}location.href=CFG.home;});return;}
+  if(b.id==='menuBtn'){$('rail').classList.toggle('open');rail(cur);return $('menuBtn').focus();}
+  if(b.id==='skip'){e.preventDefault();return $('main').focus();}
+  if(b.id==='endS')return endSession('ended by you');
+  if(b.id==='endP'){PREVIEW=null;banner();render();return;}
+  if(PREVIEW&&(b.dataset.pick||b.dataset.undo||b.dataset.sess||b.dataset.edit||b.dataset.hidef!=null||b.dataset.openm||b.dataset.basic||b.dataset.reset||b.dataset.team||b.dataset.act||b.dataset.inv||b.dataset.off||b.dataset.den||b.dataset.grip||['aiOn','arrange','arrange2','bkp','addAdmin','invSel','big'].includes(b.id))){e.preventDefault();return say(`Preview: read only. Nothing was changed.`);}
+  if(b.id==='arrange'||b.id==='arrange2')return arrange();
+  if(b.dataset.grip){if(dragged)return;return gripMenu(b.dataset.grip);}
+  if(b.dataset.f){decFilter=b.dataset.f;render();return document.querySelector(`[data-f="${decFilter}"]`).focus();}
+  if(b.dataset.dv){dvFilter=b.dataset.dv;render();return document.querySelector(`[data-dv="${dvFilter}"]`).focus();}
+  if(b.dataset.openm){const ref=b.dataset.openm;dialog(`Open ${ref}`,`<p style="margin:0 0 6px">The full profile shows for 15 minutes, only on this page. It is logged with your reason.</p><label for="ovr">Reason (required)</label><input id="ovr" class="full" autocomplete="off"><p class="msg" id="ovm" role="alert"></p>`,`<button type="button" id="dlgOk">Open profile</button>`);
+    $('dlgOk').onclick=()=>{const w=$('ovr').value.trim();if(!w){$('ovm').textContent='Write a reason.';return;}$('dlg').close();verified=ref;VERIFIED_AT=Date.now();audit(`Opened member ${ref}`,'Member profile',{reason:w});render();$('main').querySelector(`[data-sess^="${ref}"]`)?.focus();};return;}
+  if(b.dataset.basic)return basicDlg(b.dataset.basic);
+  if(b.dataset.reset){const m=MEMBERS.find(x=>x.ref===b.dataset.reset);audit(`Password reset sent to ${m.ref}`,'Sign-in',{reason:'Super admin',state:'Sent (practice)'});return say(`Reset link would go to ${m.name}’s email. Their current sessions end. Practice only.`);}
+  if(b.dataset.act)return actDlg(b.dataset.act);
+  if(b.dataset.npick){NPICK=b.dataset.npick;const m=MEMBERS.find(x=>x.ref===NPICK);$('npSel').innerHTML=`Picked: <b>${esc(m.name)}</b> ${esc(m.ref)} · ${esc(m.loc)} · ${m.ver&&m.ver.length?'verified profile':'no verification yet'}`;$('dlgOk').disabled=false;return;}
+  if(b.dataset.team)return teamDlg(+b.dataset.team);
+  if(b.id==='addAdmin')return addAdminDlg();
+  if(b.dataset.uf){upF=b.dataset.uf;render();return document.querySelector(`[data-uf="${upF}"]`).focus();}
+  if(b.dataset.mk){memKind=b.dataset.mk;render();return document.querySelector(`[data-mk="${memKind}"]`).focus();}
+  if(b.dataset.wf){wlFilter=b.dataset.wf;render();return document.querySelector(`[data-wf="${wlFilter}"]`).focus();}
+  if(b.dataset.inv)return inviteDlg([b.dataset.inv]);
+  if(b.id==='invSel')return wlSel.size?inviteDlg([...wlSel]):say('Tick people first.');
+  if(b.dataset.off)return offDlg(b.dataset.off);
+  if(b.dataset.ct){caseType=b.dataset.ct;render();return document.querySelector(`[data-ct="${caseType}"]`).focus();}
+  if(b.dataset.per){period=b.dataset.per;render();return document.querySelector(`[data-per="${period}"]`).focus();}
+  if(b.dataset.pick)return pick(DEC.find(x=>x.id===b.dataset.pick),b.dataset.o);
+  if(b.dataset.undo){const d=DEC.find(x=>x.id===b.dataset.undo);audit(`Undone: ${d.t}`,'Decisions',{before:d.done.choice,after:'Waiting on you'});delete d.done;render();return say('Undone. Back in Waiting on you.');}
+  if(b.dataset.brief){const [id,who]=b.dataset.brief.split('|');const d=DEC.find(x=>x.id===id);return dialog(`${who} brief`,kv([['Decision',esc(d.t)],['Recommends',esc(d.rec)],['Dissent',esc(d.dis)],['Filed','Practice brief']]));}
+  if(b.dataset.ask){const d=DEC.find(x=>x.id===b.dataset.ask);ASKPRE=d?`About ${d.id}, “${d.t}”: `:'';location.hash='ask';return;}
+  if(b.dataset.sess){const [r,m]=b.dataset.sess.split('|');return sessionDlg(r,m);}
+  if(b.dataset.hidef!=null)return hideDlg();
+  if(b.dataset.inc){const c=CHECKS[+b.dataset.inc];return dialog(`${c.s}: incidents`,tbl(['Opened','Resolved','Lasted','Cause','Recovery check'],c.hist.map(r=>r.map(esc))));}
+  if(b.id==='aiOn')return aiDlg();
+  if(b.id==='prGo'){PREVIEW=$('pr').value;banner();location.hash='home';render();return;}
+  if(b.dataset.den){document.documentElement.dataset.density=b.dataset.den;render();return document.querySelector(`[data-den="${b.dataset.den}"]`).focus();}
+  if(b.dataset.view){decFilter=b.dataset.view;}
+  if(b.dataset.view2){dvFilter=b.dataset.view2;}
+  if(b.id==='bkp'){dialog('Backup email',`<label for="be">Email</label><input id="be" type="email" class="full" autocomplete="off"><p class="msg" id="bmsg" role="alert"></p>`,`<button type="button" id="dlgOk">Send a check code</button>`);
+    $('dlgOk').onclick=()=>{const v=$('be').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){$('bmsg').textContent='Enter an email address.';return;}backup=v.replace(/^(.).*@/,'$1•••@')+' (waiting for code)';audit('Backup email added','Your sign-in',{state:'Waiting for code'});$('dlg').close();render();say('Practice only: no email was sent.');};return;}
+  if(b.dataset.open){const id=b.dataset.open;setTimeout(()=>{const d=$(id);if(d){d.open=true;d.querySelector('summary').focus();}},0);}
+  if(b.id==='alerts'){if(location.hash.slice(1)==='home')document.querySelector('[data-card="needs"] h2')?.scrollIntoView();else location.hash='home';}
+  if(b.id==='big'){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);document.body.style.zoom=on?1.15:'';banner();}
+});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='dvo'){dvOwner=t.value;render();$('dvo').focus();}
+  if(t.id==='wls'){wlSort=t.value;render();$('wls').focus();}
+  if(t.dataset.wsel){t.checked?wlSel.add(t.dataset.wsel):wlSel.delete(t.dataset.wsel);$('invSel').textContent='Invite selected'+(wlSel.size?' ('+wlSel.size+')':'');}
+  if(t.id==='hs'){heldSort=t.value;render();$('hs').focus();}
+  if(PREVIEW&&(t.dataset.al||t.id==='th')){render();return say('Preview: read only. Nothing was changed.');}
+  if(t.id==='th'){const v=t.value.toLowerCase();if(v==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=v;}
+  if(t.dataset.al){ALERTS[+t.dataset.al][1]=t.value;say(`${ALERTS[+t.dataset.al][0]}: ${t.value}.`);}
+});
+let dragged=false,dragKey=null;
+document.addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(g&&!PREVIEW){dragged=false;g.closest('section').draggable=true;}});
+document.addEventListener('dragstart',e=>{const sec=e.target.closest&&e.target.closest('section[data-card]');if(!sec||PREVIEW||sec.dataset.card==='needs'){if(sec)e.preventDefault();return;}dragKey=sec.dataset.card;dragged=true;sec.classList.add('dragging');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragKey);});
+document.addEventListener('dragover',e=>{const sec=e.target.closest&&e.target.closest('section[data-card]');if(!sec||!dragKey)return;e.preventDefault();document.querySelectorAll('section.drop').forEach(x=>x.classList.remove('drop'));if(sec.dataset.card!==dragKey)sec.classList.add('drop');});
+document.addEventListener('drop',e=>{const sec=e.target.closest&&e.target.closest('section[data-card]');if(!sec||!dragKey)return;e.preventDefault();const k=dragKey;dragKey=null;moveCard(k,vis().indexOf(sec.dataset.card));});
+document.addEventListener('dragend',()=>{dragKey=null;document.querySelectorAll('section[data-card]').forEach(x=>{x.draggable=false;x.classList.remove('drop','dragging');});setTimeout(()=>dragged=false,50);});
+document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.grip');if(g&&/^Arrow/.test(e.key)){e.preventDefault();if(PREVIEW)return;const k=g.dataset.grip,i=vis().indexOf(k);moveCard(k,i+(e.key==='ArrowUp'||e.key==='ArrowLeft'?-1:1));return;}});
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!$('dlg').open){e.preventDefault();$('q').focus();}});
+document.addEventListener('submit',e=>{e.preventDefault();
+  if(e.target.id==='search'){const q=$('q').value.trim();if(!q){$('q').focus();return;}
+    const nh='search/'+encodeURIComponent(q);if(location.hash.slice(1)===nh)go();else location.hash=nh;return;}
+  if(e.target.id==='askF'){const body=$('aq').value.trim();const ids=[...e.target.querySelectorAll('input[type=checkbox]:checked')].map(i=>i.value);
+    if(!body)return say('Type your question first.');if(!ids.length)return say('Tick at least one office.');
+    const btn=$('deskSend');btn.disabled=true;btn.textContent='Saving…';
+    sb.rpc('desk_send',{p_body:body,p_offices:ids}).then(({data,error})=>{
+      if(error){btn.disabled=false;btn.textContent='Send';return say('That didn’t save, and nothing was sent. Try again. If it keeps failing, sign in again with 2-step.');}
+      ASKPRE='';lastMsg=`Saved for ${data.recipients} office${data.recipients===1?'':'s'}. Each turns to Filed when it reaches a mailbox.`;DESK=null;render();loadDesk();});
+    return;}
+  if(e.target.id==='findF'){const q=$('fn').value.trim().toLowerCase(),c=$('fc').value.trim().toUpperCase(),rq=$('frel').value.trim().toLowerCase();const cs=CASES.find(x=>x[0]===c);
+    const relHit=m=>rq&&rq.split(/[\s,]+/).filter(Boolean).every(w=>(m.rels||[]).some(r=>r.toLowerCase().includes(w)));
+    const hits=MEMBERS.filter(m=>(cs&&cs[3]===m.ref)||(q&&[m.name,m.email,m.loc,m.tree,m.ref].some(v=>v.toLowerCase().includes(q)))||relHit(m));
+    if(!q&&!cs&&!rq)return say('Type a name, email, place, tree code, a relative and birth year, or a case number.');
+    if(c&&!cs&&!q&&!rq){$('found').innerHTML='<p class="mut">No case with that number.</p>';return;}
+    audit('Searched members',q?'By member details':rq?'By relative':`Case ${c}`,{reason:'Super admin search'});
+    $('found').innerHTML=hits.length?tbl(['Possible match','Country','Matched on',''],hits.map(m=>[`${esc(m.mask)} <span class="mut">${esc(m.ref)}</span>`,esc(m.loc.split(', ').pop()),esc(cs&&cs[3]===m.ref?'Case':[...(q?[['name',m.name],['email',m.email],['place',m.loc],['tree code',m.tree],['member ID',m.ref]].filter(x=>x[1].toLowerCase().includes(q)).map(x=>x[0]):[]),...(relHit(m)?['relative']:[])].join(', ')),`<button type="button" class="q" data-openm="${m.ref}">Verify and open<span class="sr"> ${esc(m.mask)}</span></button>`])):'<p class="mut">No members match. (If search is down, this says Search unavailable instead.)</p>';}
+});
+}
+</script>
+</body>
+</html>
