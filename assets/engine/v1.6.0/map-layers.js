@@ -147,9 +147,11 @@
       '<button type="button" id="ffl-clear" hidden>Take them all off</button></div>';
     var btn = wrap.firstChild, menu = wrap.lastChild, badge = btn.querySelector('.ffl-n'), clear = menu.querySelector('#ffl-clear');
     function fitMenu() {   /* phone: the sheet stops below the page header showing at the top, so nothing in it is covered */
-      if (window.innerWidth > 600) { menu.style.maxHeight = ''; return; }
-      var top = 0; [].forEach.call(document.querySelectorAll('header, .site-header, #ff-hdr'), function (h) { var r = h.getBoundingClientRect(); if (r.bottom > top && r.top <= 1 && r.height) top = r.bottom; });
       var z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;   // Bigger text zooms the page
+      if (window.innerWidth > 600) {   /* computer: the menu ends above the bottom of the screen */
+        menu.style.maxHeight = Math.max(160, Math.min(560 * z, window.innerHeight - btn.getBoundingClientRect().bottom - 18) / z) + 'px'; return;
+      }
+      var top = 0; [].forEach.call(document.querySelectorAll('header, .site-header, #ff-hdr'), function (h) { var r = h.getBoundingClientRect(); if (r.bottom > top && r.top <= 1 && r.height) top = r.bottom; });
       menu.style.maxHeight = Math.max(160, (window.innerHeight - top - 24) / z) + 'px';
     }
     function openMenu(v, focus) { if (v) fitMenu(); menu.hidden = !v; btn.setAttribute('aria-expanded', v); if (v && focus) { var f = menu.querySelector('input'); if (f) f.focus(); } }
