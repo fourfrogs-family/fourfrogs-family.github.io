@@ -26,6 +26,12 @@ css = """
 .res nav.jump a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--deep);text-decoration:none;font-weight:600;font-size:15px}
 .res nav.jump a:hover{border-color:var(--deep)}
 .res h2{font-size:26px;margin:36px 0 6px}
+.res .ours{margin:16px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;background:#fff;border:1px solid var(--line);border-top:8px solid #e8641c;border-radius:16px;padding:16px 20px}
+.res .ours-t{flex:1 1 16em}
+.res .ours h2{margin:0;font-size:22px}
+.res .ours p{margin:4px 0 0;font-size:17px;font-weight:400}
+.res .ours a{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:999px;background:#a8412b;color:#fff;font-weight:600;text-decoration:none}
+.res .ours a:hover{text-decoration:underline}
 .res .gi{color:var(--soft);margin-bottom:10px}
 .rc{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:12px}
 .rc>li{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px}
@@ -53,12 +59,15 @@ DIR_NOTE = ('This directory is maintained by another organization. We have not i
 out = [head, css, '</style>\n</head>\n', header]
 out.append('<main class="priv">\n<div class="wrap">\n<section class="res" aria-labelledby="h-top">\n')
 out.append('  <h1 id="h-top">Resources</h1>\n')
+# Our own free resource first (founder, 14 Dec 2026: migrations shouldn't be hidden; it belongs in the public resource centre).
+out.append('  <div class="ours"><div class="ours-t"><h2 id="migrations">Historical migrations</h2><p>How people have moved across the world, from the first journeys out of Africa to modern times. Free to explore, made by Four Frogs Family.</p></div>'
+           '<a data-btn="resources-migrations" href="/migrations/">Explore historical migrations &rarr;</a></div>\n')
 out.append('  <p class="lede">Start with what you have. A photograph with writing on the back, a box of papers, '
            'or a film you haven’t played in years. These guides can help you decide what to do next.</p>\n')
 out.append('  <p class="lede">We choose resources that help with a particular task, from caring for photographs to finding records. '
            'We describe what each resource offers, where it is available, and what we know about its cost and limitations. '
            'Many guides are free to read. Some directory searches, equipment and professional help may cost money.</p>\n')
-out.append('  <p class="lede">We show when we last checked the information we describe. Every resource here comes from another organization; '
+out.append('  <p class="lede">We show when we last checked the information we describe. Apart from historical migrations, every resource here comes from another organization; '
            'we don’t run any of them.</p>\n')
 out.append('  <nav class="jump" aria-label="Topics on this page">' + ''.join(
     f'<a href="#{g["id"]}">{e(g["title"])}</a>' for g in data['groups']) + '</nav>\n')

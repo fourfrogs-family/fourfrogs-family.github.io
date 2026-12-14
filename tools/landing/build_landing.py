@@ -17,7 +17,7 @@ fontface = h[h.index('  @font-face'):h.index('  html, body')]
 
 EX = '/mustermann-vandersample/'
 ICON = {
- 'album': '''<svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><rect x="18" y="10" width="70" height="72" rx="6" fill="#a8412b"/><rect x="24" y="16" width="58" height="60" rx="3" fill="none" stroke="#e3a73a" stroke-width="2"/><text x="46" y="36" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="12" fill="#e3a73a">Album</text><g transform="rotate(8 92 60)"><rect x="66" y="34" width="44" height="40" fill="#fbf4e4" stroke="#c9b48c"/><rect x="71" y="39" width="34" height="26" fill="#8a7a66"/><circle cx="82" cy="49" r="5" fill="#d8ccb6"/><circle cx="95" cy="50" r="5" fill="#d8ccb6"/></g></svg>''',
+ 'album': '''<svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><rect x="18" y="10" width="70" height="72" rx="6" fill="#a8412b"/><rect x="24" y="16" width="58" height="60" rx="3" fill="none" stroke="#e3a73a" stroke-width="2"/><rect x="30" y="26" width="30" height="10" rx="2" fill="#e3a73a"/><g transform="rotate(8 92 60)"><rect x="66" y="34" width="44" height="40" fill="#fbf4e4" stroke="#c9b48c"/><rect x="71" y="39" width="34" height="26" fill="#8a7a66"/><circle cx="82" cy="49" r="5" fill="#d8ccb6"/><circle cx="95" cy="50" r="5" fill="#d8ccb6"/></g></svg>''',
  'map': '''<svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><path d="M12 18 L42 10 L74 18 L106 10 L106 72 L74 80 L42 72 L12 80Z" fill="#efe0bd" stroke="#c9b48c" stroke-width="2"/><path d="M42 10V72M74 18V80" stroke="#d8c59c" stroke-width="2"/><path d="M24 58 C40 40 58 62 72 40 S96 30 96 26" fill="none" stroke="#a8412b" stroke-width="3" stroke-dasharray="5 4"/><circle cx="24" cy="58" r="5" fill="#a8412b"/><circle cx="96" cy="26" r="5" fill="#a8412b"/><circle cx="92" cy="66" r="13" fill="#e3a73a" stroke="#8a5a1a" stroke-width="2"/><path d="M92 56 L96 66 L92 76 L88 66Z" fill="#a8412b"/></svg>''',
  'books': '''<svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><rect x="8" y="78" width="104" height="6" rx="2" fill="#8a5a3a"/><rect x="16" y="26" width="14" height="52" rx="2" fill="#a8412b"/><rect x="31" y="18" width="16" height="60" rx="2" fill="#e3a73a"/><rect x="48" y="30" width="12" height="48" rx="2" fill="#55692f"/><rect x="61" y="22" width="15" height="56" rx="2" fill="#7b4a7f"/><g transform="rotate(14 92 50)"><rect x="80" y="24" width="14" height="54" rx="2" fill="#c65c44"/></g><path d="M19 36h8M34 30h10M64 34h9" stroke="#fbf4e4" stroke-width="2" opacity=".7"/></svg>''',
  'drawer': '''<svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><rect x="14" y="30" width="80" height="48" rx="4" fill="#8a5a3a"/><rect x="14" y="30" width="80" height="10" fill="#6e4528"/><rect x="28" y="14" width="26" height="22" fill="#fbf4e4" stroke="#c9b48c" transform="rotate(-8 41 25)"/><rect x="50" y="12" width="28" height="22" fill="#efe0bd" stroke="#c9b48c" transform="rotate(6 64 23)"/><rect x="42" y="50" width="24" height="16" rx="3" fill="#e3a73a"/><text x="54" y="63" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="700" font-size="14" fill="#2a1a2c">?</text><circle cx="96" cy="58" r="11" fill="#fbf4e4" fill-opacity=".5" stroke="#a8412b" stroke-width="4"/><path d="M104 66 L114 78" stroke="#a8412b" stroke-width="6" stroke-linecap="round"/></svg>''',
@@ -26,6 +26,17 @@ ICON = {
  'glass': '''<svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><rect x="18" y="14" width="50" height="62" fill="#fbf4e4" stroke="#c9b48c" stroke-width="2" transform="rotate(-6 43 45)"/><rect x="25" y="21" width="36" height="40" fill="#8a7a66" transform="rotate(-6 43 45)"/><circle cx="43" cy="38" r="9" fill="#d8ccb6"/><path d="M30 60 q13 -14 26 0" fill="#d8ccb6"/><circle cx="76" cy="44" r="16" fill="#fbf4e4" fill-opacity=".45" stroke="#a8412b" stroke-width="5"/><path d="M88 56 L104 74" stroke="#6e4528" stroke-width="8" stroke-linecap="round"/></svg>''',
  'fish': '''<svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><path d="M14 70 q12 -8 24 0 t24 0 t24 0 t24 0" fill="none" stroke="#fbf4e4" stroke-width="4"/><path d="M26 52 C40 28 80 24 96 40 C80 56 44 64 26 52Z" fill="#e3a73a"/><path d="M96 40 L112 28 L108 42 L112 56Z" fill="#c65c44"/><circle cx="40" cy="44" r="3.5" fill="#2a1a2c"/><path d="M52 42 q8 6 0 12 M64 40 q8 7 0 14" stroke="#c65c44" stroke-width="2.5" fill="none"/></svg>''',
 }
+
+ICON['tag'] = '''<svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><path d="M30 18 H78 L104 45 L78 72 H30 a6 6 0 0 1 -6 -6 V24 a6 6 0 0 1 6 -6Z" fill="#e3a73a" stroke="#8a5a1a" stroke-width="2"/><circle cx="84" cy="45" r="6" fill="#fbf4e4" stroke="#8a5a1a" stroke-width="2"/><path d="M90 45 C100 45 108 36 112 26" fill="none" stroke="#a8412b" stroke-width="3"/><text x="52" y="54" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="800" font-size="26" fill="#2a1a2c">$</text></svg>'''
+ICON['globe'] = '''<svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><circle cx="60" cy="42" r="32" fill="#7cc0bd" stroke="#2f6f6c" stroke-width="2"/><path d="M40 26 q10 -6 18 2 q4 8 -4 12 q-10 2 -8 12 q2 8 -6 8 q-8 -6 -6 -18 q0 -10 6 -16Z M66 18 q12 2 18 12 q-6 6 -14 2 q-6 -4 -4 -14Z M68 48 q10 -2 16 6 q-2 12 -12 14 q-8 -6 -4 -20Z" fill="#b7c94a"/><path d="M34 52 C50 30 70 64 88 34" fill="none" stroke="#a8412b" stroke-width="3" stroke-dasharray="5 4"/><path d="M60 74 v8 M44 84 h32" stroke="#8a5a3a" stroke-width="5" stroke-linecap="round"/></svg>'''
+ICON['door'] = '''<svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><rect x="34" y="10" width="52" height="72" rx="4" fill="#8a5a3a"/><rect x="40" y="16" width="40" height="66" rx="3" fill="#c65c44"/><rect x="46" y="24" width="28" height="18" rx="2" fill="#f2c230"/><circle cx="72" cy="54" r="3.5" fill="#f2c230"/><path d="M20 84 h80" stroke="#55692f" stroke-width="5" stroke-linecap="round"/><rect x="38" y="80" width="44" height="6" rx="2" fill="#b7c94a"/></svg>'''
+
+CARDS = [
+  ('tag', 'See the prices', 'Prices', 'What it costs to have your family&rsquo;s archive built and kept.', '/pricing/', 'mustard'),
+  ('album', 'Explore an example family', 'Demo', 'Wander a family&rsquo;s album, map, stories and mysteries. Everyone in it is made up.', EX, 'rust'),
+  ('globe', 'Historical migrations and more', 'Free resources', 'How people moved across the world, plus free guides for photos and papers.', '/resources/', 'berry'),
+  ('door', 'Bring your family', 'Waitlist', 'Join the waitlist. We&rsquo;ll write when we open.', '/your-family/#waitlist', 'olive'),
+]  # founder, 14 Dec 2026: pricing, demo, free resources, bring your family
 
 LOOK = {
  'a': dict(
@@ -51,6 +62,7 @@ LOOK = {
 def card(c):
     ico, title, label, text, href, tone = c
     surprise = ' data-surprise' if ico == 'gift' else ''
+    if ico == 'door': surprise += ' data-btn="home-waitlist"'   # protected waitlist key: the sheet can't hide or move it
     body = f'<span class="c-text">{text}</span>' if text else ''
     return (f'<li class="c c-{tone}"><a class="c-link"{surprise} href="{href}">'
             f'<span class="c-ico">{ICON[ico]}</span>'
@@ -58,7 +70,7 @@ def card(c):
             f'<span class="c-title">{title}</span>{body}'
             f'<span class="c-go" aria-hidden="true">&rarr;</span></a></li>')
 
-cards = '\n  '.join(card(c) for c in LOOK['cards'])
+cards = '\n  '.join(card(c) for c in CARDS)
 
 CSS = r'''
   html, body { min-height: 100%; }
@@ -216,23 +228,16 @@ page = f'''{head}<style>
     {wordmark2}
     <h1 class="hello" id="hello">{LOOK['h1']}</h1>
     <p class="lede">{LOOK['lede']}</p>
-    <div class="ctas">
-      <a data-btn="home-example" class="cta primary" href="{EX}">Explore an example family</a>
-      <a data-btn="home-waitlist" class="cta secondary" href="/your-family/#waitlist">Bring your family</a>
-    </div>
-    <p class="wl-note">Bring your family joins the waitlist. We&rsquo;ll write when we open.</p>
   </div>
   <div class="stage"><div class="sun" aria-hidden="true"></div>
 {tree2}
   </div>
 </section>
 
-<h2 class="sr">Ways into the example family</h2>
+<h2 class="sr">Ways in</h2>
 <ul class="ways">
   {cards}
 </ul>
-<p class="demo-note">These open our example family. Everyone in it is made up.</p>
-<p class="more"><a data-btn="home-migrations" href="/migrations/">Explore historical migrations</a></p>
 <!-- Optional feature slot: stays hidden unless the "Site buttons" sheet turns on a "home-feature" row (for example Silly Gilly). -->
 <p class="more feature" hidden><a data-btn="home-feature" href="/">Feature</a></p>
 </main>
