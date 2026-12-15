@@ -136,7 +136,7 @@ html body .ff-acct[aria-expanded="true"] .ffa-ini{background:#fff}
       '<ul>' + go('/account/?from=' + encodeURIComponent(back()), 'My account') +
       (me.wheels.length ? '<li><button type="button" class="ffa-do" data-ffa="wheels" aria-expanded="false" aria-controls="ffa-wheels">My Wheels</button>' +
         `<ul class="ffa-wheels" id="ffa-wheels" hidden>${wl}</ul></li>` : go('/account/?from=' + encodeURIComponent(back()) + '#start', 'Find your family')) +
-      (code && !mine && me.asked.indexOf(code) < 0 ? go('/account/?from=' + encodeURIComponent(back()) + '#ask/' + code, 'Ask to join this Wheel') : '') +
+      (code && !mine && me.asked.indexOf(code) < 0 && !me.wheels.some(w => w.status === 'invited' && !w.code) ? go('/account/?from=' + encodeURIComponent(back()) + '#ask/' + code, 'Ask to join this Wheel') : '') +
       (mine && mine.keeper ? go('/account/?from=' + encodeURIComponent(back()) + '#a/' + mine.code + '/manage', 'Manage this Wheel') : '') +
       '<li><button type="button" class="ffa-do" data-ffa="prefs" aria-haspopup="dialog">Preferences</button></li></ul>' +
       '<div class="ffa-sep" role="presentation"></div><ul><li><button type="button" class="ffa-do" data-ffa="out">Sign out</button></li></ul>';
