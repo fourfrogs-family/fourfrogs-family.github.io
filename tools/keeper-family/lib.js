@@ -91,6 +91,8 @@ async function open(browser, who, aal, opts = {}) {
     if (arch && opts.archBody && p.endsWith('.html')) { /* hook for page tweaks */ }
     if (!(f.startsWith(ROOT) || (arch && f.startsWith(ARCH[arch]))) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return route.fulfill({ status: 404, body: 'not found' });
     let body = fs.readFileSync(f).toString('binary');
+    // test only: the Mustermann pages use the separate sandbox test archive MVW (seed 11), never the demo archive MV
+    if (p === '/ff-wheel-edit.js') body = body.replace("'mustermann-vandersample': 'MV'", "'mustermann-vandersample': 'MVW'");
     if (p === '/fff-auth.js') body = body.replace(PROD, SB).replace(/sb_publishable__l5J_qsoTzeSNX6CfrCviA_U_4ZDwq8/, KEY);
     if (p.endsWith('.html')) body = body.replace(PROD, SB).replace(PROD_WS, SB.replace('https', 'wss'));
     route.fulfill({ status: 200, contentType: TYPES[p.split('.').pop()] || 'application/octet-stream', body: Buffer.from(body, 'binary') });

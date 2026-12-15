@@ -1,6 +1,6 @@
 /* Wheel Explore + Edit mode run (founder directive 15 Dec 2026). Not served (tools/).
  * The FICTIONAL Mustermann-Vandersample Wheel (archive checkout served as https://fourfrogs.family/mustermann-vandersample/)
- * against database archive "MV" (platform seed 11). Georgeson and Harris Wheels are loaded only to check that the shared
+ * against database archive "MVW" (platform seed 11; the harness maps the page to it). Georgeson and Harris Wheels are loaded only to check that the shared
  * file shows nothing and asks for nothing there (no real family data goes anywhere).
  *   TARGET=local | sandbox   (see lib.js / ui-run.js header). OUT = screenshots + results.json.
  */
@@ -194,7 +194,7 @@ async function addPerson(page, rel, name, o = {}) {
   await c.ctx.close();
 
   // ---------------- keeper review in the Frog Pond, then Add to Wheel
-  const pk = await go(browser, 'keeper', 'aal2', { url: `https://fourfrogs.family/account/#a/MV/pond/${a.batch_id}` });
+  const pk = await go(browser, 'keeper', 'aal2', { url: `https://fourfrogs.family/account/#a/MVW/pond/${a.batch_id}` });
   await pk.page.waitForSelector(`#art-${a.id} .chain`, { timeout: 20000 });
   const ch = await txt(pk.page, `#art-${a.id} .sugg`);
   check('E18', /Changes for June/.test(ch) && /Max Mustermann/.test(ch) && /Pip Mustermann/.test(ch) && /I am her niece/.test(ch), 'Pond shows the change, the chain and the source', ch.replace(/\n/g, ' / ').slice(0, 160));
