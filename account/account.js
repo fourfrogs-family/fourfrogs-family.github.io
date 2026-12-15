@@ -16,7 +16,7 @@ const HELP = 'ribbit@fourfrogs.family';
 const FROM = (() => { const ok = n => n && n.length < 400 && /^\/(?![\/\\])[\w\-.\/%?=&#~]*$/.test(n) && !/^\/(account|sign-in)\//.test(n);
   const n = new URLSearchParams(location.search).get('from'); if (location.search) history.replaceState(null, '', location.pathname + location.hash);
   try { if (ok(n)) sessionStorage.setItem('ff-acct-from', n); const v = sessionStorage.getItem('ff-acct-from'); return ok(v) ? v : ''; } catch { return ok(n) ? n : ''; } })();
-let INV = [], ACC = {}, REQS = [], ASKS = [], JOINQ = {};
+let INV = [], ACC = {}, REQS = [], ASKS = [], DECL = [], JOINQ = {};
 // public family pages name their own Wheel; a request never learns a family's name from the database (0037)
 const NAMES = { GH: 'the Georgeson–Hiam family', HLA: 'the Harris–Ledford family', MV: 'the example family' };
 const askName = c => NAMES[c] || 'this family';
@@ -55,6 +55,8 @@ async function load() {
     sb.from('privacy_request').select('id, kind, status, created_at').eq('requester_user', USER.id).order('created_at', { ascending: false }),
     FFF.fn('contribute', { op: 'targets' }, { timeout: 8000 }), sb.rpc('join_request_mine')]);
   ACC = acc.data || {}; REQS = rq.data || []; ASKS = (jr.data || []).filter(r => r.status === 'pending');
+  // a keeper said no: shown privately to the person for 30 days, then dropped from view (the row stays for the log)
+  DECL = (jr.data || []).filter(r => r.status === 'declined' && r.decided_at && Date.now() - new Date(r.decided_at) < 30 * 864e5 && !ASKS.some(a => a.archive_code === r.archive_code));
   // an approved request is now an invitation: name it from the request (the person can't read the archive yet)
   const yes = (jr.data || []).filter(r => r.status === 'approved'), blank = INV.filter(i => !i.code);
   blank.forEach(i => { const r = yes.find(x => x.archive_id && x.archive_id === i.id) || (yes.length === 1 && blank.length === 1 ? yes[0] : null); if (r) { i.code = r.archive_code; i.name = 'Joining ' + askName(r.archive_code); i.fromAsk = true; } });
@@ -154,13 +156,13 @@ const STAT = { received: 'Received', verifying: 'Being checked', in_progress: 'I
 // the family card the person came from (Christmas postcards, sessionStorage ff-entry:/<repo>/): a hint only, never access
 function hint() { try { for (const k of Object.keys(sessionStorage)) { const m = k.match(/^ff-entry:\/([a-z0-9-]+)\/$/); const c = m && { 'georgeson-hiam': 'GH', 'harris-ledford-archive': 'HLA' }[m[1]]; if (c && !ARCS.some(a => a.code === c) && !ASKS.some(r => r.archive_code === c)) return c; } } catch {} return ''; }
 function pendingList() {
-  return `<ul class="lst">${ASKS.map(r => `<li class="it2"><b>You asked to join ${esc(askName(r.archive_code))}</b> <span class="mut">Waiting for the keeper · ${esc(fmt(r.created_at))}</span><div class="row"><button type="button" class="q" data-wd="${esc(r.id)}">Withdraw</button></div></li>`).join('')}${INV.map(a => `<li class="it2"><b>Invitation to ${esc(a.name)}</b> <span class="mut">as ${esc((ROLE[a.role] || a.role).toLowerCase())}</span></li>`).join('')}${REQS.map(r => `<li class="it2"><b>${esc(KIND[r.kind] || r.kind)}</b> <span class="mut">${esc(STAT[r.status] || r.status)} · ${esc(fmt(r.created_at))}</span></li>`).join('')}</ul>`;
+  return `<ul class="lst">${ASKS.map(r => `<li class="it2"><b>You asked to join ${esc(askName(r.archive_code))}</b> <span class="mut">Waiting for the keeper · ${esc(fmt(r.created_at))}</span><div class="row"><button type="button" class="q" data-wd="${esc(r.id)}">Withdraw</button></div></li>`).join('')}${DECL.map(r => `<li class="it2"><b>Not added to ${esc(askName(r.archive_code))} this time</b> <span class="mut">The keeper decided · ${esc(fmt(r.decided_at))}</span><p class="mut">Nothing else changes for your account. If you think this was a mix-up, ask the person who shared the family with you.</p></li>`).join('')}${INV.map(a => `<li class="it2"><b>Invitation to ${esc(a.name)}</b> <span class="mut">as ${esc((ROLE[a.role] || a.role).toLowerCase())}</span></li>`).join('')}${REQS.map(r => `<li class="it2"><b>${esc(KIND[r.kind] || r.kind)}</b> <span class="mut">${esc(STAT[r.status] || r.status)} · ${esc(fmt(r.created_at))}</span></li>`).join('')}</ul>`;
 }
 function invitations() {
   view('Invitations and requests', `<div class="grid">
    <section class="box"><h2>Invitations</h2>${INV.length ? `<ul class="lst">${INV.map(a => `<li class="it2"><b>${esc(a.name)}</b> <span class="mut">${a.fromAsk ? 'The keeper said yes. ' : ''}as ${esc((ROLE[a.role] || a.role).toLowerCase())}</span><div class="row"><button type="button" data-acc="${esc(a.id)}">Accept</button></div></li>`).join('')}</ul>` : '<p class="mut">None waiting.</p>'}
      <p><a href="#start">Have a code? Type it here</a></p><p id="invS" class="mut" role="status"></p></section>
-   <section class="box"><h2>Your requests</h2>${REQS.length || ASKS.length ? pendingList().replace(/<li class="it2"><b>Invitation[\s\S]*?<\/li>/g, '') : '<p class="mut">None.</p>'}</section></div>`);
+   <section class="box"><h2>Your requests</h2>${REQS.length || ASKS.length || DECL.length ? pendingList().replace(/<li class="it2"><b>Invitation[\s\S]*?<\/li>/g, '') : '<p class="mut">None.</p>'}</section></div>`);
 }
 document.addEventListener('click', async e => {
   const b = e.target.closest('button[data-acc]'); if (!b) return; b.disabled = true;
