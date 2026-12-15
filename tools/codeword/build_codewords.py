@@ -25,7 +25,7 @@ ITER = 250000
 PAD = 64           # paths are padded with spaces to this many bytes
 SLOTS = 12          # published entries, real + decoys (hides how many families there are)
 OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'assets', 'codeword', 'codewords.js')
-PATH_OK = re.compile(r'^/[a-z0-9][a-z0-9\-]*/([a-z0-9\-]+\.html)?$')  # a page on this site, at most 64 bytes
+PATH_OK = re.compile(r'^/[a-z0-9][a-z0-9\-]*/$')  # an archive front door only (Security 15 Dec): never a deep or unlisted page
 
 
 def norm(s):
@@ -51,7 +51,7 @@ def load(p):
             sys.exit('two codewords are the same once spaces/case are ignored: %r' % w)
         seen.add(n)
         if not PATH_OK.match(path) or len(path) > PAD:
-            sys.exit('path must be a page on this site like /georgeson-hiam/: %r' % path)
+            sys.exit('path must be an archive front door like /georgeson-hiam/: %r' % path)
     if len(d) > SLOTS:
         sys.exit('more than %d codewords: raise SLOTS' % SLOTS)
     return d
