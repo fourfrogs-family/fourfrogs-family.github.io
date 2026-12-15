@@ -1,0 +1,331 @@
+// Add something (First Family Contributions, Halley's directive 14 Dec 2026; brief §2, API contract v1).
+// Capture now, organize later. A signed-in relative photographs things (camera, gallery, files, drag-drop), groups
+// pictures into "things" (front/back/pages/sides), optionally says what it is, answers two privacy questions, and sends.
+// Files go straight from this browser into the archive's private storage through the `contribute` function; this page
+// never holds anything that isn't the visitor's own. The receipt counts only what the archive verified as stored.
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = crypto.getRandomValues(new Uint8Array(1))[0] & 15; return (c === 'x' ? r : (r & 3) | 8).toString(16); }));
+const KINDS = [
+  ['photograph', 'Photographs', '📷'], ['document', 'Documents', '📄'], ['recipe', 'Handwritten recipes', '📝'],
+  ['treasure', 'Family treasures', '🏺'], ['memory', 'Personal memories', '💬'], ['collection', 'A collection', '🧺'], ['other', 'Something else', '✳️']];
+const HINT = { collection: 'Take one photo of everything together. You can point out the pieces later.', recipe: 'A card with writing on the back: take the front, then the back.', document: 'Several pages? Take each page in order.', memory: 'No picture needed. Write the memory below.' };
+const ROLES = [['front', 'Front'], ['back', 'Back'], ['angle', 'Another side'], ['page', 'Page'], ['related', 'Goes with it'], ['whole_collection', 'Everything together']];
+const OK_TYPE = /^(image\/(jpeg|png|heic|heif|webp|tiff)|application\/pdf)$/;
+const EXT_TYPE = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', heic: 'image/heic', heif: 'image/heif', webp: 'image/webp', tif: 'image/tiff', tiff: 'image/tiff', pdf: 'application/pdf' };
+const MAX = 50 * 1024 * 1024;
+const YN = [['yes', 'Yes'], ['no', 'No'], ['not_sure', 'Not sure']];
+
+let sb = null, TARGETS = [], D = null, PREFS = {}, CUR = null, sending = false, urls = new Map();
+
+// ---------- Bigger text (same key as every other page) ----------
+function bigText(on) { document.documentElement.classList.toggle('ff-big', on); $('big').setAttribute('aria-pressed', String(on)); $('big').textContent = on ? 'Normal text' : 'Bigger text'; }
+try { bigText(localStorage.getItem('ff-bigger-text') === '1'); } catch { bigText(false); }
+$('big').addEventListener('click', () => { const on = !document.documentElement.classList.contains('ff-big'); try { localStorage.setItem('ff-bigger-text', on ? '1' : '0'); } catch {} bigText(on); });
+
+// ---------- draft ----------
+const newItem = kind => ({ cid: uuid(), kind: kind || '', title: '', date_text: '', place_text: '', people_text: '', people_unsure: false, memory_text: '', difference_note: '', files: [] });
+const newDraft = () => ({ id: uuid(), archive_id: (D && D.archive_id) || PREFS.archive_id || null, status: 'editing', items: [], cur: newItem(''), batch_id: null, receipt_code: null, receipt: null, created: Date.now() });
+const save = () => FFQ.set('draft', D).catch(() => {});
+const hasContent = it => it.files.length || ['title', 'date_text', 'place_text', 'people_text', 'memory_text', 'difference_note'].some(k => (it[k] || '').trim());
+const allItems = () => D.items.concat(hasContent(D.cur) ? [D.cur] : []);
+const kindName = k => (KINDS.find(x => x[0] === k) || [, 'Thing'])[1];
+const plural = (n, a, b) => `${n} ${n === 1 ? a : (b || a + 's')}`;
+
+// ---------- page states ----------
+function show(id) { for (const s of ['gate', 'out', 'form', 'before', 'sending', 'receipt']) $(s).hidden = s !== id; }
+function focusH(id) { const h = $(id); if (h) { h.focus({ preventScroll: false }); } }
+
+// ---------- the current thing ----------
+let kindOpen = false;
+function tiles() {
+  // after the first thing, a chosen kind folds to one line (20 recipe cards in a row don't scroll past 7 tiles each time)
+  const fold = D.items.length > 0 && D.cur.kind && !kindOpen, k = KINDS.find(x => x[0] === D.cur.kind);
+  $('kindNow').hidden = !fold; $('kindsF').hidden = fold;
+  if (k) $('kindNowT').innerHTML = `<span aria-hidden="true">${k[2]}</span> <b>${esc(k[1])}</b>`;
+  $('kinds').innerHTML = KINDS.map(([k, label, pic]) => `<button type="button" class="tile" data-kind="${k}" aria-pressed="${D.cur.kind === k}"><span aria-hidden="true">${pic}</span>${esc(label)}</button>`).join('');
+  const h = HINT[D.cur.kind]; $('kindHint').hidden = !h; $('kindHint').textContent = h || '';
+}
+$('kindChange').addEventListener('click', () => { kindOpen = true; tiles(); $('kinds').querySelector('[aria-pressed=true]')?.focus(); });
+$('kinds').addEventListener('click', e => {
+  const b = e.target.closest('.tile'); if (!b) return;
+  D.cur.kind = D.cur.kind === b.dataset.kind ? '' : b.dataset.kind;
+  D.cur.files.forEach((f, i) => { if (!f.roleSet) f.role = defRole(D.cur.kind, i); });
+  kindOpen = true; tiles(); renumber(); thumbs(); save();
+  const nb = $('kinds').querySelector(`[data-kind="${b.dataset.kind}"]`); nb && nb.focus();
+});
+function defRole(kind, i) {
+  if (kind === 'document') return 'page';
+  if (kind === 'collection') return i === 0 ? 'whole_collection' : 'related';
+  if (kind === 'memory') return 'related';
+  return i === 0 ? 'front' : i === 1 ? 'back' : 'angle';
+}
+function renumber(it) { it = it || D.cur; let n = 0; it.files.forEach(f => { f.page_no = f.role === 'page' ? ++n : null; }); }
+function roleLabel(f) { return f.role === 'page' ? `Page ${f.page_no}` : (ROLES.find(r => r[0] === f.role) || [, 'Picture'])[1]; }
+async function blobUrl(f) {
+  if (urls.has(f.fid)) return urls.get(f.fid);
+  if (!/^image\/(jpeg|png|webp)$/.test(f.mime) && !(f.mime === 'image/heic' && f.shows)) return '';
+  const b = await FFQ.getBlob(f.fid); if (!b) return '';
+  const u = URL.createObjectURL(b); urls.set(f.fid, u); return u;
+}
+async function thumbs() {
+  const it = D.cur, ul = $('thumbs');
+  const opt = f => ROLES.filter(r => r[0] !== 'whole_collection' || it.kind === 'collection' || f.role === 'whole_collection')
+    .map(([v, l]) => `<option value="${v}"${f.role === v ? ' selected' : ''}>${v === 'page' && f.role === 'page' ? 'Page ' + f.page_no : l}</option>`).join('');
+  ul.innerHTML = it.files.map((f, i) => `<li class="th" data-fid="${f.fid}">
+    <span class="frame" data-pic="${f.fid}"><span class="doc" aria-hidden="true">${f.mime === 'application/pdf' ? 'PDF' : '🖼️'}</span></span>
+    <label class="sr" for="r-${f.fid}">Picture ${i + 1} is the</label>
+    <select id="r-${f.fid}" data-role="${f.fid}">${opt(f)}</select>
+    <button type="button" class="t rm" data-rm="${f.fid}" aria-label="Remove picture ${i + 1} (${esc(roleLabel(f))})">Remove</button></li>`).join('');
+  for (const f of it.files) {
+    const u = await blobUrl(f), el = ul.querySelector(`[data-pic="${f.fid}"]`);
+    if (u && el) el.innerHTML = `<img src="${u}" alt="Picture ${it.files.indexOf(f) + 1}: ${esc(roleLabel(f))}">`;
+    else if (el) el.insertAdjacentHTML('beforeend', `<span class="fn">${esc(f.name.slice(0, 28))}</span>`);
+  }
+  counts();
+}
+$('thumbs').addEventListener('change', e => {
+  const s = e.target.closest('select[data-role]'); if (!s) return;
+  const f = D.cur.files.find(x => x.fid === s.dataset.role); if (!f) return;
+  f.role = s.value; f.roleSet = true; renumber(); save(); thumbs().then(() => { const n = $('r-' + f.fid); n && n.focus(); });
+});
+$('thumbs').addEventListener('click', async e => {
+  const b = e.target.closest('[data-rm]'); if (!b) return;
+  const i = D.cur.files.findIndex(x => x.fid === b.dataset.rm); if (i < 0) return;
+  const [f] = D.cur.files.splice(i, 1); FFQ.delBlob(f.fid); if (urls.has(f.fid)) { URL.revokeObjectURL(urls.get(f.fid)); urls.delete(f.fid); }
+  D.cur.files.forEach((x, j) => { if (!x.roleSet) x.role = defRole(D.cur.kind, j); }); renumber(); save(); await thumbs();
+  const nx = $('thumbs').querySelector('[data-rm]') || $('cam').previousElementSibling; nx && nx.focus();
+  say(`Picture removed. ${plural(D.cur.files.length, 'picture')} in this thing.`);
+});
+const FIELDS = { fTitle: 'title', fWhen: 'date_text', fWhere: 'place_text', fWho: 'people_text', fMem: 'memory_text', fDiff: 'difference_note' };
+for (const [id, k] of Object.entries(FIELDS)) $(id).addEventListener('input', e => { D.cur[k] = e.target.value; save(); counts(); });
+$('fWhoUnsure').addEventListener('change', e => { D.cur.people_unsure = e.target.checked; save(); });
+function fields() { for (const [id, k] of Object.entries(FIELDS)) $(id).value = D.cur[k] || ''; $('fWhoUnsure').checked = !!D.cur.people_unsure;
+  $('more').open = ['title', 'date_text', 'place_text', 'people_text', 'memory_text', 'difference_note'].some(k => D.cur[k]) || D.cur.kind === 'memory'; }
+
+// ---------- adding files ----------
+async function sha256(buf) { const h = await crypto.subtle.digest('SHA-256', buf); return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join(''); }
+// 64-bit difference hash (9×8 grey): close numbers = probably the same picture taken again. Only ever a suggestion.
+async function dhash(blob) {
+  try {
+    const bm = await createImageBitmap(blob); const c = document.createElement('canvas'); c.width = 9; c.height = 8;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(bm, 0, 0, 9, 8); bm.close && bm.close();
+    const p = x.getImageData(0, 0, 9, 8).data, g = i => p[i * 4] * 0.299 + p[i * 4 + 1] * 0.587 + p[i * 4 + 2] * 0.114;
+    let bits = ''; for (let y = 0; y < 8; y++) for (let k = 0; k < 8; k++) bits += g(y * 9 + k) > g(y * 9 + k + 1) ? '1' : '0';
+    let hex = ''; for (let i = 0; i < 64; i += 4) hex += parseInt(bits.slice(i, i + 4), 2).toString(16); return hex;
+  } catch { return null; }
+}
+function mimeOf(file) { const t = (file.type || '').toLowerCase(); if (OK_TYPE.test(t)) return t === 'image/jpg' ? 'image/jpeg' : t; const e = (file.name.split('.').pop() || '').toLowerCase(); return EXT_TYPE[e] || t; }
+async function addFiles(list, from) {
+  const files = [...list]; if (!files.length) return;
+  const bad = [], start = D.cur.files.length;
+  say(`Adding ${plural(files.length, 'picture')}…`);
+  for (const file of files) {
+    const mime = mimeOf(file);
+    if (!OK_TYPE.test(mime)) { bad.push(`${file.name}: this kind of file can’t be added (photos and PDFs only)`); continue; }
+    if (file.size > MAX) { bad.push(`${file.name}: too big (over 50 MB)`); continue; }
+    if (!file.size) { bad.push(`${file.name}: the file is empty`); continue; }
+    const buf = await file.arrayBuffer(), fid = uuid(), blob = new Blob([buf], { type: mime });
+    const f = { fid, name: file.name || 'photo.jpg', mime, bytes: file.size, sha256: await sha256(buf), dhash: mime === 'application/pdf' ? null : await dhash(blob), captured_at: file.lastModified ? new Date(file.lastModified).toISOString() : null, role: defRole(D.cur.kind, D.cur.files.length), roleSet: false, state: 'new' };
+    f.shows = !!f.dhash;
+    await FFQ.putBlob(fid, blob); D.cur.files.push(f);
+  }
+  renumber(); await save(); await thumbs();
+  const added = D.cur.files.length - start;
+  say(`${plural(added, 'picture')} added. ${plural(D.cur.files.length, 'picture')} in this thing.${bad.length ? ' ' + bad.join('. ') + '.' : ''}`, !!bad.length);
+  // several picked at once into an empty thing: ask whether they belong together (20 recipe cards from the gallery)
+  if (from === 'pick' && start === 0 && added > 1) {
+    $('splitQ').querySelector('b').textContent = `You picked ${added} pictures. Are they one thing, or is each picture its own thing?`;
+    $('split').hidden = false; $('oneThing').focus();
+  }
+}
+$('cam').addEventListener('change', e => { addFiles(e.target.files, 'cam').then(() => { e.target.value = ''; }); });
+$('pickF').addEventListener('change', e => { addFiles(e.target.files, 'pick').then(() => { e.target.value = ''; }); });
+// the visible <label>s are the buttons: Enter and Space open the picker like a button would
+for (const l of document.querySelectorAll('label.btn[for]')) { l.tabIndex = 0; l.setAttribute('role', 'button'); l.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $(l.htmlFor).click(); } }); }
+const dz = $('item');
+dz.addEventListener('dragover', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { e.preventDefault(); dz.classList.add('over'); } });
+dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+dz.addEventListener('drop', e => { if (!e.dataTransfer?.files?.length) return; e.preventDefault(); dz.classList.remove('over'); addFiles(e.dataTransfer.files, 'pick'); });
+$('oneThing').addEventListener('click', () => { $('split').hidden = true; say(`One thing with ${plural(D.cur.files.length, 'picture')}. Mark each one under its picture.`); $('thumbs').querySelector('select')?.focus(); });
+$('eachThing').addEventListener('click', async () => {
+  $('split').hidden = true; const kind = D.cur.kind, base = D.cur; const meta = ['title', 'date_text', 'place_text', 'people_text', 'memory_text', 'difference_note'];
+  base.files.forEach((f, i) => { const it = newItem(kind); if (i === 0) meta.forEach(k => { it[k] = base[k]; }); f.role = defRole(kind, 0); f.roleSet = false; it.files = [f]; renumber(it); D.items.push(it); });
+  D.cur = newItem(kind); await save(); render(); say(`${plural(D.items.length, 'thing')} ready to send.`); $('cam').previousElementSibling.focus();
+});
+
+// ---------- earlier things in this batch ----------
+function doneList() {
+  $('done').innerHTML = D.items.map((it, i) => `<li><span class="n">${i + 1}</span><span class="w"><b>${esc(it.title || kindName(it.kind))}</b> <span class="mut">${plural(it.files.length, 'picture')}${it.memory_text ? ', memory' : ''}</span></span>
+    <button type="button" class="q sm" data-edit="${i}" aria-label="Change thing ${i + 1}">Change</button><button type="button" class="t sm" data-del="${i}" aria-label="Take thing ${i + 1} out">Take out</button></li>`).join('');
+  $('doneW').hidden = !D.items.length; $('doneS').textContent = `${plural(D.items.length, 'thing')} ready to send`;
+  if (D.items.length <= 3 && !$('doneW').dataset.user) $('doneW').open = true; else if (!$('doneW').dataset.user) $('doneW').open = false;
+}
+$('done').addEventListener('click', async e => {
+  const ed = e.target.closest('[data-edit]'), del = e.target.closest('[data-del]');
+  if (ed) { const i = +ed.dataset.edit, it = D.items[i]; if (hasContent(D.cur)) D.items.splice(i, 1, D.cur); else D.items.splice(i, 1); D.cur = it; await save(); render(); focusH('itemH'); }
+  if (del) { const i = +del.dataset.del, [it] = D.items.splice(i, 1); it.files.forEach(f => FFQ.delBlob(f.fid)); await save(); render(); say(`Thing ${i + 1} taken out.`); ($('done').querySelector('button') || $('next')).focus(); }
+});
+function counts() {
+  const items = allItems(), files = items.reduce((n, it) => n + it.files.length, 0);
+  $('count').textContent = items.length ? `${plural(items.length, 'thing')}, ${plural(files, 'picture')}` : '';
+  $('send').disabled = !items.length; $('next').disabled = !hasContent(D.cur);
+}
+$('doneS').addEventListener('click', () => { $('doneW').dataset.user = '1'; });
+function render() { $('itemH').textContent = `Thing ${D.items.length + 1}`; tiles(); fields(); doneList(); thumbs(); $('split').hidden = true; }
+$('next').addEventListener('click', async () => {
+  if (!hasContent(D.cur)) { say('Take or choose a picture first.'); return; }
+  D.items.push(D.cur); D.cur = newItem(D.cur.kind); kindOpen = false; await save(); render();
+  say(`Thing ${D.items.length} kept. Now thing ${D.items.length + 1}.`); $('cam').previousElementSibling.focus();
+});
+let sayT = null;
+function say(t, warn) { $('count').textContent = t; $('count').classList.toggle('warn', !!warn); clearTimeout(sayT); sayT = setTimeout(counts, warn ? 12000 : 5000); }
+
+// ---------- before sending ----------
+function yn(id, key) {
+  const v = (PREFS.privacy || {})[key] || '';
+  $(id).innerHTML = YN.map(([k, l]) => `<label class="pill"><input type="radio" name="${key}" value="${k}"${v === k ? ' checked' : ''}> ${l}</label>`).join('');
+}
+$('send').addEventListener('click', () => {
+  if (!allItems().length) return;
+  yn('qLiving', 'living'); yn('qKids', 'children');
+  $('forOther').checked = !!PREFS.forOther; $('forBox').hidden = !PREFS.forOther; $('forName').value = PREFS.forName || ''; $('forOk').checked = false;
+  $('bErr').hidden = true; show('before'); focusH('beforeH');
+});
+$('forOther').addEventListener('change', e => { $('forBox').hidden = !e.target.checked; if (e.target.checked) $('forName').focus(); });
+$('back').addEventListener('click', () => { show('form'); $('send').focus(); });
+$('go').addEventListener('click', async () => {
+  const living = document.querySelector('input[name=living]:checked')?.value, children = document.querySelector('input[name=children]:checked')?.value;
+  const err = (t, el) => { $('bErr').textContent = t; $('bErr').hidden = false; (el || $('bErr')).focus(); };
+  if (!living) return err('Please answer: does any of it show someone who is still living? “Not sure” is fine.', document.querySelector('input[name=living]'));
+  if (!children) return err('Please answer: does any of it show a child? “Not sure” is fine.', document.querySelector('input[name=children]'));
+  const forOther = $('forOther').checked, forName = $('forName').value.trim();
+  if (forOther && !forName) return err('Please type the name of the person you’re adding this for.', $('forName'));
+  if (forOther && !$('forOk').checked) return err('Please tick that they asked you to do it for them.', $('forOk'));
+  PREFS = { ...PREFS, privacy: { living, children }, forOther, forName: forOther ? forName : '' }; await FFQ.set('prefs', PREFS);
+  if (hasContent(D.cur)) { D.items.push(D.cur); D.cur = newItem(D.cur.kind); }
+  D.privacy = { living, children }; D.on_behalf_of = forOther ? { name: forName, how: 'in_person' } : null; D.status = 'sending'; await save();
+  run();
+});
+
+// ---------- sending: start → file/upload/confirm per picture → finish ----------
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const online = () => navigator.onLine ? Promise.resolve() : new Promise(r => window.addEventListener('online', r, { once: true }));
+const PERM = new Set(['not_allowed', 'bad_type', 'too_big', 'batch_closed', 'bad_request']);
+async function call(op, body) {
+  for (let i = 0; ; i++) {
+    await online();
+    const r = await FFF.fn('contribute', { op, ...body }, { timeout: op === 'confirm' ? 90000 : 30000 });
+    if (r.ok) return r.data;
+    const code = r.data.error || 'server';
+    if (code === 'not_signed_in' && i < 2) { await sb.auth.refreshSession().catch(() => {}); continue; }
+    if (PERM.has(code) || code === 'not_stored' || code === 'not_signed_in' || i >= 3) { const e = new Error(code); e.code = code; throw e; }
+    await wait([1500, 4000, 10000][i] * (code === 'rate_limited' ? 3 : 1));
+  }
+}
+let wake = null;
+async function keepAwake(on) { try { if (on && 'wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } if (!on && wake) { await wake.release(); wake = null; } } catch {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && D && D.status === 'sending') { keepAwake(true); if (!sending) run(); } });
+function files() { return D.items.flatMap(it => it.files.map(f => ({ it, f }))); }
+function progress() {
+  const fs = files(), done = fs.filter(x => x.f.state === 'stored').length, bad = fs.filter(x => x.f.state === 'failed').length;
+  $('prog').textContent = `${done} of ${plural(fs.length, 'picture')} arrived${bad ? `, ${bad} didn’t` : ''}.`;
+  $('meter').style.width = (fs.length ? Math.round(done / fs.length * 100) : 100) + '%';
+  $('plist').innerHTML = fs.filter(x => x.f.state === 'failed').map(x => `<li>${esc(x.f.name)}: ${esc(x.f.why || 'didn’t arrive')}</li>`).join('');
+}
+const WHY = { bad_type: 'this kind of file can’t be added', too_big: 'too big (over 50 MB)', not_stored: 'it didn’t arrive whole', network: 'no connection', not_allowed: 'this account can’t add to this archive', not_signed_in: 'you were signed out', rate_limited: 'too many at once', server: 'the archive didn’t answer' };
+async function sendFile(it, f) {
+  for (let t = 0; t < 3 && f.state !== 'stored'; t++) {
+    try {
+      const r = await call('file', { batch_id: D.batch_id, client_file_id: f.fid, client_artifact_id: it.cid, part_role: f.role, page_no: f.page_no || undefined, sha256: f.sha256, dhash: f.dhash || undefined, bytes: f.bytes, mime: f.mime, original_name: f.name, captured_at: f.captured_at || undefined });
+      if (r.status !== 'stored') {
+        const blob = await FFQ.getBlob(f.fid); if (!blob) { f.state = 'failed'; f.why = 'the picture is no longer on this device'; return; }
+        await online();
+        const up = await sb.storage.from('quarantine').uploadToSignedUrl(r.upload.path, r.upload.token, blob, { contentType: f.mime });
+        if (up.error) throw Object.assign(new Error('upload'), { code: 'network' });
+        await call('confirm', { batch_id: D.batch_id, client_file_id: f.fid });
+      }
+      f.state = 'stored'; f.why = null;
+    } catch (e) {
+      f.why = WHY[e.code] || WHY.server;
+      if (PERM.has(e.code) || e.code === 'not_signed_in') { f.state = 'failed'; break; }
+      await wait([2000, 6000, 15000][t]);
+    }
+  }
+  if (f.state !== 'stored') f.state = 'failed';
+  await save(); progress();
+}
+async function run() {
+  if (sending) return; sending = true; show('sending'); $('failRow').hidden = true; focusH('sendH'); keepAwake(true);
+  try {
+    if (!D.batch_id) {
+      const me = (await sb.auth.getUser()).data.user, nm = me?.user_metadata?.name || me?.user_metadata?.full_name || '';
+      const r = await call('start', { archive_id: D.archive_id, client_submission_id: D.id, contributor: nm ? { name: nm } : undefined, on_behalf_of: D.on_behalf_of || undefined, privacy: D.privacy });
+      D.batch_id = r.batch_id; D.receipt_code = r.receipt_code; await save();
+    }
+    files().forEach(({ f }) => { if (f.state === 'failed') f.state = 'new'; }); progress();
+    const q = files().filter(x => x.f.state !== 'stored');
+    const worker = async () => { while (q.length) { const { it, f } = q.shift(); await sendFile(it, f); } };
+    await Promise.all([worker(), worker()]);
+    if (files().some(x => x.f.state === 'failed')) { sending = false; keepAwake(false); $('failRow').hidden = false; $('prog').textContent += ' Check your connection, then try again.'; $('retry').focus(); return; }
+    await finish();
+  } catch (e) {
+    sending = false; keepAwake(false);
+    $('prog').textContent = e.code === 'not_allowed' ? 'This account can’t add to this family archive. Please ask your keeper.' : e.code === 'not_signed_in' ? 'You were signed out. Sign in again and this carries on where it stopped.' : 'Couldn’t reach the archive. Check your connection, then try again.';
+    $('failRow').hidden = false; $('without').hidden = true; $('retry').focus(); return;
+  }
+}
+async function finish() {
+  const arts = D.items.map(it => {
+    const fs = it.files.filter(f => f.state === 'stored');
+    return { client_artifact_id: it.cid, kind: it.kind || (fs.length ? 'other' : 'memory'), title: it.title.trim() || undefined, date_text: it.date_text.trim() || undefined, place_text: it.place_text.trim() || undefined,
+      people_text: (it.people_text.trim() + (it.people_unsure ? (it.people_text.trim() ? '; ' : '') + 'some people not known' : '')) || undefined, memory_text: it.memory_text.trim() || undefined, difference_note: it.difference_note.trim() || undefined, files: fs.map(f => f.fid) };
+  }).filter(a => a.files.length || a.memory_text || a.title);
+  const r = await call('finish', { batch_id: D.batch_id, artifacts: arts, privacy: D.privacy });
+  D.status = 'sent'; D.receipt = r; await save(); sending = false; keepAwake(false); receipt(r);
+  await FFQ.clearBlobs(); urls.forEach(u => URL.revokeObjectURL(u)); urls.clear();
+}
+$('retry').addEventListener('click', () => { $('without').hidden = false; run(); });
+$('without').addEventListener('click', async () => { $('failRow').hidden = true; sending = true; try { await finish(); } catch { sending = false; $('failRow').hidden = false; } });
+
+// ---------- receipt ----------
+function receipt(r) {
+  show('receipt');
+  const miss = r.files_missing || 0;
+  $('recSum').textContent = `${plural(r.items.length, 'thing')} and ${plural(r.files_arrived, 'picture')} arrived safely in the ${r.archive_name || 'family'} archive${miss ? `. ${plural(miss, 'picture')} didn’t arrive` : ''}. Your keeper has them now.`;
+  $('recList').innerHTML = r.items.map((it, i) => `<li class="it"><b>${i + 1}. ${esc(it.title || kindName(it.kind))}</b><span class="mut">${plural(it.files_arrived, 'picture')} arrived${it.files_missing ? `, ${it.files_missing} missing` : ''}</span></li>`).join('');
+  $('recCode').textContent = `Receipt ${r.receipt_code}${r.sent_at ? ', ' + new Date(r.sent_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''}. Nothing is shown to anyone else until your keeper has looked at it.`;
+  focusH('recH');
+}
+$('again').addEventListener('click', async () => { D = newDraft(); await save(); show('form'); render(); focusH('itemH'); });
+
+// ---------- archive choice ----------
+function arcs() {
+  const sel = $('arc');
+  if (TARGETS.length > 1) { sel.hidden = false; sel.innerHTML = TARGETS.map(a => `<option value="${esc(a.id)}"${a.id === D.archive_id ? ' selected' : ''}>${esc(a.name)}</option>`).join(''); }
+  const a = TARGETS.find(x => x.id === D.archive_id); $('to').textContent = a && TARGETS.length === 1 ? `for the ${a.name} archive` : '';
+}
+$('arc').addEventListener('change', async e => { D.archive_id = e.target.value; PREFS.archive_id = D.archive_id; await FFQ.set('prefs', PREFS); await save(); arcs(); });
+
+// ---------- start ----------
+(async () => {
+  const w = await FFF.where();
+  if (w === 'signin') { show('out'); return; }
+  if (w === 'newpw' || w === 'mfa') { location.replace('/sign-in/?next=' + encodeURIComponent('/add/')); return; }
+  sb = FFF.sb;
+  const t = await FFF.fn('contribute', { op: 'targets' });
+  if (!t.ok) { $('gate').textContent = t.data.error === 'not_signed_in' ? 'Please sign in again.' : 'Couldn’t reach the family archive. Check your connection and reload this page.'; return; }
+  TARGETS = t.data.archives || [];
+  if (!TARGETS.length) { $('out').querySelector('h2').textContent = 'Nothing to add to yet'; $('out').querySelector('p').textContent = 'This account can’t add to a family archive yet. Ask your keeper for your invite link.'; $('out').querySelector('.row').hidden = true; show('out'); return; }
+  PREFS = (await FFQ.get('prefs').catch(() => null)) || {};
+  D = await FFQ.get('draft').catch(() => null);
+  if (!D || D.status === 'sent') D = newDraft();
+  if (!TARGETS.some(a => a.id === D.archive_id)) D.archive_id = (TARGETS.find(a => a.id === PREFS.archive_id) || TARGETS[0]).id;
+  arcs();
+  if (D.status === 'sending') { $('prog').textContent = 'Picking up where it stopped…'; run(); return; }
+  show('form'); render();
+  if (allItems().length) say(`Your ${plural(allItems().length, 'thing')} from before ${allItems().length === 1 ? 'is' : 'are'} still here.`);
+  if (!(await FFQ.persistent())) say('This browser won’t keep pictures if the page closes. Send before you leave.', true);
+})();
+}
