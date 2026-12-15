@@ -17,17 +17,28 @@ window.FFPond = (() => {
   // what a suggestion says, in plain words (the sender's own words; never shown to anyone else)
   const SL = { question: 'Question', note: 'What they wrote', what: 'What looks wrong', how: 'How they know', who: 'They are', name: 'Name they gave', contact: 'How to reach them',
     date: 'Date', place: 'Place', person: 'Person', relation: 'Relation' };
-  const SKIP = { mystery_id: 1, title: 1, form: 1, page: 1, text: 1, v: 1, people: 1, anchor: 1 };
+  const SKIP = { mystery_id: 1, title: 1, form: 1, page: 1, text: 1, v: 1, people: 1, anchor: 1, changes: 1 };
   // add_relative v1 (keeper slices 0035): the proposed chain, in the sender's words, kept together
   const AGE = { adult: 'adult', minor: 'under 18', unknown: 'age not known' }, LIV = { living: 'living', deceased: 'has died', unknown: 'not sure if living' };
+  // add_relative v2 (Wheel Edit mode 0036): also parents, siblings, partners, other relatives and changes to the person
+  const RELW = { parent: 'parent', sibling: 'brother or sister', partner: 'partner', other: 'relative' };
+  const OTHER = { cousin: 'cousin', aunt_or_uncle: 'aunt or uncle', niece_or_nephew: 'niece or nephew', in_law: 'in-law', grandparent: 'grandparent', other: 'relative' };
+  const FACT = { name: 'Name', other_name: 'Also known as', birth: 'Born', death: 'Died', residence: 'Lived in', occupation: 'Work', detail: 'Something to add', source: 'Where it is from' };
   function relChain(x) {
-    const g = x.suggestion || {}, ps = Array.isArray(g.people) ? g.people : []; if (!ps.length) return '';
+    const g = x.suggestion || {}, ps = Array.isArray(g.people) ? g.people : [], cs = Array.isArray(g.changes) ? g.changes : [];
+    if (!ps.length && !cs.length) return '';
     const an = (g.anchor && g.anchor.label) || 'the person they started from';
     const par = q => q.parent === 'anchor' ? an : q.parent ? ((ps.find(y => y.ref === q.parent) || {}).name || 'one of ' + an + '’s children') : null;
-    return `<ol class="chain">${ps.map(q => `<li><b>${e(q.name || 'No name')}</b> <span class="mut">${par(q) ? 'child of ' + e(par(q)) : 'grandchild of ' + e(an) + ', parent not known'} · ${e(AGE[q.age] || '')}, ${e(LIV[q.living] || '')} · ${q.audience === 'family' ? 'family can see' : 'keepers only'}</span>${q.note ? ` <span class="mut">(${e(q.note)})</span>` : ''}</li>`).join('')}</ol>
+    const how = q => { const r = q.relation || 'child';
+      if (r === 'child' || r === 'grandchild') return par(q) ? 'child of ' + e(par(q)) : 'grandchild of ' + e(an) + ', parent not known';
+      if (r === 'other') return e(OTHER[q.label] || 'relative') + ' of ' + e(an);
+      if (r === 'sibling') return 'brother or sister of ' + e(an) + (q.via === 'all' ? ', same parents' : ', parents not known');
+      return e(RELW[r] || r) + ' of ' + e(an); };
+    return `${cs.length ? `<p class="mut">Changes for ${e(an)}:</p><ul class="chain">${cs.map(c => `<li><b>${e(FACT[c.kind] || c.kind)}</b>: ${e([c.value, c.date, c.place].filter(Boolean).join(', '))}${c.note ? ` <span class="mut">(${e(c.note)})</span>` : ''}</li>`).join('')}</ul>` : ''}
+      ${ps.length ? `<ol class="chain">${ps.map(q => `<li><b>${e(q.name || 'No name')}</b> <span class="mut">${how(q)} · ${e(AGE[q.age] || '')}, ${e(LIV[q.living] || '')} · ${q.audience === 'family' ? 'family can see' : 'keepers only'}</span>${q.note ? ` <span class="mut">(${e(q.note)})</span>` : ''}</li>`).join('')}</ol>` : ''}
       ${g.source ? `<p class="mut">How they know: “${e(g.source)}”</p>` : ''}
       ${x.status === 'accepted' ? `<div class="row"><button type="button" data-wheelopen="${e(x.id)}">Add to Wheel…</button></div><div class="wheelbox" id="wb-${e(x.id)}" hidden></div>`
-        : `<p class="mut">Accept it first. Then “Add to Wheel” lets you choose, person by person, what is added.</p>`}`;
+        : `<p class="mut">Accept it first. Then “Add to Wheel” lets you choose, piece by piece, what is added.</p>`}`;
   }
   function sugRows(g) {
     const out = [], add = (k, v) => { if (v != null && v !== '' && !(Array.isArray(v) && !v.length)) out.push(`<dt>${e(k)}</dt><dd>${e(Array.isArray(v) ? v.join(', ') : v)}</dd>`); };
@@ -147,7 +158,7 @@ window.FFPond = (() => {
       <h2 id="ah-${e(x.id)}"><span aria-hidden="true">${k[0]}</span> ${parent ? 'Piece: ' : ''}${e(ed(x, 'title') || k[1])} <span class="sp"></span>${chip(x.status)}</h2>
       ${fs.length ? frames(d, fs, arts, x) : ''}
       <dl class="kvl said">${T.filter(([f]) => x[f] || (x.editorial && x.editorial[f])).map(([f, l]) => `<dt>${l}</dt><dd>${x.editorial && x.editorial[f] != null && x.editorial[f] !== x[f] ? `${e(x.editorial[f])} <span class="mut">(your wording; sent as “${e(x[f] || '')}”)</span>` : e(x[f])}</dd>`).join('') || '<dt>Words</dt><dd class="mut">None sent. That’s fine.</dd>'}</dl>
-      ${x.suggestion_kind === 'add_relative' && x.suggestion && Array.isArray(x.suggestion.people) ? `<div class="sugg"><p><b>${e(SK.add_relative)}</b></p>${relChain(x)}</div>`
+      ${x.suggestion_kind === 'add_relative' && x.suggestion && (Array.isArray(x.suggestion.people) || Array.isArray(x.suggestion.changes)) ? `<div class="sugg"><p><b>${e(SK.add_relative)}</b></p>${relChain(x)}</div>`
         : x.suggestion_kind ? `<div class="sugg"><p><b>${e(SK[x.suggestion_kind] || 'A suggestion')}</b></p><dl class="kvl">${sugRows(x.suggestion || {})}</dl><p class="mut">Accepting it doesn’t change the archive by itself. Add it the usual way when you’re happy with it.</p></div>` : ''}
       <button type="button" class="pen" data-edit="${e(x.id)}" aria-label="Edit your wording for this thing">✎ <span>Edit</span></button>
       <div class="edbox" id="ed-${e(x.id)}" hidden>${T.map(([f, l]) => `<label for="e-${f}-${e(x.id)}">${l}</label>${f === 'memory_text' ? `<textarea id="e-${f}-${e(x.id)}" data-f="${f}">${e(ed(x, f) || '')}</textarea>` : `<input type="text" id="e-${f}-${e(x.id)}" data-f="${f}" value="${e(ed(x, f) || '')}">`}`).join('')}
@@ -236,26 +247,28 @@ window.FFPond = (() => {
     bx.hidden = !bx.hidden; if (bx.hidden) return;
     const done = await X.sb.from('family_change').select('id, result, created_at').eq('archive_id', x.archive_id).eq('action', 'apply_suggestion').filter('request->>artifact', 'eq', id).limit(1);
     if (done.data && done.data.length) { bx.innerHTML = `<p class="saved" role="status" tabindex="-1">Already added to the Wheel on ${e(new Date(done.data[0].created_at).toLocaleDateString())}.</p>`; bx.firstChild.focus(); return; }
-    const ps = x.suggestion.people;
+    const ps = x.suggestion.people || [], cs = x.suggestion.changes || [];
     const finds = await Promise.all(ps.map(q => X.sb.rpc('family_find', { p_archive: x.archive_id, p_name: q.name || '' })));
     bx.innerHTML = `<fieldset class="wb"><legend>What should be added?</legend>${ps.map((q, i) => { const m = (finds[i].data || []);
       return `<div class="f"><label for="wb-${e(id)}-${e(q.ref)}">${e(q.name || 'No name')}</label><select id="wb-${e(id)}-${e(q.ref)}" data-ref="${e(q.ref)}">
         <option value="create">Add as a new person</option>${m.map(p => `<option value="link:${e(p.id)}">Same person as ${e(p.name)}${p.parents && p.parents.length ? ', child of ' + e(p.parents.join(' and ')) : ''}</option>`).join('')}
         <option value="skip">Don’t add</option></select></div>`; }).join('')}
+      ${cs.length ? `<label class="f chk"><input type="checkbox" id="wbc-${e(id)}"> Apply the ${cs.length === 1 ? 'change' : cs.length + ' changes'} to ${e((x.suggestion.anchor || {}).label || 'this person')} (earlier versions are kept)</label>` : ''}
       <p class="mut">Nothing is joined together unless you pick it. If you don’t add someone’s parent, their child waits as a grandchild with the parent not named.</p>
       <div class="row"><button type="button" data-wheelapply="${e(id)}">Add to Wheel</button></div><p role="status" id="wbs-${e(id)}"></p></fieldset>`;
-    bx.querySelector('select').focus();
+    (bx.querySelector('select, input') || bx).focus();
   }
   async function wheelApply(id, btn) {
     const x = artOf(id), bx = document.getElementById('wb-' + id), st = document.getElementById('wbs-' + id); if (!x || !bx) return;
     const plan = {}; bx.querySelectorAll('select[data-ref]').forEach(s => { const v = s.value; plan[s.dataset.ref] = v.startsWith('link:') ? { action: 'link', person_id: v.slice(5) } : { action: v }; });
+    const cb = document.getElementById('wbc-' + id); if (cb) plan.changes = cb.checked ? 'apply' : 'skip';
     const op = bx.dataset.op || (bx.dataset.op = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10)));
     btn.disabled = true; st.textContent = 'Adding…';
     const { data, error } = await X.sb.rpc('family_apply_suggestion', { p_artifact: id, p_op_id: op, p_plan: plan });
     btn.disabled = false;
     if (error) { st.textContent = /already_applied/.test(error.message) ? 'This was already added to the Wheel.' : /not_accepted/.test(error.message) ? 'Accept it first.' : 'That didn’t save. Press Add to Wheel again; nothing is added twice.'; return; }
     const ppl = (data.people || []), n = ppl.filter(p => p.action !== 'skipped').length, w = ppl.filter(p => p.claim_id).length;
-    bx.innerHTML = `<p class="saved" role="status" tabindex="-1">${n} added to the Wheel${w ? `, ${w} waiting for a parent to be named` : ''}. Only keepers can see them until you choose otherwise.</p>`; bx.firstChild.focus();
+    bx.innerHTML = `<p class="saved" role="status" tabindex="-1">${n ? `${n} added to the Wheel${w ? `, ${w} waiting for a parent or link` : ''}. Only keepers can see them until you choose otherwise.` : 'Nobody new added.'}${data.changes ? ` ${data.changes} change${data.changes === 1 ? '' : 's'} recorded.` : ''}</p>`; bx.firstChild.focus();
   }
 
   // ---------- family who can add: invites, sign-in help ----------

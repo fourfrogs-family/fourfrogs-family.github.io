@@ -58,8 +58,22 @@
   }
   async function load() {
     const r = await rpc('family_graph', { p_archive: ARC.id });
-    if (!r.ok) return false;
-    G = build(r.data); ROLE = r.data.role; return true;
+    if (r.ok) { G = build(r.data); ROLE = 'keeper'; return true; }
+    // not a keeper (0036: family_graph is keepers only). A member reads what row security lets them see: no protected
+    // minors, no keepers-only or held people, no links touching them, and "Living" labels instead of living names.
+    const sb = F.sb, A = ARC.id;
+    const [ps, rs, xs, cs] = await Promise.all([
+      sb.from('person').select('id, legacy_id, public_label, living_status, age_class, merged_into').eq('archive_id', A),
+      sb.from('relationship').select('id, person_a, person_b, type').eq('archive_id', A).eq('status', 'asserted'),
+      sb.from('external_identifier').select('person_id, value').eq('archive_id', A).eq('origin', 'ahnentafel_legacy'),
+      sb.from('person_claim').select('person_id, status').eq('archive_id', A).eq('status', 'approved')]);
+    if (ps.error || !ps.data || !ps.data.length) return false;
+    const ahn = new Map((xs.data || []).map(x => [x.person_id, x.value]));
+    const PT = ['biological_parent', 'adoptive_parent', 'step_parent', 'foster_parent', 'guardian', 'parent_unspecified'];
+    const people = ps.data.filter(p => !p.merged_into).map(p => ({ id: p.id, legacy_id: p.legacy_id, name: p.public_label, living: p.living_status, age: p.age_class, audience: 'family', ahn: ahn.get(p.id) || null }));
+    const root = (people.find(p => p.ahn === '1') || {}).id || null, me = ((cs.data || [])[0] || {}).person_id || null;
+    G = build({ people, links: (rs.data || []).filter(l => PT.includes(l.type)).map(l => ({ id: l.id, parent: l.person_a, child: l.person_b, type: l.type })), claims: [], me: people.some(p => p.id === me) ? me : null, root });
+    ROLE = 'member'; return true;
   }
   const P = id => G.people.get(id);
   const nm = id => { const p = P(id); return p ? p.name : ''; };
