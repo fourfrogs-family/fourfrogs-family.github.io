@@ -152,3 +152,7 @@ button.pen:hover span{text-decoration:underline}
 .sugrow{display:flex;gap:10px;align-items:center}.sugrow p{margin:0}
 .frame.sm{flex:none;width:88px;height:88px;display:grid;place-items:center;border-radius:6px;background:#efe6d2;border:1px solid var(--line);overflow:hidden}
 .frame.sm img{max-width:100%;max-height:100%;object-fit:contain}
+
+/* keeper slices: a proposed family chain in the Frog Pond and its "Add to Wheel" step */
+.chain{margin:4px 0 6px;padding-left:22px}.chain li{margin:2px 0}
+.wheelbox .wb{border:1.5px solid var(--line);border-radius:10px;padding:6px 10px 10px;margin:6px 0 0}.wheelbox .wb legend{font-weight:700;padding:0 4px}.wheelbox select{width:100%}

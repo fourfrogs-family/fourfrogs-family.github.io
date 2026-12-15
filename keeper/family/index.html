@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://nxxbizvubhudwqahkgbg.supabase.co wss://nxxbizvubhudwqahkgbg.supabase.co; form-action 'none'; base-uri 'none'">
+<title>Family Wheel: children and grandchildren | Four Frogs Family</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/account/account.css">
+<link rel="stylesheet" href="/keeper/family/family.css">
+</head>
+<body class="fam">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top" id="top">
+  <a class="brand" href="/"><span>Four Frogs Family</span></a>
+  <span class="arcname" id="arcName"></span>
+  <span class="push"></span>
+  <a class="acct" href="/account/">My account</a>
+</header>
+<main id="main" tabindex="-1">
+  <div class="fhead">
+    <h1 id="h1">Family Wheel</h1>
+    <nav class="trail" id="trail" aria-label="Where you are"></nav>
+    <span class="sp"></span>
+    <div class="row tools" id="tools" hidden>
+      <label class="sr" for="find">Find someone by name</label>
+      <input id="find" type="search" placeholder="Find someone" autocomplete="off" list="findList">
+      <datalist id="findList"></datalist>
+      <button type="button" class="q" id="mine" hidden>My card</button>
+      <div class="seg" role="group" aria-label="Show as">
+        <button type="button" class="q" id="asWheel" aria-pressed="true">Wheel</button>
+        <button type="button" class="q" id="asList" aria-pressed="false">List</button>
+      </div>
+    </div>
+  </div>
+  <p id="gate" class="box" role="status">Opening…</p>
+  <div class="stage" id="stage" hidden>
+    <section class="view" id="view" aria-labelledby="viewH">
+      <h2 class="sr" id="viewH">Family</h2>
+      <div id="wheel" class="wheel"></div>
+      <div id="list" class="flist" hidden></div>
+      <p class="mut waiting" id="waiting" hidden></p>
+    </section>
+    <aside class="card box" id="card" aria-labelledby="cardH" hidden></aside>
+  </div>
+  <p class="sr" aria-live="polite" id="say"></p>
+</main>
+<noscript><p class="gate">The Family Wheel needs JavaScript switched on in your browser.</p></noscript>
+<script src="/keeper/vendor/supabase-2.45.4.js"></script>
+<script src="/fff-auth.js"></script>
+<script src="/keeper/family/family.js"></script>
+</body>
+</html>
