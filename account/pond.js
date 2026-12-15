@@ -17,7 +17,8 @@ window.FFPond = (() => {
   const e = s => X.esc(s);
   const pl = (n, a, b) => `${n} ${n === 1 ? a : (b || a + 's')}`;
   const ed = (art, k) => (art.editorial && art.editorial[k] != null && art.editorial[k] !== '') ? art.editorial[k] : art[k];
-  const nameOf = b => b.contributor_name || b.contributor?.name || 'A relative';
+  let WHO = {};
+  const nameOf = b => b.contributor_name || b.contributor?.name || (b.submitted_by && WHO[b.submitted_by]) || 'A relative';
   const behalf = b => b.on_behalf_name || null;
   const priv = (b, k) => b['privacy_' + k] || 'not_sure';
   const sent = b => b.submitted_at || b.created_at;
@@ -28,8 +29,9 @@ window.FFPond = (() => {
     const { data: batches, error } = await sb.from('contribution_batch').select('*').eq('archive_id', a.id).neq('status', 'draft').order('created_at', { ascending: false }).limit(200);
     const ids = (batches || []).map(b => b.id);
     const q = (t, sel) => ids.length ? sb.from(t).select(sel || '*').in('batch_id', ids) : Promise.resolve({ data: [] });
-    const [arts, files, events, links] = await Promise.all([q('contribution_artifact'), q('contribution_file'), q('contribution_event'),
-      sb.from('contribution_link').select('*').eq('archive_id', a.id)]);
+    const [arts, files, events, links, who] = await Promise.all([q('contribution_artifact'), q('contribution_file'), q('contribution_event'),
+      sb.from('contribution_link').select('*').eq('archive_id', a.id), sb.from('archive_contributor').select('user_id, display_name').eq('archive_id', a.id)]);
+    (who.data || []).forEach(c => { if (c.user_id && c.display_name) WHO[c.user_id] = c.display_name; });
     C[a.id] = { at: Date.now(), error, batches: batches || [], arts: arts.data || [], files: files.data || [], events: events.data || [], links: links.data || [] };
     return C[a.id];
   }
@@ -65,8 +67,8 @@ window.FFPond = (() => {
         <span class="mut">${e(X.fmt(sent(b)))} · ${pl(as.length, 'thing')}, ${pl(fs.length, 'picture')}${sug ? ` · ${pl(sug, 'possible match', 'possible matches')}` : ''}${priv(b, 'living') !== 'no' || priv(b, 'children') !== 'no' ? ' · private' : ''}</span>
         ${isNew ? '<span class="s att">New</span>' : open ? `<span class="s hi">${open} to look at</span>` : '<span class="s ok">Looked at</span>'}</a></li>`;
     };
-    X.view('New from family', `${failed(d)}<p class="mut">What your family sent. Nothing here is shown to anyone until you choose to add it to the archive.</p>
-      <section class="box">${d.batches.length ? `<ul class="lst pondl">${d.batches.map(row).join('')}</ul>` : '<p class="mut">Nothing yet. When someone in the family adds something, it appears here.</p>'}</section>
+    X.view('New from family', `${failed(d)}<section class="box">${d.batches.length ? `<ul class="lst pondl">${d.batches.map(row).join('')}</ul>` : '<p class="mut">Nothing yet. When someone in the family adds something, it appears here.</p>'}</section>
+      <p class="mut">Nothing here is shown to anyone until you add it to the archive.</p>
       <p class="back"><a href="#a/${e(a.code)}/family">Family who can add →</a></p>`);
   }
 

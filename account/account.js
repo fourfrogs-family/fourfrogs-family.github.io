@@ -211,6 +211,7 @@ function render() {
   $('rail').dataset.here = t; $('rail').classList.remove('open'); rail();
 }
 window.addEventListener('hashchange', e => {
+  if (!USER || $('shell').hidden) return;
   const old = decodeURIComponent((e.oldURL.split('#')[1]) || ''); const om = old.match(/^a\/[A-Z0-9]+\/reviews\/([a-z0-9-]+)$/);
   if (om) lastList = 'r-' + om[1];
   const back = !!lastList; if (!back) window.scrollTo(0, 0); render(); if (!back) M().focus({ preventScroll: true }); });
