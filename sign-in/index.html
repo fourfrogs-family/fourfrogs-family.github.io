@@ -40,7 +40,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2d6c
 <noscript><p class="card">Signing in needs JavaScript switched on in your browser.</p></noscript>
 <section id="signin">
 <h1>Sign in</h1>
-<p class="sub">For family archive keepers and the Four Frogs Family team.</p>
+
 <form id="pwForm" class="card" novalidate>
 <label for="email">Email</label><input id="email" type="email" autocomplete="username" required>
 <label for="pw">Password</label><div class="pw"><input id="pw" type="password" autocomplete="current-password" required><button type="button" class="ghost" id="showPw" aria-pressed="false">Show</button></div>
@@ -49,6 +49,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2d6c
 <div class="row"><button type="submit">Sign in</button></div>
 <div id="msg" class="msg" role="alert" hidden></div>
 </form>
+<p class="meta">New to Four Frogs Family? <a id="create" href="/create-account/">Create an account</a></p>
 <p class="meta">Forgotten your password, or can't get in? Email <b>ribbit@fourfrogs.family</b> and a person will help. We never ask for your password.</p>
 </section>
 <section id="newpw" hidden>
