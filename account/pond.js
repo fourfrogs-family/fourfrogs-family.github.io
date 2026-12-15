@@ -64,7 +64,10 @@ window.FFPond = (() => {
     if (!r.ok || !/^https:\/\//.test(r.data.url || '')) return '';
     if (!download) urls.set(fid, { url: r.data.url, at: Date.now() }); return r.data.url;
   }
-  const filesOf = (d, art) => d.files.filter(f => f.artifact_id === art.id).sort((x, y) => (x.page_no || 0) - (y.page_no || 0));
+  const ROLE_ORDER = { whole_collection: 0, front: 1, back: 2, angle: 3, page: 4, related: 5 };
+  // front, back, other sides, pages in page order, then the rest; ties by the order they were added
+  const filesOf = (d, art) => d.files.filter(f => f.artifact_id === art.id).sort((x, y) => ((ROLE_ORDER[x.part_role] ?? 9) - (ROLE_ORDER[y.part_role] ?? 9))
+    || ((x.page_no || 0) - (y.page_no || 0)) || String(x.created_at || x.stored_at || '').localeCompare(String(y.created_at || y.stored_at || '')) || String(x.client_file_id || '').localeCompare(String(y.client_file_id || '')));
   const roleTxt = f => f.part_role === 'page' && f.page_no ? 'Page ' + f.page_no : (ROLE[f.part_role] || 'Picture');
   const showable = f => /^image\/(jpeg|png|webp|gif)$/.test(f.mime || '');
   const chip = s => { const v = STATUS[s] || ['unk', s || 'New']; return `<span class="s ${v[0]}">${e(v[1])}</span>`; };
