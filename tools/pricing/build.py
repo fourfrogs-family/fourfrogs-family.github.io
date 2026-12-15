@@ -30,7 +30,17 @@ CHECKOUT = {
     # Both are LIVE Stripe Payment Links where the customer chooses the amount, with no preset. Empty = card says "coming".
     'chip': '',      # Managed Payments on (digital service); waits on Halley finishing Stripe's Managed Payments setup
     'support': 'https://buy.stripe.com/3cI7sLcxK80gbo8bli5kk00',   # plain gift, Managed Payments off, live 15 Dec 2026
+    # Founder 14 Dec 2026, 9:50 pm PT: founding-member gift Wheels, first 50 only: $99 = Wheel + 1 year; $149 = 3 years;
+    # $199 = 5 years (normally $500; regular service $100 a year, her 9:49 pm card). Stripe link: $99 "Founding gift Wheel",
+    # limited to 50 payments, optional "2 more years of service" $50, quantity 1-2.
+    'gift_wheel': 'https://buy.stripe.com/3cI5kD7dqa8ofEo1KI5kk02',
+    # Founder, same time: "allow people to also buy any amount, spend later". Customer chooses amount; code emailed by us.
+    'gift_card': 'https://buy.stripe.com/7sY4gzeFS94kfEo4WU5kk01',
 }
+# Gift Wheels: Stripe enforces the cap. Update GIFT_WHEELS_SOLD from the Stripe dashboard (payment link
+# plink_1UmodXHfrcfKWshit6auK1KE, Payments) and rebuild; the page shows a countdown once fewer than 25 are left.
+GIFT_WHEELS_CAP = 50
+GIFT_WHEELS_SOLD = 0
 STATUS_TEST = False  # True while CHECKOUT holds test-mode links: the page says plainly that no real payment is taken.
 # Family preview (founder copy, 14 Dec 2026, 2:31 am PT, "for https://fourfrogs.family/pricing/"): /pricing/ shows her
 # preview text in her words. False brings back the price cards above (the approved prices stay in PRICES).
@@ -177,8 +187,6 @@ support = (f"""<section class="box" aria-labelledby="sh" style="margin:0 0 24px"
 </section>""" if CHECKOUT['support'] else '')
 pricing = pricing.replace('<section class="qs"', support + '\n<section class="qs"')
 
-# Founder correction, 14 Dec 2026 (10:10 am PT): one compact row, then the three choices straight away. No big
-# heading, lede or "Want to help?". Support has no suggested amount: visitors choose their own, nothing preselected.
 # 15 Dec 2026: Chip in and Support open with live links. The row keeps "Free preview": looking at a Wheel stays free.
 # Wording proposed to Counsel/Finance (handbook inbox/to-chatgpt/2026-12-15-from-cto-to-counsel-finance-chip-in-support-wording.md).
 PAY_NOTE = '<p class="note">You choose the amount on Stripe&rsquo;s secure page. Made a mistake? Email <a class="link" href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a> and we&rsquo;ll refund it.</p>'
@@ -198,6 +206,34 @@ if CHECKOUT['support']:
 else:
     sup = """<p>We&rsquo;re building Four Frogs Family so more families can discover, share and preserve their stories. Voluntary support will be available later, in any amount you choose.</p>
   <p class="note"><em>Coming soon.</em></p>"""
+left = max(GIFT_WHEELS_CAP - GIFT_WHEELS_SOLD, 0)
+if CHECKOUT['gift_wheel'] and left:
+    count = (f'<p class="note"><strong>{left} of {GIFT_WHEELS_CAP} left.</strong></p>' if left < 25 else '')
+    gw = f"""<p>Founding member price for the first {GIFT_WHEELS_CAP} gift Wheels. We build a Family Wheel for someone you choose.</p>
+  <ul class="inc">
+   <li>$99: the Wheel and 1 year of service</li>
+   <li>$149: 3 years of service</li>
+   <li>$199: 5 years of service (normally $500)</li>
+  </ul>
+  {count}
+  <p class="note">We email you a gift code to pass on. It never expires. It starts their Wheel and doesn&rsquo;t open any other archive.</p>
+  <a class="btn" href="{html.escape(CHECKOUT['gift_wheel'])}">Gift a Wheel</a>
+  {PAY_NOTE.replace('You choose the amount on Stripe&rsquo;s secure page.', 'On Stripe&rsquo;s secure page, add 2 or 4 more years if you like. No automatic renewal.')}"""
+else:
+    gw = f"""<p>All {GIFT_WHEELS_CAP} founding gift Wheels have been given. Thank you!</p>"""
+gc = (f"""<p>Give any amount to spend later on anything from Four Frogs Family. It&rsquo;s a nice way to support us now and keep a little something for later.</p>
+  <p class="note">We email you a gift card code. It never expires and has no fees. A gift card doesn&rsquo;t open any archive.</p>
+  <a class="btn" href="{html.escape(CHECKOUT['gift_card'])}">Buy a gift card</a>
+  {PAY_NOTE}""" if CHECKOUT['gift_card'] else '')
+gifts = (f""" <section class="plan" aria-labelledby="h-gw">
+  <h2 id="h-gw">Gift a family Wheel</h2>
+  {gw}
+ </section>
+""" if CHECKOUT['gift_wheel'] else '') + (f""" <section class="plan" aria-labelledby="h-gc">
+  <h2 id="h-gc">Gift card</h2>
+  {gc}
+ </section>
+""" if gc else '')
 # Founder correction, 14 Dec 2026 (10:10 am PT): one compact row, then the three choices straight away. No big
 # heading, lede or "Want to help?". Support has no suggested amount: visitors choose their own, nothing preselected.
 preview = f"""<div class="ph"><h1>Family &amp; Friends &mdash; Free preview</h1></div>
@@ -210,6 +246,7 @@ preview = f"""<div class="ph"><h1>Family &amp; Friends &mdash; Free preview</h1>
   <h2 id="h-sup">Support Four Frogs</h2>
   {sup}
  </section>
+{gifts}
  <section class="plan" aria-labelledby="h-side">
   <h2 id="h-side">Start another Wheel</h2>
   <p>Want a Wheel for another side of your family? We&rsquo;d love to hear from you.</p>
