@@ -314,7 +314,9 @@
       L.DomEvent.disableClickPropagation(bar); L.DomEvent.disableScrollPropagation(bar);
       bar.addEventListener('keydown', function (e) { e.stopPropagation(); });   // arrow keys and +/- stay with the switches, not the map
     }
-    panel.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Escape') { if (sel) { var was = sel; showList(); refocus(was); } else { hidePanel(); btn.focus(); } } });
+    // v1.8.0 (06 F-mx-b): a pin's card closes back to its pin, by Escape or Close
+    function backToPin() { var it = sel, el = it && it.pin && it.pin.getElement && it.pin.getElement(); hidePanel(); if (el && el.isConnected) el.focus({ preventScroll: true }); else (chipBtn[it && it.l.id] || btn).focus(); }
+    panel.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Escape') { if (sel && sel.l.kind === 'points') return backToPin(); if (sel) { var was = sel; showList(); refocus(was); } else { hidePanel(); btn.focus(); } } });
 
     function byId(id) { for (var i = 0; i < LAY.length; i++) if (LAY[i].id === id) return LAY[i]; }
     function latlngsOf(l) { var a = []; l.journeys.forEach(function (j) { j.pts.forEach(function (p) { a.push(p); }); }); return a; }
@@ -338,6 +340,8 @@
           var it = { j: j, l: l, lines: [] };
           it.pin = pinOf(l, j).addTo(g);
           it.pin.on('click', function () { select(it, true); });
+          // Enter or Space on a focused pin opens its card with focus in it (06 F-mx-b); Leaflet only sends these as keypress
+          it.pin.on('keypress', function (e) { var k = e.originalEvent && e.originalEvent.key; if (k === 'Enter' || k === ' ') { L.DomEvent.preventDefault(e.originalEvent); select(it, true, true); } });
           items.push(it);
         });
         return { g: g, items: items };
@@ -404,7 +408,7 @@
         '<h2>' + esc(title) + '</h2><button type="button" class="ffl-x" aria-label="Close">&times;</button></div>' +
         '<div class="ffl-body">' + body + '</div><div class="ffl-foot">' + foot + '</div>';
       panel.hidden = false;
-      panel.querySelector('.ffl-x').addEventListener('click', function () { hidePanel(); btn.focus(); });
+      panel.querySelector('.ffl-x').addEventListener('click', function () { if (sel && sel.l.kind === 'points') return backToPin(); hidePanel(); btn.focus(); });
       if (back) panel.querySelector('.ffl-back').addEventListener('click', function () { var was = sel; showList(); refocus(was); });
     }
     function refocus(was) {
@@ -468,7 +472,8 @@
       frame(l.title, true, body, foot);
       panel.querySelector('.ffl-play').addEventListener('click', function () { map.flyTo(j.pts[0], Math.max(map.getZoom(), 9), { duration: calm() ? 0 : 0.8, animate: !calm() }); });
       var off = panel.querySelector('.ffl-off'); if (off) off.addEventListener('click', function () { setLayer(l.id, false); (chipBtn[l.id] || moreBtn || btn).focus(); });
-      if (focus || fromMap) { var t = panel.querySelector('.ffl-title'); if (t) t.focus({ preventScroll: true }); }
+      // Leaflet hands focus back to the map after a pin's click, so the card takes it a moment later
+      if (focus || fromMap) setTimeout(function () { var t = panel.querySelector('.ffl-title'); if (t && !panel.hidden) t.focus({ preventScroll: true }); }, 0);
       live.textContent = place(j.title) + ', ' + l.title;
       fit(j.pts, 7);
     }
