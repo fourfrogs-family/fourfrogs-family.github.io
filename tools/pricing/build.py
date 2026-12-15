@@ -28,7 +28,7 @@ CHECKOUT = {
     'build': '',
     # Founder card 14 Dec 2026, 9:31 pm PT ("Open Chip in + Support by the 18th") and 15 Dec ("Chip in managed, Support plain").
     # Both are LIVE Stripe Payment Links where the customer chooses the amount, with no preset. Empty = card says "coming".
-    'chip': '',      # Managed Payments on (digital service); waits on Halley finishing Stripe's Managed Payments setup
+    'chip': 'https://buy.stripe.com/9B68wP7dq4O4eAk7525kk03',   # Managed Payments ON (SaaS personal use), live 15 Dec 2026
     'support': 'https://buy.stripe.com/3cI7sLcxK80gbo8bli5kk00',   # plain gift, Managed Payments off, live 15 Dec 2026
     # Founder 14 Dec 2026, 9:50 pm PT: founding-member gift Wheels, first 50 only: $99 = Wheel + 1 year; $149 = 3 years;
     # $199 = 5 years (normally $500; regular service $100 a year, her 9:49 pm card). Stripe link: $99 "Founding gift Wheel",
