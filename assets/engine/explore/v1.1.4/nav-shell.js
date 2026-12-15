@@ -226,9 +226,10 @@
       var m = el.querySelector('.ff-acct-menu'); if (!m) return;
       m.style.right = ''; m.style.width = '';
       if (m.hidden || !m.getClientRects().length) return;
-      var r = m.getBoundingClientRect(), z = r.width / (m.offsetWidth || r.width) || 1, room = innerWidth - 16;
+      var r = m.getBoundingClientRect(), z = r.width / (m.offsetWidth || r.width) || 1, room = H.clientWidth - 16;
       if (r.width > room) { m.style.width = Math.floor(room / z) + 'px'; r = m.getBoundingClientRect(); }
       if (r.left < 8) m.style.right = -Math.ceil((8 - r.left) / z) + 'px';
+      r = m.getBoundingClientRect(); if (r.right > H.clientWidth - 8) m.style.right = (parseFloat(m.style.right) || 0) + Math.ceil((r.right - H.clientWidth + 8) / z) + 'px';
     }
     el.addEventListener('click', function (ev) { if (ev.target.closest('.ff-acct')) setTimeout(acctFit, 0); });
     addEventListener('resize', acctFit);
