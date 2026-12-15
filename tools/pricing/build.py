@@ -56,6 +56,8 @@ FOOTER_JS = re.search(r'<script src="/assets/engine/[^"]+/ff-footer\.js"[^>]*></
 ENDPOINT = re.search(r"const ENDPOINT = '([^']+)'", SRC).group(1)
 FORM_CSS = '\n'.join(l for l in SRC[SRC.index('<style>'):SRC.index('</style>')].splitlines()
                      if l.startswith(('.sr{', '.wl{', '.wl label', '.wl input', '.notice', '.btn', '.wl-msg', '.small', '.wl-trap', '.wl-done')))
+# 06 F-gf-a: the /gift/ code field is a text input; give it the same look and 52 px height as the email field.
+FORM_CSS = FORM_CSS.replace('.wl input[type=email]', '.wl input[type=email],.wl input[type=text]')
 
 PAGE_CSS = """
 .wrap{max-width:1040px;margin:0 auto;padding:12px 16px 32px}
