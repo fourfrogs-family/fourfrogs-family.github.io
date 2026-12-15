@@ -101,8 +101,7 @@ css = """
 header = src[src.index('<body>'):src.index('<main')]
 tail = src[src.index('</main>'):]
 
-DIR_NOTE = ('This directory is maintained by another organization. We have not individually checked the people '
-            'or services listed there. Contact the provider to confirm availability, qualifications, fees and terms before deciding.')
+DIR_NOTE = ('We haven’t checked individual listings. Ask the provider about qualifications, availability, fees and terms.')
 EXT = ('<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M9 2h5v5M14 2 7 9M12 10v4H2V4h4" '
        'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 FIELD = {'where': 'Where it applies', 'cost': 'Cost', 'limits': 'Limits'}
