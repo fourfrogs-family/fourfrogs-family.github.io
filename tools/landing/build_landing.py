@@ -2,7 +2,7 @@
 """(14 Dec 2026, thread "Redesign the fourfrogs.family landing page") Build the retro landing variants (A "Come on in", B "Pull up a chair") from the live index.html.
 Usage: python3 tools/landing/build_landing.py tools/landing/base-index.html index.html a|b
 SRC_INDEX is the pre-redesign landing (kept as tools/landing/base-index.html): the tree SVG, hop script and wordmark are lifted from it.
-Keeps: settings bar (#ff-topset) + Tester log in, frog tree SVG + hop script, wordmark script, waitlist button key, feature slot, footer, buttons sheet."""
+Keeps: settings bar (#ff-topset) + Sign in link (/sign-in/, 15 Dec), frog tree SVG + hop script, wordmark script, waitlist button key, feature slot, footer, buttons sheet."""
 import re, sys
 
 src, out, look = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -80,7 +80,7 @@ CSS = r'''
   /* Settings bar across the top (founder pick, 12 Dec 2026: "A: Slim bar across the top"); ff-footer.js fills #ff-topset. Same place and size as before. */
   .ffl-wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 14px; padding: 8px 16px; min-height: 60px; background: var(--ff-plum); border-bottom: 1px solid #4a2f4e; position: relative; z-index: 30; color: var(--ff-cream); }
   #ff-topset { flex: 1 1 auto; min-width: 0; }
-  .login { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--ff-cream); font: 600 15px/1.2 var(--ff-font-body); text-decoration: underline; text-underline-offset: 3px; }   /* invited testers only until launch (founder, 10 Dec 2026) */
+  .login { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--ff-cream); font: 600 15px/1.2 var(--ff-font-body); text-decoration: underline; text-underline-offset: 3px; }   /* the one real sign-in (founder, 15 Dec 2026; was the tester page) */
   .login:hover { color: var(--ff-lime); }
   .login:focus-visible { outline: 3px solid var(--ff-lime); outline-offset: 2px; }
   main { flex: 1 0 auto; width: 100%; max-width: 1240px; margin: 0 auto; padding: 18px 24px 8px; }
@@ -222,7 +222,7 @@ page = f'''{head}<style>
 </style>
 </head>
 <body class="look-{look}">
-<header class="ffl-wrap"><div id="ff-topset"></div><a class="login" data-btn="home-login" href="/sandbox-preview/">Tester log in</a></header>
+<header class="ffl-wrap"><div id="ff-topset"></div><a class="login" data-btn="home-login" href="/sign-in/">Sign in</a></header>
 <main>
 <section class="hero" aria-labelledby="hello">
   <div class="words">
@@ -246,5 +246,34 @@ page = f'''{head}<style>
 {scripts}{SURPRISE}</body>
 </html>
 '''
+# Family codeword box (15 Dec 2026): CSS after the look's CSS, the form under the lede, its two scripts before ff-buttons.js.
+import hashlib, os
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
+def stamp(rel): return hashlib.sha1(open(os.path.join(ROOT, rel), 'rb').read()).hexdigest()[:8]
+CW_CSS = '''
+  /* Family codeword: one compact row under the welcome, always in the same place (founder, 15 Dec 2026). Routes to an archive's front door; not a sign-in (RC03). */
+  .words { min-width: 0; }   /* the codeword row must never widen the welcome column (06 F-cw-a) */
+  .cw { margin: 16px 0 0; max-width: 34em; }
+  .cw label { display: block; margin: 0 0 4px; font: 600 1rem/1.3 var(--ff-font-body); color: var(--ff-plum); }
+  .cw-row { display: flex; gap: 8px; }
+  .cw input { flex: 1 1 auto; width: 100%; min-width: 0; min-height: 48px; padding: 0 14px; border: 2px solid #8a6a8d; border-radius: 12px; background: #fffaf0; color: var(--ff-ink); font: 400 1.05rem/1.2 var(--ff-font-body); }
+  .cw input:focus-visible { outline: 3px solid var(--ff-focus); outline-offset: 2px; border-color: var(--ff-plum); }
+  .cw button { flex: none; min-height: 48px; padding: 0 18px; border: 0; border-radius: var(--ff-radius-pill); background: var(--ff-plum); color: #fff; font: 600 1.05rem/1.2 var(--ff-font-body); cursor: pointer; touch-action: manipulation; }
+  .cw button:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .cw button:disabled { opacity: .7; cursor: progress; }
+  .cw-msg { min-height: 1.4em; margin: 4px 0 0; font-size: var(--ff-fs-small); color: var(--ff-muted); }
+  .cw-msg.bad { color: #8a1c1c; }
+  @media (max-width: 360px) { .cw-row { flex-wrap: wrap; } .cw button { flex: 1 1 100%; } }
+  html.ff-big .cw-row { flex-wrap: wrap; } html.ff-big .cw button { flex: 1 1 100%; }
+'''
+CW_FORM = '''    <form class="cw" id="cw-form" autocomplete="off" novalidate>
+      <label for="cw-word">Have a family codeword?</label>
+      <div class="cw-row"><input id="cw-word" name="cw" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="cw-msg"><button id="cw-go" type="submit">Find our family</button></div>
+      <p class="cw-msg" id="cw-msg" role="status" aria-live="polite"></p>
+    </form>
+'''
+page = page.replace("\n  .wm-break { display: none !important; }", CW_CSS + "\n  .wm-break { display: none !important; }", 1)
+page = page.replace(LOOK['lede'] + '</p>\n', LOOK['lede'] + '</p>\n' + CW_FORM, 1)
+page = page.replace('<script src="/ff-buttons.js"', '<script src="/assets/codeword/codewords.js?v=%s" defer></script>\n<script src="/assets/codeword/ff-codeword.js?v=%s" defer></script>\n<script src="/ff-buttons.js"' % (stamp('assets/codeword/codewords.js'), stamp('assets/codeword/ff-codeword.js')), 1)
 open(out, 'w', encoding='utf-8').write(page)
 print(out, len(page))

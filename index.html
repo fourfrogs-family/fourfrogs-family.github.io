@@ -56,7 +56,7 @@
   /* Settings bar across the top (founder pick, 12 Dec 2026: "A: Slim bar across the top"); ff-footer.js fills #ff-topset. Same place and size as before. */
   .ffl-wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 14px; padding: 8px 16px; min-height: 60px; background: var(--ff-plum); border-bottom: 1px solid #4a2f4e; position: relative; z-index: 30; color: var(--ff-cream); }
   #ff-topset { flex: 1 1 auto; min-width: 0; }
-  .login { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--ff-cream); font: 600 15px/1.2 var(--ff-font-body); text-decoration: underline; text-underline-offset: 3px; }   /* invited testers only until launch (founder, 10 Dec 2026) */
+  .login { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--ff-cream); font: 600 15px/1.2 var(--ff-font-body); text-decoration: underline; text-underline-offset: 3px; }   /* the one real sign-in (founder, 15 Dec 2026; was the tester page) */
   .login:hover { color: var(--ff-lime); }
   .login:focus-visible { outline: 3px solid var(--ff-lime); outline-offset: 2px; }
   main { flex: 1 0 auto; width: 100%; max-width: 1240px; margin: 0 auto; padding: 18px 24px 8px; }
@@ -140,18 +140,38 @@
   @media (prefers-reduced-motion: reduce) { .c-link { transition: none; } .c-link:hover { transform: none; } }
   html.ff-calm .c-link { transition: none; } html.ff-calm .c-link:hover { transform: none; }
 
+  /* Family codeword: one compact row under the welcome, always in the same place (founder, 15 Dec 2026). Routes to an archive's front door; not a sign-in (RC03). */
+  .words { min-width: 0; }   /* the codeword row must never widen the welcome column (06 F-cw-a) */
+  .cw { margin: 16px 0 0; max-width: 34em; }
+  .cw label { display: block; margin: 0 0 4px; font: 600 1rem/1.3 var(--ff-font-body); color: var(--ff-plum); }
+  .cw-row { display: flex; gap: 8px; }
+  .cw input { flex: 1 1 auto; width: 100%; min-width: 0; min-height: 48px; padding: 0 14px; border: 2px solid #8a6a8d; border-radius: 12px; background: #fffaf0; color: var(--ff-ink); font: 400 1.05rem/1.2 var(--ff-font-body); }
+  .cw input:focus-visible { outline: 3px solid var(--ff-focus); outline-offset: 2px; border-color: var(--ff-plum); }
+  .cw button { flex: none; min-height: 48px; padding: 0 18px; border: 0; border-radius: var(--ff-radius-pill); background: var(--ff-plum); color: #fff; font: 600 1.05rem/1.2 var(--ff-font-body); cursor: pointer; touch-action: manipulation; }
+  .cw button:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .cw button:disabled { opacity: .7; cursor: progress; }
+  .cw-msg { min-height: 1.4em; margin: 4px 0 0; font-size: var(--ff-fs-small); color: var(--ff-muted); }
+  .cw-msg.bad { color: #8a1c1c; }
+  @media (max-width: 360px) { .cw-row { flex-wrap: wrap; } .cw button { flex: 1 1 100%; } }
+  html.ff-big .cw-row { flex-wrap: wrap; } html.ff-big .cw button { flex: 1 1 100%; }
+
   .wm-break { display: none !important; }
   .wm-pause { font-size: 15px; }
 </style>
 </head>
 <body class="look-a">
-<header class="ffl-wrap"><div id="ff-topset"></div><a class="login" data-btn="home-login" href="/sandbox-preview/">Tester log in</a></header>
+<header class="ffl-wrap"><div id="ff-topset"></div><a class="login" data-btn="home-login" href="/sign-in/">Sign in</a></header>
 <main>
 <section class="hero" aria-labelledby="hello">
   <div class="words">
     <div class="wm-wrap"><p class="wordmark"><img src="/favicon.svg" alt=""><span class="sr">Four Frogs Family</span><span class="wm" aria-hidden="true"><span class="wm-side wm-four">Four</span> <span class="wm-frog" title="Click to pause or play"><span class="fw on" lang="en">FROGS</span><span class="fw" lang="en">FROG</span><span class="fw" lang="es">RANA</span><span class="fw" lang="cs">ŽÁBA</span><span class="fw" lang="nl">KIKKER</span><span class="fw" lang="fr">GRENOUILLE</span><span class="fw" lang="ja">カエル</span><span class="fw" lang="ta">தவளை</span><span class="fw" lang="tl">PALAKA</span><span class="fw" lang="ar" dir="rtl">ضفدع</span></span><span class="wm-break"></span> <span class="wm-side wm-fam">Family</span></span></p><button type="button" class="wm-pause" hidden>Pause the frog word</button></div>
     <h1 class="hello" id="hello">Come on in.<br><span class="h1-b">We&rsquo;ve got stories.</span></h1>
     <p class="lede">Every family has stories &mdash; journeys, mysteries and memories &mdash; waiting to be found, shared and passed on.</p>
+    <form class="cw" id="cw-form" autocomplete="off" novalidate>
+      <label for="cw-word">Have a family codeword?</label>
+      <div class="cw-row"><input id="cw-word" name="cw" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="cw-msg"><button id="cw-go" type="submit">Find our family</button></div>
+      <p class="cw-msg" id="cw-msg" role="status" aria-live="polite"></p>
+    </form>
   </div>
   <div class="stage"><div class="sun" aria-hidden="true"></div>
 <svg class="tree" viewBox="0 -70 640 450" role="img" aria-label="Four frogs hopping from branch to branch of a family tree">
@@ -289,6 +309,8 @@
 
 <script>/* Language picker hidden until translations exist (founder, 11 Dec 2026); remove any choice saved earlier. ff-locale.js stays in the repo. */ try { localStorage.removeItem('ff.prefs'); } catch (e) {}</script>
 <script src="/assets/engine/v1.7.0/ff-footer.js" defer></script>
+<script src="/assets/codeword/codewords.js?v=75010443" defer></script>
+<script src="/assets/codeword/ff-codeword.js?v=81449a36" defer></script>
 <script src="/ff-buttons.js" data-endpoint="https://script.google.com/macros/s/AKfycbwFD29exRQ9k-Oqk-W1jYpea9bSLcPtEfwSwzsEL4YVQOd0YQrM9ILty4FtaCMsmJcw/exec"></script>
 
 <script>
