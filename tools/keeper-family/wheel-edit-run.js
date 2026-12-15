@@ -265,6 +265,10 @@ async function addPerson(page, rel, name, o = {}) {
     await ac.page.click('[data-ffwe-add="child"]'); await ac.page.waitForSelector('#ffwe-an');
     const r2 = await caret('#ffwe-an', 'Zo Nuez', 'ë Ñ', 2);
     const nfc = s => s.normalize('NFC');
+    await ac.page.fill('#ffwe-an', 'Pen\u0303a'); await ac.page.waitForTimeout(900);
+    const sent = []; ac.page.on('request', r => { if (/family_find/.test(r.url())) sent.push(r.postData() || ''); });
+    await ac.page.type('#ffwe-an', ' '); await ac.page.waitForTimeout(1200);
+    check('E22c', sent.length && sent.every(b => JSON.parse(b).p_name === 'Pe\u00f1a'), 'a name typed with a combining accent is searched in one form (NFC)', sent.join(' | '));
     check('E22', r1.v === nfc('José Ž Mller') && r1.c === 6 && r1.f, 'name edit: typing accents mid-name keeps the characters, the cursor and focus', JSON.stringify(r1));
     check('E22b', r2.v === nfc('Zoë Ñ Nuez') && r2.c === 5 && r2.f, 'add-person name: live match search does not move the cursor or drop accents', JSON.stringify(r2));
     await ac.ctx.close();

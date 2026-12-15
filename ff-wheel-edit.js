@@ -223,8 +223,11 @@
     };
   }
   var FIELDS = ['name', 'other', 'bdate', 'bplace', 'ddate', 'dplace', 'job', 'living', 'audience', 'detail', 'source'];
+  // One form for every name and text we send or search (06 L-we-e): "Peña" typed as n + U+0303 and as ñ are the same name.
+  // Only the sent value is normalised; the field itself is never rewritten, so the cursor never moves.
+  function nfc(v) { v = String(v == null ? '' : v).trim(); return v.normalize ? v.normalize('NFC') : v; }
   function values() {
-    var v = {}; FIELDS.forEach(function (k) { var el = $('ffwe-' + k); if (el) v[k] = el.type === 'radio' ? '' : el.value.trim(); });
+    var v = {}; FIELDS.forEach(function (k) { var el = $('ffwe-' + k); if (el) v[k] = el.type === 'radio' ? '' : nfc(el.value); });
     var lv = document.querySelector('input[name=ffwe-living]:checked'); if (lv) v.living = lv.value;
     var au = document.querySelector('input[name=ffwe-aud]:checked'); if (au) v.audience = au.value;
     v.keepb = !!($('ffwe-keepb') && $('ffwe-keepb').checked); v.keepd = !!($('ffwe-keepd') && $('ffwe-keepd').checked);
@@ -434,10 +437,10 @@
     nameEl.addEventListener('input', function () { clearTimeout(tm); tm = setTimeout(look, 350); });
     async function look() {
       if (ROLE !== 'keeper' || !nameEl.isConnected) return;
-      var q = nameEl.value.trim(), m = $('ffwe-match'); if (!m) return;
+      var q = nfc(nameEl.value), m = $('ffwe-match'); if (!m) return;
       if (q.length < 2) { m.innerHTML = ''; return; }
       var r = await rpc('family_find', { p_archive: ARC.id, p_name: q });
-      if (!nameEl.isConnected || nameEl.value.trim() !== q) return;
+      if (!nameEl.isConnected || nfc(nameEl.value) !== q) return;
       var xs = r.ok ? r.data : [];
       m.innerHTML = xs.length ? '<div class="match" role="group" aria-label="Is this someone already in the family?"><p class="mut">Is this someone already in the family?</p>' +
         xs.map(function (x) { return '<label><input type="radio" name="ffwe-ex" value="' + e(x.id) + '"> ' + e(x.name) + (x.parents && x.parents.length ? ' <small class="mut">child of ' + e(x.parents.join(' and ')) + '</small>' : '') + '</label>'; }).join('') +
@@ -449,7 +452,7 @@
   }
 
   async function addSave(rel, o) {
-    var name = ($('ffwe-an').value || '').trim(), err = $('ffwe-aerr');
+    var name = nfc($('ffwe-an').value), err = $('ffwe-aerr');
     var ex = (document.querySelector('input[name=ffwe-ex]:checked') || {}).value || null;
     if (!name && !ex) { err.textContent = 'Please give a name or nickname.'; $('ffwe-an').focus(); return; }
     var person = { name: name, age: (document.querySelector('input[name=ffwe-aa]:checked') || {}).value || 'unknown',
@@ -537,7 +540,7 @@
     var people = (cur.chain || []).map(function (x) { var y = Object.assign({}, x); delete y.parentName; return y; });
     if (!ch.length && !people.length) { say('Nothing to send yet.'); return; }
     var payload = { v: 2, title: 'Changes for ' + cur.p.name, anchor: { legacy_id: cur.p.pid, label: first(cur.p.name) },
-      people: people, changes: ch, source: ($('ffwe-source') && $('ffwe-source').value.trim()) || '' };
+      people: people, changes: ch, source: ($('ffwe-source') && nfc($('ffwe-source').value)) || '' };
     sv.disabled = true; say('Sending…');
     var id = cur.client || (cur.client = newOp()), r2 = null;
     for (var k = 0; k < 3; k++) {
