@@ -2,7 +2,7 @@
 """(14 Dec 2026, thread "Redesign the fourfrogs.family landing page") Build the retro landing variants (A "Come on in", B "Pull up a chair") from the live index.html.
 Usage: python3 tools/landing/build_landing.py tools/landing/base-index.html index.html a|b
 SRC_INDEX is the pre-redesign landing (kept as tools/landing/base-index.html): the tree SVG, hop script and wordmark are lifted from it.
-Keeps: settings bar (#ff-topset) + Tester log in, frog tree SVG + hop script, wordmark script, waitlist button key, feature slot, footer, buttons sheet."""
+Keeps: settings bar (#ff-topset) + Sign in link (/sign-in/, 15 Dec), frog tree SVG + hop script, wordmark script, waitlist button key, feature slot, footer, buttons sheet."""
 import re, sys
 
 src, out, look = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -222,7 +222,7 @@ page = f'''{head}<style>
 </style>
 </head>
 <body class="look-{look}">
-<header class="ffl-wrap"><div id="ff-topset"></div><a class="login" data-btn="home-login" href="/sandbox-preview/">Tester log in</a></header>
+<header class="ffl-wrap"><div id="ff-topset"></div><a class="login" data-btn="home-login" href="/sign-in/">Sign in</a></header>
 <main>
 <section class="hero" aria-labelledby="hello">
   <div class="words">
