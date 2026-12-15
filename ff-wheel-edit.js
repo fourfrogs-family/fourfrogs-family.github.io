@@ -38,7 +38,7 @@
     '#wh-bar .tlb-row>#ffwe-btn{margin-left:auto}',
     '#wh-toggle-row>#ffwe-btn{margin-left:auto;min-height:44px}',
     '#ffwe-sheetrow{position:sticky;top:0;z-index:5;display:flex;justify-content:flex-end;padding:6px 12px;background:#fff;border-bottom:1px solid #f0e9dc}',
-    '#ffwe-sheetrow>#ffwe-btn{min-height:44px}',
+    '#ffwe-sheetrow>#ffwe-btn,html.ff-big #ffwe-btn{min-height:44px}',
     'body.ffwe-on #ffwe-btn{background:#351F38;border-color:#351F38;color:#fff}',
     // Edit mode: unmistakable, not bulky: a coloured edge round the Wheel and a small tag
     'body.ffwe-on #chart-container{box-shadow:inset 0 0 0 3px #b4532a;border-radius:6px}',
