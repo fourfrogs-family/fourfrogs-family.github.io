@@ -259,7 +259,7 @@
     + '.ffx-surp{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:0 0 8px;padding:6px 12px;box-sizing:border-box;border:1px dashed #8a7f8c;border-radius:10px;background:#fbf8f2;color:#2a1a2c;font:600 15px/1.3 Inter,system-ui,sans-serif;text-align:left;cursor:pointer}'
     + '.ffx-surp:hover{background:#f3ede3}.ffx-surp .ic{flex:none;width:20px;text-align:center;font-size:17px}.ffx-surp .sub{display:block;font-weight:400;font-size:14px;color:#5c5262}'
     + '.ffx-note{background:#f8f5ee;border-radius:10px;padding:8px 10px;font-size:14px}'
-    + '.ffx .ffx-card{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;margin:4px 0;border:1.5px solid #351f38;border-radius:999px;background:#351f38;color:#fff;margin-left:4px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}'
+    + '.ffx .ffx-card{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;margin:0;border:1.5px solid #351f38;border-radius:999px;background:#351f38;color:#fff;margin-left:4px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}'
     + '.ffx .ffx-card:hover{text-decoration:underline}.ffx .ffx-si{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;color:#2a1a2c;font:600 14px Inter,system-ui,sans-serif;white-space:nowrap}'
     + '@media (max-width:560px){.ffx .ffx-si{display:none}}'
     + '.ffx-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}'
