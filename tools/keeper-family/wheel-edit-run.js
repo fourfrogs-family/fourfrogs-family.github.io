@@ -251,6 +251,25 @@ async function addPerson(page, rel, name, o = {}) {
     await bt.ctx.close();
   }
 
+  // ---------------- G1 QC §2: name edits keep the cursor and accented characters (incl. the live match search)
+  {
+    const ac = await go(browser, 'keeper', 'aal2');
+    await ac.page.click('#ffwe-btn'); await slice(ac.page, 5); await ac.page.waitForSelector('#ffwe-name');
+    const caret = async (sel, start, text, at) => {
+      await ac.page.fill(sel, start); await ac.page.focus(sel);
+      await ac.page.evaluate(([s, a]) => { const e = document.querySelector(s); e.setSelectionRange(a, a); }, [sel, at]);
+      await ac.page.keyboard.type(text, { delay: 40 }); await ac.page.waitForTimeout(900);
+      return ac.page.evaluate(s => { const e = document.querySelector(s); return { v: e.value, c: e.selectionStart, f: document.activeElement === e }; }, sel);
+    };
+    const r1 = await caret('#ffwe-name', 'Jos Mller', 'é Ž', 3);
+    await ac.page.click('[data-ffwe-add="child"]'); await ac.page.waitForSelector('#ffwe-an');
+    const r2 = await caret('#ffwe-an', 'Zo Nuez', 'ë Ñ', 2);
+    const nfc = s => s.normalize('NFC');
+    check('E22', r1.v === nfc('José Ž Mller') && r1.c === 6 && r1.f, 'name edit: typing accents mid-name keeps the characters, the cursor and focus', JSON.stringify(r1));
+    check('E22b', r2.v === nfc('Zoë Ñ Nuez') && r2.c === 5 && r2.f, 'add-person name: live match search does not move the cursor or drop accents', JSON.stringify(r2));
+    await ac.ctx.close();
+  }
+
   // ---------------- the two family archives: the shared file is there, shows nothing, asks nothing
   for (const [repo, id] of [['georgeson-hiam', 'E21'], ['harris-ledford-archive', 'E21b']]) {
     for (const who of [null, 'keeper']) {
