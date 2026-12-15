@@ -1,0 +1,66 @@
+# Publish the founder's admin edits to the Help answers (Halley, 15 Dec 2026: "Save, site updates itself").
+# Every 15 minutes: read the latest saved edit per question from the family-archive database as the
+# read-only role site_copy_reader (platform migration 0033), apply new ones to tools/faq/bank.json,
+# rebuild /faq/, check it, and commit to main. Nothing is committed when nothing is new.
+# Setup and switch-off: platform docs/site-copy-runbook.md. Until the secret is set, every run is a no-op.
+name: Site copy from admin
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: site-copy
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'fourfrogs-family/fourfrogs-family.github.io'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Read saved edits (read-only)
+        env:
+          PGPASSWORD: ${{ secrets.SITE_COPY_DB_PASSWORD }}
+        run: |
+          set -eu
+          if [ -z "${PGPASSWORD}" ]; then echo "::notice::SITE_COPY_DB_PASSWORD is not set yet: nothing to do."; echo '[]' > "$RUNNER_TEMP/edits.json"; exit 0; fi
+          Q="select coalesce(json_agg(s order by s.id), '[]') from (select distinct on (item) id, item, title, body, summary, shown, created_at from public.site_copy_edit order by item, id desc) s"
+          ok=
+          for H in aws-0-us-west-2.pooler.supabase.com aws-1-us-west-2.pooler.supabase.com; do
+            if psql "host=$H port=5432 dbname=postgres user=site_copy_reader.nxxbizvubhudwqahkgbg sslmode=require connect_timeout=10" -At -v ON_ERROR_STOP=1 -c "$Q" > "$RUNNER_TEMP/edits.json" 2>"$RUNNER_TEMP/err"; then ok=1; break; fi
+          done
+          [ -n "$ok" ] || { echo "::error::Could not read saved edits"; sed 's/password=[^ ]*//' "$RUNNER_TEMP/err"; exit 1; }
+          python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(len(d), 'item(s) with saved edits')" "$RUNNER_TEMP/edits.json"
+      - name: Apply and rebuild
+        id: apply
+        run: |
+          set -eu
+          python3 -I tools/site_copy/apply.py "$RUNNER_TEMP/edits.json" > "$RUNNER_TEMP/applied.txt"
+          if [ ! -s "$RUNNER_TEMP/applied.txt" ]; then echo "Nothing new."; echo "changed=" >> "$GITHUB_OUTPUT"; exit 0; fi
+          cat "$RUNNER_TEMP/applied.txt"
+          python3 -I tools/faq/build_faq.py
+          # The layout comes from the generator's template (compact header rule built in); text can't change it.
+          # Sanity check: every answer page still has its one slim question row.
+          for f in faq/q/*/index.html; do [ "$(grep -o 'class="ph q"' "$f" | wc -l)" = 1 ] || { echo "::error::$f lost its question row"; exit 1; }; done
+          # Only the bank and the Help pages may change. Anything else stops the run.
+          other=$(git status --porcelain | awk '{print $2}' | grep -v -E '^(tools/faq/bank\.json|faq/)' || true)
+          if [ -n "$other" ]; then echo "::error::Unexpected changes: $other"; exit 1; fi
+          echo "changed=1" >> "$GITHUB_OUTPUT"
+      - name: Commit and publish
+        if: steps.apply.outputs.changed == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git config user.name "Four Frogs site copy"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/faq/bank.json faq
+          { echo "Help answers: founder edits from admin"; echo; sed 's/^/- /' "$RUNNER_TEMP/applied.txt"; } > "$RUNNER_TEMP/msg"
+          git commit -q -F "$RUNNER_TEMP/msg"
+          git push origin HEAD:main
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" --silent || echo "::warning::Pages build request refused; the push itself normally starts one."

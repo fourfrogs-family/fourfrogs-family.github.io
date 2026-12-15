@@ -1,0 +1,841 @@
+{
+"questions": [
+{
+"id": "01",
+"q": "What is Four Frogs Family?",
+"a": "We’re building a place to bring together photographs, records, memories and the history around them. Because family history is about more than names on a tree.",
+"sum": "",
+"topic": "Getting started",
+"url": "/faq/q/what-is-four-frogs-family/",
+"edit": 0
+},
+{
+"id": "02",
+"q": "Is Four Frogs Family available yet?",
+"a": "Not for customer archives yet. You can explore the public pages and any examples linked from them. They’re there to show what we’re making, not to take your family information.",
+"sum": "",
+"topic": "Getting started",
+"url": "/faq/q/is-four-frogs-family-available-yet/",
+"edit": 0
+},
+{
+"id": "03",
+"q": "Do I need a family tree?",
+"a": "No. Start with one photograph, one name, or a story you’ve heard a dozen times. Write down who told it and what you still want to ask.",
+"sum": "",
+"topic": "Getting started",
+"url": "/faq/q/do-i-need-a-family-tree/",
+"edit": 0
+},
+{
+"id": "04",
+"q": "Do I need to be a genealogist?",
+"a": "No. You can begin by paying attention to what you already have and what you’d like to know. Research experience is welcome, not required.",
+"sum": "",
+"topic": "Getting started",
+"url": "/faq/q/do-i-need-to-be-a-genealogist/",
+"edit": 0
+},
+{
+"id": "05",
+"q": "Can I explore without joining?",
+"a": "Yes. You can read our public pages without joining the waitlist. Public examples are separate from customer archives.",
+"sum": "",
+"topic": "Getting started",
+"url": "/faq/q/can-i-explore-without-joining/",
+"edit": 0
+},
+{
+"id": "06",
+"q": "When will you launch?",
+"a": "We’re aiming to launch in early 2027. That’s an aim, not a promise: we’re taking the time to get things right. If you’ve joined the waitlist, we’ll tell you when we’re ready.",
+"sum": "",
+"topic": "Waitlist and early access",
+"url": "/faq/q/when-will-you-launch/",
+"edit": 0
+},
+{
+"id": "07",
+"q": "How much will it cost?",
+"a": "There is nothing to pay during this family preview, and joining the waitlist is free. Soon, relatives will be able to chip in whatever they can toward their family’s archive. If you’d like to support Four Frogs Family now, you can give any amount you choose on our Family & Friends page. It’s optional, and it doesn’t open any archive.",
+"sum": "There is nothing to pay during this family preview, and joining the waitlist is free.",
+"topic": "Waitlist and early access",
+"url": "/faq/q/how-much-will-it-cost/",
+"edit": 0
+},
+{
+"id": "08",
+"q": "What is the waitlist for?",
+"a": "The waitlist is a way to hear when Four Frogs Family is ready. If you joined on or after 7 December 2026, it also covers occasional progress updates and opportunities to give feedback. If you joined earlier, we’ll only use your email to tell you when we’re ready unless you choose to receive more. Joining is free and doesn’t reserve or purchase an archive. See our privacy notice.",
+"sum": "",
+"topic": "Waitlist and early access",
+"url": "/faq/q/what-is-the-waitlist-for/",
+"edit": 0
+},
+{
+"id": "09",
+"q": "Does joining mean I have to buy anything?",
+"a": "No. Joining the waitlist is free and comes with no obligation. It doesn’t reserve or purchase an archive.",
+"sum": "",
+"topic": "Waitlist and early access",
+"url": "/faq/q/does-joining-mean-i-have-to-buy-anything/",
+"edit": 0
+},
+{
+"id": "10",
+"q": "Can I change my waitlist details?",
+"a": "For now, email ribbit@fourfrogs.family from the address you joined with and tell us what needs changing. Please don’t include passwords or sign-in codes.",
+"sum": "",
+"topic": "Waitlist and early access",
+"url": "/faq/q/can-i-change-my-waitlist-details/",
+"edit": 0
+},
+{
+"id": "11",
+"q": "Can I leave the waitlist?",
+"a": "Yes. To stop waitlist updates, email ribbit@fourfrogs.family from the address you joined with. You can also ask us to delete your waitlist information. Our privacy notice explains the difference, including the limited information we may retain to prevent further contact.",
+"sum": "",
+"topic": "Waitlist and early access",
+"url": "/faq/q/can-i-leave-the-waitlist/",
+"edit": 0
+},
+{
+"id": "12",
+"q": "Will I get an invitation?",
+"a": "Being on the waitlist keeps you informed, but it doesn’t guarantee an invitation or a place in a future opening.",
+"sum": "",
+"topic": "Waitlist and early access",
+"url": "/faq/q/will-i-get-an-invitation/",
+"edit": 0
+},
+{
+"id": "13",
+"q": "What should I collect first?",
+"a": "Start with whatever catches your attention: photographs, letters, records, recipes or a story someone remembers. Keep the originals safe and jot down what you know about each item.",
+"sum": "",
+"topic": "Getting your history together",
+"url": "/faq/q/what-should-i-collect-first/",
+"edit": 0
+},
+{
+"id": "14",
+"q": "What if I don’t know who’s in a photograph?",
+"a": "Keep it anyway. Write down where it came from and what you know. “Might be Aunt May, according to Dad” gives the next person something to work with. If someone remembers it differently, write that down too.",
+"sum": "",
+"topic": "Getting your history together",
+"url": "/faq/q/what-if-i-dont-know-whos-in-a-photograph/",
+"edit": 0
+},
+{
+"id": "15",
+"q": "What if I only have a few records?",
+"a": "A few records are still worth keeping. One postcard can raise an excellent question.",
+"sum": "",
+"topic": "Getting your history together",
+"url": "/faq/q/what-if-i-only-have-a-few-records/",
+"edit": 0
+},
+{
+"id": "16",
+"q": "Should I scan everything now?",
+"a": "Start with the things you’d most miss if they were gone. That might be the only photo of your great-grandmother, or the recipe card with three different amounts of butter written in the margin.\n\n- Use a flatbed scanner for loose photos and papers that lie flat. Wipe the glass with a soft, dry cloth first.\n- Handle each item by its edges, with clean, dry hands.\n- Scan the back too if anything is written or stamped on it.\n- Name each file so it says what it is, and keep the back with its front.\n- Keep at least two copies of your scans in places far apart, such as one at home and one with a relative or in an online backup.\n\nIf something is curled, brittle, or stuck in an album, leave it as it is and photograph it in place if you can. Keep the original after you make a digital copy. For step-by-step help, see the scanning guide on our resources page.",
+"sum": "",
+"topic": "Getting your history together",
+"url": "/faq/q/should-i-scan-everything-now/",
+"edit": 0
+},
+{
+"id": "17",
+"q": "Can I include stories without documents?",
+"a": "Absolutely as part of your own preparations. Memories are valuable. Note who told the story and, where you can, when they told it. A remembered story and a documented fact aren’t the same thing—and both can be worth preserving.",
+"sum": "",
+"topic": "Stories and research",
+"url": "/faq/q/can-i-include-stories-without-documents/",
+"edit": 0
+},
+{
+"id": "18",
+"q": "What if two people remember things differently?",
+"a": "Write down both accounts and who remembers each one. Differences can be part of the history. We shouldn’t quietly turn one recollection into a proven fact.",
+"sum": "",
+"topic": "Stories and research",
+"url": "/faq/q/what-if-two-people-remember-things-differently/",
+"edit": 0
+},
+{
+"id": "19",
+"q": "What if I find something upsetting?",
+"a": "You can decide what to explore and when. A difficult discovery deserves evidence and context, not a dramatic headline.",
+"sum": "",
+"topic": "Privacy and your choices",
+"url": "/faq/q/what-if-i-find-something-upsetting/",
+"edit": 0
+},
+{
+"id": "20",
+"q": "What if I find a mistake?",
+"a": "Tell us what doesn’t look right and what you know about it. Corrections should make the record clearer without erasing the evidence behind an earlier version.",
+"sum": "",
+"topic": "Stories and research",
+"url": "/faq/q/what-if-i-find-a-mistake/",
+"edit": 0
+},
+{
+"id": "22",
+"q": "Can I use records from another website?",
+"a": "Keep a note of where you found the record. Before copying, uploading or sharing it, check the site’s terms and any rights that apply. A link or citation may be the better choice.",
+"sum": "",
+"topic": "Stories and research",
+"url": "/faq/q/can-i-use-records-from-another-website/",
+"edit": 0
+},
+{
+"id": "25",
+"q": "What if information about me appears in someone else’s archive?",
+"a": "If you have a concern about information relating to you, contact ribbit@fourfrogs.family. Please don’t send identity documents or sensitive family details in an ordinary first message. We’ll explain a safe next step.",
+"sum": "",
+"topic": "Privacy and your choices",
+"url": "/faq/q/what-if-information-about-me-appears-in-someone-elses-archive/",
+"edit": 0
+},
+{
+"id": "26",
+"q": "Can I correct or remove information about myself?",
+"a": "You can contact us with a concern about information relating to you. What can be corrected or removed depends on the information and the rights involved; we’ll explain the applicable process rather than promise an automatic deletion.",
+"sum": "",
+"topic": "Privacy and your choices",
+"url": "/faq/q/can-i-correct-or-remove-information-about-myself/",
+"edit": 0
+},
+{
+"id": "29",
+"q": "Is Four Frogs Family available in my country?",
+"a": "We’re designing with people in different places in mind, but we haven’t confirmed customer availability country by country. A waitlist signup is not a promise that a service will launch in your region.",
+"sum": "",
+"topic": "Accessibility and availability",
+"url": "/faq/q/is-four-frogs-family-available-in-my-country/",
+"edit": 0
+},
+{
+"id": "30",
+"q": "Can I change the language?",
+"a": "The site is in English only for now. We plan to add other languages, and we’ll say here when they’re ready.",
+"sum": "",
+"topic": "Accessibility and availability",
+"url": "/faq/q/can-i-change-the-language/",
+"edit": 0
+},
+{
+"id": "31",
+"q": "Can I use a screen reader?",
+"a": "We won’t claim compatibility for a particular screen reader or device until that experience has been tested. If you can’t use part of the site, tell us which page you were on and what you were trying to do. If you’re comfortable sharing your device, browser, or screen reader, that can help us understand what happened.",
+"sum": "",
+"topic": "Accessibility and availability",
+"url": "/faq/q/can-i-use-a-screen-reader/",
+"edit": 0
+},
+{
+"id": "32",
+"q": "Can someone help me use the site?",
+"a": "Yes, you can send us a question about the site. If you can’t use part of the site, tell us which page you were on and what you were trying to do. Leave out passwords, sign-in codes and other people’s private records.",
+"sum": "",
+"topic": "Accessibility and availability",
+"url": "/faq/q/can-someone-help-me-use-the-site/",
+"edit": 0
+},
+{
+"id": "33",
+"q": "What if I can’t use a mouse or don’t want to type much?",
+"a": "We’re reviewing keyboard use and ways to make common tasks easier without lots of typing. We won’t advertise a particular alternative until it’s available and tested.",
+"sum": "",
+"topic": "Accessibility and availability",
+"url": "/faq/q/what-if-i-cant-use-a-mouse-or-dont-want-to-type-much/",
+"edit": 0
+},
+{
+"id": "34",
+"q": "What if my internet connection is slow?",
+"a": "We’re designing for different connection speeds, but we haven’t verified every page on every connection. If a page doesn’t load for you, tell us which one and what happened.",
+"sum": "",
+"topic": "Accessibility and availability",
+"url": "/faq/q/what-if-my-internet-connection-is-slow/",
+"edit": 0
+},
+{
+"id": "35",
+"q": "What if a page won’t load?",
+"a": "Try reloading the page. If the problem continues, tell us the page address, your device or browser if you know it, and what happened. Never send a password or sign-in code.",
+"sum": "",
+"topic": "Technical help",
+"url": "/faq/q/what-if-a-page-wont-load/",
+"edit": 0
+},
+{
+"id": "36",
+"q": "What if I lose access to my account?",
+"a": "Use only the recovery instructions shown by the sign-in service. Never send your sign-in code to somebody claiming they can recover an account for you. We will publish verified recovery steps when customer accounts are available.",
+"sum": "",
+"topic": "Technical help",
+"url": "/faq/q/what-if-i-lose-access-to-my-account/",
+"edit": 0
+},
+{
+"id": "39",
+"q": "What if a relative doesn’t want to participate?",
+"a": "They should be able to say no. Family history may be shared, but participation is a choice. We’ll explain the actual invitation and access controls when they’re available.",
+"sum": "",
+"topic": "Privacy and your choices",
+"url": "/faq/q/what-if-a-relative-doesnt-want-to-participate/",
+"edit": 0
+},
+{
+"id": "40",
+"q": "What if my family doesn’t fit a typical family tree?",
+"a": "Many families don’t. Adoption, chosen relationships, different households and complicated histories are all part of how people belong to one another. The records should reflect what we know without assigning relationships on someone’s behalf.",
+"sum": "",
+"topic": "Privacy and your choices",
+"url": "/faq/q/what-if-my-family-doesnt-fit-a-typical-family-tree/",
+"edit": 0
+},
+{
+"id": "41",
+"q": "What if someone dies?",
+"a": "There is no need to make every decision about their history at once. Preserving memories, deciding what can be shared and managing an account are different matters. We’ll explain actual account responsibilities before archives open.",
+"sum": "",
+"topic": "Privacy and your choices",
+"url": "/faq/q/what-if-someone-dies/",
+"edit": 0
+},
+{
+"id": "43",
+"q": "Can our cemetery, church or museum participate?",
+"a": "We’re interested in the records, collections and stories that organizations look after. You can contact us about your work; it isn’t an offer of an existing partnership service.",
+"sum": "",
+"topic": "Organizations and professionals",
+"url": "/faq/q/can-our-cemetery-church-or-museum-participate/",
+"edit": 0
+},
+{
+"id": "44",
+"q": "Can professional genealogists use Four Frogs Family?",
+"a": "We’re designing with researchers and historians in mind, but the professional service, permissions and terms haven’t been confirmed. Please don’t send client records through a general inquiry.",
+"sum": "",
+"topic": "Organizations and professionals",
+"url": "/faq/q/can-professional-genealogists-use-four-frogs-family/",
+"edit": 0
+},
+{
+"id": "45",
+"q": "Can I suggest an idea?",
+"a": "Yes—tell us what you’re trying to do, or what you’d like to understand better. A useful suggestion often begins with ‘I couldn’t find…’ or ‘I’d love to know…’ Email ribbit@fourfrogs.family.",
+"sum": "",
+"topic": "Contact and feedback",
+"url": "/faq/q/can-i-suggest-an-idea/",
+"edit": 0
+},
+{
+"id": "46",
+"q": "Can I ask something that isn’t listed here?",
+"a": "Of course. Send us a question about the site or waitlist at ribbit@fourfrogs.family. Leave out passwords, sign-in codes, payment details, and private family records. We can’t promise a particular reply time.",
+"sum": "",
+"topic": "Contact and feedback",
+"url": "/faq/q/can-i-ask-something-that-isnt-listed-here/",
+"edit": 0
+},
+{
+"id": "M03",
+"q": "How is this different from a genealogy website?",
+"a": "A family tree is part of the picture. We’re interested in the photographs, stories, places, records and everyday life around it, too. For now, explore our example; we’ll describe the customer features when they’re ready.",
+"sum": "",
+"topic": "Getting started",
+"url": "/faq/q/how-is-this-different-from-a-genealogy-website/",
+"edit": 0
+},
+{
+"id": "M04",
+"q": "Can I see what an archive might look like?",
+"a": "Yes, where the site links to our fictional example family. Its people and family records are invented to demonstrate the experience; any real historical setting is only context.",
+"sum": "",
+"topic": "Getting started",
+"url": "/faq/q/can-i-see-what-an-archive-might-look-like/",
+"edit": 0
+},
+{
+"id": "M05",
+"q": "How much time do I need?",
+"a": "Enough to start with one thing. Five minutes spent writing down who gave you a photograph can save an excellent mystery later.",
+"sum": "",
+"topic": "Getting started",
+"url": "/faq/q/how-much-time-do-i-need/",
+"edit": 0
+},
+{
+"id": "M06",
+"q": "Should I begin with myself or an ancestor?",
+"a": "Whichever interests you. You might start with what you remember, a grandparent’s story or one name you’ve always wondered about.",
+"sum": "",
+"topic": "Getting started",
+"url": "/faq/q/should-i-begin-with-myself-or-an-ancestor/",
+"edit": 0
+},
+{
+"id": "M07",
+"q": "Can I work on just one side of the family?",
+"a": "Of course. You don’t need to tackle everyone at once to prepare your notes and records.",
+"sum": "",
+"topic": "Getting started",
+"url": "/faq/q/can-i-work-on-just-one-side-of-the-family/",
+"edit": 0
+},
+{
+"id": "M08",
+"q": "Can I take a phone picture of an old photograph?",
+"a": "Yes, for your own reference. Put the photograph on a flat surface near a window, out of direct sunlight. Turn off the flash, hold your phone directly above the photo, and leave a little room around all four edges. Before you put it away, zoom in to check that faces and handwriting are sharp. Turn it over, too. A name, a date, or the name of the photo studio might be the most useful thing on it. Take a second picture if there’s something on the back, and keep the two files together. For help making a digital copy with a scanner, see the scanning guide on our resources page.",
+"sum": "",
+"topic": "Getting your history together",
+"url": "/faq/q/can-i-take-a-phone-picture-of-an-old-photograph/",
+"edit": 0
+},
+{
+"id": "M09",
+"q": "Should I photograph the back of a picture?",
+"a": "Please do. Names, dates, studio stamps and even a puzzling scribble are part of its story.\n\n- Photograph the front first. Then turn the picture over in the same spot and photograph the back.\n- Use daylight from a window, out of direct sun, with the flash off.\n- Hold your phone flat above the picture so the writing isn’t slanted, and leave a little room around the edges.\n- Zoom in to check you can read the writing before you move on.\n- Give the two files names that keep them together, like “wedding-front” and “wedding-back”.\n\nTry not to write on the picture at all. A note on its sleeve or envelope is better. If you must, use a soft pencil, lightly, on the back near the edge. Never use pen, tape or sticky notes. More in the photo care guide on our resources page.",
+"sum": "",
+"topic": "Getting your history together",
+"url": "/faq/q/should-i-photograph-the-back-of-a-picture/",
+"edit": 0
+},
+{
+"id": "M10",
+"q": "What if there are several people in one photograph?",
+"a": "Write the names down row by row, the way a newspaper caption does: “Back row, left to right: …, then front row, left to right: …”\n\n- Write “unknown” for anyone you can’t name, so everyone else keeps their place.\n- Mark a guess as a guess: “possibly Uncle Jim”.\n- Note who told you each name.",
+"sum": "",
+"topic": "Getting your history together",
+"url": "/faq/q/what-if-there-are-several-people-in-one-photograph/",
+"edit": 0
+},
+{
+"id": "M11",
+"q": "What if I don’t know when a photo was taken?",
+"a": "An approximate date is better than a made-up exact one. Note what supports your estimate—clothes, a house, a birthday cake or someone else’s recollection.",
+"sum": "",
+"topic": "Getting your history together",
+"url": "/faq/q/what-if-i-dont-know-when-a-photo-was-taken/",
+"edit": 0
+},
+{
+"id": "M12",
+"q": "Should I take apart an old album?",
+"a": "Not just to make a digital copy. Album order, captions and the pages themselves can tell a story.\n\n- Photograph each whole page first, so the order and captions are kept.\n- Then take close-ups of any picture you want to see better, without taking it out.\n- If pages are stuck, crumbling or the photos are glued down, stop there.\n\nKeep the album together unless a qualified conservator advises otherwise. You can find one through the conservator directories on our resources page.",
+"sum": "",
+"topic": "Getting your history together",
+"url": "/faq/q/should-i-take-apart-an-old-album/",
+"edit": 0
+},
+{
+"id": "M13",
+"q": "What about negatives and slides?",
+"a": "Keep them with whatever labels or sleeves they came in, and write down what’s on each group before reorganizing.\n\n- Hold film and slides by the edges or the slide mount, wearing clean cotton or nitrile gloves if you have them. Fingerprints can mark film.\n- Don’t wash or wipe them.\n- To make copies, use a scanner with a film holder, or a scanning service. Ask a service how they handle and return your originals.\n\nIf film is sticky, smells of vinegar, or is stuck together, don’t try to separate it. Keep it in its own box, away from your other film, and ask a conservator. The preservation leaflets on our resources page explain more.",
+"sum": "",
+"topic": "Getting your history together",
+"url": "/faq/q/what-about-negatives-and-slides/",
+"edit": 0
+},
+{
+"id": "M14",
+"q": "What if I have several copies of the same photograph?",
+"a": "Keep track of where each came from. Two copies can have different notes on the back—and one may be clearer than another.",
+"sum": "",
+"topic": "Getting your history together",
+"url": "/faq/q/what-if-i-have-several-copies-of-the-same-photograph/",
+"edit": 0
+},
+{
+"id": "M15",
+"q": "Should I restore a damaged picture first?",
+"a": "Keep an untouched copy before making any edits.\n\n- Save a plain copy first, and never edit that file.\n- Do any repairs on a second copy, and name it so it’s clear it was edited, for example “…-restored”.\n- Don’t tape, clean or flatten the original print yourself.\n\nA restored image can make details easier to see, but it shouldn’t silently replace the original. For serious damage, the conservator directories on our resources page can help.",
+"sum": "",
+"topic": "Getting your history together",
+"url": "/faq/q/should-i-restore-a-damaged-picture-first/",
+"edit": 0
+},
+{
+"id": "M16",
+"q": "Do recipes count as family history?",
+"a": "Very much so. The recipe is interesting; the handwriting, substitutions and person who always made it can be even more interesting.",
+"sum": "",
+"topic": "Everyday memories",
+"url": "/faq/q/do-recipes-count-as-family-history/",
+"edit": 0
+},
+{
+"id": "M17",
+"q": "What about family sayings and jokes?",
+"a": "Write them down. Include who used to say them and when. A strange little expression can carry quite a bit of history.",
+"sum": "",
+"topic": "Everyday memories",
+"url": "/faq/q/what-about-family-sayings-and-jokes/",
+"edit": 0
+},
+{
+"id": "M18",
+"q": "Can I preserve a family tradition?",
+"a": "Start by describing what people actually did, who took part and how it changed. Traditions don’t have to be ancient to matter.",
+"sum": "",
+"topic": "Everyday memories",
+"url": "/faq/q/can-i-preserve-a-family-tradition/",
+"edit": 0
+},
+{
+"id": "M19",
+"q": "Are childhood memories worth recording?",
+"a": "Yes. The walk to school, the view from a bedroom window and the rule about muddy shoes all tell us about a life.",
+"sum": "",
+"topic": "Everyday memories",
+"url": "/faq/q/are-childhood-memories-worth-recording/",
+"edit": 0
+},
+{
+"id": "M20",
+"q": "What about letters and handwriting?",
+"a": "Keep the original if you can, together with its envelope.\n\n- Unfold it gently. If the paper cracks, stop and photograph it as it is.\n- Photograph or scan each page, and the envelope front and back. The postmark can show the date and place.\n- Type it out with the spelling exactly as written. Mark a word you can’t read as [unclear].\n\nA readable transcription helps, but the handwriting, envelope and postmark can hold details the typed words don’t.",
+"sum": "",
+"topic": "Everyday memories",
+"url": "/faq/q/what-about-letters-and-handwriting/",
+"edit": 0
+},
+{
+"id": "M21",
+"q": "Can I include music people loved?",
+"a": "Record the songs, instruments and occasions you remember. Before uploading recordings, sheet music or commercial tracks, check the rights and permissions.",
+"sum": "",
+"topic": "Everyday memories",
+"url": "/faq/q/can-i-include-music-people-loved/",
+"edit": 0
+},
+{
+"id": "M22",
+"q": "What if I only know what someone did for work?",
+"a": "That’s a fine beginning. Where did they work? What did the job involve? How did the town change around it? Let the evidence guide the next question.",
+"sum": "",
+"topic": "Everyday memories",
+"url": "/faq/q/what-if-i-only-know-what-someone-did-for-work/",
+"edit": 0
+},
+{
+"id": "M23",
+"q": "Do school memories belong?",
+"a": "They can. Report cards, class photographs and memories of classmates may offer clues about a place and a time. Be thoughtful about living people’s privacy.",
+"sum": "",
+"topic": "Everyday memories",
+"url": "/faq/q/do-school-memories-belong/",
+"edit": 0
+},
+{
+"id": "M24",
+"q": "What about pets?",
+"a": "Of course. A dog in every family photograph is practically demanding an entry. Record what you know rather than inventing a biography for it.",
+"sum": "",
+"topic": "Everyday memories",
+"url": "/faq/q/what-about-pets/",
+"edit": 0
+},
+{
+"id": "M25",
+"q": "Are ordinary routines interesting enough?",
+"a": "That’s often where the best details hide. How did people get water, catch the bus, make dinner or spend a Sunday?",
+"sum": "",
+"topic": "Everyday memories",
+"url": "/faq/q/are-ordinary-routines-interesting-enough/",
+"edit": 0
+},
+{
+"id": "M26",
+"q": "Can an object tell a family story?",
+"a": "Yes. A quilt, tool, cookbook, medal or piece of furniture may connect people to a place, a skill or an occasion. Note what you know about its history.",
+"sum": "",
+"topic": "Objects and heirlooms",
+"url": "/faq/q/can-an-object-tell-a-family-story/",
+"edit": 0
+},
+{
+"id": "M27",
+"q": "How should I photograph an heirloom?",
+"a": "Take a clear picture of the whole object, then the details.\n\n- Put it against a plain background, like a sheet or a wall, in soft daylight with the flash off.\n- Photograph the whole thing from the front, the back and each side.\n- Take close-ups of labels, marks, signatures, repairs or inscriptions.\n- In one picture, put a ruler or a coin beside it to show its size.\n\nWrite down who told you its story, and keep the family story separate from anything you can document.",
+"sum": "",
+"topic": "Objects and heirlooms",
+"url": "/faq/q/how-should-i-photograph-an-heirloom/",
+"edit": 0
+},
+{
+"id": "M28",
+"q": "What if I don’t know where an heirloom came from?",
+"a": "That’s worth recording too. Keep the family story about it separate from anything you can document.",
+"sum": "",
+"topic": "Objects and heirlooms",
+"url": "/faq/q/what-if-i-dont-know-where-an-heirloom-came-from/",
+"edit": 0
+},
+{
+"id": "M29",
+"q": "Can I explore the town where my family lived?",
+"a": "You can start now with maps, local histories, newspapers and photographs. We’re building experiences that connect family details with the places around them; available features will be labeled when ready.",
+"sum": "",
+"topic": "Exploring history",
+"url": "/faq/q/can-i-explore-the-town-where-my-family-lived/",
+"edit": 0
+},
+{
+"id": "M30",
+"q": "What can occupations tell us?",
+"a": "A job can lead to questions about workplaces, wages, working conditions, neighbors and the people whose work rarely appeared in official records.",
+"sum": "",
+"topic": "Exploring history",
+"url": "/faq/q/what-can-occupations-tell-us/",
+"edit": 0
+},
+{
+"id": "M31",
+"q": "Can I learn about everyday life in another century?",
+"a": "That’s one of our favorite questions. Good local history helps us understand the setting; it doesn’t tell us exactly what one ancestor thought or did.",
+"sum": "",
+"topic": "Exploring history",
+"url": "/faq/q/can-i-learn-about-everyday-life-in-another-century/",
+"edit": 0
+},
+{
+"id": "M32",
+"q": "Why show migrations on a globe?",
+"a": "Let’s see where curiosity takes us. People moved, communities changed and histories crossed borders. The places recorded in a source and the route we infer between them are not always the same.",
+"sum": "",
+"topic": "Exploring history",
+"url": "/faq/q/why-show-migrations-on-a-globe/",
+"edit": 0
+},
+{
+"id": "M33",
+"q": "What if I know a place but not the route?",
+"a": "Keep the place and mark the journey as uncertain. A line on a map shouldn’t look more certain than the records that support it.",
+"sum": "",
+"topic": "Exploring history",
+"url": "/faq/q/what-if-i-know-a-place-but-not-the-route/",
+"edit": 0
+},
+{
+"id": "M34",
+"q": "Can I plan a visit to an ancestral place?",
+"a": "You can research places and their history while planning a trip. We haven’t announced a heritage travel-planning service.",
+"sum": "",
+"topic": "Exploring history",
+"url": "/faq/q/can-i-plan-a-visit-to-an-ancestral-place/",
+"edit": 0
+},
+{
+"id": "M35",
+"q": "What’s a family timeline good for?",
+"a": "It helps put events in order—and sometimes places a family story beside something happening in the wider world. Not every event has an exact date.",
+"sum": "",
+"topic": "Exploring history",
+"url": "/faq/q/whats-a-family-timeline-good-for/",
+"edit": 0
+},
+{
+"id": "M36",
+"q": "What is a discovery?",
+"a": "Sometimes it’s a new record. Sometimes it’s a question a familiar photograph suddenly raises. We use ‘Discoveries’ for things worth exploring, not for claims that every mystery has been solved.",
+"sum": "",
+"topic": "Exploring history",
+"url": "/faq/q/what-is-a-discovery/",
+"edit": 0
+},
+{
+"id": "M37",
+"q": "Can my siblings help?",
+"a": "You can begin by asking what each person knows or remembers. Customer invitations and editing permissions will be explained when they’re ready.",
+"sum": "",
+"topic": "Participation and sharing",
+"url": "/faq/q/can-my-siblings-help/",
+"edit": 0
+},
+{
+"id": "M38",
+"q": "What if my grandparent isn’t comfortable with technology?",
+"a": "Start with a conversation. Ask your grandparent about one photograph. Write down what they remember and anything they’re unsure about. Nobody should need to master a new tool just to share what they remember. Customer archives aren’t open yet; we’ll explain how relatives can take part when they are.",
+"sum": "",
+"topic": "Participation and sharing",
+"url": "/faq/q/what-if-my-grandparent-isnt-comfortable-with-technology/",
+"edit": 0
+},
+{
+"id": "M40",
+"q": "Can a friend share a memory?",
+"a": "A friend may remember something family members never knew. Get permission before sharing their words or private information; future contribution controls are still being defined.",
+"sum": "",
+"topic": "Participation and sharing",
+"url": "/faq/q/can-a-friend-share-a-memory/",
+"edit": 0
+},
+{
+"id": "M41",
+"q": "Can someone abroad take part?",
+"a": "Distance shouldn’t make a memory less valuable. We haven’t confirmed invitation availability in every country or language.",
+"sum": "",
+"topic": "Participation and sharing",
+"url": "/faq/q/can-someone-abroad-take-part/",
+"edit": 0
+},
+{
+"id": "M42",
+"q": "Can I contribute just one thing?",
+"a": "One careful contribution is worthwhile. Customer archives aren’t open yet; we’ll explain how occasional contributors can add something when they are.",
+"sum": "",
+"topic": "Participation and sharing",
+"url": "/faq/q/can-i-contribute-just-one-thing/",
+"edit": 0
+},
+{
+"id": "M43",
+"q": "Can I invite relatives?",
+"a": "Invitations are part of our plans, but we’ll explain the available controls, permissions and regional limits when they’re ready. Please don’t send us other people’s contact details through general support.",
+"sum": "",
+"topic": "Participation and sharing",
+"url": "/faq/q/can-i-invite-relatives/",
+"edit": 0
+},
+{
+"id": "M44",
+"q": "Could we use this at a family reunion?",
+"a": "A reunion is a good opportunity to gather stories, identify photographs and ask what people want preserved. We haven’t announced a dedicated reunion feature.",
+"sum": "",
+"topic": "Participation and sharing",
+"url": "/faq/q/could-we-use-this-at-a-family-reunion/",
+"edit": 0
+},
+{
+"id": "M45",
+"q": "Can we record birthdays and anniversaries?",
+"a": "You can record dates and the stories behind them in your own notes now. We’ll describe the calendar’s customer features and privacy options when they’re available.",
+"sum": "",
+"topic": "Celebrations and continuing stories",
+"url": "/faq/q/can-we-record-birthdays-and-anniversaries/",
+"edit": 0
+},
+{
+"id": "M46",
+"q": "What about weddings, graduations and achievements?",
+"a": "They’re part of family history, alongside quieter occasions and ordinary days. Ask what people would like remembered—and what they’d rather keep private.",
+"sum": "",
+"topic": "Celebrations and continuing stories",
+"url": "/faq/q/what-about-weddings-graduations-and-achievements/",
+"edit": 0
+},
+{
+"id": "M47",
+"q": "Can I record my own life story?",
+"a": "You don’t have to wait to become somebody’s ancestor. Start with a memory, a place, a job or the people who shaped your days.",
+"sum": "",
+"topic": "Celebrations and continuing stories",
+"url": "/faq/q/can-i-record-my-own-life-story/",
+"edit": 0
+},
+{
+"id": "M48",
+"q": "Can I keep adding memories as life happens?",
+"a": "Life doesn’t stop becoming history. Keep your own notes and files in order; we’ll confirm ongoing archive editing features before launch.",
+"sum": "",
+"topic": "Celebrations and continuing stories",
+"url": "/faq/q/can-i-keep-adding-memories-as-life-happens/",
+"edit": 0
+},
+{
+"id": "M49",
+"q": "What if I want to leave advice or a message?",
+"a": "A letter or recorded message can mean a great deal. Consider who it’s for, whether they want it and how you’d like it kept. We haven’t announced a dedicated future-message service.",
+"sum": "",
+"topic": "Celebrations and continuing stories",
+"url": "/faq/q/what-if-i-want-to-leave-advice-or-a-message/",
+"edit": 0
+},
+{
+"id": "M50",
+"q": "Can I bring an existing family tree?",
+"a": "Keep the original tree and its source notes. Import and reconciliation features haven’t been verified for customer archives yet.",
+"sum": "",
+"topic": "Stories and research",
+"url": "/faq/q/can-i-bring-an-existing-family-tree/",
+"edit": 0
+},
+{
+"id": "M51",
+"q": "What if a record has the wrong date?",
+"a": "Keep the record, note the inconsistency and look for other evidence. A date in a document isn’t automatically the last word.",
+"sum": "",
+"topic": "Stories and research",
+"url": "/faq/q/what-if-a-record-has-the-wrong-date/",
+"edit": 0
+},
+{
+"id": "M52",
+"q": "Why do sources matter?",
+"a": "They help someone else understand where a statement came from—and make it possible to ask a better question when new evidence appears.",
+"sum": "",
+"topic": "Stories and research",
+"url": "/faq/q/why-do-sources-matter/",
+"edit": 0
+},
+{
+"id": "M53",
+"q": "What if a name is written in another language or script?",
+"a": "Keep the original spelling or script where you can. Transliterations and translated names can be useful, but shouldn’t quietly replace the recorded form.",
+"sum": "",
+"topic": "Stories and research",
+"url": "/faq/q/what-if-a-name-is-written-in-another-language-or-script/",
+"edit": 0
+},
+{
+"id": "M54",
+"q": "Can I print something for a relative?",
+"a": "Printing is useful, especially when a screen isn’t. You can print any help answer on this site with Print this guide. Customer archives aren’t open yet, so printing or exporting from an archive isn’t available. For now, keep your own original files organized.",
+"sum": "",
+"topic": "Printing and keeping copies",
+"url": "/faq/q/can-i-print-something-for-a-relative/",
+"edit": 0
+},
+{
+"id": "M55",
+"q": "Will there be larger print or listening options?",
+"a": "Readable text and different ways to use the site matter. On these help pages, A+ Larger text makes the words bigger. We’ll name other options only once they’re built and tested.",
+"sum": "",
+"topic": "Printing and keeping copies",
+"url": "/faq/q/will-there-be-larger-print-or-listening-options/",
+"edit": 0
+},
+{
+"id": "M58",
+"q": "Can a historical society or library talk to you?",
+"a": "Yes. We’d like to understand what collections you’re looking after and what would actually be useful. Contact us without sending confidential or restricted records.",
+"sum": "",
+"topic": "Organizations and professionals",
+"url": "/faq/q/can-a-historical-society-or-library-talk-to-you/",
+"edit": 0
+},
+{
+"id": "M59",
+"q": "Can schools or community groups use this?",
+"a": "We’re interested in learning from educators and community groups, but we haven’t announced classroom accounts or a group program.",
+"sum": "",
+"topic": "Organizations and professionals",
+"url": "/faq/q/can-schools-or-community-groups-use-this/",
+"edit": 0
+},
+{
+"id": "M60",
+"q": "What if an answer doesn’t sound right?",
+"a": "Use Suggest a correction at the end of any answer. Tell us which answer you’re reading and what you’d change. We will review suggestions; they won’t become verified facts automatically.",
+"sum": "",
+"topic": "Contact and feedback",
+"url": "/faq/q/what-if-an-answer-doesnt-sound-right/",
+"edit": 0
+}
+]
+}

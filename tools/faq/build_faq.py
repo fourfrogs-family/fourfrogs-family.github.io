@@ -61,7 +61,9 @@ def curly(s):
 PUB = [q for q in BANK if q['publish']]
 for q in PUB:
     q['q'] = curly(q['q']); q['a'] = curly(q['a'])
-    q['slug'] = slug(q['q'])
+    # A pinned slug keeps the address when the question's wording is edited (admin edits, 15 Dec 2026:
+    # direct links must keep working). tools/site_copy/apply.py pins it before changing a question.
+    q['slug'] = q.get('slug') or slug(q['q'])
     q['url'] = '/faq/q/%s/' % q['slug']
     if 'sum' in q: q['sum'] = curly(q['sum'])
 assert len({q['slug'] for q in PUB}) == len(PUB), 'duplicate slugs'
@@ -102,12 +104,15 @@ def paras(a):
             out.append('<p>%s</p>' % linkify(p))
     return ''.join(out)
 
+# The "Tell us" button tag is part of the template (tools/feedback/feedback_install.py adds it to hand-made pages);
+# without it a rebuild would drop the button from every Help page.
 def page(title, desc, body, sub, canonical):
     return '''<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/assets/feedback/ff-feedback.js" defer></script>
 <title>%s</title>
 <meta name="description" content="%s">
 <link rel="canonical" href="https://fourfrogs.family%s">
@@ -155,7 +160,7 @@ def main():
             elif name.endswith('.html'): os.remove(p)
     # landing
     index = [{'t': q['q'], 's': summary(q['a'], q), 'u': q['url'], 'k': q['topic'] + ' ' + q['a']} for q in PUB]
-    feat = ''.join(card(BYID[i]['url'], lab, s or summary(BYID[i]['a'], BYID[i])) for lab, i, s in FEATURED)
+    feat = ''.join(card(BYID[i]['url'], lab, s or summary(BYID[i]['a'], BYID[i])) for lab, i, s in FEATURED if i in BYID)   # a hidden question drops out of the front row
     topics = ''.join('<li><a class="pill" href="/faq/%s/">%s</a></li>' % (TSLUG[t], esc(t)) for t, _ in TOPICS)
     # Founder correction 14 Dec 2026 (Design Bible 04 §1, §2.4): compact h1 row, no lede; the first choice follows at once.
     body = ('<h1 class="ph">How can we help?</h1>'
@@ -210,6 +215,10 @@ def main():
             if f == 'index.html':
                 p = os.path.join(dp, f); t = open(p, encoding='utf-8').read()
                 open(p, 'w', encoding='utf-8').write(t.replace('CSSV', cv).replace('JSV', jv)); n += 1
+    # What the founder admin edits (/admin/ > Content & site > Help answers): published questions only.
+    # Same words as the pages; held answers never leave the repository.
+    qs = [{'id': q['id'], 'q': q['q'], 'a': q['a'], 'sum': q.get('sum', ''), 'topic': q['topic'], 'url': q['url'], 'edit': q.get('edit', 0)} for q in PUB]
+    write(os.path.join(OUT, 'questions.json'), json.dumps({'questions': qs}, ensure_ascii=False, indent=0) + '\n')
     print('pages', n, 'questions', len(PUB), 'held', len(BANK) - len(PUB), 'footer', FOOT_TAG)
 
 main()
