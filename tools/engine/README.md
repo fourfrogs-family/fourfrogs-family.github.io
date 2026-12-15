@@ -3,6 +3,10 @@
 Served once from fourfrogs.family at `/assets/engine/<version>/` (Halley's card, 12 Dec 2026;
 CTO conditions; URL plan U12 by 00b). v1.0.0 = ff-footer.js, family-lines.js, tree-list.js,
 journeys.js, journeys.css, forms.css. Brand migrations pages keep their own migrations/journeys.css.
+v1.7.4 (15 Dec 2026) = v1.7.3 with one map-layers.js change: Play only ever plays what is picked under "Show on map"
+(Halley 15 Dec: four journeys picked, Play seemed to play them all). A journey's card plays that journey; the list's
+"Play all N" plays every picked journey in date order; the map's own play button does the same while anything is picked.
+While one plays, everything else on the map fades back.
 v1.7.2 (14 Dec 2026) = v1.7.1 with one branch-share.js change: under ?share= the maps are cut to the shared branches
 too (journey pages' JM_DATA and the Map of moves layers, FF_MAP_LAYERS); a layer left empty leaves the Show on map menu.
 v1.7.1 (14 Dec 2026) = v1.7.0 with one map-layers.js change: showing a journey no longer switches the map to the Four Frogs

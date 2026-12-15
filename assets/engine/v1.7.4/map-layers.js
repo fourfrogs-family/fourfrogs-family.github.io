@@ -1,0 +1,396 @@
+/* Four Frogs shared engine v1.7.4: map-layers.js
+   Map of moves layers (Halley, 13-14 Dec 2026: "move onto the main map"; card A, step 2).
+   1. A "Four Frogs" map style beside Canvas, Terrain and Satellite: green land on a purple sea, the look of the
+      journey maps. The land outline is ff-land.json beside this file (Natural Earth, public domain), drawn on the
+      visitor's own screen; no map tiles or outside servers.
+   2. "Show on map": every journey map and the graveyards become layers that can be switched on over the family's
+      lines. Each layer has the same journeys, words and people as its own page (map-layers-data.js, written by the
+      archive's tools/map_layers_14dec.js from those pages). A list beside the map gives every journey to keyboard
+      and screen-reader users; a journey's card can play its route.
+   Wiring, after the page's own map script:
+     <script src="map-layers-data.js"></script>
+     <script src="/assets/engine/v1.6.1/map-layers.js"></script>
+     <script>FFMapLayers.attach({ map: map, sets: [basemaps, americasBasemaps, europeBasemaps] });</script>
+   and a <button data-basemap="fourfrogs" class="basemap-btn">Four Frogs</button> in the map-style switch.
+   v1.7.4 (Halley, 15 Dec 2026: "i have four journeys picked… when i hit play… it started playing all the journeys"):
+   Play only ever plays what is picked under Show on map. A journey's card plays that journey; the list's Play plays every
+   picked journey in date order; the map's own play button (#ov-play) does the same while anything is picked. While one
+   plays, everything else on the map fades back, so it is plain what is playing.
+   Display only: nothing is saved or sent anywhere. */
+(function () {
+  'use strict';
+  if (window.FFMapLayers) return;
+  var ME = (document.currentScript && document.currentScript.src) || '';
+  var HERE = ME.replace(/[^/]*$/, '');
+  var C = { purple: '#351f38', deep: '#4a2f4e', lav: '#b79fba', lime: '#cad942', green: '#688243', edge: '#556b36',
+    mustard: '#d9982b', ribbon: '#f1e7cf' };
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function place(s) { return s && window.FFPlace && FFPlace.short ? FFPlace.short(s) : (s || ''); }
+  function calm() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+
+  var CSS = [
+    '.leaflet-container.ffl-sea{background:' + C.purple + '!important}',
+    'body.basemap-fourfrogs .leaflet-overlay-pane svg path.ov-case{display:inline}',
+    '.leaflet-container.ffl-dim .leaflet-overlay-pane,.leaflet-container.ffl-dim .leaflet-marker-pane{opacity:.4}',
+    '.leaflet-container.ffl-playing .leaflet-overlay-pane,.leaflet-container.ffl-playing .leaflet-marker-pane,.leaflet-container.ffl-playing .leaflet-tooltip-pane{opacity:.15}',
+    '#ffl-wrap{position:relative;display:inline-flex}',
+    '#ffl-btn{min-height:44px}',
+    '#ffl-btn[aria-expanded="true"]{background:#2a1a2c;color:#fff;border-color:#2a1a2c}',
+    '#ffl-btn .ffl-n{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:10px;background:' + C.lime + ';color:#1a161b;font-size:13px;line-height:20px;text-align:center}',
+    '#ffl-menu{position:absolute;z-index:1200;top:calc(100% + 6px);left:0;width:min(360px,calc(100vw - 24px));max-height:min(72vh,560px);overflow:auto;padding:6px 6px 8px;background:#fff;border:1px solid #e4dccf;border-radius:12px;box-shadow:0 10px 28px rgba(42,26,44,.22);font:15px/1.3 Inter,system-ui,sans-serif;color:#2a1a2c}',
+    '#ffl-menu[hidden],#ffl-panel[hidden],#ffl-clear[hidden]{display:none}',
+    '.ffl-raised{position:relative;z-index:1100!important}',
+    '#ffl-btn .ffl-n[hidden]{display:inline-block;visibility:hidden}',   // the button keeps its width when the count shows (fixed rule)
+    '#ffl-menu fieldset{border:0;margin:0;padding:0}',
+    '#ffl-menu legend{padding:8px 10px 2px;font:700 13px/1.2 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#4a4250}',
+    '.ffl-row{display:flex;align-items:stretch;gap:6px}',
+    '.ffl-row label{flex:1;display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 8px;border-radius:8px;cursor:pointer;font-weight:600}',
+    '.ffl-row label small{display:block;font-weight:400;font-size:13px;color:#4a4250}',
+    '.ffl-row input{width:22px;height:22px;flex:none;accent-color:' + C.deep + '}',
+    '.ffl-row label:hover{background:#f3eee4}',
+    '.ffl-row label:focus-within{outline:3px solid ' + C.lime + ';outline-offset:-3px;background:#f3eee4}',
+    '.ffl-open{flex:none;display:flex;align-items:center;justify-content:center;width:44px;min-height:44px;border-radius:8px;color:' + C.deep + ';text-decoration:none}',
+    '.ffl-open:hover,.ffl-open:focus-visible{background:#f3eee4;outline:3px solid ' + C.lime + ';outline-offset:-3px}',
+    '.ffl-open svg{width:18px;height:18px}',
+    '#ffl-clear{display:block;width:calc(100% - 12px);margin:6px 6px 0;min-height:44px;border:1px solid #d8cfc1;border-radius:8px;background:#fff;font:600 15px Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer}',
+    '#ffl-clear:focus-visible{outline:3px solid ' + C.lime + ';outline-offset:2px}',
+    '#ffl-panel{position:absolute;z-index:1000;top:10px;right:10px;bottom:10px;width:320px;display:flex;flex-direction:column;box-sizing:border-box;background:#fffdf8;border:1px solid #e4dccf;border-left:7px solid ' + C.lime + ';border-radius:12px;box-shadow:0 8px 24px rgba(42,26,44,.2);font:14px/1.4 Inter,system-ui,sans-serif;color:#1a161b;cursor:auto;overflow:hidden}',
+    '#ffl-panel .ffl-top{flex:none;display:flex;align-items:center;gap:4px;padding:4px 4px 4px 4px;border-bottom:1px solid #eee6d8}',
+    '#ffl-panel .ffl-top h2{flex:1;min-width:0;margin:0;font:700 13px/1.2 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#4a4250;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '#ffl-panel .ffl-body{flex:1;min-height:0;overflow:auto;padding:4px 12px 10px}',
+    '#ffl-panel .ffl-foot{flex:none;display:flex;gap:6px;align-items:center;height:60px;box-sizing:border-box;padding:8px 12px;border-top:1px solid #eee6d8}',
+    '#ffl-panel button,#ffl-panel a.ffl-btn{min-height:44px;min-width:44px;border-radius:8px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}',
+    '#ffl-panel .ffl-x,#ffl-panel .ffl-back{flex:none;width:44px;border:0;background:none;color:#2a1a2c;font-size:24px;line-height:1}',
+    '#ffl-panel .ffl-back:disabled{visibility:hidden}',
+    '#ffl-panel button:focus-visible,#ffl-panel a:focus-visible{outline:3px solid ' + C.lime + ';outline-offset:2px}',
+    '#ffl-panel h3{margin:10px 0 2px;font:700 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:' + C.deep + '}',
+    '#ffl-panel ul{list-style:none;margin:0;padding:0}',
+    '#ffl-panel li button{display:block;width:100%;text-align:left;border:0;background:none;padding:6px 8px;color:#1a161b}',
+    '#ffl-panel li button:hover{background:#f3eee4}',
+    '#ffl-panel li button small{display:block;font-weight:400;font-size:13px;color:#4a4250}',
+    '#ffl-panel .ffl-eye{margin:2px 0 0;font-size:13px;color:#4a4250}',
+    '#ffl-panel .ffl-title{margin:0;font:700 18px/1.25 Inter,system-ui,sans-serif}',
+    '#ffl-panel .ffl-route{margin:4px 0 0;font-weight:600}',
+    '#ffl-panel p{margin:6px 0 0}',
+    '#ffl-panel dl{margin:6px 0 0}#ffl-panel dt{font-weight:600}#ffl-panel dd{margin:0 0 4px}',
+    '#ffl-panel .ffl-people a{display:inline-flex;align-items:center;min-height:44px;margin-right:10px;color:' + C.deep + ';font-weight:600}',
+    '#ffl-panel .ffl-play{flex:none;width:112px;border:0;background:' + C.lime + ';color:#1a161b;padding:0}',
+    '#ffl-panel .ffl-play:disabled{background:#ece6da;color:#6b6370;cursor:default}',
+    '#ffl-panel .ffl-off{flex:1;min-width:0;border:1px solid #d8cfc1;background:#fff;color:#2a1a2c}',
+    '#ffl-panel a.ffl-btn{flex:1;display:inline-flex;align-items:center;justify-content:center;padding:0 12px;border:1px solid #d8cfc1;color:#2a1a2c;text-decoration:none}',
+    '.ffl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}',
+    '.ffl-stone{background:none;border:0}',
+    'html.ff-big #ffl-menu,html.ff-big #ffl-panel{font-size:17px}html.ff-big .ffl-row label small,html.ff-big #ffl-panel li button small,html.ff-big #ffl-panel .ffl-eye{font-size:15px}html.ff-big #ffl-panel .ffl-title{font-size:21px}',
+    '@media (max-width:600px){#ffl-menu{position:fixed;left:12px;right:12px;top:auto;bottom:12px;width:auto;max-height:calc(100dvh - 24px)}' +
+      '#ffl-panel{top:auto;right:6px;left:6px;bottom:6px;width:auto;height:50%}}'
+  ].join('\n');
+
+  /* ---------- the Four Frogs map style ---------- */
+  var landRings = null, landWait = [];
+  function land(cb) {
+    if (landRings) return cb(landRings);
+    landWait.push(cb);
+    if (landWait.length > 1) return;
+    fetch(HERE + 'ff-land.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
+      landRings = j.rings.map(function (r) { var o = []; for (var i = 0; i < r.length; i += 2) o.push([r[i + 1], r[i]]); return o; });
+      landWait.splice(0).forEach(function (f) { f(landRings); });
+    }).catch(function () { landWait.length = 0; });   // the sea alone still shows the lines; nothing else depends on it
+  }
+  function makeBase(isMain) {
+    var B = L.Layer.extend({
+      getAttribution: function () { return 'Land: Natural Earth'; },
+      onAdd: function (m) {
+        var self = this; this._m = m;
+        if (!m.getPane('fflLand')) { var p = m.createPane('fflLand'); p.style.zIndex = 199; p.style.pointerEvents = 'none'; }
+        m.getContainer().classList.add('ffl-sea');
+        if (isMain) document.body.classList.add('basemap-fourfrogs');
+        land(function (rings) {
+          if (self._m !== m) return;
+          self._poly = L.polygon(rings, { pane: 'fflLand', renderer: L.canvas({ pane: 'fflLand', padding: 0.3 }), interactive: false,
+            stroke: true, color: C.edge, weight: 0.6, fillColor: C.green, fillOpacity: 1, fillRule: 'evenodd', smoothFactor: 1.2 }).addTo(m);
+        });
+      },
+      onRemove: function (m) {
+        this._m = null;
+        if (this._poly) { m.removeLayer(this._poly); this._poly = null; }
+        m.getContainer().classList.remove('ffl-sea');
+        if (isMain) document.body.classList.remove('basemap-fourfrogs');
+      }
+    });
+    return new B();
+  }
+
+  /* ---------- Show on map ---------- */
+  function attach(o) {
+    var map = o.map, data = o.data || window.FF_MAP_LAYERS || { layers: [] };
+    if (!map || !window.L) return;
+    var st = document.createElement('style'); st.id = 'ffl-css'; st.textContent = CSS; document.head.appendChild(st);
+    (o.sets || []).forEach(function (s, i) { if (s && !s.fourfrogs) s.fourfrogs = makeBase(i === 0); });
+
+
+    var LAY = (data.layers || []).filter(function (l) { return !(l.held && /(^|\.)fourfrogs\.family$/.test(location.hostname)); });
+    if (!LAY.length) return;
+    if (!map.getPane('fflJ')) { var jp = map.createPane('fflJ'); jp.style.zIndex = 450; }
+    var on = {}, groups = {}, sel = null, play = null, pass = false;
+
+    /* the button and its menu */
+    var wrap = document.createElement('span'); wrap.id = 'ffl-wrap';
+    var openIc = '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 4H4v12h12v-4M11 3h6v6M17 3l-8 8"/></svg>';
+    function rows(kind) {
+      return LAY.filter(function (l) { return l.kind === kind; }).map(function (l) {
+        return '<div class="ffl-row"><label><input type="checkbox" data-l="' + esc(l.id) + '"><span>' + esc(l.title) + (l.sub ? '<small>' + esc(l.sub) + '</small>' : '') + '</span></label>' +
+          '<a class="ffl-open" href="' + esc(l.href) + '" aria-label="' + esc(l.title) + ', its own page" title="Its own page">' + openIc + '</a></div>';
+      }).join('');
+    }
+    var jr = rows('journeys'), pr = rows('places');
+    wrap.innerHTML = '<button type="button" id="ffl-btn" class="mf-btn" aria-expanded="false" aria-controls="ffl-menu">Show on map<span class="ffl-n" hidden></span></button>' +
+      '<div id="ffl-menu" role="group" aria-label="Show on map" hidden>' +
+      (jr ? '<fieldset><legend>Big journeys</legend>' + jr + '</fieldset>' : '') +
+      (pr ? '<fieldset><legend>Places</legend>' + pr + '</fieldset>' : '') +
+      '<button type="button" id="ffl-clear" hidden>Take them all off</button></div>';
+    var btn = wrap.firstChild, menu = wrap.lastChild, badge = btn.querySelector('.ffl-n'), clear = menu.querySelector('#ffl-clear');
+    function fitMenu() {   /* phone: the sheet stops below the page header showing at the top, so nothing in it is covered */
+      var z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;   // Bigger text zooms the page
+      if (window.innerWidth > 600) {   /* computer: the menu ends above the bottom of the screen */
+        menu.style.maxHeight = Math.max(160, Math.min(560 * z, window.innerHeight - btn.getBoundingClientRect().bottom - 18) / z) + 'px'; return;
+      }
+      var top = 0; [].forEach.call(document.querySelectorAll('header, .site-header, #ff-hdr'), function (h) { var r = h.getBoundingClientRect(); if (r.bottom > top && r.top <= 1 && r.height) top = r.bottom; });
+      menu.style.maxHeight = Math.max(160, (window.innerHeight - top - 24) / z) + 'px';
+    }
+    // v1.6.1 (Council M01): the bar holding the menu is raised while it is open, so the story strip below can't cover it
+    function openMenu(v, focus) { if (v) fitMenu(); menu.hidden = !v; var raise = wrap.closest('#mf-bar') || wrap.parentElement; if (raise) raise.classList.toggle('ffl-raised', !!v); btn.setAttribute('aria-expanded', v); if (v && focus) { var f = menu.querySelector('input'); if (f) f.focus(); } }
+    btn.addEventListener('click', function () { openMenu(menu.hidden, false); });
+    document.addEventListener('click', function (e) { if (e.isTrusted && !wrap.contains(e.target)) openMenu(false); });   // the map clicks its own controls while it starts up
+    wrap.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { openMenu(false); btn.focus(); } });
+    menu.addEventListener('change', function (e) { var k = e.target.dataset && e.target.dataset.l; if (k) setLayer(k, e.target.checked); });
+    clear.addEventListener('click', function () { Object.keys(on).forEach(function (k) { setLayer(k, false); }); btn.focus(); openMenu(false); });
+
+    /* the panel: the list of what is on the map, and a journey's card */
+    var host = map.getContainer();
+    var panel = document.createElement('section'); panel.id = 'ffl-panel'; panel.hidden = true; panel.setAttribute('aria-label', 'Journeys on the map');
+    var live = document.createElement('p'); live.className = 'ffl-sr'; live.setAttribute('role', 'status');
+    host.appendChild(panel); host.appendChild(live);
+    L.DomEvent.disableClickPropagation(panel); L.DomEvent.disableScrollPropagation(panel);
+    panel.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Escape') { if (sel) { var was = sel; showList(); refocus(was); } else { hidePanel(); btn.focus(); } } });
+
+    function byId(id) { for (var i = 0; i < LAY.length; i++) if (LAY[i].id === id) return LAY[i]; }
+    function latlngsOf(l) { var a = []; l.journeys.forEach(function (j) { j.pts.forEach(function (p) { a.push(p); }); }); return a; }
+    function fit(pts, max) {
+      if (!pts.length) return;
+      var wide = host.clientWidth > 700 && !panel.hidden;
+      map.flyToBounds(L.latLngBounds(pts), { paddingTopLeft: [30, 30], paddingBottomRight: [wide ? 350 : 30, wide ? 30 : Math.round(host.clientHeight * 0.45)], maxZoom: max || 6, duration: calm() ? 0 : 0.8, animate: !calm() });
+    }
+
+    function draw(l) {
+      var g = L.layerGroup(), items = [];
+      l.journeys.forEach(function (j) {
+        var pts = j.pts, it = { j: j, l: l, lines: [] };
+        if (pts.length > 1) {
+          it.base = L.polyline(pts, { pane: 'fflJ', color: C.purple, weight: 5, opacity: 0.85, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(g);
+          // a guess is drawn dotted, stretch by stretch, as on the journey pages
+          var run = null;
+          for (var i = 1; i < pts.length; i++) {
+            var gs = !!(j.guess && j.guess[i - 1]) || (!j.guess.length && j.theory);
+            if (!run || run.gs !== gs) { run = { gs: gs, pts: [pts[i - 1]] }; it.lines.push(run); }
+            run.pts.push(pts[i]);
+          }
+          it.lines = it.lines.map(function (r) { return L.polyline(r.pts, { pane: 'fflJ', color: C.lav, weight: 2.4, dashArray: r.gs ? '2 7' : null, lineCap: 'round', interactive: false }).addTo(g); });
+          it.hit = L.polyline(pts, { pane: 'fflJ', color: '#000', opacity: 0, weight: 18, interactive: true }).addTo(g);
+        }
+        var start = pts[0];
+        it.pin = l.kind === 'places'
+          ? L.marker(start, { pane: 'fflJ', keyboard: false, icon: L.divIcon({ className: 'ffl-stone', iconSize: [20, 24], iconAnchor: [10, 22],
+              html: '<svg width="20" height="24" viewBox="0 0 20 24" aria-hidden="true"><path d="M3 22V9a7 7 0 0 1 14 0v13z" fill="' + C.mustard + '" stroke="' + C.ribbon + '" stroke-width="2"/></svg>' }) }).addTo(g)
+          : L.circleMarker(start, { pane: 'fflJ', radius: 6, color: C.ribbon, weight: 2, fillColor: C.mustard, fillOpacity: 1 }).addTo(g);
+        [it.hit, it.pin].forEach(function (x) {
+          if (!x) return;
+          x.bindTooltip(esc(j.title) + (j.when ? ' · ' + esc(j.when) : ''), { sticky: true, direction: 'top' });
+          x.on('click', function () { select(it, true); });
+        });
+        items.push(it);
+      });
+      return { g: g, items: items };
+    }
+
+    function setLayer(k, v) {
+      var l = byId(k); if (!l) return;
+      if (v && !on[k]) {
+        if (!groups[k]) groups[k] = draw(l);
+        groups[k].g.addTo(map); on[k] = true;
+        // v1.7.1: the map keeps whichever style is selected (Halley 14 Dec: picking a journey must not switch to Four Frogs)
+        sel = null; showList(); fit(latlngsOf(l));
+      } else if (!v && on[k]) {
+        map.removeLayer(groups[k].g); delete on[k];
+        if (sel && sel.l.id === k) { stopPlay(); sel = null; }
+        if (Object.keys(on).length) showList(); else hidePanel();
+      }
+      var n = Object.keys(on).length;
+      map.getContainer().classList.toggle('ffl-dim', n > 0);
+      badge.hidden = !n; badge.textContent = n; badge.setAttribute('aria-label', n + ' on the map');
+      clear.hidden = !n;
+      var cb = menu.querySelector('input[data-l="' + k + '"]'); if (cb) cb.checked = !!on[k];
+      live.textContent = (v ? l.title + ' is on the map.' : l.title + ' is off the map.');
+    }
+
+    /* The panel is one fixed frame (Halley, 14 Dec 2026: "our audience's eyes shouldn't jump around to see the same
+       thing"): same place, same size, the back button, title and close in the same top row and the actions in the same
+       bottom row, for the list and for every card. Only the words in the middle change. */
+    function frame(title, back, body, foot) {
+      panel.innerHTML = '<div class="ffl-top"><button type="button" class="ffl-back" aria-label="All on the map"' + (back ? '' : ' disabled aria-hidden="true" tabindex="-1"') + '>&lsaquo;</button>' +
+        '<h2>' + esc(title) + '</h2><button type="button" class="ffl-x" aria-label="Close">&times;</button></div>' +
+        '<div class="ffl-body">' + body + '</div><div class="ffl-foot">' + foot + '</div>';
+      panel.hidden = false;
+      panel.querySelector('.ffl-x').addEventListener('click', function () { hidePanel(); btn.focus(); });
+      if (back) panel.querySelector('.ffl-back').addEventListener('click', function () { var was = sel; showList(); refocus(was); });
+    }
+    function refocus(was) {
+      var b = was && panel.querySelector('li button[data-l="' + was.l.id + '"][data-i="' + groups[was.l.id].items.indexOf(was) + '"]');
+      (b || panel.querySelector('li button') || panel.querySelector('.ffl-x')).focus();
+    }
+    function hidePanel() { stopPlay(); paint(null); sel = null; panel.hidden = true; }
+    function showList() {
+      stopPlay(); paint(null); sel = null;
+      var h = '';
+      LAY.forEach(function (l) {
+        if (!on[l.id]) return;
+        h += '<h3>' + esc(l.title) + '</h3><ul>' + groups[l.id].items.map(function (it, i) {
+          var j = it.j, sub = l.kind === 'places' ? j.when : [j.when, place(j.from) && j.to ? place(j.from) + ' to ' + place(j.to) : place(j.from)].filter(Boolean).join(' · ');
+          return '<li><button type="button" data-l="' + esc(l.id) + '" data-i="' + i + '">' + esc(j.title) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</button></li>';
+        }).join('') + '</ul>';
+      });
+      var all = picked(), n = all.filter(function (it) { return it.j.pts.length > 1; }).length;
+      frame('On the map', false, h, '<button type="button" class="ffl-play"' + (n ? '' : ' disabled') + '>' + (n > 1 ? 'Play all ' + n : 'Play') + '</button><button type="button" class="ffl-off">Take them all off</button>');
+      var lp = panel.querySelector('.ffl-play'); if (n) lp.addEventListener('click', function () { toggle(all, lp); });
+      panel.querySelector('.ffl-off').addEventListener('click', function () { Object.keys(on).forEach(function (k) { setLayer(k, false); }); btn.focus(); });
+      [].forEach.call(panel.querySelectorAll('li button'), function (b) { b.addEventListener('click', function () { select(groups[b.dataset.l].items[+b.dataset.i], false, true); }); });
+    }
+
+    function paint(it) {
+      Object.keys(groups).forEach(function (k) { groups[k].items.forEach(function (x) {
+        var me = x === it;
+        x.lines.forEach(function (ln) { ln.setStyle({ color: me ? C.lime : C.lav, weight: me ? 4 : 2.4 }); if (me) ln.bringToFront(); });
+        if (x.pin.setStyle) x.pin.setStyle({ fillColor: me ? C.lime : C.mustard, color: me ? C.purple : C.ribbon });
+      }); });
+    }
+
+    function select(it, fromMap, focus) {
+      stopPlay(); sel = it; paint(it);
+      var j = it.j, l = it.l;
+      var route = l.kind === 'places' ? '' : [place(j.from), place(j.to)].filter(Boolean).join(' to ');
+      var body = (j.eyebrow ? '<p class="ffl-eye">' + esc(j.eyebrow) + '</p>' : '') +
+        '<h3 class="ffl-sr">Journey</h3><p class="ffl-title" tabindex="-1">' + esc(j.title) + '</p>' +
+        (j.when ? '<p class="ffl-eye">' + esc(j.when) + '</p>' : '') +
+        (route ? '<p class="ffl-route">' + esc(route) + '</p>' : (l.kind === 'places' && j.from ? '<p class="ffl-route">' + esc(j.from) + '</p>' : '')) +
+        (j.text ? '<p>' + esc(j.text) + '</p>' : '') +
+        (j.facts && j.facts.length ? '<dl>' + j.facts.map(function (f) { return '<dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd>'; }).join('') + '</dl>' : '') +
+        (j.people && j.people.length ? '<p class="ffl-people">' + j.people.map(function (p) { return p.href ? '<a href="' + esc(p.href) + '">' + esc(p.n) + '</a>' : esc(p.n); }).join(' ') + '</p>' : '');
+      // Play keeps its place and size on every card; a graveyard (one place, no route) shows it greyed out
+      var foot = '<button type="button" class="ffl-play"' + (j.pts.length > 1 ? '' : ' disabled') + '>Play</button>' +
+        '<a class="ffl-btn" href="' + esc(l.href) + '">Its own page</a>';
+      frame(l.title, true, body, foot);
+      var pb = panel.querySelector('.ffl-play'); if (j.pts.length > 1) pb.addEventListener('click', function () { toggle([it], pb); });
+      if (focus || fromMap) { var t = panel.querySelector('.ffl-title'); if (t) t.focus({ preventScroll: true }); }
+      live.textContent = j.title + (j.when ? ', ' + j.when : '');
+      fit(j.pts, j.pts.length > 1 ? 7 : 8);
+    }
+
+    /* Play: a lime trail and dot run the route, as on the journey pages; Less motion shows the whole trail at once.
+       v1.7.4: Play runs only picked journeys (list = every picked one, date order); everything else fades while it plays. */
+    function yearOf(j) { var m = /\d{4}/.exec(j.when || ''); return m ? +m[0] : 9999; }
+    function picked() {
+      var a = [];
+      LAY.forEach(function (l) { if (on[l.id] && groups[l.id]) groups[l.id].items.forEach(function (it) { a.push(it); }); });
+      return a.map(function (it, i) { return { it: it, i: i }; })
+        .sort(function (x, y) { return (yearOf(x.it.j) - yearOf(y.it.j)) || (x.i - y.i); }).map(function (x) { return x.it; });
+    }
+    function fade(list) {   // null = everything back to normal
+      host.classList.toggle('ffl-playing', !!list);
+      Object.keys(groups).forEach(function (k) { groups[k].items.forEach(function (x) {
+        var o = !list || list.indexOf(x) >= 0 ? 1 : 0.15;
+        if (x.base) x.base.setStyle({ opacity: 0.85 * o });
+        x.lines.forEach(function (ln) { ln.setStyle({ opacity: o }); });
+        if (x.pin.setStyle) x.pin.setStyle({ opacity: o, fillOpacity: o }); else if (x.pin.setOpacity) x.pin.setOpacity(o);
+      }); });
+    }
+    function label(pb, s) {   // the map's own round button shows symbols; the panel's buttons show words
+      if (!pb) return;
+      if (pb.id === 'ov-play') { pb.textContent = s === 'Stop' ? '❚❚' : '▶'; pb.setAttribute('aria-label', s === 'Stop' ? 'Pause' : 'Play'); }
+      else pb.textContent = s;
+    }
+    function startPlay(list, pb) {
+      list = list.filter(function (it) { return it.j.pts.length > 1; });
+      if (!list.length) return;
+      var g = L.layerGroup().addTo(map), me = { g: g, pb: pb, raf: 0, idle: label.bind(null, pb, pb && pb.id !== 'ov-play' && pb.textContent.indexOf('Play all') === 0 ? pb.textContent : 'Play') };
+      var ov = document.getElementById('ov-play');   // the family-wide player stops first, so only one thing plays
+      if (ov && ov.getAttribute('aria-label') === 'Pause')   /* ours was stopped above and reset the label, so Pause here means the family player runs */
+        { pass = true; try { ov.click(); } finally { pass = false; } }
+      play = me; fade(list); label(pb, 'Stop');
+      if (list.length > 1) fit(latlngsOf({ journeys: list.map(function (it) { return it.j; }) }));
+      var n = 0;
+      (function next() {
+        if (play !== me) return;
+        if (n >= list.length) { me.raf = 0; me.ended = true; label(pb, pb && pb.id === 'ov-play' ? 'Play' : 'Play again'); live.textContent = 'The end of ' + (list.length > 1 ? 'the picked journeys.' : list[0].j.title + '.'); return; }
+        var it = list[n++];
+        if (list.length > 1) paint(it);
+        live.textContent = 'Playing ' + it.j.title + '.';
+        var pts = it.j.pts.map(function (p) { return L.latLng(p[0], p[1]); }), d = [0];
+        for (var i = 1; i < pts.length; i++) d.push(d[i - 1] + pts[i - 1].distanceTo(pts[i]));
+        var total = d[d.length - 1] || 1, ms = Math.max(2500, Math.min(9000, total / 1000 * 1.6));
+        var cas = L.polyline([pts[0]], { pane: 'fflJ', color: C.purple, weight: 7, lineCap: 'round', interactive: false }).addTo(g);
+        var tr = L.polyline([pts[0]], { pane: 'fflJ', color: C.lime, weight: 4, lineCap: 'round', interactive: false }).addTo(g);
+        var dot = L.circleMarker(pts[0], { pane: 'fflJ', radius: 7, color: C.purple, weight: 2, fillColor: C.lime, fillOpacity: 1, interactive: false }).addTo(g);
+        function at(s) {
+          var k = 1; while (k < d.length - 1 && d[k] < s) k++;
+          var a = pts[k - 1], b = pts[k], f = d[k] > d[k - 1] ? (s - d[k - 1]) / (d[k] - d[k - 1]) : 1;
+          f = Math.max(0, Math.min(1, f));
+          return { k: k, p: L.latLng(a.lat + (b.lat - a.lat) * f, a.lng + (b.lng - a.lng) * f) };
+        }
+        function done() { tr.setLatLngs(pts); cas.setLatLngs(pts); dot.setLatLng(pts[pts.length - 1]); if (n < list.length) dot.remove(); next(); }
+        if (calm()) return done();
+        var t0 = performance.now();
+        (function step(now) {
+          if (play !== me) return;
+          var f = Math.min(1, (now - t0) / ms);
+          if (f >= 1) return done();
+          var q = at(f * total), line = pts.slice(0, q.k).concat([q.p]);
+          tr.setLatLngs(line); cas.setLatLngs(line); dot.setLatLng(q.p);
+          me.raf = requestAnimationFrame(step);
+        })(t0);
+      })();
+    }
+    // Play / Stop / Play again: a finished run starts over on the first press
+    function toggle(list, pb) { var again = play && play.ended && play.pb === pb, busy = play && !play.ended && play.pb === pb; stopPlay(); if (!busy || again) startPlay(list, pb); }
+    function stopPlay() {
+      if (!play) return;
+      var p = play; play = null;
+      if (p.raf) cancelAnimationFrame(p.raf);
+      map.removeLayer(p.g); fade(null); paint(sel);
+      if (p.pb && p.pb.isConnected) p.idle();
+    }
+    /* the map's own play button: while anything is picked under Show on map, it plays only those (never the unpicked ones) */
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest && e.target.closest('#ov-play');
+      if (pass || !b || !Object.keys(on).length) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      toggle(picked(), b);
+    }, true);
+
+    /* where the button goes: beside Places once the map's tool row is built (o.before), else the top of the map area */
+    var tries = 0;
+    (function put() {
+      var before = (o.before && o.before()) || document.getElementById('mf-places') || document.getElementById('ph-btn'), tools = document.getElementById('mf-tools');
+      if (before && before.parentNode) before.parentNode.insertBefore(wrap, before);
+      else if (tools) tools.appendChild(wrap);
+      else if (++tries < 40) return setTimeout(put, 100);
+      else (document.querySelector('main') || document.body).prepend(wrap);
+      if (window.FF_BJ || location.hash === '#journeys') { openMenu(true, true); try { wrap.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+      var m = window.FF_SHOW || (/[#&]show=([a-z0-9-]+)/.exec(location.hash) || [])[1];   // storymap.html#show=volga
+      if (m && byId(m)) setTimeout(function () { setLayer(m, true); }, 1200);   // after the page's own opening view
+    })();
+    window.addEventListener('hashchange', function () { if (location.hash === '#journeys') openMenu(true, true); });
+    return { set: setLayer, layers: LAY };
+  }
+
+  window.FFMapLayers = { attach: attach, version: '1.7.4' };
+})();
