@@ -26,9 +26,22 @@ CHECKOUT = {
     # Founder 14 Dec 2026, 9:34 pm PT: go live with the buy button hidden until live links + Counsel's terms are ready.
     # Sandbox links for testing: build https://buy.stripe.com/test_fZu28t4KVag5gVAfp58g001 , support https://buy.stripe.com/test_8x2aEZ2CN2ND6gW1yf8g002
     'build': '',
-    'support': '',   # customer chooses amount, no preset; hidden until Counsel clears the wording   # optional support: a Stripe Payment Link where the customer chooses the amount (no presets)
+    # Founder card 14 Dec 2026, 9:31 pm PT ("Open Chip in + Support by the 18th") and 15 Dec ("Chip in managed, Support plain").
+    # Both are LIVE Stripe Payment Links where the customer chooses the amount, with no preset. Empty = card says "coming".
+    'chip': '',      # Managed Payments on (digital service); waits on Halley finishing Stripe's Managed Payments setup
+    'support': 'https://buy.stripe.com/3cI7sLcxK80gbo8bli5kk00',   # plain gift, Managed Payments off, live 15 Dec 2026
+    # Founder 14 Dec 2026, 9:50 pm PT: founding-member gift Wheels, first 50 only: $99 = Wheel + 1 year; $149 = 3 years;
+    # $199 = 5 years (normally $500; regular service $100 a year, her 9:49 pm card). Stripe link: $99 "Founding gift Wheel",
+    # limited to 50 payments, optional "2 more years of service" $50, quantity 1-2.
+    'gift_wheel': 'https://buy.stripe.com/3cI5kD7dqa8ofEo1KI5kk02',
+    # Founder, same time: "allow people to also buy any amount, spend later". Customer chooses amount; code emailed by us.
+    'gift_card': 'https://buy.stripe.com/7sY4gzeFS94kfEo4WU5kk01',
 }
-STATUS_TEST = True   # True while CHECKOUT holds test-mode links: the page says plainly that no real payment is taken.
+# Gift Wheels: Stripe enforces the cap. Update GIFT_WHEELS_SOLD from the Stripe dashboard (payment link
+# plink_1UmodXHfrcfKWshit6auK1KE, Payments) and rebuild; the page shows a countdown once fewer than 25 are left.
+GIFT_WHEELS_CAP = 50
+GIFT_WHEELS_SOLD = 0
+STATUS_TEST = False  # True while CHECKOUT holds test-mode links: the page says plainly that no real payment is taken.
 # Family preview (founder copy, 14 Dec 2026, 2:31 am PT, "for https://fourfrogs.family/pricing/"): /pricing/ shows her
 # preview text in her words. False brings back the price cards above (the approved prices stay in PRICES).
 FAMILY_PREVIEW = True
@@ -43,6 +56,8 @@ FOOTER_JS = re.search(r'<script src="/assets/engine/[^"]+/ff-footer\.js"[^>]*></
 ENDPOINT = re.search(r"const ENDPOINT = '([^']+)'", SRC).group(1)
 FORM_CSS = '\n'.join(l for l in SRC[SRC.index('<style>'):SRC.index('</style>')].splitlines()
                      if l.startswith(('.sr{', '.wl{', '.wl label', '.wl input', '.notice', '.btn', '.wl-msg', '.small', '.wl-trap', '.wl-done')))
+# 06 F-gf-a: the /gift/ code field is a text input; give it the same look and 52 px height as the email field.
+FORM_CSS = FORM_CSS.replace('.wl input[type=email]', '.wl input[type=email],.wl input[type=text]')
 
 PAGE_CSS = """
 .wrap{max-width:1040px;margin:0 auto;padding:12px 16px 32px}
@@ -174,20 +189,66 @@ support = (f"""<section class="box" aria-labelledby="sh" style="margin:0 0 24px"
 </section>""" if CHECKOUT['support'] else '')
 pricing = pricing.replace('<section class="qs"', support + '\n<section class="qs"')
 
+# 15 Dec 2026: Chip in and Support open with live links. The row keeps "Free preview": looking at a Wheel stays free.
+# Wording proposed to Counsel/Finance (handbook inbox/to-chatgpt/2026-12-15-from-cto-to-counsel-finance-chip-in-support-wording.md).
+PAY_NOTE = '<p class="note">You choose the amount on Stripe&rsquo;s secure page. Made a mistake? Email <a class="link" href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a> and we&rsquo;ll refund it.</p>'
+if CHECKOUT['chip']:
+    chip = f"""<p>Contribute whatever you can toward this family&rsquo;s archive coverage. Every gift adds time, with no automatic renewal.</p>
+  <p class="note">Chipping in doesn&rsquo;t give anyone access to the archive or change who can see it.</p>
+  <a class="btn" href="{html.escape(CHECKOUT['chip'])}">Chip in</a>
+  {PAY_NOTE}"""
+else:
+    chip = """<p>Soon, relatives will be able to contribute whatever they can toward the same family&rsquo;s archive coverage. Every gift will add time, with no automatic renewal.</p>
+  <p class="note"><em>Coming after the family preview.</em></p>"""
+if CHECKOUT['support']:
+    sup = f"""<p>We&rsquo;re building Four Frogs Family so more families can discover, share and preserve their stories. Support us with any amount you choose.</p>
+  <p class="note">This is a gift to a small for-profit company, not a charitable donation, so it isn&rsquo;t tax-deductible. It doesn&rsquo;t buy anything or open any archive.</p>
+  <a class="btn" href="{html.escape(CHECKOUT['support'])}">Support Four Frogs</a>
+  {PAY_NOTE}"""
+else:
+    sup = """<p>We&rsquo;re building Four Frogs Family so more families can discover, share and preserve their stories. Voluntary support will be available later, in any amount you choose.</p>
+  <p class="note"><em>Coming soon.</em></p>"""
+left = max(GIFT_WHEELS_CAP - GIFT_WHEELS_SOLD, 0)
+if CHECKOUT['gift_wheel'] and left:
+    count = (f'<p class="note"><strong>{left} of {GIFT_WHEELS_CAP} left.</strong></p>' if left < 25 else '')
+    gw = f"""<p>Founding member price for the first {GIFT_WHEELS_CAP} gift Wheels. We build a Family Wheel for someone you choose.</p>
+  <ul class="inc">
+   <li>$99: the Wheel and 1 year of service</li>
+   <li>$149: 3 years of service</li>
+   <li>$199: 5 years of service</li>
+  </ul>
+  {count}
+  <p class="note">We email you a gift code to pass on. It never expires. It starts their Wheel and doesn&rsquo;t open any other archive.</p>
+  <a class="btn" href="{html.escape(CHECKOUT['gift_wheel'])}">Gift a Wheel</a>
+  {PAY_NOTE.replace('You choose the amount on Stripe&rsquo;s secure page.', 'On Stripe&rsquo;s secure page, add 2 or 4 more years if you like. No automatic renewal.')}"""
+else:
+    gw = f"""<p>All {GIFT_WHEELS_CAP} founding gift Wheels have been given. Thank you!</p>"""
+gc = (f"""<p>Give any amount to spend later on anything from Four Frogs Family. It&rsquo;s a nice way to support us now and keep a little something for later.</p>
+  <p class="note">We email you a gift card code. It never expires and has no fees. A gift card doesn&rsquo;t open any archive.</p>
+  <a class="btn" href="{html.escape(CHECKOUT['gift_card'])}">Buy a gift card</a>
+  {PAY_NOTE}""" if CHECKOUT['gift_card'] else '')
+gifts = (f""" <section class="plan" aria-labelledby="h-gw">
+  <h2 id="h-gw">Gift a family Wheel</h2>
+  {gw}
+ </section>
+""" if CHECKOUT['gift_wheel'] else '') + (f""" <section class="plan" aria-labelledby="h-gc">
+  <h2 id="h-gc">Gift card</h2>
+  {gc}
+ </section>
+""" if gc else '')
 # Founder correction, 14 Dec 2026 (10:10 am PT): one compact row, then the three choices straight away. No big
 # heading, lede or "Want to help?". Support has no suggested amount: visitors choose their own, nothing preselected.
-preview = """<div class="ph"><h1>Family &amp; Friends &mdash; Free preview</h1></div>
+preview = f"""<div class="ph"><h1>Family &amp; Friends &mdash; Free preview</h1></div>
 <div class="plans">
  <section class="plan" aria-labelledby="h-chip">
   <h2 id="h-chip">Chip in for this Wheel</h2>
-  <p>Soon, relatives will be able to contribute whatever they can toward the same family&rsquo;s archive coverage. Every gift will add time, with no automatic renewal.</p>
-  <p class="note"><em>Coming after the family preview.</em></p>
+  {chip}
  </section>
  <section class="plan" aria-labelledby="h-sup">
   <h2 id="h-sup">Support Four Frogs</h2>
-  <p>We&rsquo;re building Four Frogs Family so more families can discover, share and preserve their stories. Voluntary support will be available later, in any amount you choose.</p>
-  <p class="note"><em>Coming soon.</em></p>
+  {sup}
  </section>
+{gifts}
  <section class="plan" aria-labelledby="h-side">
   <h2 id="h-side">Start another Wheel</h2>
   <p>Want a Wheel for another side of your family? We&rsquo;d love to hear from you.</p>
@@ -231,14 +292,49 @@ FORM_JS = FORM_JS.replace("const say = (t, bad) => { msg.textContent = t; msg.cl
 assert 'aria-invalid' in FORM_JS
 assert ENDPOINT in FORM_JS
 
+# Founder 15 Dec 2026: gift codes are ready-made and handled by hand (no code system yet). This page is where a
+# receiver "redeems" one: it opens an email to us with the code. Nothing is checked or stored on the site, and a code
+# never opens an archive; we start their Wheel or apply the credit by hand.
+gift = """<section class="box" aria-labelledby="g-h">
+ <h1 id="g-h">Use a gift code</h1>
+ <p class="form-line">Got a Four Frogs Family gift? Type your code and we&rsquo;ll take it from there.</p>
+ <form class="wl" id="gc" novalidate>
+  <label for="gc-code">Gift code</label>
+  <input id="gc-code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required aria-describedby="gc-notice gc-msg" />
+  <button class="btn" type="submit">Email us my code</button>
+  <p class="notice" id="gc-notice">This opens an email to <a href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a> with your code. For a Wheel, tell us whose family it&rsquo;s for. A code never expires. It starts your own Wheel or adds credit; it doesn&rsquo;t open anyone else&rsquo;s archive.</p>
+  <p class="wl-msg" id="gc-msg" role="status" aria-live="polite"></p>
+ </form>
+</section>"""
+GIFT_JS = """<script>
+{
+  const f = document.getElementById('gc'), c = document.getElementById('gc-code'), m = document.getElementById('gc-msg');
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const code = c.value.trim().toUpperCase();
+    if (!/^(WHEEL|GIFT)-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) {
+      m.textContent = 'Please type the code just as it appears, for example WHEEL-AB12-CD34.';
+      m.classList.add('bad'); c.setAttribute('aria-invalid', 'true'); c.focus(); return;
+    }
+    m.classList.remove('bad'); c.removeAttribute('aria-invalid');
+    m.textContent = 'Opening your email. If nothing opens, email ribbit@fourfrogs.family with your code.';
+    location.href = 'mailto:ribbit@fourfrogs.family?subject=' + encodeURIComponent('My gift code ' + code)
+      + '&body=' + encodeURIComponent('My gift code is ' + code + '.\\n\\nMy name: \\nWhose family (for a Wheel): \\n');
+  });
+  c.addEventListener('input', () => { c.removeAttribute('aria-invalid'); m.textContent = ''; });
+}
+</script>"""
+
 thanks_js = "<script>document.getElementById('ok').focus();</script>"
 
 out = {
     'pricing/index.html': page('/pricing/', 'Prices', 'What a Four Frogs Family archive costs.', pricing),
     'pricing/thank-you/index.html': page('/pricing/thank-you/', 'Thank you', 'Thank you for your order.', thanks, thanks_js),
+    'gift/index.html': page('/gift/', 'Use a gift code', 'Use a Four Frogs Family gift code.', gift, GIFT_JS),
     'family-and-friends/index.html': page('/family-and-friends/', 'Family and friends waitlist',
                                           'Join the Four Frogs Family family and friends waitlist.', ff, FORM_JS),
 }
+assert STATUS_TEST or not any('/test_' in v for v in CHECKOUT.values()), 'test link with STATUS_TEST off'
 # Guard (founder correction 14 Dec 2026): no lede, hero or subtitle under a page heading on these pages.
 for rel, text in out.items():
     assert not re.search(r'class="[^"]*\b(lede|sh-lede|hero|subtitle)\b', text), rel + ': lede/hero pattern is not allowed'
