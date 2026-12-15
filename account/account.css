@@ -152,5 +152,3 @@ button.pen:hover span{text-decoration:underline}
 .sugrow{display:flex;gap:10px;align-items:center}.sugrow p{margin:0}
 .frame.sm{flex:none;width:88px;height:88px;display:grid;place-items:center;border-radius:6px;background:#efe6d2;border:1px solid var(--line);overflow:hidden}
 .frame.sm img{max-width:100%;max-height:100%;object-fit:contain}
-a.go{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;background:var(--pond);color:light-dark(#f8f5ee,#2a1a2c);font-weight:700;text-decoration:none}
-a.go:hover{text-decoration:underline}

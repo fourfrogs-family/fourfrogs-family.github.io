@@ -2,8 +2,7 @@
 const $ = id => document.getElementById(id);
 const say = (el, t, k) => { const m = $(el); m.textContent = t; m.className = 'msg ' + (k || 'good'); m.hidden = !t; };
 const show = id => ['signin', 'newpw', 'mfa'].forEach(s => $(s).hidden = s !== id);
-// back where the visitor started: the account page, or a card route (/hiam/, /georgeson/, /clint/ + starting view), never anywhere else
-const next = (() => { const n = new URLSearchParams(location.search).get('next') || ''; return /^\/account\/(#[\w\-\/%]*)?$/.test(n) || /^\/(hiam|georgeson|clint)\/(#[a-z]+)?$/.test(n) ? n : '/account/'; })();
+const next = (() => { const n = new URLSearchParams(location.search).get('next') || ''; return /^\/account\/(#[\w\-\/%]*)?$/.test(n) ? n : '/account/'; })();
 $('stay').checked = FFF.stay();
 $('showPw').addEventListener('click', () => { const i = $('pw'), on = i.type === 'password'; i.type = on ? 'text' : 'password'; $('showPw').textContent = on ? 'Hide' : 'Show'; $('showPw').setAttribute('aria-pressed', on); });
 $('pwForm').addEventListener('submit', async e => {

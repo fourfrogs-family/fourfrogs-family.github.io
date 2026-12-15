@@ -74,22 +74,13 @@ function home() {
     .concat(ARCS.filter(a => a.keeper && waiting(a)).map(a => ({ h: `a/${a.code}/reviews`, t: `${waiting(a)} picture${waiting(a) === 1 ? '' : 's'} waiting for your choice`, m: a.name })));
   if (!FACTORS.length && ARCS.some(a => a.keeper)) items.push({ h: 'profile', t: 'Turn on 2-step sign-in', m: 'Recommended for keepers' });
   const top = items.slice(0, 3);
-  if (!ARCS.length) { view('How to get started', `<section class="box">${started()}</section>`); return; }
   view('Home', `<div class="grid">
    <section class="box"><h2>Waiting for you</h2>${top.length ? `<ul class="lst">${top.map(i => `<li><a class="it" href="#${i.h}"><b>${esc(i.t)}</b><span class="mut">${esc(i.m)}</span></a></li>`).join('')}</ul>${items.length > 3 ? '<p><a href="#archives">View all</a></p>' : ''}` : '<p class="mut">Nothing is waiting for you. Thank you!</p>'}</section>
    <section class="box"><h2>Your archives</h2>${archList(true)}</section>
    <section class="box"><h2>Signed in as</h2><p>${esc(USER.email)}</p><p class="mut">2-step sign-in: ${FACTORS.length ? 'on' : 'off'}. <a href="#profile">Profile & security</a></p></section></div>`);
 }
-// How to get started (C1 Christmas brief, state 2): a verified account with no family archive yet. The demo is
-// fictional and kept apart from family records; nothing here links the account to a family by itself.
-function started() {
-  return `<p>This account isn’t part of a family archive yet.</p><p><a class="go" href="/mustermann-vandersample/wheel.html">Explore the demo</a></p>
-   <ul class="lst"><li><a class="it" href="/#cw-word"><b>Enter a family code</b><span class="mut">The word on your family’s card or note</span></a></li>
-   <li><a class="it" href="/your-family/#waitlist"><b>Start my own Wheel</b><span class="mut">Join the waitlist</span></a></li></ul>
-   <p class="mut">The demo is a made-up family, for trying things out.</p>`;
-}
 function archList(short) {
-  if (!ARCS.length) return started();
+  if (!ARCS.length) return '<p class="mut">This account isn’t part of a family archive yet. If that seems wrong, email <b>ribbit@fourfrogs.family</b>.</p>';
   return `<ul class="lst">${ARCS.map(a => `<li><a class="it" href="#a/${esc(a.code)}/reviews"><b>${esc(a.name)}</b><span class="mut">${esc(ROLE[a.role] || a.role)}${a.keeper && waiting(a) ? ` · ${waiting(a)} waiting` : ''}</span></a></li>`).join('')}</ul>`;
 }
 function archives() { view('My archives', `<section class="box">${archList()}<p class="mut">Each archive lists only what your place in it allows. Your place in one archive never opens another.</p></section>`); }
