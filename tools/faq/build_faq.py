@@ -169,7 +169,7 @@ def main():
             '<section aria-labelledby="feat-h"><h2 id="feat-h">Questions people ask first</h2><ul class="cards three">%s</ul></section>'
             '<section aria-labelledby="top-h"><h2 id="top-h">Browse by topic</h2><ul class="pills">%s</ul></section>'
             '</div>%s'
-            '<script type="application/json" id="faq-index">%s</script>') % (feat, topics, fallback(), json.dumps(index, ensure_ascii=False).replace('</', '<\\/'))
+            '<script type="application/json" id="faq-index">%s</script>') % (feat, topics, fallback(), json.dumps(index, ensure_ascii=False).replace('<', '\\u003c'))   # every < escaped: '<!--<script' in an answer must not break the page (06 F-sc-a)
     sub = ('<form class="search" role="search" hidden><label for="q">Search help</label>'
            '<input id="q" type="search" placeholder="Try \u2018old photos\u2019 or \u2018waitlist\u2019" autocomplete="off"></form>'
            '<a class="pill whi" href="/faq/what-happens-if/">What happens if\u2026</a>')

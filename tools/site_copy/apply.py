@@ -16,6 +16,7 @@ Rules:
   * An edit is applied once: the bank entry remembers the edit id ("edit"). A later change made by a pull
     request is never overwritten by an older admin edit; a newer admin edit always wins.
   * Before a question's wording changes, its web address is pinned ("slug"), so old links keep working.
+  * Held answers (publish=false, never edited from admin) are never published from here.
   * Text is plain text: the builder escapes everything. Line breaks are kept ("- " lines become steps).
 Prints one line per applied item; prints nothing and leaves the bank untouched when nothing is new.
 """
@@ -54,6 +55,8 @@ def main(path):
             skipped.append('%s (no such question)' % e.get('item')); continue
         if int(e['id']) <= int(q.get('edit', 0)):
             continue
+        if not q.get('publish') and 'edit' not in q:
+            skipped.append('%s (held answer: publish it by pull request, not from admin)' % e['item']); continue
         try:
             title, body, summ = clean(e.get('title'), 'title'), clean(e.get('body'), 'body'), clean(e.get('summary'), 'summary')
         except ValueError as err:

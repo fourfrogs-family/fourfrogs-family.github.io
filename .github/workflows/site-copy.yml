@@ -47,6 +47,7 @@ jobs:
           python3 -I tools/faq/build_faq.py
           # The layout comes from the generator's template (compact header rule built in); text can't change it.
           # Sanity check: every answer page still has its one slim question row.
+          python3 -I -c "import json,re,sys; t=open('faq/index.html',encoding='utf-8').read(); m=re.search(r'<script type=\"application/json\" id=\"faq-index\">(.*?)</script>', t, re.S); assert m and '<' not in m.group(1), 'search index'; json.loads(m.group(1)); assert t.rstrip().endswith('</html>') and 'ff-footer.js' in t, 'page end'"
           for f in faq/q/*/index.html; do [ "$(grep -o 'class="ph q"' "$f" | wc -l)" = 1 ] || { echo "::error::$f lost its question row"; exit 1; }; done
           # Only the bank and the Help pages may change. Anything else stops the run.
           other=$(git status --porcelain | awk '{print $2}' | grep -v -E '^(tools/faq/bank\.json|faq/)' || true)
