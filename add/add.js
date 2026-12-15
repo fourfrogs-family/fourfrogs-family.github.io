@@ -22,7 +22,7 @@ let sb = null, TARGETS = [], D = null, PREFS = {}, CUR = null, sending = false, 
 // ---------- Bigger text (same key as every other page) ----------
 function bigText(on) { document.documentElement.classList.toggle('ff-big', on); $('big').setAttribute('aria-pressed', String(on)); $('big').textContent = on ? 'Normal text' : 'Bigger text'; }
 try { bigText(localStorage.getItem('ff-bigger-text') === '1'); } catch { bigText(false); }
-$('big').addEventListener('click', () => { const on = !document.documentElement.classList.contains('ff-big'); try { localStorage.setItem('ff-bigger-text', on ? '1' : '0'); } catch {} bigText(on); });
+$('big').addEventListener('click', () => { const on = !document.documentElement.classList.contains('ff-big'); try { localStorage.setItem('ff-bigger-text', on ? '1' : '0'); } catch {} bigText(on); if (D && !$('form').hidden) tiles(); });
 
 // ---------- draft ----------
 const newItem = kind => ({ cid: uuid(), kind: kind || '', title: '', date_text: '', place_text: '', people_text: '', people_unsure: false, memory_text: '', difference_note: '', files: [] });
@@ -41,9 +41,13 @@ function focusH(id) { const h = $(id); if (h) { h.focus({ preventScroll: false }
 let kindOpen = false;
 function tiles() {
   // after the first thing, a chosen kind folds to one line (20 recipe cards in a row don't scroll past 7 tiles each time)
-  const fold = D.items.length > 0 && D.cur.kind && !kindOpen, k = KINDS.find(x => x[0] === D.cur.kind);
+  // also folds once this thing has pictures, so on a phone the pictures and their marks stay in view (C5 FIX 2)
+  // and on the narrowest screens (320 px with Bigger text), so Take photos is on the first screen (C5 LOW 3)
+  const narrow = innerWidth / (document.documentElement.classList.contains('ff-big') ? 1.25 : 1) < 300;
+  const fold = (D.items.length > 0 && D.cur.kind || D.cur.files.length > 0 || narrow) && !kindOpen, k = KINDS.find(x => x[0] === D.cur.kind);
   $('kindNow').hidden = !fold; $('kindsF').hidden = fold;
-  if (k) $('kindNowT').innerHTML = `<span aria-hidden="true">${k[2]}</span> <b>${esc(k[1])}</b>`;
+  $('kindNowT').innerHTML = k ? `<span aria-hidden="true">${k[2]}</span> <b>${esc(k[1])}</b>` : '<span class="mut">What is it? (you can skip this)</span>';
+  $('kindChange').textContent = k ? 'Change' : 'Choose';
   $('kinds').innerHTML = KINDS.map(([k, label, pic]) => `<button type="button" class="tile" data-kind="${k}" aria-pressed="${D.cur.kind === k}"><span aria-hidden="true">${pic}</span>${esc(label)}</button>`).join('');
   const h = HINT[D.cur.kind]; $('kindHint').hidden = !h; $('kindHint').textContent = h || '';
 }
@@ -131,14 +135,14 @@ async function addFiles(list, from) {
     f.shows = !!f.dhash;
     await FFQ.putBlob(fid, blob); D.cur.files.push(f);
   }
-  renumber(); await save(); await thumbs();
+  renumber(); await save(); kindOpen = false; tiles(); await thumbs();
   const added = D.cur.files.length - start;
   say(`${plural(added, 'picture')} added. ${plural(D.cur.files.length, 'picture')} in this thing.${bad.length ? ' ' + bad.join('. ') + '.' : ''}`, !!bad.length);
   // several picked at once into an empty thing: ask whether they belong together (20 recipe cards from the gallery)
   if (from === 'pick' && start === 0 && added > 1) {
     $('splitQ').querySelector('b').textContent = `You picked ${added} pictures. Are they one thing, or is each picture its own thing?`;
-    $('split').hidden = false; $('oneThing').focus();
-  }
+    $('split').hidden = false; $('split').scrollIntoView({ block: 'center' }); $('oneThing').focus({ preventScroll: true });
+  } else { const last = $('thumbs').lastElementChild; if (last) last.scrollIntoView({ block: 'nearest' }); }
 }
 $('cam').addEventListener('change', e => { addFiles(e.target.files, 'cam').then(() => { e.target.value = ''; }); });
 $('pickF').addEventListener('change', e => { addFiles(e.target.files, 'pick').then(() => { e.target.value = ''; }); });

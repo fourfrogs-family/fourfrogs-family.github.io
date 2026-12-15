@@ -17,9 +17,12 @@ label.btn:focus-visible{outline:3px solid var(--pond);outline-offset:2px}
 .item>h2{font-size:15px;color:var(--mut)}
 fieldset{border:0;margin:0;padding:0;min-width:0}
 legend{font-weight:600;padding:0;margin:0 0 6px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:6px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,112px),1fr));gap:6px}
+@media (min-width:480px){.tiles{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+.th,.split{scroll-margin-bottom:150px;scroll-margin-top:70px}
 .tile{display:flex;align-items:center;gap:8px;min-height:52px;padding:4px 10px;background:var(--card);color:var(--ink);border:2px solid var(--line);font-weight:600;font-size:15px;text-align:left;line-height:1.2}
 .tile span{font-size:22px;flex:none}
+@media (max-width:360px){.tile{gap:5px;padding:4px 6px}.tile span{font-size:18px}}
 .tile[aria-pressed=true]{border-color:var(--pond);box-shadow:inset 0 0 0 2px var(--pond);background:var(--rib)}
 .tile[aria-pressed=true]::after{content:"✓";margin-left:auto;font-weight:700}
 .hint{margin:0}
@@ -54,8 +57,9 @@ legend{font-weight:600;padding:0;margin:0 0 6px}
 
 button.sm{font-size:15px}
 .bar{position:sticky;bottom:0;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;margin-top:8px;background:var(--bg);border-top:1.5px solid var(--line)}
-.bar button{min-height:52px;font-size:17px;flex:1 1 110px}
-.bar #count{flex:1 1 100%;order:-1;min-height:20px}
+.bar button{min-height:52px;font-size:17px;flex:1 1 90px}
+.bar #count{flex:1 1 100%;order:-1}
+.bar #count:empty{display:none}
 .bar #count.warn{color:light-dark(#8a1c1c,#ffb3b3);font-weight:600}
 .yn{margin:8px 0}
 .pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:2px solid var(--lav);border-radius:99px;font-weight:600;margin:0;cursor:pointer}
@@ -71,7 +75,7 @@ html.ff-calm *,html.ff-calm *::before{transition:none!important;animation:none!i
 #receipt .lst li.it{display:flex;flex-direction:column;padding:6px 4px}
 h2[tabindex]:focus{outline:0}
 @media (max-width:900px){.top .brand span{position:static;width:auto;height:auto;clip:auto}}
-@media (max-width:420px){.top{gap:4px 6px;padding:4px 8px}.top .brand{font-size:15px}.top .q,.top a.acct{padding:0 8px;font-size:14px}.btn.big{flex-basis:100%}}
+@media (max-width:420px){.top{gap:4px 6px;padding:4px 8px}.top .brand{font-size:15px}.top .q,.top a.acct{padding:0 7px;font-size:15px}.btn.big{flex-basis:100%}}
 .pwrow{display:flex;gap:8px;max-width:440px}.pwrow input{flex:1}
 body.add form.box input[type=text],body.add form.box input[type=email],body.add form.box input[type=password]{width:100%;max-width:440px}
 body.add form.box label:not(.chk){margin-top:10px}
