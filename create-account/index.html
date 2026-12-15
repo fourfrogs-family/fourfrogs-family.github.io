@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://nxxbizvubhudwqahkgbg.supabase.co wss://nxxbizvubhudwqahkgbg.supabase.co; form-action 'none'; base-uri 'none'">
+<title>Create an account | Four Frogs Family</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/account/account.css">
+<link rel="stylesheet" href="/add/add.css">
+</head>
+<body class="add">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><a class="brand" href="/"><span>Four Frogs Family</span></a><a class="acct" id="backLink" href="/" hidden>← Back</a><span class="push"></span><a class="acct" id="signIn" href="/sign-in/">Sign in</a></header>
+<main id="main" tabindex="-1">
+  <div class="head"><h1>Create an account</h1></div>
+  <!-- Invite-only (public sign-ups are off: founder pick 14 Dec 2026, "invite, then set a password") -->
+  <div id="invite" class="grid">
+    <section class="box"><h2>Got an invite from your family?</h2><p>Open the link your family’s keeper sent you, straight from their message. It creates your account in one step.</p></section>
+    <section class="box"><h2>Got a family word on a card?</h2><p>Type it on the home page to open your family’s Wheel.</p><div class="row"><a class="btn" href="/#cw-word">Type my family word</a></div></section>
+    <section class="box"><h2>Ask to join a family’s Wheel</h2><p>Tell us whose family it is. We pass it to that family’s keeper, and they decide.</p><div class="row"><a class="btn" id="askJoin" href="mailto:ribbit@fourfrogs.family">Ask to join</a></div></section>
+    <section class="box"><h2>Look around first</h2><p>Explore a made-up example family, or see how to start your own family’s Wheel.</p><div class="row"><a class="btn" href="/mustermann-vandersample/wheel.html">Explore the example family</a><a class="btn" href="/pricing/">Start a Wheel</a></div></section>
+  </div>
+  <!-- Open sign-up (only when the founder switches it on: create-account.js OPEN). An account opens no family by itself. -->
+  <form id="f" class="box" novalidate hidden>
+    <label for="name">Your name</label><input id="name" type="text" autocomplete="name" maxlength="120">
+    <label for="email">Your email</label><input id="email" type="email" autocomplete="username" inputmode="email" maxlength="254">
+    <label for="pw">Choose a password</label>
+    <p class="mut" id="pwRule">At least 10 characters, with letters and numbers. A sentence works well, like “Grandma baked 2 pies”.</p>
+    <div class="pwrow"><input id="pw" type="password" autocomplete="new-password" aria-describedby="pwRule" maxlength="200"><button type="button" class="q" id="showPw" aria-pressed="false">Show</button></div>
+    <label class="chk"><input type="checkbox" id="adult"> I’m 18 or older</label>
+    <p class="err" id="err" role="alert" tabindex="-1" hidden></p>
+    <div class="row"><button type="submit" id="go">Create my account</button></div>
+    <p class="mut">We email you a link to confirm it’s you. Your account opens no family’s Wheel by itself: a keeper decides who joins.</p>
+  </form>
+  <section id="sent" class="box" hidden><h2>Check your email</h2><p>We sent a link to <b id="sentTo"></b>. Open it to finish, then sign in.</p></section>
+  <p class="mut">Already have an account? <a id="signIn2" href="/sign-in/">Sign in</a></p>
+</main>
+<noscript><p class="gate">Creating an account needs JavaScript switched on in your browser.</p></noscript>
+<script src="/keeper/vendor/supabase-2.45.4.js"></script>
+<script src="/fff-auth.js"></script>
+<script src="/create-account/create-account.js"></script>
+</body>
+</html>

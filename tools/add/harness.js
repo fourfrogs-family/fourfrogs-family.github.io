@@ -147,7 +147,7 @@ async function open(browser, opt) {
   await ctx.route('https://fourfrogs.family/**', async r => {
     const f = fileFor(r.request().url()); if (!f) return r.fulfill({ status: 404, body: 'not found' });
     let body = fs.readFileSync(f); const ext = path.extname(f).slice(1);
-    if (sandbox && /\.(html|js)$/.test(f)) { let s = body.toString(); s = s.split(PROD).join(SBX).split('nxxbizvubhudwqahkgbg').join('dnjxgiwamvvvcgoxjvxo'); if (f.endsWith('fff-auth.js')) s = s.replace(/const KEY = '[^']+'/, `const KEY = '${SBX_KEY}'`); if (f.endsWith('ff-suggest.js') && opt.codes) for (const [k, v] of Object.entries(opt.codes)) s = s.replace(new RegExp(`'${k}': '[A-Z0-9]+'`), `'${k}': '${v}'`); body = Buffer.from(s); }
+    if (sandbox && /\.(html|js)$/.test(f)) { let s = body.toString(); s = s.split(PROD).join(SBX).split('nxxbizvubhudwqahkgbg').join('dnjxgiwamvvvcgoxjvxo'); if (f.endsWith('fff-auth.js')) s = s.replace(/const KEY = '[^']+'/, `const KEY = '${SBX_KEY}'`); if ((f.endsWith('ff-suggest.js') || f.endsWith('ff-account.js')) && opt.codes) for (const [k, v] of Object.entries(opt.codes)) s = s.replace(new RegExp(`'${k}': '[A-Z0-9]+'`), `'${k}': '${v}'`); body = Buffer.from(s); }
     return r.fulfill({ status: 200, body, headers: { 'content-type': TYPES[ext] || 'application/octet-stream' } });
   });
   if (!sandbox) {

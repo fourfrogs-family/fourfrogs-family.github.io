@@ -7,8 +7,19 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
 const safeImg = u => /^img\/[\w.\-]+\.jpg$/.test(u || '') ? '/keeper/' + u : '';
 const fmt = t => { try { return new Date(t).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch { return ''; } };
-const ROLE = { owner: 'Keeper', editor: 'Editor', contributor: 'Contributor', viewer: 'Viewer', member: 'Member' };
-const SITE = { HLA: '/harris-ledford-archive/' }; // archive code -> its family pages on this site
+// sitemap v1.0 role names (keeper, co-keeper, member, viewer, researcher); contributor = may add, is not a member
+const ROLE = { owner: 'Keeper', editor: 'Co-keeper', contributor: 'Contributor', viewer: 'Viewer', member: 'Family member', researcher: 'Researcher' };
+const SITE = { GH: '/georgeson-hiam/', HLA: '/harris-ledford-archive/', MV: '/mustermann-vandersample/' }; // archive code -> its pages on this site
+const WHEEL = c => SITE[c] ? SITE[c] + 'wheel.html' : '';
+const HELP = 'ribbit@fourfrogs.family';
+// where the person came from (account menu "My account", 15 Dec 2026): a path on this site only, kept for this tab
+const FROM = (() => { const ok = n => n && n.length < 400 && /^\/(?![\/\\])[\w\-.\/%?=&#~]*$/.test(n) && !/^\/(account|sign-in)\//.test(n);
+  const n = new URLSearchParams(location.search).get('from'); if (location.search) history.replaceState(null, '', location.pathname + location.hash);
+  try { if (ok(n)) sessionStorage.setItem('ff-acct-from', n); const v = sessionStorage.getItem('ff-acct-from'); return ok(v) ? v : ''; } catch { return ok(n) ? n : ''; } })();
+let INV = [], ACC = {}, REQS = [], ASKS = [], JOINQ = {};
+// public family pages name their own Wheel; a request never learns a family's name from the database (0037)
+const NAMES = { GH: 'the Georgeson–Hiam family', HLA: 'the Harris–Ledford family', MV: 'the example family' };
+const askName = c => NAMES[c] || 'this family';
 const KEEPS = new Set(['owner', 'editor']); // same rule as 0029 private.is_keeper
 let NEWF = {}; // archive id -> batches from family not yet opened (Frog Pond)
 let sb = FFF.sb, USER = null, AAL = null, FACTORS = [], ARCS = [], SETS = [], PICKS = {}, NOTES = {}, busy = false, lastList = null;
@@ -32,8 +43,25 @@ async function load() {
       sb.from('keeper_note').select('body, created_at').eq('archive_id', a.id).order('created_at', { ascending: false })]);
     PICKS[a.id] = p.data || []; NOTES[a.id] = n.data || [];
   }));
+  JOINQ = {}; await Promise.all(ARCS.filter(a => a.keeper).map(async a => { const { data } = await sb.rpc('join_request_list', { p_archive: a.id }); JOINQ[a.id] = data || []; }));
   NEWF = {}; if (window.FFPond) await Promise.all(ARCS.filter(a => a.keeper).map(async a => { try { NEWF[a.id] = await FFPond.newCount(a); } catch { NEWF[a.id] = 0; } }));
   if (AAL && AAL.currentLevel === 'aal2') { const { data } = await sb.from('desk_office').select('id').limit(1); $('adminLink').hidden = !(data && data.length); }
+  // invitations waiting for this person, contributor places (can add, not a member), own account row, own requests
+  // an invited person may not read the archive's name until they accept (0007 archive_read: active members only)
+  INV = (mem || []).filter(x => x.status === 'invited' && !x.ended_at && (!x.expires_at || new Date(x.expires_at) > new Date()))
+    .map(m => { const a = (arcs || []).find(x => x.id === m.archive_id); return { id: m.archive_id, code: a ? a.code : '', name: a ? a.name : 'a family Wheel', role: m.role }; });
+  const [acc, rq, tg, jr] = await Promise.all([
+    sb.from('account').select('display_name, preferences, adult_attested_at').eq('user_id', USER.id).maybeSingle(),
+    sb.from('privacy_request').select('id, kind, status, created_at').eq('requester_user', USER.id).order('created_at', { ascending: false }),
+    FFF.fn('contribute', { op: 'targets' }, { timeout: 8000 }), sb.rpc('join_request_mine')]);
+  ACC = acc.data || {}; REQS = rq.data || []; ASKS = (jr.data || []).filter(r => r.status === 'pending');
+  // an approved request is now an invitation: name it from the request (the person can't read the archive yet)
+  const yes = (jr.data || []).filter(r => r.status === 'approved'), blank = INV.filter(i => !i.code);
+  blank.forEach(i => { const r = yes.find(x => x.archive_id && x.archive_id === i.id) || (yes.length === 1 && blank.length === 1 ? yes[0] : null); if (r) { i.code = r.archive_code; i.name = 'Joining ' + askName(r.archive_code); i.fromAsk = true; } });
+  ((tg.ok && tg.data.archives) || []).forEach(t => { const a = (arcs || []).find(x => x.id === t.id) || t;
+    if (a.code && !ARCS.some(x => x.code === a.code)) ARCS.push({ id: a.id, code: a.code, name: a.name, role: 'contributor', keeper: false }); });
+  ARCS.sort((a, b) => a.name.localeCompare(b.name));
+  const ff = ACC.preferences && ACC.preferences.ff; if (ff) applyPrefs(ff);
 }
 const setOf = a => SETS.find(s => s.archive === a.code);
 const latest = (a, slot) => (PICKS[a.id] || []).find(r => r.set_id === setOf(a)?.set && r.slot === slot);
@@ -51,42 +79,180 @@ function chip(p) {
 // ---------- shell ----------
 let cur = 'home', ARC = null;
 const navLink = (h, label, n) => `<a href="#${h}"${('#' + h) === '#' + curHash() ? ' aria-current="page"' : ''}><span>${esc(label)}</span>${n ? `<span class="n" aria-label="${n} waiting">${n}</span>` : ''}</a>`;
-function curHash() { const h = decodeURIComponent(location.hash.slice(1) || 'home'); const m = h.match(/^a\/([A-Z0-9]+)\/(reviews|pond|family)/); return m ? `a/${m[1]}/${m[2]}` : h; }
+function curHash() { const h = decodeURIComponent(location.hash.slice(1) || 'home'); const m = h.match(/^a\/([A-Z0-9]+)\/(reviews|pond|family|manage)/); return m ? `a/${m[1]}/${m[2]}` : h; }
 function rail() {
   const a = ARC;
-  const open = $('rail').classList.contains('open'), here = $('rail').dataset.here || 'Home';
-  $('rail').innerHTML = `<button type="button" class="q" id="menuBtn" aria-expanded="${open}" aria-controls="rail"><span>Menu · ${esc(here)}</span><span aria-hidden="true">${open ? '▴' : '▾'}</span></button><h3>Your account</h3>` + navLink('home', 'Home') + navLink('archives', 'My archives') + navLink('profile', 'Profile & security') + navLink('help', 'Help & privacy')
-    + (a ? `<h3>${esc(a.name)}</h3>` + (a.keeper ? navLink(`a/${a.code}/pond`, 'New from family', NEWF[a.id]) + navLink(`a/${a.code}/reviews`, 'Reviews & approvals', waiting(a)) + navLink(`a/${a.code}/family`, 'Family who can add') : '')
-      + (SITE[a.code] ? `<a href="${SITE[a.code]}"><span>Open the family archive</span></a>` : '') : '');
+  const open = $('rail').classList.contains('open'), here = $('rail').dataset.here || 'My account';
+  const ni = INV.length + ASKS.length + REQS.filter(r => !/done|refused/.test(r.status)).length;
+  $('rail').innerHTML = `<button type="button" class="q" id="menuBtn" aria-expanded="${open}" aria-controls="rail"><span>Menu · ${esc(here)}</span><span aria-hidden="true">${open ? '▴' : '▾'}</span></button><h3>Your account</h3>`
+    + navLink('home', 'Overview') + navLink('profile', 'Personal information') + navLink('security', 'Sign-in and security') + navLink('prefs', 'Preferences')
+    + navLink('wheels', 'My Wheels and family roles') + navLink('invitations', 'Invitations and requests', ni) + navLink('privacy', 'Privacy and permissions')
+    + navLink('support', 'Membership and support') + navLink('download', 'Download my information') + navLink('close', 'Close account')
+    + (a ? `<h3>${esc(a.name)}</h3>` + (a.keeper ? navLink(`a/${a.code}/manage`, 'Manage this Wheel', (JOINQ[a.id] || []).length) + navLink(`a/${a.code}/pond`, 'New from family', NEWF[a.id]) + navLink(`a/${a.code}/reviews`, 'Reviews and approvals', waiting(a)) + navLink(`a/${a.code}/family`, 'Invitations and family who can add') : '')
+      + (WHEEL(a.code) ? `<a href="${WHEEL(a.code)}"><span>Open the Wheel</span></a>` : '') : '');
 }
 function scope() {
   $('scope').innerHTML = `<option value="">Your account</option>` + ARCS.map(a => `<option value="${esc(a.code)}"${ARC && ARC.code === a.code ? ' selected' : ''}>${esc(a.name)} · ${esc(ROLE[a.role] || a.role)}</option>`).join('');
 }
-$('scope').addEventListener('change', e => { location.hash = e.target.value ? `a/${e.target.value}/reviews` : 'home'; });
+$('scope').addEventListener('change', e => { location.hash = e.target.value ? `a/${e.target.value}` : 'home'; });
+if (FROM) { const b = $('backLink'); b.href = FROM; b.hidden = false; }
 let leaving = false;
-$('signOut').addEventListener('click', async () => { leaving = true; await FFF.signOut(); location.replace('/sign-in/'); });
+// Sign out: back where the person came from (signed out), or the home page; never left on a page that needs a sign-in
+$('signOut').addEventListener('click', async () => { leaving = true; await FFF.signOut(); try { sessionStorage.removeItem('ff-acct-from'); } catch {} location.replace(FROM || '/'); });
 
 // ---------- views ----------
 const M = () => $('main');
 function view(title, body, back) { M().innerHTML = (back ? `<p class="back"><a href="#${back[0]}">← ${esc(back[1])}</a></p>` : '') + `<div class="head"><h1>${esc(title)}</h1></div>` + body; }
 function home() {
-  const items = ARCS.filter(a => a.keeper && NEWF[a.id]).map(a => ({ h: `a/${a.code}/pond`, t: `${NEWF[a.id]} new from family`, m: a.name }))
-    .concat(ARCS.filter(a => a.keeper && waiting(a)).map(a => ({ h: `a/${a.code}/reviews`, t: `${waiting(a)} picture${waiting(a) === 1 ? '' : 's'} waiting for your choice`, m: a.name })));
-  if (!FACTORS.length && ARCS.some(a => a.keeper)) items.push({ h: 'profile', t: 'Turn on 2-step sign-in', m: 'Recommended for keepers' });
-  const top = items.slice(0, 3);
-  view('Home', `<div class="grid">
-   <section class="box"><h2>Waiting for you</h2>${top.length ? `<ul class="lst">${top.map(i => `<li><a class="it" href="#${i.h}"><b>${esc(i.t)}</b><span class="mut">${esc(i.m)}</span></a></li>`).join('')}</ul>${items.length > 3 ? '<p><a href="#archives">View all</a></p>' : ''}` : '<p class="mut">Nothing is waiting for you. Thank you!</p>'}</section>
-   <section class="box"><h2>Your archives</h2>${archList(true)}</section>
-   <section class="box"><h2>Signed in as</h2><p>${esc(USER.email)}</p><p class="mut">2-step sign-in: ${FACTORS.length ? 'on' : 'off'}. <a href="#profile">Profile & security</a></p></section></div>`);
+  if (!ARCS.length && !INV.length) { start(); return; }
+  const items = ARCS.filter(a => a.keeper && (JOINQ[a.id] || []).length).map(a => ({ h: `a/${a.code}/manage`, t: `${JOINQ[a.id].length} asking to join`, m: a.name })).concat(INV.map(a => ({ h: 'invitations', t: `Invitation to ${a.name}`, m: 'Accept it to open the Wheel' }))
+    .concat(ARCS.filter(a => a.keeper && NEWF[a.id]).map(a => ({ h: `a/${a.code}/pond`, t: `${NEWF[a.id]} new from family`, m: a.name })))
+    .concat(ARCS.filter(a => a.keeper && waiting(a)).map(a => ({ h: `a/${a.code}/reviews`, t: `${waiting(a)} picture${waiting(a) === 1 ? '' : 's'} waiting for your choice`, m: a.name }))));
+  ASKS.forEach(r => items.push({ h: 'invitations', t: `You asked to join ${askName(r.archive_code)}`, m: 'Waiting for the keeper' }));
+  if (!FACTORS.length && ARCS.some(a => a.keeper)) items.push({ h: 'security', t: 'Turn on 2-step sign-in', m: 'Recommended for keepers' });
+  view(myName() ? 'Hello, ' + myName().split(/\s+/)[0] : 'My account', `<div class="grid">
+   ${items.length ? `<section class="box"><h2>Waiting for you</h2><ul class="lst">${items.slice(0, 4).map(i => `<li><a class="it" href="#${i.h}"><b>${esc(i.t)}</b><span class="mut">${esc(i.m)}</span></a></li>`).join('')}</ul></section>` : ''}
+   <section class="box"><h2>My Wheels</h2>${archList(true)}</section>
+   <section class="box"><h2>Signed in as</h2><p>${esc(USER.email)}</p><p class="mut">2-step sign-in: ${FACTORS.length ? 'on' : 'off'}. <a href="#security">Sign-in and security</a></p></section></div>`);
+}
+const myName = () => ACC.display_name || USER.user_metadata?.display_name || USER.user_metadata?.name || '';
+// an account with no Wheel yet: never an empty page (directive §6; the Christmas postcard thread shares these words)
+function start() {
+  view('Find your family', `<div class="grid">
+   <section class="box"><h2>Explore an example family</h2><p>Walk around a made-up family’s Wheel, maps and stories to see how it works.</p><div class="row"><a class="btn q" href="/mustermann-vandersample/wheel.html">Explore the example family</a></div></section>
+   <section class="box"><h2>Have a family code or invite code?</h2><form id="codeF" novalidate><label for="fc">Code</label><input id="fc" type="text" autocomplete="off" autocapitalize="characters" maxlength="40">
+     ${ACC.adult_attested_at ? '' : '<label class="chk"><input type="checkbox" id="fcAdult"> I’m 18 or older</label>'}<div class="row"><button type="submit">Open my family’s Wheel</button></div></form><p class="mut">Got a family word on a card instead? <a href="/#cw-word">Type it on the home page</a>.</p><p id="fcS" class="mut" role="status"></p></section>
+   <section class="box"><h2>Ask to join a family’s Wheel</h2>${hint() ? `<p>The keeper of ${esc(askName(hint()))}’s Wheel decides who joins.</p><div class="row"><a class="btn q" href="#ask/${hint()}">Ask to join ${esc(askName(hint()).replace(/^the /, 'the '))}</a></div>` : `<p>Open your family’s Wheel from the link or card they gave you, then choose <b>Ask to join this Wheel</b> in the account menu. Or tell us whose family it is and we’ll pass it on.</p><div class="row"><a class="btn q" href="mailto:${HELP}?subject=${encodeURIComponent('Please let me join a family Wheel')}&body=${encodeURIComponent('Family name or keeper:\nHow I am related:\n')}">Ask us to pass it on</a></div>`}</section>
+   <section class="box"><h2>Start your own family’s Wheel</h2><p>See the ways to begin, including the free Family &amp; Friends preview.</p><div class="row"><a class="btn q" href="/pricing/">Start a Wheel</a></div></section>
+   ${INV.length || REQS.length || ASKS.length ? `<section class="box"><h2>Waiting</h2>${pendingList()}</section>` : ''}</div>`);
+  $('codeF').addEventListener('submit', useCode);
+}
+async function useCode(e) {
+  e.preventDefault(); const code = $('fc').value.trim(), ad = $('fcAdult');
+  if (code.replace(/[^A-Za-z0-9]/g, '').length < 6) { $('fcS').textContent = 'Please type the whole code.'; $('fc').focus(); return; }
+  if (ad && !ad.checked) { $('fcS').textContent = 'Please tick “I’m 18 or older”. Younger family members join with a grown-up’s help.'; ad.focus(); return; }
+  $('fcS').textContent = 'Checking…';
+  if (ad) { const { error } = await sb.rpc('attest_adult'); if (error) { $('fcS').textContent = 'That didn’t work. Please try again in a moment.'; return; } }
+  const { data, error } = await sb.rpc('use_code', { p_code: code });
+  $('fc').value = '';
+  // one answer for every code that doesn't open anything, so the page never says whether a code or archive exists (RC03)
+  if (error || !data || data.result !== 'open') { $('fcS').textContent = 'That code didn’t open a Wheel for this account. Check it with the person who gave it to you.'; return; }
+  await load(); const a = ARCS.find(x => x.id === data.archive_id);
+  if (a && WHEEL(a.code)) { $('fcS').textContent = `Opening ${a.name}…`; location.assign(WHEEL(a.code)); } else { location.hash = a ? `a/${a.code}` : 'wheels'; render(); }
 }
 function archList(short) {
-  if (!ARCS.length) return '<p class="mut">This account isn’t part of a family archive yet. If that seems wrong, email <b>ribbit@fourfrogs.family</b>.</p>';
-  return `<ul class="lst">${ARCS.map(a => `<li><a class="it" href="#a/${esc(a.code)}/reviews"><b>${esc(a.name)}</b><span class="mut">${esc(ROLE[a.role] || a.role)}${a.keeper && waiting(a) ? ` · ${waiting(a)} waiting` : ''}</span></a></li>`).join('')}</ul>`;
+  if (!ARCS.length) return `<p class="mut">No Wheels yet.</p><p><a href="#start">Find your family</a></p>`;
+  return `<ul class="lst">${ARCS.map(a => `<li><a class="it" href="#a/${esc(a.code)}"><b>${esc(a.name)}</b><span class="mut">${esc(ROLE[a.role] || a.role)}${a.keeper && waiting(a) ? ` · ${waiting(a)} waiting` : ''}</span></a></li>`).join('')}</ul>`;
 }
-function archives() { view('My archives', `<section class="box">${archList()}<p class="mut">Each archive lists only what your place in it allows. Your place in one archive never opens another.</p></section>`); }
+function wheels() {
+  view('My Wheels and family roles', `<section class="box">${ARCS.length ? `<ul class="lst">${ARCS.map(a => `<li class="it2"><b>${esc(a.name)}</b> <span class="mut">${esc(ROLE[a.role] || a.role)}</span><div class="row">${WHEEL(a.code) ? `<a class="btn q" href="${WHEEL(a.code)}">Open the Wheel</a>` : ''}${a.keeper ? `<a class="btn q" href="#a/${esc(a.code)}/manage">Manage</a>` : ''}</div></li>`).join('')}</ul>` : '<p class="mut">No Wheels yet. <a href="#start">Find your family</a></p>'}
+   <p class="mut">${roleWords()}</p></section>${INV.length ? `<section class="box"><h2>Invitations waiting</h2><p><a href="#invitations">Accept or decline</a></p></section>` : ''}`);
+}
+const roleWords = () => 'A keeper looks after the Wheel and decides who joins. Co-keepers help them. Family members explore and suggest. Contributors add pictures and stories for the keeper to check. Your place in one Wheel never opens another, and paying never changes who can see or edit.';
+const KIND = { access: 'A copy of my information', correction: 'A correction', deletion: 'Close my account', withdraw_consent: 'Withdraw my permission', other: 'Something else' };
+const STAT = { received: 'Received', verifying: 'Being checked', in_progress: 'In progress', done: 'Done', refused: 'Not done' };
+// the family card the person came from (Christmas postcards, sessionStorage ff-entry:/<repo>/): a hint only, never access
+function hint() { try { for (const k of Object.keys(sessionStorage)) { const m = k.match(/^ff-entry:\/([a-z0-9-]+)\/$/); const c = m && { 'georgeson-hiam': 'GH', 'harris-ledford-archive': 'HLA' }[m[1]]; if (c && !ARCS.some(a => a.code === c) && !ASKS.some(r => r.archive_code === c)) return c; } } catch {} return ''; }
+function pendingList() {
+  return `<ul class="lst">${ASKS.map(r => `<li class="it2"><b>You asked to join ${esc(askName(r.archive_code))}</b> <span class="mut">Waiting for the keeper · ${esc(fmt(r.created_at))}</span><div class="row"><button type="button" class="q" data-wd="${esc(r.id)}">Withdraw</button></div></li>`).join('')}${INV.map(a => `<li class="it2"><b>Invitation to ${esc(a.name)}</b> <span class="mut">as ${esc((ROLE[a.role] || a.role).toLowerCase())}</span></li>`).join('')}${REQS.map(r => `<li class="it2"><b>${esc(KIND[r.kind] || r.kind)}</b> <span class="mut">${esc(STAT[r.status] || r.status)} · ${esc(fmt(r.created_at))}</span></li>`).join('')}</ul>`;
+}
+function invitations() {
+  view('Invitations and requests', `<div class="grid">
+   <section class="box"><h2>Invitations</h2>${INV.length ? `<ul class="lst">${INV.map(a => `<li class="it2"><b>${esc(a.name)}</b> <span class="mut">${a.fromAsk ? 'The keeper said yes. ' : ''}as ${esc((ROLE[a.role] || a.role).toLowerCase())}</span><div class="row"><button type="button" data-acc="${esc(a.id)}">Accept</button></div></li>`).join('')}</ul>` : '<p class="mut">None waiting.</p>'}
+     <p><a href="#start">Have a code? Type it here</a></p><p id="invS" class="mut" role="status"></p></section>
+   <section class="box"><h2>Your requests</h2>${REQS.length || ASKS.length ? pendingList().replace(/<li class="it2"><b>Invitation[\s\S]*?<\/li>/g, '') : '<p class="mut">None.</p>'}</section></div>`);
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button[data-acc]'); if (!b) return; b.disabled = true;
+  if (!ACC.adult_attested_at) await sb.rpc('attest_adult');
+  const { error } = await sb.rpc('accept_invitation', { p_archive: b.dataset.acc });
+  if (error) { b.disabled = false; $('invS').textContent = 'That didn’t open. Keepers and co-keepers need 2-step sign-in first (Sign-in and security). Otherwise ask the keeper for a new invitation.'; return; }
+  await load(); const a = ARCS.find(x => x.id === b.dataset.acc);
+  if (a && WHEEL(a.code)) { location.assign(WHEEL(a.code)); return; } location.hash = 'wheels'; render();
+});
+function privacy() {
+  view('Privacy and permissions', `<div class="grid">
+   <section class="box"><h2>Who sees what</h2><p>Each Wheel shows its family only to the people its keeper lets in. Your picture choices and notes are seen by you and by the Four Frogs Family staff who prepare your archive. Nothing changes on a family’s Wheel until the keeper or the team has checked it.</p></section>
+   <section class="box"><h2>Your place in each Wheel</h2>${ARCS.length ? `<ul class="lst">${ARCS.map(a => `<li class="it2"><b>${esc(a.name)}</b> <span class="mut">${esc(ROLE[a.role] || a.role)}</span></li>`).join('')}</ul>` : '<p class="mut">No Wheels yet.</p>'}<p class="mut">${roleWords()}</p></section>
+   <section class="box"><h2>Ask us</h2><form id="pvF" novalidate><label for="pvK">What would you like?</label><select id="pvK"><option value="correction">Correct something about me</option><option value="withdraw_consent">Withdraw a permission I gave</option><option value="other">Something else about my privacy</option></select><label for="pvD">Details (optional)</label><textarea id="pvD" maxlength="2000"></textarea><div class="row"><button type="submit">Send to a person</button></div></form><p id="pvS" class="mut" role="status"></p></section></div>`);
+  $('pvF').addEventListener('submit', e => { e.preventDefault(); ask($('pvK').value, $('pvD').value, 'pvS'); });
+}
+async function ask(kind, details, out) {
+  $(out).textContent = 'Sending…';
+  const { error } = await sb.from('privacy_request').insert({ requester_user: USER.id, kind, details: String(details || '').trim().slice(0, 2000) || null });
+  if (error) { $(out).textContent = `That didn’t send. Please write to ${HELP} instead.`; return false; }
+  await load(); rail(); $(out).textContent = 'Sent. A person will reply by email. You can follow it under Invitations and requests.'; return true;
+}
+function support() {
+  view('Membership and support', `<div class="grid">
+   <section class="box"><h2>Your membership</h2><p>Family &amp; Friends preview. Nothing to pay.</p><p class="mut">Supporting Four Frogs Family, or sponsoring a family’s Wheel, never changes who can see or edit it. Keepers decide that.</p></section>
+   <section class="box"><h2>Support or sponsor</h2><p>See the ways to chip in and what each one covers.</p><div class="row"><a class="btn q" href="/pricing/">Ways to support</a></div></section></div>`);
+}
+function download() {
+  view('Download my information', `<div class="grid">
+   <section class="box"><h2>Download now</h2><p class="mut">Your picture choices and notes, as a spreadsheet file.</p><div class="row"><button type="button" class="q" id="dl">Download my choices and notes</button></div></section>
+   <section class="box"><h2>Everything about me</h2><p class="mut">A full copy of what we hold about your account, prepared by a person and sent to your email.</p><div class="row"><button type="button" class="q" id="askAll">Ask for a full copy</button></div><p id="daS" class="mut" role="status"></p></section></div>`);
+  $('dl').addEventListener('click', download_); $('askAll').addEventListener('click', () => ask('access', 'Full copy of my account information', 'daS'));
+}
+function closeAcct() {
+  view('Close account', `<section class="box"><p>Closing your account signs you out everywhere and removes your sign-in. What you added to a family’s Wheel stays with that family unless you ask for it to come out too. Paying or not paying never closes an account on its own.</p>
+   <p class="mut">Want a copy first? <a href="#download">Download my information</a></p>
+   <form id="clF" novalidate><label for="clD">Anything we should know? (optional)</label><textarea id="clD" maxlength="2000"></textarea><label class="chk"><input type="checkbox" id="clOk"> I want to close my account</label><div class="row"><button type="submit">Ask to close my account</button></div></form>
+   <p class="mut">A person checks it’s really you, then closes it and emails you. Nothing is closed by accident.</p><p id="clS" class="mut" role="status"></p></section>`);
+  $('clF').addEventListener('submit', e => { e.preventDefault(); if (!$('clOk').checked) { $('clS').textContent = 'Please tick the box first.'; $('clOk').focus(); return; } ask('deletion', $('clD').value, 'clS'); });
+}
+function prefsView() {
+  const p = curPrefs();
+  const seg = (n, l, on) => `<fieldset><legend>${l[0]}</legend><label class="chk"><input type="radio" name="${n}" value="0"${on ? '' : ' checked'}> ${l[1]}</label><label class="chk"><input type="radio" name="${n}" value="1"${on ? ' checked' : ''}> ${l[2]}</label></fieldset>`;
+  view('Preferences', `<section class="box"><form id="prF">${seg('big', ['Text size', 'Normal', 'Bigger'], p.big)}${seg('calm', ['Motion', 'Normal', 'Less motion'], p.calm)}<fieldset><legend>Language</legend><label class="chk"><input type="radio" name="lang" checked> English</label></fieldset></form>
+   <p class="mut">Saved on this device and on your account, so they follow you when you sign in on another phone or computer.</p><p id="prS" class="mut" role="status"></p></section>`);
+  $('prF').addEventListener('change', async () => { const v = { big: document.querySelector('input[name=big]:checked').value === '1', calm: document.querySelector('input[name=calm]:checked').value === '1' };
+    applyPrefs(v); ACC.preferences = Object.assign({}, ACC.preferences, { ff: v });
+    const { error } = await sb.from('account').update({ preferences: ACC.preferences }).eq('user_id', USER.id); $('prS').textContent = error ? 'Saved on this device. Your account didn’t save it: please try again.' : 'Saved.'; });
+}
+function curPrefs() { try { return { big: localStorage.getItem('ff-bigger-text') === '1', calm: localStorage.getItem('ff-less-motion') === '1' }; } catch { return { big: false, calm: false }; } }
+function applyPrefs(v) { try { localStorage.setItem('ff-bigger-text', v.big ? '1' : '0'); localStorage.setItem('ff-less-motion', v.calm ? '1' : '0'); } catch {}
+  document.documentElement.classList.toggle('ff-big', !!v.big); document.documentElement.classList.toggle('ff-calm', !!v.calm); }
+function askView(code) {
+  if (ARCS.some(a => a.code === code)) { location.replace('#wheels'); return; }
+  const done = ASKS.some(r => r.archive_code === code);
+  view(`Ask to join ${askName(code)}`, done ? `<section class="box"><p>You asked already. The keeper decides, and the Wheel appears under My Wheels once they say yes.</p><p><a href="#invitations">See or withdraw your request</a></p></section>`
+   : `<section class="box"><p>The keeper of this Wheel decides who joins. They see your name, how you’re related, your note and your email.</p>
+   <form id="askF" novalidate><label for="akN">Your name</label><input id="akN" type="text" autocomplete="name" maxlength="120" value="${esc(myName())}">
+   <label for="akR">How you’re related (optional)</label><input id="akR" type="text" maxlength="120" placeholder="For example: Peggy’s granddaughter">
+   <label for="akT">A note for the keeper (optional)</label><textarea id="akT" maxlength="1000"></textarea>
+   ${ACC.adult_attested_at ? '' : '<label class="chk"><input type="checkbox" id="akA"> I’m 18 or older</label>'}
+   <div class="row"><button type="submit">Ask to join</button></div></form><p id="akS" class="mut" role="status"></p>
+   <p class="mut">Joining lets you explore and suggest. It doesn’t say which person in the family you are, and it doesn’t let you edit.</p></section>`);
+  if (done) return;
+  $('askF').addEventListener('submit', async e => { e.preventDefault(); const ad = $('akA');
+    if (!$('akN').value.trim()) { $('akS').textContent = 'Please type your name.'; $('akN').focus(); return; }
+    if (ad && !ad.checked) { $('akS').textContent = 'Please tick “I’m 18 or older”. Younger family members join with a grown-up’s help.'; ad.focus(); return; }
+    $('akS').textContent = 'Sending…';
+    if (ad) { const { error } = await sb.rpc('attest_adult'); if (error) { $('akS').textContent = 'That didn’t send. Please try again.'; return; } ACC.adult_attested_at = 1; }
+    const { error } = await sb.rpc('join_request_send', { p_archive_code: code, p_name: $('akN').value, p_relation: $('akR').value, p_note: $('akT').value });
+    if (error) { $('akS').textContent = 'That didn’t send. Please try again in a moment.'; return; }
+    await load(); rail(); view('Request sent', `<section class="box"><p>Thank you. The keeper of ${esc(askName(code))}’s Wheel decides. Once they say yes, it appears under My Wheels.</p><div class="row">${FROM ? `<a class="btn q" href="${esc(FROM)}">Back to where you were</a>` : ''}<a class="btn q" href="/mustermann-vandersample/wheel.html">Explore the example family meanwhile</a></div></section>`); });
+}
+document.addEventListener('click', async e => {
+  const w = e.target.closest('button[data-wd]'); if (w) { w.disabled = true; await sb.rpc('join_request_withdraw', { p_request: w.dataset.wd }); await load(); render(); return; }
+  const d = e.target.closest('button[data-jr]'); if (!d) return; d.disabled = true;
+  const { error } = await sb.rpc('join_request_decide', { p_request: d.dataset.jr, p_decision: d.dataset.do });
+  await load(); render(); const st = document.getElementById('jrS'); if (st) st.textContent = error ? 'That didn’t save. Please try again.' : d.dataset.do === 'approve' ? 'Done. They’ll see your invitation under My account and accept it to open the Wheel.' : 'Done. They won’t be added.';
+  { const nx = document.querySelector('button[data-jr]'); (nx || st) && (nx || st).focus(); }
+});
+// keeper home for one Wheel: every keeper task in one place (directive §7). Members and role changes: Wheel Edit thread.
+function manage(a) {
+  view(`Manage ${a.name}`, `<div class="grid">
+   <section class="box"><h2>Asking to join</h2>${!(AAL && AAL.currentLevel === 'aal2') ? `<p class="mut">To see who is asking and let them in, sign in with 2-step first. <a href="#security">Sign-in and security</a></p>` : (JOINQ[a.id] || []).length ? `<ul class="lst">${JOINQ[a.id].map(r => `<li class="it2"><b>${esc(r.name || r.email)}</b> <span class="mut">${esc([r.relation, r.email, fmt(r.created_at)].filter(Boolean).join(' · '))}</span>${r.note ? `<p>${esc(r.note)}</p>` : ''}<div class="row"><button type="button" data-jr="${esc(r.id)}" data-do="approve">Let them join</button><button type="button" class="q" data-jr="${esc(r.id)}" data-do="decline">Decline</button></div></li>`).join('')}</ul><p class="mut">Joining lets them explore and suggest as a family member. Which person they are in the family, and editing, are separate choices.</p>` : '<p class="mut">Nobody is waiting.</p>'}<p id="jrS" class="mut" role="status" tabindex="-1"></p></section>
+   <section class="box"><h2>From family</h2><ul class="lst"><li><a class="it" href="#a/${esc(a.code)}/pond"><b>New from family</b><span class="mut">${NEWF[a.id] ? NEWF[a.id] + ' new · ' : ''}pictures, stories and corrections waiting for you</span></a></li>
+     <li><a class="it" href="#a/${esc(a.code)}/reviews"><b>Reviews and approvals</b><span class="mut">${waiting(a) ? waiting(a) + ' waiting' : 'Nothing waiting'}</span></a></li></ul></section>
+   <section class="box"><h2>People</h2><ul class="lst"><li><a class="it" href="#a/${esc(a.code)}/family"><b>Invitations and family who can add</b><span class="mut">Invite someone, stop an invite, make a new sign-in link</span></a></li></ul><p class="mut">You are the ${esc((ROLE[a.role] || a.role).toLowerCase())} of this Wheel.</p></section>
+   <section class="box"><h2>Sponsorship</h2><p class="mut">Sponsoring or supporting this Wheel never changes who can see or edit it.</p><p><a href="/pricing/">Ways to support</a></p></section></div>`);
+}
 function archHome(a) {
-  if (!a.keeper) { view(a.name, `<section class="box"><p>You’re a ${esc((ROLE[a.role] || a.role).toLowerCase())} of this archive.</p>${SITE[a.code] ? `<p><a href="${SITE[a.code]}">Open the family archive</a></p>` : ''}</section>`); return; }
-  reviewList(a);
+  if (a.keeper) { manage(a); return; }
+  if (!a.keeper) { view(a.name, `<section class="box"><p>You’re a ${esc((ROLE[a.role] || a.role).toLowerCase())} of this archive.</p>${WHEEL(a.code) ? `<p><a href="${WHEEL(a.code)}">Open the Wheel</a></p>` : ''}</section>`); return; }
 }
 function reviewList(a) {
   const rs = reviews(a);
@@ -151,19 +317,25 @@ document.addEventListener('click', async e => {
   const f = document.querySelector(`button[data-s="${CSS.escape(slot)}"][data-c="${CSS.escape(choice)}"]`); f && f.focus();
 });
 function profile() {
-  view('Profile & security', `<div class="grid">
-   <section class="box"><h2>You</h2><dl class="kvl"><dt>Email</dt><dd>${esc(USER.email)}</dd></dl><p class="mut">To change your email, write to <b>ribbit@fourfrogs.family</b>.</p></section>
+  view('Personal information', `<section class="box"><form id="nmF" novalidate><label for="nm">Your name, as your family sees it</label><input id="nm" type="text" autocomplete="name" maxlength="120" value="${esc(myName())}"><div class="row"><button type="submit">Save name</button></div></form><p id="nmS" class="mut" role="status"></p>
+   <dl class="kvl"><dt>Email</dt><dd>${esc(USER.email)}</dd></dl><p class="mut">To change your email, write to <b>${HELP}</b>.</p></section>`);
+  $('nmF').addEventListener('submit', async e => { e.preventDefault(); const v = $('nm').value.trim().slice(0, 120);
+    if (!v) { $('nmS').textContent = 'Please type your name.'; return; }
+    const { error } = await sb.from('account').update({ display_name: v }).eq('user_id', USER.id);
+    $('nmS').textContent = error ? 'That didn’t save. Please try again.' : 'Saved.'; if (!error) ACC.display_name = v; });
+}
+function security() {
+  view('Sign-in and security', `<div class="grid">
    <section class="box"><h2>Password</h2><form id="pwF" novalidate><label for="p1">New password (10 or more characters)</label><input id="p1" type="password" autocomplete="new-password"><label for="p2">Type it again</label><input id="p2" type="password" autocomplete="new-password"><div class="row"><button type="submit">Change password</button></div></form><p id="pwS" role="status" class="mut"></p></section>
    <section class="box"><h2>2-step sign-in</h2>${FACTORS.length ? `<p><span class="s ok">On</span> Your authenticator app gives a code each time you sign in.</p><p class="mut">To turn it off or move it to a new phone, write to <b>ribbit@fourfrogs.family</b>.</p>`
      : `<p><span class="s unk">Off</span> A code from an authenticator app, as well as your password. Team pages need it.</p><div class="row"><button type="button" id="enrol">Turn on 2-step</button></div><div id="enBox" hidden><img id="qr" alt="Code to scan with your authenticator app" width="200" height="200"><p class="mut">Or type this key into the app: <code id="secret"></code></p><form id="enF" novalidate><label for="ec">6-digit code from the app</label><input id="ec" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><div class="row"><button type="submit">Turn on</button></div></form></div><p id="enS" role="status" class="mut"></p>`}</section>
    <section class="box"><h2>Devices</h2><p class="mut">Signed in somewhere you shouldn’t be?</p><div class="row"><button type="button" class="q" id="outAll">Sign out on every device</button></div></section>
-   <section class="box"><h2>Your data</h2><p class="mut">Your picture choices and notes, as a spreadsheet file.</p><div class="row"><button type="button" class="q" id="dl">Download my choices and notes</button></div></section></div>`);
+</div>`);
   $('pwF').addEventListener('submit', async e => { e.preventDefault(); const a = $('p1').value, b = $('p2').value;
     if (a.length < 10) { $('pwS').textContent = 'Please use at least 10 characters.'; return; } if (a !== b) { $('pwS').textContent = 'The two passwords don’t match.'; return; }
     const { error } = await sb.auth.updateUser({ password: a }); $('p1').value = $('p2').value = '';
     $('pwS').textContent = error ? 'That didn’t save. Please try a different password.' : 'Password changed.'; });
   $('outAll').addEventListener('click', async () => { await FFF.signOut('global'); location.replace('/sign-in/'); });
-  $('dl').addEventListener('click', download);
   const en = $('enrol'); if (en) en.addEventListener('click', enrol);
 }
 let ENROL = null;
@@ -181,33 +353,28 @@ async function enrol() {
     if (error) { $('enS').textContent = 'That code didn’t work. Wait for a new one and try again.'; return; }
     await load(); render(); });
 }
-function download() {
+function download_() {
   const q = v => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
   const rows = [['archive', 'kind', 'when', 'picture', 'choice', 'text']];
   for (const a of ARCS.filter(x => x.keeper)) { (PICKS[a.id] || []).forEach(r => rows.push([a.name, 'picture choice', r.created_at, r.slot, r.choice, r.note || ''])); (NOTES[a.id] || []).forEach(n => rows.push([a.name, 'note', n.created_at, '', '', n.body])); }
   const blob = new Blob([rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv' });
   const l = document.createElement('a'); l.href = URL.createObjectURL(blob); l.download = 'my-four-frogs-account.csv'; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 2000);
 }
-function help() {
-  view('Help & privacy', `<div class="grid">
-   <section class="box"><h2>Who sees what</h2><p>Your picture choices and notes are seen by you and by the Four Frogs Family staff who prepare your archive. Other members of your family don’t see them. Nothing changes on your family archive until the team has checked it.</p></section>
-   <section class="box"><h2>Ask for something</h2><p>A correction, a copy of everything, or closing this account: write to <b>ribbit@fourfrogs.family</b>. A person handles it, and nothing is closed or deleted by accident.</p></section>
-   <section class="box"><h2>Something wrong?</h2><p>Can’t sign in, lost your phone with the 2-step app, or see something that isn’t yours: write to <b>ribbit@fourfrogs.family</b>. We never ask for your password.</p></section></div>`);
-}
-
 // ---------- routing ----------
 function render() {
   const h = decodeURIComponent(location.hash.slice(1) || 'home');
-  const m = h.match(/^a\/([A-Z0-9]{1,12})(?:\/(reviews|pond|family)(?:\/([a-z0-9-]{1,40}))?)?$/);
+  const m = h.match(/^a\/([A-Z0-9]{1,12})(?:\/(reviews|pond|family|manage)(?:\/([a-z0-9-]{1,40}))?)?$/);
   ARC = m ? ARCS.find(a => a.code === m[1]) || null : ARC;
   if (m && !ARC) { location.replace('#home'); return; }
   scope(); rail();
   if (m) { const [, , sec, sub] = m;
     if (sec === 'pond' && ARC.keeper) { if (sub) FFPond.batch(ARC, sub); else FFPond.list(ARC); }
     else if (sec === 'family' && ARC.keeper) FFPond.family(ARC);
-    else if (sec === 'reviews' && sub && ARC.keeper) reviewItem(ARC, sub); else archHome(ARC); }
-  else if (h === 'archives') archives(); else if (h === 'profile') profile(); else if (h === 'help') help(); else home();
-  const t = M().querySelector('h1')?.textContent || 'Account'; document.title = t + ' | Four Frogs Family';
+    else if (sec === 'reviews' && ARC.keeper) { if (sub) reviewItem(ARC, sub); else reviewList(ARC); } else archHome(ARC); }
+  else if (/^ask\/[A-Z]{2,6}$/.test(h)) askView(h.slice(4));
+  else { const V = { archives: wheels, wheels, profile, security, prefs: prefsView, invitations, privacy, help: privacy, support, download, close: closeAcct, start };
+    (V[h] || home)(); }
+  const t = M().querySelector('h1')?.textContent || 'My account'; document.title = t + ' | Four Frogs Family';
   $('rail').dataset.here = t; $('rail').classList.remove('open'); rail();
 }
 window.addEventListener('hashchange', e => {
