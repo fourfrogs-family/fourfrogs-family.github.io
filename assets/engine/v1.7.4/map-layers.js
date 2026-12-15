@@ -323,7 +323,8 @@
       if (!list.length) return;
       var g = L.layerGroup().addTo(map), me = { g: g, pb: pb, raf: 0, idle: label.bind(null, pb, pb && pb.id !== 'ov-play' && pb.textContent.indexOf('Play all') === 0 ? pb.textContent : 'Play') };
       var ov = document.getElementById('ov-play');   // the family-wide player stops first, so only one thing plays
-      if (ov && ov !== pb && ov.getAttribute('aria-label') === 'Pause') { pass = true; try { ov.click(); } finally { pass = false; } }
+      if (ov && ov.getAttribute('aria-label') === 'Pause')   /* ours was stopped above and reset the label, so Pause here means the family player runs */
+        { pass = true; try { ov.click(); } finally { pass = false; } }
       play = me; fade(list); label(pb, 'Stop');
       if (list.length > 1) fit(latlngsOf({ journeys: list.map(function (it) { return it.j; }) }));
       var n = 0;
