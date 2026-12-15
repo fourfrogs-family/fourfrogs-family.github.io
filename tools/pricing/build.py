@@ -290,11 +290,45 @@ FORM_JS = FORM_JS.replace("const say = (t, bad) => { msg.textContent = t; msg.cl
 assert 'aria-invalid' in FORM_JS
 assert ENDPOINT in FORM_JS
 
+# Founder 15 Dec 2026: gift codes are ready-made and handled by hand (no code system yet). This page is where a
+# receiver "redeems" one: it opens an email to us with the code. Nothing is checked or stored on the site, and a code
+# never opens an archive; we start their Wheel or apply the credit by hand.
+gift = """<section class="box" aria-labelledby="g-h">
+ <h1 id="g-h">Use a gift code</h1>
+ <p class="form-line">Got a Four Frogs Family gift? Type your code and we&rsquo;ll take it from there.</p>
+ <form class="wl" id="gc" novalidate>
+  <label for="gc-code">Gift code</label>
+  <input id="gc-code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required aria-describedby="gc-notice gc-msg" />
+  <button class="btn" type="submit">Email us my code</button>
+  <p class="notice" id="gc-notice">This opens an email to <a href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a> with your code. For a Wheel, tell us whose family it&rsquo;s for. A code never expires. It starts your own Wheel or adds credit; it doesn&rsquo;t open anyone else&rsquo;s archive.</p>
+  <p class="wl-msg" id="gc-msg" role="status" aria-live="polite"></p>
+ </form>
+</section>"""
+GIFT_JS = """<script>
+{
+  const f = document.getElementById('gc'), c = document.getElementById('gc-code'), m = document.getElementById('gc-msg');
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const code = c.value.trim().toUpperCase();
+    if (!/^(WHEEL|GIFT)-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) {
+      m.textContent = 'Please type the code just as it appears, for example WHEEL-AB12-CD34.';
+      m.classList.add('bad'); c.setAttribute('aria-invalid', 'true'); c.focus(); return;
+    }
+    m.classList.remove('bad'); c.removeAttribute('aria-invalid');
+    m.textContent = 'Opening your email. If nothing opens, email ribbit@fourfrogs.family with your code.';
+    location.href = 'mailto:ribbit@fourfrogs.family?subject=' + encodeURIComponent('My gift code ' + code)
+      + '&body=' + encodeURIComponent('My gift code is ' + code + '.\\n\\nMy name: \\nWhose family (for a Wheel): \\n');
+  });
+  c.addEventListener('input', () => { c.removeAttribute('aria-invalid'); m.textContent = ''; });
+}
+</script>"""
+
 thanks_js = "<script>document.getElementById('ok').focus();</script>"
 
 out = {
     'pricing/index.html': page('/pricing/', 'Prices', 'What a Four Frogs Family archive costs.', pricing),
     'pricing/thank-you/index.html': page('/pricing/thank-you/', 'Thank you', 'Thank you for your order.', thanks, thanks_js),
+    'gift/index.html': page('/gift/', 'Use a gift code', 'Use a Four Frogs Family gift code.', gift, GIFT_JS),
     'family-and-friends/index.html': page('/family-and-friends/', 'Family and friends waitlist',
                                           'Join the Four Frogs Family family and friends waitlist.', ff, FORM_JS),
 }
