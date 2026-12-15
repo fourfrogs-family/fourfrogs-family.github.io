@@ -4,9 +4,11 @@
   "q": "What is Four Frogs Family?",
   "topic": "Getting started",
   "rev": "P",
-  "a": "We're building a place to bring together photographs, records, memories and the history around them. Because family history is about more than names on a tree.",
+  "a": "We’re building a place to bring together photographs, records, memories and the history around them. Because family history is about more than names on a tree!",
   "whi": false,
-  "publish": true
+  "publish": true,
+  "edit": 1,
+  "edited_at": "2026-12-15T21:09:27.628556+00:00"
  },
  {
   "id": "02",
