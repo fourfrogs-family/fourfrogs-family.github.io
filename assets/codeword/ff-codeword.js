@@ -16,7 +16,7 @@
   }
   function hex(b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
   function bytes(h) { var a = new Uint8Array(h.length / 2); for (var i = 0; i < a.length; i++) a[i] = parseInt(h.substr(i * 2, 2), 16); return a; }
-  var SAFE = /^\/[a-z0-9][a-z0-9\-]*\/$/;   // only an archive front door on this site, never a deep page
+  var SAFE = /^\/[a-z0-9][a-z0-9\-]*\/(#[a-z]+)?$/;   // an archive front door or a card route (+ starting view) on this site, never a deep page
 
   async function look(word) {
     var s = crypto.subtle, base = await s.importKey('raw', new TextEncoder().encode(word || 'x'), 'PBKDF2', false, ['deriveBits']);
@@ -49,5 +49,6 @@
     misses++;
     if (misses >= 5) { waitUntil = Date.now() + 30000; misses = 0; }
     say(NO, true); inp.select();
+    var a = document.createElement('a'); a.href = '/mustermann-vandersample/wheel.html'; a.textContent = 'Or look around the example family.'; msg.append(' ', a);   // a way on, revealing nothing
   });
 })();
