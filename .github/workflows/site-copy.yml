@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683   # v4.2.2, pinned (Security Frog low 2, 15 Dec)
         with:
           ref: main
       - name: Read saved edits (read-only)
@@ -32,9 +32,10 @@ jobs:
           Q="select coalesce(json_agg(s order by s.id), '[]') from (select distinct on (item) id, item, title, body, summary, shown, created_at from public.site_copy_edit order by item, id desc) s"
           ok=
           for H in aws-0-us-west-2.pooler.supabase.com aws-1-us-west-2.pooler.supabase.com; do
-            if psql "host=$H port=5432 dbname=postgres user=site_copy_reader.nxxbizvubhudwqahkgbg sslmode=require connect_timeout=10" -At -v ON_ERROR_STOP=1 -c "$Q" > "$RUNNER_TEMP/edits.json" 2>"$RUNNER_TEMP/err"; then ok=1; break; fi
+            if psql "host=$H port=5432 dbname=postgres user=site_copy_reader.nxxbizvubhudwqahkgbg sslmode=verify-full sslrootcert=tools/site_copy/supabase-prod-ca-2021.crt connect_timeout=10" -At -v ON_ERROR_STOP=1 -c "$Q" > "$RUNNER_TEMP/edits.json" 2>"$RUNNER_TEMP/err"; then ok=1; break; fi
           done
-          [ -n "$ok" ] || { echo "::error::Could not read saved edits"; sed 's/password=[^ ]*//' "$RUNNER_TEMP/err"; exit 1; }
+          # verify-full: the pooler must present a certificate from Supabase Root 2021 CA for its own name (Security Frog low 3).
+          [ -n "$ok" ] || { echo "::error::Could not read saved edits (wrong password, pooler unreachable, or certificate check failed: see platform docs/site-copy-runbook.md)"; sed 's/password=[^ ]*//' "$RUNNER_TEMP/err"; exit 1; }
           python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(len(d), 'item(s) with saved edits')" "$RUNNER_TEMP/edits.json"
       - name: Apply and rebuild
         id: apply
