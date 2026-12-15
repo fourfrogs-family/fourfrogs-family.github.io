@@ -10,6 +10,7 @@ const fmt = t => { try { return new Date(t).toLocaleString([], { weekday: 'short
 const ROLE = { owner: 'Keeper', editor: 'Editor', contributor: 'Contributor', viewer: 'Viewer', member: 'Member' };
 const SITE = { HLA: '/harris-ledford-archive/' }; // archive code -> its family pages on this site
 const KEEPS = new Set(['owner', 'editor']); // same rule as 0029 private.is_keeper
+let NEWF = {}; // archive id -> batches from family not yet opened (Frog Pond)
 let sb = FFF.sb, USER = null, AAL = null, FACTORS = [], ARCS = [], SETS = [], PICKS = {}, NOTES = {}, busy = false, lastList = null;
 
 // ---------- data ----------
@@ -31,6 +32,7 @@ async function load() {
       sb.from('keeper_note').select('body, created_at').eq('archive_id', a.id).order('created_at', { ascending: false })]);
     PICKS[a.id] = p.data || []; NOTES[a.id] = n.data || [];
   }));
+  NEWF = {}; if (window.FFPond) await Promise.all(ARCS.filter(a => a.keeper).map(async a => { try { NEWF[a.id] = await FFPond.newCount(a); } catch { NEWF[a.id] = 0; } }));
   if (AAL && AAL.currentLevel === 'aal2') { const { data } = await sb.from('desk_office').select('id').limit(1); $('adminLink').hidden = !(data && data.length); }
 }
 const setOf = a => SETS.find(s => s.archive === a.code);
@@ -49,12 +51,12 @@ function chip(p) {
 // ---------- shell ----------
 let cur = 'home', ARC = null;
 const navLink = (h, label, n) => `<a href="#${h}"${('#' + h) === '#' + curHash() ? ' aria-current="page"' : ''}><span>${esc(label)}</span>${n ? `<span class="n" aria-label="${n} waiting">${n}</span>` : ''}</a>`;
-function curHash() { const h = decodeURIComponent(location.hash.slice(1) || 'home'); const m = h.match(/^a\/([A-Z0-9]+)\/reviews/); return m ? `a/${m[1]}/reviews` : h.split('/')[0] === 'a' ? h : h; }
+function curHash() { const h = decodeURIComponent(location.hash.slice(1) || 'home'); const m = h.match(/^a\/([A-Z0-9]+)\/(reviews|pond|family)/); return m ? `a/${m[1]}/${m[2]}` : h; }
 function rail() {
   const a = ARC;
   const open = $('rail').classList.contains('open'), here = $('rail').dataset.here || 'Home';
   $('rail').innerHTML = `<button type="button" class="q" id="menuBtn" aria-expanded="${open}" aria-controls="rail"><span>Menu · ${esc(here)}</span><span aria-hidden="true">${open ? '▴' : '▾'}</span></button><h3>Your account</h3>` + navLink('home', 'Home') + navLink('archives', 'My archives') + navLink('profile', 'Profile & security') + navLink('help', 'Help & privacy')
-    + (a ? `<h3>${esc(a.name)}</h3>` + (a.keeper ? navLink(`a/${a.code}/reviews`, 'Reviews & approvals', waiting(a)) : '')
+    + (a ? `<h3>${esc(a.name)}</h3>` + (a.keeper ? navLink(`a/${a.code}/pond`, 'New from family', NEWF[a.id]) + navLink(`a/${a.code}/reviews`, 'Reviews & approvals', waiting(a)) + navLink(`a/${a.code}/family`, 'Family who can add') : '')
       + (SITE[a.code] ? `<a href="${SITE[a.code]}"><span>Open the family archive</span></a>` : '') : '');
 }
 function scope() {
@@ -68,7 +70,8 @@ $('signOut').addEventListener('click', async () => { leaving = true; await FFF.s
 const M = () => $('main');
 function view(title, body, back) { M().innerHTML = (back ? `<p class="back"><a href="#${back[0]}">← ${esc(back[1])}</a></p>` : '') + `<div class="head"><h1>${esc(title)}</h1></div>` + body; }
 function home() {
-  const items = ARCS.filter(a => a.keeper && waiting(a)).map(a => ({ h: `a/${a.code}/reviews`, t: `${waiting(a)} picture${waiting(a) === 1 ? '' : 's'} waiting for your choice`, m: a.name }));
+  const items = ARCS.filter(a => a.keeper && NEWF[a.id]).map(a => ({ h: `a/${a.code}/pond`, t: `${NEWF[a.id]} new from family`, m: a.name }))
+    .concat(ARCS.filter(a => a.keeper && waiting(a)).map(a => ({ h: `a/${a.code}/reviews`, t: `${waiting(a)} picture${waiting(a) === 1 ? '' : 's'} waiting for your choice`, m: a.name })));
   if (!FACTORS.length && ARCS.some(a => a.keeper)) items.push({ h: 'profile', t: 'Turn on 2-step sign-in', m: 'Recommended for keepers' });
   const top = items.slice(0, 3);
   view('Home', `<div class="grid">
@@ -195,16 +198,20 @@ function help() {
 // ---------- routing ----------
 function render() {
   const h = decodeURIComponent(location.hash.slice(1) || 'home');
-  const m = h.match(/^a\/([A-Z0-9]{1,12})(?:\/reviews(?:\/([a-z0-9-]{1,40}))?)?$/);
+  const m = h.match(/^a\/([A-Z0-9]{1,12})(?:\/(reviews|pond|family)(?:\/([a-z0-9-]{1,40}))?)?$/);
   ARC = m ? ARCS.find(a => a.code === m[1]) || null : ARC;
   if (m && !ARC) { location.replace('#home'); return; }
   scope(); rail();
-  if (m) { if (m[2] && ARC.keeper) reviewItem(ARC, m[2]); else archHome(ARC); }
+  if (m) { const [, , sec, sub] = m;
+    if (sec === 'pond' && ARC.keeper) { if (sub) FFPond.batch(ARC, sub); else FFPond.list(ARC); }
+    else if (sec === 'family' && ARC.keeper) FFPond.family(ARC);
+    else if (sec === 'reviews' && sub && ARC.keeper) reviewItem(ARC, sub); else archHome(ARC); }
   else if (h === 'archives') archives(); else if (h === 'profile') profile(); else if (h === 'help') help(); else home();
   const t = M().querySelector('h1')?.textContent || 'Account'; document.title = t + ' | Four Frogs Family';
   $('rail').dataset.here = t; $('rail').classList.remove('open'); rail();
 }
 window.addEventListener('hashchange', e => {
+  if (!USER || $('shell').hidden) return;
   const old = decodeURIComponent((e.oldURL.split('#')[1]) || ''); const om = old.match(/^a\/[A-Z0-9]+\/reviews\/([a-z0-9-]+)$/);
   if (om) lastList = 'r-' + om[1];
   const back = !!lastList; if (!back) window.scrollTo(0, 0); render(); if (!back) M().focus({ preventScroll: true }); });
@@ -214,6 +221,7 @@ window.addEventListener('hashchange', e => {
   if (w === 'signin' || w === 'newpw' || w === 'mfa') { location.replace('/sign-in/?next=' + encodeURIComponent('/account/' + location.hash)); return; }
   sb = FFF.sb; USER = (await sb.auth.getUser()).data.user;
   if (!USER) { location.replace('/sign-in/'); return; }
+  if (window.FFPond) FFPond.init({ sb, esc, fmt, view, aal2: () => !!(AAL && AAL.currentLevel === 'aal2'), arc: () => ARC, rerender: async () => { await load(); rail(); } });
   await load(); $('gate').remove(); $('top').hidden = false; $('shell').hidden = false; render();
   sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && !leaving) location.replace('/sign-in/'); });
 })();

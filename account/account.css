@@ -121,3 +121,34 @@ button.zoom img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;b
 dialog#zoomDlg{width:min(96vw,1100px);max-height:94vh;border:0;border-radius:12px;padding:12px;background:var(--card);color:var(--ink)}
 dialog#zoomDlg::backdrop{background:rgba(20,12,22,.75)}
 #zImg{display:block;max-width:100%;max-height:72vh;margin:0 auto;border-radius:6px}
+/* Frog Pond: New from family + Family who can add (15 Dec 2026) */
+.pondl .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--lime);border:2px solid var(--plum);margin-right:6px;vertical-align:middle}
+.part{margin-bottom:var(--gap);display:grid;gap:8px}
+.part.kid{margin-left:24px;border-style:dashed}
+.part>h2{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.part>h2 .sp{flex:1}
+.pfr{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pfr li{display:grid;gap:4px;align-content:start}
+.pfr .frame{display:grid;place-items:center;height:150px;border-radius:6px;background:#efe6d2;border:1px solid var(--line);overflow:hidden;position:relative}
+.pfr .frame img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}
+.pfr .frame .doc{font-size:26px;color:#4a4250;font-weight:700}.pfr .frame .fn{position:absolute;left:4px;right:4px;bottom:4px;font-size:13px;color:#4a4250;text-align:center;overflow-wrap:anywhere}
+.pfr .cap{font-size:15px;font-weight:600}
+.pfr select,.pfr button{width:100%}
+.said{margin:0}.said dd{overflow-wrap:anywhere;white-space:pre-line}
+button.pen{justify-self:start;background:transparent;border:0;color:#6b6470;font-weight:600;min-height:44px;padding:0 6px;font-size:15px}
+button.pen:hover span{text-decoration:underline}
+.edbox,.askbox,.conbox,.piecebox{display:grid;gap:2px;padding:8px;border-radius:8px;background:var(--rib)}
+.edbox input,.conbox input,.conbox select,.piecebox input{width:100%;max-width:none}
+.sug{border:2px dashed var(--lav);border-radius:10px;padding:8px}
+.sug p{margin:0 0 6px}.sug input{flex:1 1 180px}
+.acts{border-top:1.5px solid var(--line);padding-top:8px}
+.acts button[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#2a1a2c}
+.privl{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.hist summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.lst li.it2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;min-height:52px;padding:4px}
+.famp .box{margin-bottom:var(--gap)}
+.famp input[type=text],.famp input[type=email],.famp textarea{width:100%;max-width:520px}
+.made{border-color:var(--pond)}.made:focus{outline:0}
+.err{background:light-dark(#fbe3e3,#4a1c1c);color:light-dark(#8a1c1c,#ffd6d6);border-radius:8px;padding:8px 10px;font-weight:600}
+.sugrow{display:flex;gap:10px;align-items:center}.sugrow p{margin:0}
+.frame.sm{flex:none;width:88px;height:88px;display:grid;place-items:center;border-radius:6px;background:#efe6d2;border:1px solid var(--line);overflow:hidden}
+.frame.sm img{max-width:100%;max-height:100%;object-fit:contain}

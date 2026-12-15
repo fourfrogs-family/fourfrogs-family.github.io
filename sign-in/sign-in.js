@@ -31,9 +31,13 @@ $('mfaForm').addEventListener('submit', async e => {
   if (code.length !== 6) { say('mfaMsg', 'Please type the 6 digits.', 'bad'); return; }
   const { data } = await FFF.sb.auth.mfa.listFactors();
   const f = (data?.totp || []).find(x => x.status === 'verified');
-  const { error } = f ? await FFF.sb.auth.mfa.challengeAndVerify({ factorId: f.id, code }) : { error: 1 };
+  const tryIt = () => f ? FFF.sb.auth.mfa.challengeAndVerify({ factorId: f.id, code }) : Promise.resolve({ error: 1 });
+  let { error } = await tryIt();
+  // a network switch (Wi-Fi to mobile) between the challenge and the check: ask again once with the same code
+  if (error && error.code === 'mfa_ip_address_mismatch') ({ error } = await tryIt());
   $('code').value = '';
-  if (error) { say('mfaMsg', 'That code didn’t work. Wait for a new one and try again.', 'bad'); return; }
+  if (error && error.code === 'mfa_ip_address_mismatch') { say('mfaMsg', 'Your connection changed. Please type a fresh code.', 'bad'); $('code').focus(); return; }
+  if (error) { say('mfaMsg', 'That code didn’t work. Wait for a new one and try again.', 'bad'); $('code').focus(); return; }
   route();
 });
 $('mfaOut').addEventListener('click', async () => { await FFF.signOut(); location.replace('/sign-in/'); });

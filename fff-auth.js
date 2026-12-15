@@ -12,6 +12,18 @@ window.FFF = (() => {
   let sb = client(stay());
   return {
     get sb() { return sb; },
+    url: URL_, key: KEY,
+    // one edge function call with the signed-in person's session (contribute, invite-signup, ...). Returns { ok, status, data }.
+    async fn(name, body, opts) {
+      const { data: { session } } = await sb.auth.getSession();
+      const h = { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + (session ? session.access_token : KEY) };
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), (opts && opts.timeout) || 30000);
+      try {
+        const r = await fetch(URL_ + '/functions/v1/' + name, { method: 'POST', headers: h, body: JSON.stringify(body || {}), signal: ctl.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
+        let data = null; try { data = await r.json(); } catch {}
+        return { ok: r.ok, status: r.status, data: data || {} };
+      } catch (e) { return { ok: false, status: 0, data: { error: 'network' } }; } finally { clearTimeout(t); }
+    },
     setStay(v) { try { localStorage.setItem(STAY, v ? '1' : '0'); } catch {} sb = client(v); return sb; },
     stay,
     async signOut(scope) { try { await sb.auth.signOut({ scope: scope || 'local' }); } catch {} try { sessionStorage.removeItem(STORE); localStorage.removeItem(STORE); } catch {} },
