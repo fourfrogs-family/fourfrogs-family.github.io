@@ -37,6 +37,8 @@
     '#ffwe-btn svg{width:14px;height:14px}',
     '#wh-bar .tlb-row>#ffwe-btn{margin-left:auto}',
     '#wh-toggle-row>#ffwe-btn{margin-left:auto;min-height:44px}',
+    '#ffwe-sheetrow{position:sticky;top:0;z-index:5;display:flex;justify-content:flex-end;padding:6px 12px;background:#fff;border-bottom:1px solid #f0e9dc}',
+    '#ffwe-sheetrow>#ffwe-btn{min-height:44px}',
     'body.ffwe-on #ffwe-btn{background:#351F38;border-color:#351F38;color:#fff}',
     // Edit mode: unmistakable, not bulky: a coloured edge round the Wheel and a small tag
     'body.ffwe-on #chart-container{box-shadow:inset 0 0 0 3px #b4532a;border-radius:6px}',
@@ -152,14 +154,35 @@
     btn.innerHTML = PEN + '<span>' + (ON ? 'Done editing' : ROLE === 'keeper' ? 'Edit Wheel' : 'Suggest changes') + '</span>';
     btn.setAttribute('aria-pressed', ON ? 'true' : 'false');
   }
+  // Phone: while a person's card is open as a bottom sheet it covers the toggle row (06 F-we-a),
+  // so the control moves to the top of the sheet and goes back when the sheet closes.
   function place() {
+    if (!btn) return;
     var phone = window.matchMedia('(max-width: 640px)').matches;
-    var host = (phone && $('wh-toggle-row')) || document.querySelector('#wh-bar .tlb-row') || $('wh-toggle-row');
-    if (host && btn.parentNode !== host) host.appendChild(btn);
+    var panel = $('dossier-panel'), row = $('ffwe-sheetrow'), host;
+    var cl = panel && panel.classList;
+    if (phone && cl && cl.contains('wc-on') && !cl.contains('dossier-closed') && !cl.contains('translate-x-full')) {
+      if (!row) { row = document.createElement('div'); row.id = 'ffwe-sheetrow'; }
+      if (panel.firstChild !== row) panel.insertBefore(row, panel.firstChild);
+      host = row;
+    } else {
+      if (row && row.parentNode) row.parentNode.removeChild(row);
+      host = (phone && $('wh-toggle-row')) || document.querySelector('#wh-bar .tlb-row') || $('wh-toggle-row');
+    }
+    if (host && btn.parentNode !== host) {
+      var had = document.activeElement === btn;
+      host.appendChild(btn);
+      if (had) btn.focus();
+    }
+  }
+  function watchSheet() {
+    var panel = $('dossier-panel');
+    if (!panel || !window.MutationObserver) return;
+    new MutationObserver(place).observe(panel, { attributes: true, attributeFilter: ['class'], childList: true });
   }
   function control() {
     btn = document.createElement('button'); btn.type = 'button'; btn.id = 'ffwe-btn';
-    label(); place(); window.matchMedia('(max-width: 640px)').addEventListener('change', place);
+    label(); place(); watchSheet(); window.matchMedia('(max-width: 640px)').addEventListener('change', place);
     var tag = document.createElement('div'); tag.id = 'ffwe-tag'; tag.textContent = ROLE === 'keeper' ? 'Editing' : 'Suggesting changes';
     var stage = $('chart-container'); if (stage) { if (getComputedStyle(stage).position === 'static') stage.style.position = 'relative'; stage.appendChild(tag); }
     var live = document.createElement('div'); live.id = 'ffwe-live'; live.setAttribute('aria-live', 'polite'); live.className = 'sr-only';

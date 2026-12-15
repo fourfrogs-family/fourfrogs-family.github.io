@@ -228,6 +228,29 @@ async function addPerson(page, rel, name, o = {}) {
   await shot(ph.page, 'e20-phone-edit-390');
   await ph.ctx.close();
 
+  // 06 F-we-a: phone + Bigger text, a person's card is already open as a sheet. The control must still be
+  // reachable (moved into the sheet), a real tap must hit it, and it goes back to the row when the sheet closes.
+  for (const w of [390, 320]) {
+    const bt = await go(browser, 'keeper', 'aal2', { ctx: { viewport: { width: w, height: 700 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }, init: () => { try { localStorage.setItem('ff-bigger-text', '1'); } catch (e) {} } });
+    await bt.page.evaluate(() => document.documentElement.classList.add('ff-big'));
+    await slice(bt.page, 5); await bt.page.waitForTimeout(400);
+    const hit = await bt.page.evaluate(() => {
+      const b = document.getElementById('ffwe-btn'); if (!b) return { ok: false, why: 'no button' };
+      const r = b.getBoundingClientRect(); const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return { ok: !!el && (el === b || b.contains(el)), host: b.parentNode.id, h: Math.round(r.height), inView: r.top >= 0 && r.bottom <= innerHeight, sw: document.documentElement.scrollWidth };
+    });
+    let tapped = false;
+    try { await bt.page.tap('#ffwe-btn', { timeout: 4000 }); await bt.page.waitForSelector('#ffwe-name', { timeout: 5000 }); tapped = true; } catch (e) {}
+    check('E20c' + w, hit.ok && hit.inView && hit.h >= 44 && hit.sw <= w && tapped, `phone ${w} + Bigger text, card open: Edit Wheel visible on the sheet, tap reaches it, edit panel opens for the same person`, JSON.stringify(hit) + ' tapped=' + tapped);
+    if (w === 320) await shot(bt.page, 'e20c-phone-bigger-card-open-320');
+    await bt.page.tap('#ffwe-btn').catch(() => {}); await bt.page.waitForTimeout(300);
+    await bt.page.evaluate(() => { const c = document.getElementById('close-dossier-mobile') || document.getElementById('close-dossier'); if (c) c.click(); });
+    await bt.page.waitForTimeout(600);
+    const back = await bt.page.evaluate(() => { const b = document.getElementById('ffwe-btn'); return b && b.parentNode.id; });
+    check('E20d' + w, back === 'wh-toggle-row' && !(await bt.page.locator('#ffwe-sheetrow').count()), `phone ${w}: card closed, control back on the toggle row`, back);
+    await bt.ctx.close();
+  }
+
   // ---------------- the two family archives: the shared file is there, shows nothing, asks nothing
   for (const [repo, id] of [['georgeson-hiam', 'E21'], ['harris-ledford-archive', 'E21b']]) {
     for (const who of [null, 'keeper']) {

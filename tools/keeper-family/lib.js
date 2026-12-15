@@ -125,6 +125,7 @@ async function open(browser, who, aal, opts = {}) {
     if (u.pathname.startsWith('/auth/v1/')) return route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
     route.fulfill({ status: 404, body: '{}' });
   });
+  if (opts.init) await ctx.addInitScript(opts.init);
   if (who) { const s = JSON.stringify(await session(who, aal)); await ctx.addInitScript(v => { try { sessionStorage.setItem('fff-signin', v); } catch (e) {} }, s); }
   const page = await ctx.newPage();
   const errs = []; page.on('pageerror', x => errs.push(String(x))); page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
