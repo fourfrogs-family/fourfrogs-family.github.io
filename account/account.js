@@ -56,13 +56,14 @@ async function load() {
     FFF.fn('contribute', { op: 'targets' }, { timeout: 8000 }), sb.rpc('join_request_mine')]);
   ACC = acc.data || {}; REQS = rq.data || []; ASKS = (jr.data || []).filter(r => r.status === 'pending');
   // a keeper said no: shown privately to the person for 30 days, then dropped from view (the row stays for the log)
-  DECL = (jr.data || []).filter(r => r.status === 'declined' && r.decided_at && Date.now() - new Date(r.decided_at) < 30 * 864e5 && !ASKS.some(a => a.archive_code === r.archive_code));
+  DECL = (jr.data || []).filter(r => r.status === 'declined' && r.decided_at && Date.now() - new Date(r.decided_at) < 30 * 864e5 && !(jr.data || []).some(x => x.archive_code === r.archive_code && x.status !== 'declined' && x.status !== 'withdrawn' && new Date(x.created_at) > new Date(r.created_at)));
   // an approved request is now an invitation: name it from the request (the person can't read the archive yet)
   const yes = (jr.data || []).filter(r => r.status === 'approved'), blank = INV.filter(i => !i.code);
   blank.forEach(i => { const r = yes.find(x => x.archive_id && x.archive_id === i.id) || (yes.length === 1 && blank.length === 1 ? yes[0] : null); if (r) { i.code = r.archive_code; i.name = 'Joining ' + askName(r.archive_code); i.fromAsk = true; } });
   ((tg.ok && tg.data.archives) || []).forEach(t => { const a = (arcs || []).find(x => x.id === t.id) || t;
     if (a.code && !ARCS.some(x => x.code === a.code)) ARCS.push({ id: a.id, code: a.code, name: a.name, role: 'contributor', keeper: false }); });
   ARCS.sort((a, b) => a.name.localeCompare(b.name));
+  DECL = DECL.filter(r => !INV.some(i => i.code === r.archive_code) && !ARCS.some(a => a.code === r.archive_code));
   const ff = ACC.preferences && ACC.preferences.ff; if (ff) applyPrefs(ff);
 }
 const setOf = a => SETS.find(s => s.archive === a.code);
