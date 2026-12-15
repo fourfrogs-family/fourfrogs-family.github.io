@@ -84,6 +84,7 @@ def linkify(text):
     t = t.replace('photo care guide on our resources page', 'photo care guide on our <a href="/resources/#r1">resources page</a>')
     t = t.replace('conservator directories on our resources page', 'conservator directories on our <a href="/resources/#pro">resources page</a>')
     t = t.replace('preservation leaflets on our resources page', 'preservation leaflets on our <a href="/resources/#r5">resources page</a>')
+    t = t.replace('our Family &amp; Friends page', 'our <a href="/pricing/">Family &amp; Friends page</a>')
     t = t.replace('our fictional example family', '<a href="/mustermann-vandersample/">our fictional example family</a>')
     return t
 

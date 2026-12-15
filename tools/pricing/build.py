@@ -26,9 +26,12 @@ CHECKOUT = {
     # Founder 14 Dec 2026, 9:34 pm PT: go live with the buy button hidden until live links + Counsel's terms are ready.
     # Sandbox links for testing: build https://buy.stripe.com/test_fZu28t4KVag5gVAfp58g001 , support https://buy.stripe.com/test_8x2aEZ2CN2ND6gW1yf8g002
     'build': '',
-    'support': '',   # customer chooses amount, no preset; hidden until Counsel clears the wording   # optional support: a Stripe Payment Link where the customer chooses the amount (no presets)
+    # Founder card 14 Dec 2026, 9:31 pm PT ("Open Chip in + Support by the 18th") and 15 Dec ("Chip in managed, Support plain").
+    # Both are LIVE Stripe Payment Links where the customer chooses the amount, with no preset. Empty = card says "coming".
+    'chip': '',      # Managed Payments on (digital service); waits on Halley finishing Stripe's Managed Payments setup
+    'support': 'https://buy.stripe.com/3cI7sLcxK80gbo8bli5kk00',   # plain gift, Managed Payments off, live 15 Dec 2026
 }
-STATUS_TEST = True   # True while CHECKOUT holds test-mode links: the page says plainly that no real payment is taken.
+STATUS_TEST = False  # True while CHECKOUT holds test-mode links: the page says plainly that no real payment is taken.
 # Family preview (founder copy, 14 Dec 2026, 2:31 am PT, "for https://fourfrogs.family/pricing/"): /pricing/ shows her
 # preview text in her words. False brings back the price cards above (the approved prices stay in PRICES).
 FAMILY_PREVIEW = True
@@ -176,17 +179,36 @@ pricing = pricing.replace('<section class="qs"', support + '\n<section class="qs
 
 # Founder correction, 14 Dec 2026 (10:10 am PT): one compact row, then the three choices straight away. No big
 # heading, lede or "Want to help?". Support has no suggested amount: visitors choose their own, nothing preselected.
-preview = """<div class="ph"><h1>Family &amp; Friends &mdash; Free preview</h1></div>
+# 15 Dec 2026: Chip in and Support open with live links. The row keeps "Free preview": looking at a Wheel stays free.
+# Wording proposed to Counsel/Finance (handbook inbox/to-chatgpt/2026-12-15-from-cto-to-counsel-finance-chip-in-support-wording.md).
+PAY_NOTE = '<p class="note">You choose the amount on Stripe&rsquo;s secure page. Made a mistake? Email <a class="link" href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a> and we&rsquo;ll refund it.</p>'
+if CHECKOUT['chip']:
+    chip = f"""<p>Contribute whatever you can toward this family&rsquo;s archive coverage. Every gift adds time, with no automatic renewal.</p>
+  <p class="note">Chipping in doesn&rsquo;t give anyone access to the archive or change who can see it.</p>
+  <a class="btn" href="{html.escape(CHECKOUT['chip'])}">Chip in</a>
+  {PAY_NOTE}"""
+else:
+    chip = """<p>Soon, relatives will be able to contribute whatever they can toward the same family&rsquo;s archive coverage. Every gift will add time, with no automatic renewal.</p>
+  <p class="note"><em>Coming after the family preview.</em></p>"""
+if CHECKOUT['support']:
+    sup = f"""<p>We&rsquo;re building Four Frogs Family so more families can discover, share and preserve their stories. Support us with any amount you choose.</p>
+  <p class="note">This is a gift to a small for-profit company, not a charitable donation, so it isn&rsquo;t tax-deductible. It doesn&rsquo;t buy anything or open any archive.</p>
+  <a class="btn" href="{html.escape(CHECKOUT['support'])}">Support Four Frogs</a>
+  {PAY_NOTE}"""
+else:
+    sup = """<p>We&rsquo;re building Four Frogs Family so more families can discover, share and preserve their stories. Voluntary support will be available later, in any amount you choose.</p>
+  <p class="note"><em>Coming soon.</em></p>"""
+# Founder correction, 14 Dec 2026 (10:10 am PT): one compact row, then the three choices straight away. No big
+# heading, lede or "Want to help?". Support has no suggested amount: visitors choose their own, nothing preselected.
+preview = f"""<div class="ph"><h1>Family &amp; Friends &mdash; Free preview</h1></div>
 <div class="plans">
  <section class="plan" aria-labelledby="h-chip">
   <h2 id="h-chip">Chip in for this Wheel</h2>
-  <p>Soon, relatives will be able to contribute whatever they can toward the same family&rsquo;s archive coverage. Every gift will add time, with no automatic renewal.</p>
-  <p class="note"><em>Coming after the family preview.</em></p>
+  {chip}
  </section>
  <section class="plan" aria-labelledby="h-sup">
   <h2 id="h-sup">Support Four Frogs</h2>
-  <p>We&rsquo;re building Four Frogs Family so more families can discover, share and preserve their stories. Voluntary support will be available later, in any amount you choose.</p>
-  <p class="note"><em>Coming soon.</em></p>
+  {sup}
  </section>
  <section class="plan" aria-labelledby="h-side">
   <h2 id="h-side">Start another Wheel</h2>
@@ -239,6 +261,7 @@ out = {
     'family-and-friends/index.html': page('/family-and-friends/', 'Family and friends waitlist',
                                           'Join the Four Frogs Family family and friends waitlist.', ff, FORM_JS),
 }
+assert STATUS_TEST or not any('/test_' in v for v in CHECKOUT.values()), 'test link with STATUS_TEST off'
 # Guard (founder correction 14 Dec 2026): no lede, hero or subtitle under a page heading on these pages.
 for rel, text in out.items():
     assert not re.search(r'class="[^"]*\b(lede|sh-lede|hero|subtitle)\b', text), rel + ': lede/hero pattern is not allowed'
