@@ -16,8 +16,12 @@ const PROD = 'https://nxxbizvubhudwqahkgbg.supabase.co', SBX = 'https://dnjxgiwa
 const SBX_KEY = process.env.SBX_KEY || 'sb_publishable_sandbox_key_needed';
 const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', woff2: 'font/woff2', json: 'application/json', ico: 'image/x-icon' };
 
+// archive pages live at fourfrogs.family/<repo>/: served from sibling checkouts (env FF_ARCHIVES, default ../<repo>)
+const ARCH_DIR = process.env.FF_ARCHIVES || path.join(ROOT, '..'), ARCH = ['georgeson-hiam', 'harris-ledford-archive', 'mustermann-vandersample'];
 function fileFor(u) {
   let p = decodeURIComponent(new URL(u).pathname); if (p.endsWith('/')) p += 'index.html';
+  const seg = p.split('/')[1];
+  if (ARCH.includes(seg)) { const base = path.join(ARCH_DIR, seg), f = path.join(base, p.slice(seg.length + 1)); return f.startsWith(base) && fs.existsSync(f) && !fs.statSync(f).isDirectory() ? f : null; }
   const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return null; return f;
 }
 function b64u(o) { return Buffer.from(JSON.stringify(o)).toString('base64url'); }
@@ -143,7 +147,7 @@ async function open(browser, opt) {
   await ctx.route('https://fourfrogs.family/**', async r => {
     const f = fileFor(r.request().url()); if (!f) return r.fulfill({ status: 404, body: 'not found' });
     let body = fs.readFileSync(f); const ext = path.extname(f).slice(1);
-    if (sandbox && /\.(html|js)$/.test(f)) { let s = body.toString(); s = s.split(PROD).join(SBX).split('nxxbizvubhudwqahkgbg').join('dnjxgiwamvvvcgoxjvxo'); if (f.endsWith('fff-auth.js')) s = s.replace(/const KEY = '[^']+'/, `const KEY = '${SBX_KEY}'`); body = Buffer.from(s); }
+    if (sandbox && /\.(html|js)$/.test(f)) { let s = body.toString(); s = s.split(PROD).join(SBX).split('nxxbizvubhudwqahkgbg').join('dnjxgiwamvvvcgoxjvxo'); if (f.endsWith('fff-auth.js')) s = s.replace(/const KEY = '[^']+'/, `const KEY = '${SBX_KEY}'`); if (f.endsWith('ff-suggest.js') && opt.codes) for (const [k, v] of Object.entries(opt.codes)) s = s.replace(new RegExp(`'${k}': '[A-Z0-9]+'`), `'${k}': '${v}'`); body = Buffer.from(s); }
     return r.fulfill({ status: 200, body, headers: { 'content-type': TYPES[ext] || 'application/octet-stream' } });
   });
   if (!sandbox) {

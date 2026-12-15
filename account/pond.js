@@ -12,13 +12,30 @@ window.FFPond = (() => {
   const STATUS = { awaiting_review: ['att', 'New'], accepted: ['ok', 'Accepted'], needs_clarification: ['hi', 'Question asked'], deferred: ['unk', 'Later'], declined: ['off', 'Declined (kept)'] };
   const REL = { same_file: 'The same file', separate_copy: 'A separate copy of the same thing', version_of: 'Another version of it', annotated_copy: 'A copy with changes written on it', supports_same_story: 'Goes with the same story', pictures_person: 'Shows this person', unidentified_person: 'Someone in it isn’t known', conflicting_information: 'Disagrees with what we have (Family Mystery)', question: 'An open question' };
   const ACT = { start: 'Started sending', submit: 'Sent', submitted: 'Sent', accept: 'Accepted', needs_clarification: 'Question asked', defer: 'Saved for later', decline: 'Declined (kept)', reopen: 'Undone', edit: 'Keeper wording changed', set_file: 'Picture moved', new_item: 'Piece pointed out', link: 'Connected', decide_link: 'Match decided', mark_seen: 'Opened by keeper', view: 'Original viewed' };
-  const SK = { mystery_answer: 'An answer to a Family Mystery', date: 'A date to add', relative: 'A relative to add', tag: 'Someone tagged in a photo', correction: 'A correction' };
+  const SK = { mystery_answer: 'An answer to a Family Mystery', add_date: 'A date to add', add_relative: 'A relative to add', photo_tag: 'Someone tagged in a photo', memory: 'A memory',
+    date: 'A date to add', relative: 'A relative to add', tag: 'Someone tagged in a photo', correction: 'A correction' };
+  // what a suggestion says, in plain words (the sender's own words; never shown to anyone else)
+  const SL = { question: 'Question', note: 'What they wrote', what: 'What looks wrong', how: 'How they know', who: 'They are', name: 'Name they gave', contact: 'How to reach them',
+    date: 'Date', place: 'Place', person: 'Person', relation: 'Relation' };
+  const SKIP = { mystery_id: 1, title: 1, form: 1, page: 1, text: 1 };
+  function sugRows(g) {
+    const out = [], add = (k, v) => { if (v != null && v !== '' && !(Array.isArray(v) && !v.length)) out.push(`<dt>${e(k)}</dt><dd>${e(Array.isArray(v) ? v.join(', ') : v)}</dd>`); };
+    add('Question', g.question); if (g.about && g.about.t) add('About', g.about.t); add('What they wrote', g.note || g.text);
+    Object.entries(g).forEach(([k, v]) => {
+      if (SKIP[k] || k === 'about' || k === 'tags' || k === 'fields' || k === 'question' || k === 'note') return;
+      if (v && typeof v === 'object' && !Array.isArray(v)) return;
+      add(SL[k] || k.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase()), v);
+    });
+    Object.entries(g.fields || {}).forEach(([k, v]) => add(k, v));
+    if (Array.isArray(g.tags) && g.tags.length) add('Names for people in the photo', g.tags.map(t => (t.name || '') + (t.unsure ? ' (not sure)' : '')));
+    return out.slice(0, 16).join('');
+  }
   const YN = { yes: 'Yes', no: 'No', not_sure: 'Not sure' };
   const e = s => X.esc(s);
   const pl = (n, a, b) => `${n} ${n === 1 ? a : (b || a + 's')}`;
   const ed = (art, k) => (art.editorial && art.editorial[k] != null && art.editorial[k] !== '') ? art.editorial[k] : art[k];
   let WHO = {};
-  const nameOf = b => b.contributor_name || b.contributor?.name || (b.submitted_by && WHO[b.submitted_by]) || 'A relative';
+  const nameOf = b => b.contributor_name || b.contributor?.name || (b.submitted_by && WHO[b.submitted_by]) || b._said || 'A relative';
   const behalf = b => b.on_behalf_name || null;
   const priv = (b, k) => b['privacy_' + k] || 'not_sure';
   const sent = b => b.submitted_at || b.created_at;
@@ -32,6 +49,7 @@ window.FFPond = (() => {
     const [arts, files, events, links, who] = await Promise.all([q('contribution_artifact'), q('contribution_file'), q('contribution_event'),
       sb.from('contribution_link').select('*').eq('archive_id', a.id), sb.from('archive_contributor').select('user_id, display_name').eq('archive_id', a.id)]);
     (who.data || []).forEach(c => { if (c.user_id && c.display_name) WHO[c.user_id] = c.display_name; });
+    (batches || []).forEach(b => { const g = (arts.data || []).find(x => x.batch_id === b.id && x.suggestion && x.suggestion.name); if (g) b._said = String(g.suggestion.name).slice(0, 80); });
     C[a.id] = { at: Date.now(), error, batches: batches || [], arts: arts.data || [], files: files.data || [], events: events.data || [], links: links.data || [] };
     return C[a.id];
   }
@@ -115,7 +133,7 @@ window.FFPond = (() => {
       <h2 id="ah-${e(x.id)}"><span aria-hidden="true">${k[0]}</span> ${parent ? 'Piece: ' : ''}${e(ed(x, 'title') || k[1])} <span class="sp"></span>${chip(x.status)}</h2>
       ${fs.length ? frames(d, fs, arts, x) : ''}
       <dl class="kvl said">${T.filter(([f]) => x[f] || (x.editorial && x.editorial[f])).map(([f, l]) => `<dt>${l}</dt><dd>${x.editorial && x.editorial[f] != null && x.editorial[f] !== x[f] ? `${e(x.editorial[f])} <span class="mut">(your wording; sent as “${e(x[f] || '')}”)</span>` : e(x[f])}</dd>`).join('') || '<dt>Words</dt><dd class="mut">None sent. That’s fine.</dd>'}</dl>
-      ${x.suggestion_kind ? `<div class="sugg"><p><b>${e(SK[x.suggestion_kind] || 'A suggestion')}</b></p><dl class="kvl">${Object.entries(x.suggestion || {}).filter(([, v]) => v != null && v !== '' && typeof v !== 'object').slice(0, 12).map(([k, v]) => `<dt>${e(k.replace(/_/g, ' '))}</dt><dd>${e(v)}</dd>`).join('')}</dl><p class="mut">Accepting it doesn’t change the archive by itself. Add it the usual way when you’re happy with it.</p></div>` : ''}
+      ${x.suggestion_kind ? `<div class="sugg"><p><b>${e(SK[x.suggestion_kind] || 'A suggestion')}</b></p><dl class="kvl">${sugRows(x.suggestion || {})}</dl><p class="mut">Accepting it doesn’t change the archive by itself. Add it the usual way when you’re happy with it.</p></div>` : ''}
       <button type="button" class="pen" data-edit="${e(x.id)}" aria-label="Edit your wording for this thing">✎ <span>Edit</span></button>
       <div class="edbox" id="ed-${e(x.id)}" hidden>${T.map(([f, l]) => `<label for="e-${f}-${e(x.id)}">${l}</label>${f === 'memory_text' ? `<textarea id="e-${f}-${e(x.id)}" data-f="${f}">${e(ed(x, f) || '')}</textarea>` : `<input type="text" id="e-${f}-${e(x.id)}" data-f="${f}" value="${e(ed(x, f) || '')}">`}`).join('')}
         <div class="row"><button type="button" data-save="${e(x.id)}">Save wording</button><button type="button" class="q" data-cancel="${e(x.id)}">Cancel</button></div></div>
