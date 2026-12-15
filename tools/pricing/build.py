@@ -215,7 +215,7 @@ if CHECKOUT['gift_wheel'] and left:
   <ul class="inc">
    <li>$99: the Wheel and 1 year of service</li>
    <li>$149: 3 years of service</li>
-   <li>$199: 5 years of service (normally $500)</li>
+   <li>$199: 5 years of service</li>
   </ul>
   {count}
   <p class="note">We email you a gift code to pass on. It never expires. It starts their Wheel and doesn&rsquo;t open any other archive.</p>
