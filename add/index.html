@@ -46,7 +46,6 @@
   <section id="form" hidden>
     <div id="arcAsk" class="box ask" role="alert" hidden><p id="arcAskQ"></p><div class="row"><button type="button" id="arcYes"></button><button type="button" class="q" id="arcNo"></button></div></div>
     <details id="doneW" class="donew"><summary id="doneS"></summary><ol id="done" class="done" aria-label="Ready to send"></ol></details>
-    <details id="sentW" class="donew sentw"><summary>What you’ve sent before</summary><div id="sent" aria-live="polite"></div></details>
     <section class="box item" id="item" aria-labelledby="itemH">
       <h2><span id="itemH" tabindex="-1">Thing 1</span> <span class="mut" id="to"></span></h2>
       <div class="kindNow row" id="kindNow" hidden><span id="kindNowT"></span><button type="button" class="q sm" id="kindChange" aria-expanded="false">Change</button></div>
@@ -80,6 +79,7 @@
       <button type="button" id="send">Send</button>
       <span class="mut" id="count" aria-live="polite"></span>
     </div>
+    <details id="sentW" class="donew sentw"><summary>What you’ve sent before</summary><div id="sent" aria-live="polite"></div></details>
   </section>
 
   <!-- before sending: the privacy answers (carried over from last time, shown so they can be changed) -->
