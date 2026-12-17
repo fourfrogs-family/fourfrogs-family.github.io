@@ -23,9 +23,12 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 ITER = 250000
 PAD = 64           # paths are padded with spaces to this many bytes
-SLOTS = 12          # published entries, real + decoys (hides how many families there are)
+SLOTS = 32          # published entries, real + decoys (hides how many families there are)
 OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'assets', 'codeword', 'codewords.js')
-PATH_OK = re.compile(r'^/[a-z0-9][a-z0-9\-]*/$')  # an archive front door only (Security 15 Dec): never a deep or unlisted page
+PATH_OK = re.compile(r'^/[a-z0-9][a-z0-9\-]*/(#[a-z]+)?$')  # an archive front door or a card route (Security 15 Dec): never a deep page
+# Family words (C1 Christmas brief, 15 Dec 2026): short surnames like "Hiam" may route ONLY to a printed card route,
+# which is already public on the card; a starting view after # is allowed. Real codewords keep the 8+ rule.
+ALIAS_OK = re.compile(r'^/(hiam|georgeson|clint)/(#[a-z]+)?$')
 
 
 def norm(s):
@@ -45,8 +48,10 @@ def load(p):
     seen = set()
     for w, path in d.items():
         n = norm(w)
-        if len(n) < 8:
-            sys.exit('codeword too short (needs 8+ letters/digits): %r' % w)
+        if len(n) < 8 and not ALIAS_OK.match(path):
+            sys.exit('codeword too short (needs 8+ letters/digits; shorter family words only open a card route): %r' % w)
+        if len(n) < 3:
+            sys.exit('family word too short: %r' % w)
         if n in seen:
             sys.exit('two codewords are the same once spaces/case are ignored: %r' % w)
         seen.add(n)
@@ -89,7 +94,7 @@ def check(d):
         ok = got == path
         bad += not ok
         print('PASS' if ok else 'FAIL', path)
-    for probe in ['wrong', 'georgeson', 'harris', 'password', '']:
+    for probe in ['wrong', 'smith', 'family', 'password', '']:
         i, _ = derive(probe or 'x', salt)
         if any(r[0] == i.hex() for r in data['e']):
             bad += 1; print('FAIL a probe matched')

@@ -2,7 +2,15 @@
 const $ = id => document.getElementById(id);
 const say = (el, t, k) => { const m = $(el); m.textContent = t; m.className = 'msg ' + (k || 'good'); m.hidden = !t; };
 const show = id => ['signin', 'newpw', 'mfa'].forEach(s => $(s).hidden = s !== id);
-const next = (() => { const n = new URLSearchParams(location.search).get('next') || ''; return /^\/account\/(#[\w\-\/%]*)?$/.test(n) ? n : '/account/'; })();
+// where to go after signing in: back to the page the person came from (15 Dec 2026, account menu directive). Only a path on
+// this site: one leading slash, never two, no scheme, no backslash, plain characters only; anything else goes to /account/.
+const next = (() => { const n = new URLSearchParams(location.search).get('next') || ''; return n.length < 400 && /^\/(?![\/\\])[\w\-.\/%?=&#~]*$/.test(n) && !/^\/sign-in\//.test(n) ? n : '/account/'; })();
+{ const n = encodeURIComponent(next); const c = document.getElementById('create'); if (c) c.href = '/create-account/?next=' + n; }
+// back from the "confirm your email" link (create-account): the address may carry one-time tokens; remove them at once
+// (never kept in history or Referer). The person then signs in with their email and password.
+const CONFIRMED = /[?&]confirmed=1/.test(location.search);
+if (location.hash || CONFIRMED) history.replaceState(null, '', location.pathname + (next !== '/account/' ? '?next=' + encodeURIComponent(next) : ''));
+if (CONFIRMED) { const m = document.getElementById('msg'); m.textContent = 'Your email is confirmed. Please sign in.'; m.className = 'msg good'; m.hidden = false; }
 $('stay').checked = FFF.stay();
 $('showPw').addEventListener('click', () => { const i = $('pw'), on = i.type === 'password'; i.type = on ? 'text' : 'password'; $('showPw').textContent = on ? 'Hide' : 'Show'; $('showPw').setAttribute('aria-pressed', on); });
 $('pwForm').addEventListener('submit', async e => {
@@ -49,4 +57,41 @@ async function route() {
   show(w); const f = { signin: 'email', newpw: 'np1', mfa: 'code' }[w]; if (f && w !== 'signin') $(f).focus();
 }
 route();
+}
+{
+  const get = id => document.getElementById(id);
+  const form = get('recoverForm'), input = get('recoverEmail'), send = get('recoverSend');
+  get('recoverBox').addEventListener('toggle', () => {
+    if (!get('recoverBox').open) return;
+    if (!input.value) input.value = get('email').value.trim();
+    input.focus();
+  });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (send.disabled) return;
+    const email = input.value.trim().toLowerCase(), status = get('recoverStatus');
+    if (!email || !input.validity.valid) {
+      status.textContent = 'Enter the email you use to sign in.';
+      input.focus();
+      return;
+    }
+    send.disabled = true;
+    status.textContent = 'Requesting your link…';
+    try {
+      const { error } = await FFF.sb.auth.resetPasswordForEmail(email, {
+        redirectTo: location.origin + '/join/?reset=1'
+      });
+      if (error && (error.status === 429 || error.code === 'over_email_send_rate_limit')) {
+        status.textContent = 'Please wait a few minutes before requesting another link.';
+      } else if (error && (!error.status || error.status >= 500)) {
+        status.textContent = 'We couldn’t send the link. Please try again or email ribbit@fourfrogs.family.';
+      } else {
+        status.textContent = 'If there’s an account for that email, we’ll send a link. Check your inbox and spam folder. Use the newest link.';
+      }
+    } catch {
+      status.textContent = 'Check your connection and try again.';
+    } finally {
+      send.disabled = false;
+    }
+  });
 }

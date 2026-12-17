@@ -1,0 +1,35 @@
+/* Card entry routes (Christmas postcards, C1 brief 15 Dec 2026): https://fourfrogs.family/hiam, /georgeson, /clint.
+   A printed address is a LOCATOR, never a key (RC03). It opens the same public Wheel anyone can already open, with a
+   starting view picked for that card. It grants nothing, stores no identity and sends nothing anywhere.
+   - Destinations are fixed here, inside this site only (no third-party redirect, no scan tracker).
+   - "#all" or "#<branch>" after a route picks another starting view on the same Wheel (used by homepage words);
+     only branches that the archive already shows are accepted.
+   - The starting view lasts for this visit only: it goes in sessionStorage (this tab), so a scan never
+     overwrites the choice someone saved on an earlier visit (engine explore v1.1.5 reads the visit copy first). */
+(function () {
+  'use strict';
+  var ROUTES = {
+    hiam:      { a: 'georgeson-hiam', all: ['georgeson', 'rosenow', 'hiam', 'berg'], focus: ['hiam', 'berg'], label: 'Hiam & Berg' },
+    georgeson: { a: 'georgeson-hiam', all: ['georgeson', 'rosenow', 'hiam', 'berg'], focus: ['georgeson', 'rosenow'], label: 'Georgeson & Rosenow' },
+    clint:     { a: 'harris-ledford-archive', all: ['harris', 'lunsford', 'ledford', 'gibson'], focus: [], label: '' }
+  };
+  var CAP = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
+  var name = (location.pathname.split('/')[1] || '').toLowerCase();
+  var r = ROUTES[name];
+  if (!r) { location.replace('/404.html'); return; }
+  var h = (location.hash || '').slice(1).toLowerCase(), focus = r.focus, label = r.label;
+  if (h === 'all') { focus = []; label = ''; }
+  else if (r.all.indexOf(h) >= 0) { focus = [h]; label = CAP(h); }
+  var base = '/' + r.a + '/';
+  var dest = base + 'wheel.html' + (focus.length === 1 ? '?branch=' + focus[0] : focus.length > 1 ? '?branches=' + focus.join(',') : '');
+  try {
+    // this visit's starting view (overrides an older saved view only until the tab closes)
+    var choice = focus.length > 1 ? { cmp: focus, all: false } : focus.length ? { b: focus[0] } : {};   // engine explore state shape
+    sessionStorage.setItem('ff-visit:ff-explore:' + base, JSON.stringify(choice));
+    sessionStorage.setItem('ff-visit:ff-family-lines:' + base, JSON.stringify({ branches: focus.length ? focus : r.all.slice(), lines: [] }));
+    // A second scan of this very same card is still a new arrival.
+    sessionStorage.removeItem('ff-myst-entry:' + base);
+    sessionStorage.setItem('ff-entry:' + base, JSON.stringify({ route: '/' + name + '/' + (location.hash || ''), focus: focus, label: label }));
+  } catch (e) { /* storage off: the address alone still opens the right view */ }
+  location.replace(dest);
+})();

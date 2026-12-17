@@ -62,6 +62,15 @@
     /* phones: a round button with no words, tucked into the corner so it clears the page's own buttons */
     '@media (max-width:599px){.fffb{right:8px;bottom:8px}.fffb .fffb-open{width:48px;min-height:48px;padding:0;justify-content:center}' +
       '.fffb .fffb-word,.fffb .fffb-min{display:none}.fffb.full .fffb-open{width:40px;min-height:40px}}' +
+    /* screens 900 px and wider with the shared header (engine explore): the button lives in the top bar beside Add and Account,
+       so it never covers a page's own controls (Council FQC-013: it sat on the album's Calendar tab) */
+    '.fffb.dock{position:static;z-index:auto;font-size:15px}' +
+    '.fffb.dock .fffb-min{display:none}' +
+    '.fffb.dock .fffb-open{gap:6px;min-height:44px;height:44px;padding:0 14px 0 10px;border:1px solid #DDD6C8!important;background:#fff!important;' +
+      'color:#2a1a2c!important;box-shadow:none;font:600 14px/1 Inter,system-ui,sans-serif;white-space:nowrap}' +
+    '.fffb.dock .fffb-open:hover{background:#f4efe6!important}' +
+    '.fffb.dock.small .fffb-open{width:44px;padding:0;justify-content:center}' +
+    '@media (max-width:1180px){.fffb.dock .fffb-word{display:none}.fffb.dock .fffb-open{width:44px;padding:0;justify-content:center}}' +
     '@media print{.fffb{display:none}}' +
     /* the card */
     '.fffd{text-align:left;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:0;border:0;border-radius:14px;' +
@@ -368,6 +377,7 @@
     if (fullScreen) {
       var sit = function () {
         var bar = document.getElementById('ffcf-bar');
+        if (wrap.classList.contains('dock')) return;
         var r = bar && bar.getBoundingClientRect();
         if (!r || !r.height) { wrap.classList.remove('full', 'inbar'); wrap.style.bottom = wrap.style.top = ''; return; }
         wrap.classList.add('full');
@@ -395,6 +405,27 @@
         [].forEach.call(bar.parentNode.children, function (el) { if (el !== wrap && !/^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(el.tagName)) ro.observe(el); });
       }, 0);
     }
+    // Dock into the shared header's end on wide screens; float again below 900 px. Keyboard focus stays on the button.
+    var wide = window.matchMedia ? window.matchMedia('(min-width: 900px)') : null;
+    var dock = function () {
+      var end = document.querySelector('#ffs .ffs-end');
+      var want = !!(end && wide && wide.matches);
+      var a = document.activeElement, had = wrap.contains(a);
+      if (want && wrap.parentNode !== end) {
+        end.insertBefore(wrap, end.firstChild);
+        wrap.classList.add('dock'); wrap.classList.remove('full', 'inbar'); wrap.style.top = wrap.style.bottom = '';
+        wrap.removeAttribute('role');
+      } else if (!want && wrap.parentNode !== document.body) {
+        document.body.appendChild(wrap);
+        wrap.classList.remove('dock'); if (fullScreen) wrap.classList.add('full');
+        wrap.setAttribute('role', 'region');
+        window.dispatchEvent(new Event('resize'));
+      } else return;
+      if (had && document.activeElement !== a) a.focus({ preventScroll: true });
+    };
+    dock(); setTimeout(dock, 0); window.addEventListener('load', dock);
+    var tries = 0, t = setInterval(function () { dock(); if (++tries > 20 || document.querySelector('#ffs .ffs-end')) clearInterval(t); }, 150);
+    if (wide) { if (wide.addEventListener) wide.addEventListener('change', dock); else if (wide.addListener) wide.addListener(dock); }
     wrap.querySelector('.fffb-open').addEventListener('click', open);
     wrap.querySelector('.fffb-min').addEventListener('click', function () { setSmall(true); wrap.querySelector('.fffb-open').focus(); });
     // Scrolling pages: leave room at the very end so the button never sits on the last links.
