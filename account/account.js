@@ -123,8 +123,8 @@ const myName = () => ACC.display_name || USER.user_metadata?.display_name || USE
 function start() {
   view('Find your family', `<div class="grid">
    <section class="box"><h2>Explore an example family</h2><p>Walk around a made-up family’s Wheel, maps and stories to see how it works.</p><div class="row"><a class="btn q" href="/mustermann-vandersample/wheel.html">Explore the example family</a></div></section>
-   <section class="box"><h2>Have a family code or invite code?</h2><form id="codeF" novalidate><label for="fc">Code</label><input id="fc" type="text" autocomplete="off" autocapitalize="characters" maxlength="40">
-     ${ACC.adult_attested_at ? '' : '<label class="chk"><input type="checkbox" id="fcAdult"> I’m 18 or older</label>'}<div class="row"><button type="submit">Open my family’s Wheel</button></div></form><p class="mut">Got a family word on a card instead? <a href="/#cw-word">Type it on the home page</a>.</p><p id="fcS" class="mut" role="status"></p></section>
+   <section class="box"><h2>Have a codeword from a family card?</h2><p><a class="btn q" href="/#cw-word">Enter your family codeword</a></p><h2>Have an invitation code?</h2><form id="codeF" novalidate><label for="fc">Invitation code</label><input id="fc" type="text" autocomplete="off" autocapitalize="characters" maxlength="40">
+     ${ACC.adult_attested_at ? '' : '<label class="chk"><input type="checkbox" id="fcAdult"> I’m 18 or older</label>'}<div class="row"><button type="submit">Open my family’s Wheel</button></div></form><p class="mut">Use the invitation code your keeper gave you.</p><p id="fcS" class="mut" role="status"></p></section>
    <section class="box"><h2>Ask to join a family’s Wheel</h2>${hint() ? `<p>The keeper of ${esc(askName(hint()))}’s Wheel decides who joins.</p><div class="row"><a class="btn q" href="#ask/${hint()}">Ask to join ${esc(askName(hint()).replace(/^the /, 'the '))}</a></div>` : `<p>Open your family’s Wheel from the link or card they gave you, then choose <b>Ask to join this Wheel</b> in the account menu. Or tell us whose family it is and we’ll pass it on.</p><div class="row"><a class="btn q" href="mailto:${HELP}?subject=${encodeURIComponent('Please let me join a family Wheel')}&body=${encodeURIComponent('Family name or keeper:\nHow I am related:\n')}">Ask us to pass it on</a></div>`}</section>
    <section class="box"><h2>Start your own family’s Wheel</h2><p>See the ways to begin, including the free Family &amp; Friends preview.</p><div class="row"><a class="btn q" href="/pricing/">Start a Wheel</a></div></section>
    ${INV.length || REQS.length || ASKS.length ? `<section class="box"><h2>Waiting</h2>${pendingList()}</section>` : ''}</div>`);
@@ -161,7 +161,7 @@ function pendingList() {
 }
 function invitations() {
   view('Invitations and requests', `<div class="grid">
-   <section class="box"><h2>Invitations</h2>${INV.length ? `<ul class="lst">${INV.map(a => `<li class="it2"><b>${esc(a.name)}</b> <span class="mut">${a.fromAsk ? 'The keeper said yes. ' : ''}as ${esc((ROLE[a.role] || a.role).toLowerCase())}</span><div class="row"><button type="button" data-acc="${esc(a.id)}">Accept</button></div></li>`).join('')}</ul>` : '<p class="mut">None waiting.</p>'}
+   <section class="box"><h2>Invitations</h2>${INV.length ? `<ul class="lst">${INV.map(a => `<li class="it2"><b>${esc(a.name)}</b> <span class="mut">${a.fromAsk ? 'The keeper approved your request. ' : ''}Your role will be ${esc(ROLE[a.role] || a.role)}.</span><div class="row"><button type="button" data-acc="${esc(a.id)}">Accept</button></div></li>`).join('')}</ul>` : '<p class="mut">None waiting.</p>'}
      <p><a href="#start">Have a code? Type it here</a></p><p id="invS" class="mut" role="status"></p></section>
    <section class="box"><h2>Your requests</h2>${REQS.length || ASKS.length || DECL.length ? pendingList().replace(/<li class="it2"><b>Invitation[\s\S]*?<\/li>/g, '') : '<p class="mut">None.</p>'}</section></div>`);
 }
@@ -219,7 +219,7 @@ function applyPrefs(v) { try { localStorage.setItem('ff-bigger-text', v.big ? '1
 function askView(code) {
   if (ARCS.some(a => a.code === code)) { location.replace('#wheels'); return; }
   const done = ASKS.some(r => r.archive_code === code);
-  view(`Ask to join ${askName(code)}`, done ? `<section class="box"><p>You asked already. The keeper decides, and the Wheel appears under My Wheels once they say yes.</p><p><a href="#invitations">See or withdraw your request</a></p></section>`
+  view(`Ask to join ${askName(code)}`, done ? `<section class="box"><p>Your request is waiting for the family keeper. If they approve, open Invitations and requests and choose Accept.</p><p><a href="#invitations">See or withdraw your request</a></p></section>`
    : `<section class="box"><p>The keeper of this Wheel decides who joins. They see your name, how you’re related, your note and your email.</p>
    <form id="askF" novalidate><label for="akN">Your name</label><input id="akN" type="text" autocomplete="name" maxlength="120" value="${esc(myName())}">
    <label for="akR">How you’re related (optional)</label><input id="akR" type="text" maxlength="120" placeholder="For example: Peggy’s granddaughter">
@@ -235,7 +235,7 @@ function askView(code) {
     if (ad) { const { error } = await sb.rpc('attest_adult'); if (error) { $('akS').textContent = 'That didn’t send. Please try again.'; return; } ACC.adult_attested_at = 1; }
     const { error } = await sb.rpc('join_request_send', { p_archive_code: code, p_name: $('akN').value, p_relation: $('akR').value, p_note: $('akT').value });
     if (error) { $('akS').textContent = 'That didn’t send. Please try again in a moment.'; return; }
-    await load(); rail(); view('Request sent', `<section class="box"><p>Thank you. The keeper of ${esc(askName(code))}’s Wheel decides. Once they say yes, it appears under My Wheels.</p><div class="row">${FROM ? `<a class="btn q" href="${esc(FROM)}">Back to where you were</a>` : ''}<a class="btn q" href="/mustermann-vandersample/wheel.html">Explore the example family meanwhile</a></div></section>`); });
+    await load(); rail(); view('Request sent', `<section class="box"><p>We’ve sent your request to the family keeper.</p><p>When they approve, open <a href="#invitations">Invitations and requests</a> and choose <b>Accept</b>. You’ll then find the Wheel in My Wheels.</p><div class="row">${FROM ? `<a class="btn q" href="${esc(FROM)}">Back to where you were</a>` : ''}<a class="btn q" href="/mustermann-vandersample/wheel.html">Explore the example family</a><a class="btn q" href="/#cw-word">Enter a family codeword</a></div></section>`); });
 }
 document.addEventListener('click', async e => {
   const w = e.target.closest('button[data-wd]'); if (w) { w.disabled = true; await sb.rpc('join_request_withdraw', { p_request: w.dataset.wd }); await load(); render(); return; }
