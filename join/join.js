@@ -6,7 +6,7 @@
 const $ = id => document.getElementById(id);
 // ?reset=1: the one-time "new sign-in link" a keeper made (contract v1 recovery_link) lands here with the session in
 // the fragment; the page takes it, removes it from the address, and asks for a new password.
-const RAW = location.hash.slice(1) || '', RESET = /[?&]reset=1/.test(location.search) && /access_token=/.test(RAW);
+const RAW = location.hash.slice(1) || '', RESET = new URLSearchParams(location.search).get('reset') === '1';
 const HP = RESET ? new URLSearchParams(RAW) : null;
 const CODE = RESET ? '' : RAW.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16);
 if (location.hash || location.search) history.replaceState(null, '', location.pathname);
@@ -40,20 +40,71 @@ $('f').addEventListener('submit', async e => {
   location.replace('/add/');
 });
 async function reset() {
-  document.querySelector('h1').textContent = 'Choose a new password';
-  for (const id of ['name', 'email', 'adult']) { const el = $(id); (el.closest('label.chk') || el).hidden = true; const l = document.querySelector(`label[for=${id}]`); if (l) l.hidden = true; }
-  $('go').textContent = 'Save and start adding';
-  const sb = FFF.setStay(true);
-  const { error } = await sb.auth.setSession({ access_token: HP.get('access_token'), refresh_token: HP.get('refresh_token') || '' });
-  if (error) { $('nolink').hidden = false; $('nolink').querySelector('h2').textContent = 'This sign-in link has stopped working'; $('nolink').querySelector('p').textContent = 'Each link works once and not for long. Ask your keeper to make a new one.'; return; }
-  $('f').hidden = false; $('pw').focus();
-  $('f').addEventListener('submit', async e => {
-    e.preventDefault(); e.stopImmediatePropagation(); $('err').hidden = true; const password = $('pw').value;
-    if (password.length < 10 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) return err('Your password needs at least 10 characters, with letters and numbers.', 'pw');
-    const { error } = await FFF.sb.auth.updateUser({ password });
-    if (error) return err(MSG.weak_password, 'pw');
-    $('pw').value = ''; $('busy').textContent = 'Saved. Opening Add something…'; location.replace('/add/');
-  }, { capture: true });
+  const heading = document.querySelector('h1');
+  if ($('returnSignIn')) $('returnSignIn').hidden = false;
+  heading.textContent = 'Choose a new password';
+  document.title = 'Reset your password | Four Frogs Family';
+  function unavailable(message) {
+    $('f').hidden = true;
+    $('nolink').hidden = false;
+    $('nolink').querySelector('h2').textContent = 'Request a new link';
+    $('nolink').querySelector('p').textContent = message + ' Choose “Forgot your password?” on the sign-in page.';
+  }
+  const expired = 'This link is missing, expired or already used.';
+  if (!HP.get('access_token') || !HP.get('refresh_token') || HP.get('error') ||
+      (HP.get('type') && HP.get('type') !== 'recovery')) return unavailable(expired);
+  // This link must never replace an existing session on a shared device.
+  const client = supabase.createClient(FFF.url, FFF.key, {auth:{
+    persistSession:false, autoRefreshToken:false, detectSessionInUrl:false, storageKey:'fff-reset-only'
+  }});
+  let user;
+  try {
+    const { data, error } = await client.auth.setSession({
+      access_token:HP.get('access_token'), refresh_token:HP.get('refresh_token')
+    });
+    if (error || !data?.user?.email) return unavailable(expired);
+    user = data.user;
+  } catch { return unavailable('We couldn’t check this link.'); }
+  for (const id of ['name','adult','stay']) {
+    const el = $(id);
+    (el.closest('label.chk') || el).hidden = true;
+    const label = document.querySelector('label[for=' + id + ']');
+    if (label) label.hidden = true;
+  }
+  document.querySelector('label[for=email]').textContent = 'Account email';
+  $('email').value = user.email;
+  $('email').readOnly = true;
+  $('stay').closest('label').nextElementSibling.hidden = true;
+  $('go').textContent = 'Save new password';
+  $('f').hidden = false;
+  $('pw').focus();
+  $('f').addEventListener('submit', async event => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if ($('go').disabled) return;
+    $('err').hidden = true;
+    const password = $('pw').value;
+    if (password.length < 10 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password))
+      return err('Use at least 10 characters, including letters and numbers.', 'pw');
+    $('go').disabled = true;
+    let saved = false;
+    try {
+      const {error} = await client.auth.updateUser({password});
+      if (error) {
+        if (error.code === 'same_password') return err('Choose a password different from your last one.', 'pw');
+        if (error.code === 'weak_password') return err(MSG.weak_password,'pw');
+        if (error.status === 401) return unavailable(expired);
+        return err('We couldn’t save your password. Try again or email ribbit@fourfrogs.family.');
+      }
+      saved = true;
+      $('pw').value = '';
+      $('f').hidden = true;
+      heading.textContent = 'Password saved';
+      $('busy').textContent = 'Sign in with your new password to continue.';
+      try { await client.auth.signOut({scope:'local'}); } catch {}
+    } catch { err('Check your connection, then try again.', 'pw'); }
+    finally { if (!saved) $('go').disabled = false; }
+  }, {capture:true});
 }
 (async () => {
   if (RESET) { reset(); return; }

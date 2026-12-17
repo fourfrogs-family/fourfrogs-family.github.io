@@ -50,7 +50,16 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2d6c
 <div id="msg" class="msg" role="alert" hidden></div>
 </form>
 <p class="meta">New to Four Frogs Family? <a id="create" href="/create-account/">Create an account</a></p>
-<p class="meta">Forgotten your password, or can't get in? Email <b>ribbit@fourfrogs.family</b> and a person will help. We never ask for your password.</p>
+<details id="recoverBox" class="card">
+<summary style="cursor:pointer;padding:10px 0;font-weight:700">Forgot your password?</summary>
+<form id="recoverForm" method="post" novalidate>
+<label for="recoverEmail">Your account email</label>
+<input id="recoverEmail" type="email" autocomplete="email" inputmode="email" required maxlength="254" autocapitalize="none" spellcheck="false">
+<div class="row"><button type="submit" id="recoverSend">Email me a reset link</button></div>
+<p id="recoverStatus" role="status" aria-live="polite"></p>
+</form>
+</details>
+<p class="meta">Still need help? Email <a href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a>. We never ask for your password.</p>
 </section>
 <section id="newpw" hidden>
 <h1>Choose your own password</h1>
@@ -75,6 +84,6 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2d6c
 </main>
 <script src="/keeper/vendor/supabase-2.45.4.js"></script>
 <script src="/fff-auth.js"></script>
-<script src="/sign-in/sign-in.js"></script>
+<script src="/sign-in/sign-in.js?v=reset16"></script>
 </body>
 </html>
