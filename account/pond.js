@@ -400,12 +400,14 @@ window.FFPond = (() => {
     const x = artOf(id), bx = document.getElementById('wb-' + id); if (!x || !bx) return;
     bx.hidden = !bx.hidden; if (bx.hidden) return;
     const done = await X.sb.from('family_change').select('id, result, created_at').eq('archive_id', x.archive_id).eq('action', 'apply_suggestion').filter('request->>artifact', 'eq', id).limit(1);
+    if (done.error) { bx.textContent='We couldn’t check whether this was already added. Close this panel and try again.'; return; }
     if (done.data && done.data.length) { bx.innerHTML = `<p class="saved" role="status" tabindex="-1">Already added to the Wheel on ${e(new Date(done.data[0].created_at).toLocaleDateString())}.</p>`; bx.firstChild.focus(); return; }
     const ps = x.suggestion.people || [], cs = x.suggestion.changes || [];
     const finds = await Promise.all(ps.map(q => X.sb.rpc('family_find', { p_archive: x.archive_id, p_name: q.name || '' })));
+    if (finds.some(f => f.error)) { bx.textContent = 'We couldn’t check for existing people. Close this panel and try again.'; return; }
     bx.innerHTML = `<fieldset class="wb"><legend>What should be added?</legend>${ps.map((q, i) => { const m = (finds[i].data || []);
       return `<div class="f"><label for="wb-${e(id)}-${e(q.ref)}">${e(q.name || 'No name')}</label><select id="wb-${e(id)}-${e(q.ref)}" data-ref="${e(q.ref)}">
-        <option value="create">Add as a new person</option>${m.map(p => `<option value="link:${e(p.id)}">Same person as ${e(p.name)}${p.parents && p.parents.length ? ', child of ' + e(p.parents.join(' and ')) : ''}</option>`).join('')}
+        <option value="">Choose what to do</option><option value="create">Add as a new person</option>${m.map(p => `<option value="link:${e(p.id)}">Same person as ${e(p.name)}${p.parents && p.parents.length ? ', child of ' + e(p.parents.join(' and ')) : ''}</option>`).join('')}
         <option value="skip">Don’t add</option></select></div>`; }).join('')}
       ${cs.length ? `<label class="f chk"><input type="checkbox" id="wbc-${e(id)}"> Apply the ${cs.length === 1 ? 'change' : cs.length + ' changes'} to ${e((x.suggestion.anchor || {}).label || 'this person')} (earlier versions are kept)</label>` : ''}
       <p class="mut">Nothing is joined together unless you pick it. If you don’t add someone’s parent, their child waits as a grandchild with the parent not named.</p>
@@ -414,8 +416,11 @@ window.FFPond = (() => {
   }
   async function wheelApply(id, btn) {
     const x = artOf(id), bx = document.getElementById('wb-' + id), st = document.getElementById('wbs-' + id); if (!x || !bx) return;
-    const plan = {}; bx.querySelectorAll('select[data-ref]').forEach(s => { const v = s.value; plan[s.dataset.ref] = v.startsWith('link:') ? { action: 'link', person_id: v.slice(5) } : { action: v }; });
+    const missing = [...bx.querySelectorAll('select[data-ref]')].find(s => !s.value);
+    if (missing) { st.textContent = 'Choose what to do for each person first.'; missing.focus(); return; }
+    const plan = Object.create(null); bx.querySelectorAll('select[data-ref]').forEach(s => { const v = s.value; plan[s.dataset.ref] = v.startsWith('link:') ? { action: 'link', person_id: v.slice(5) } : { action: v }; });
     const cb = document.getElementById('wbc-' + id); if (cb) plan.changes = cb.checked ? 'apply' : 'skip';
+    if (!Object.values(plan).some(v => v === 'apply' || (v && v.action && v.action !== 'skip'))) { st.textContent = 'Nothing selected. The Wheel hasn’t changed.'; return; }
     const op = bx.dataset.op || (bx.dataset.op = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10)));
     btn.disabled = true; st.textContent = 'Adding…';
     const { data, error } = await X.sb.rpc('family_apply_suggestion', { p_artifact: id, p_op_id: op, p_plan: plan });
