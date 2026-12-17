@@ -58,3 +58,40 @@ async function route() {
 }
 route();
 }
+{
+  const get = id => document.getElementById(id);
+  const form = get('recoverForm'), input = get('recoverEmail'), send = get('recoverSend');
+  get('recoverBox').addEventListener('toggle', () => {
+    if (!get('recoverBox').open) return;
+    if (!input.value) input.value = get('email').value.trim();
+    input.focus();
+  });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (send.disabled) return;
+    const email = input.value.trim().toLowerCase(), status = get('recoverStatus');
+    if (!email || !input.validity.valid) {
+      status.textContent = 'Enter the email you use to sign in.';
+      input.focus();
+      return;
+    }
+    send.disabled = true;
+    status.textContent = 'Requesting your link…';
+    try {
+      const { error } = await FFF.sb.auth.resetPasswordForEmail(email, {
+        redirectTo: location.origin + '/join/?reset=1'
+      });
+      if (error && (error.status === 429 || error.code === 'over_email_send_rate_limit')) {
+        status.textContent = 'Please wait a few minutes before requesting another link.';
+      } else if (error && (!error.status || error.status >= 500)) {
+        status.textContent = 'We couldn’t send the link. Please try again or email ribbit@fourfrogs.family.';
+      } else {
+        status.textContent = 'If there’s an account for that email, we’ll send a link. Check your inbox and spam folder. Use the newest link.';
+      }
+    } catch {
+      status.textContent = 'Check your connection and try again.';
+    } finally {
+      send.disabled = false;
+    }
+  });
+}
