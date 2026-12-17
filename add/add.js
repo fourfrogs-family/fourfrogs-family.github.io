@@ -44,7 +44,7 @@ function tiles() {
   // also folds once this thing has pictures, so on a phone the pictures and their marks stay in view (C5 FIX 2)
   // and on the narrowest screens (320 px with Bigger text), so Take photos is on the first screen (C5 LOW 3)
   const narrow = innerWidth / (document.documentElement.classList.contains('ff-big') ? 1.25 : 1) < 300;
-  const fold = (D.items.length > 0 && D.cur.kind || D.cur.files.length > 0 || narrow) && !kindOpen, k = KINDS.find(x => x[0] === D.cur.kind);
+  const fold = (D.profile || D.items.length > 0 && D.cur.kind || D.cur.files.length > 0 || narrow) && !kindOpen, k = KINDS.find(x => x[0] === D.cur.kind);
   $('kindNow').hidden = !fold; $('kindsF').hidden = fold;
   $('kindNowT').innerHTML = k ? `<span aria-hidden="true">${k[2]}</span> <b>${esc(k[1])}</b>` : '<span class="mut">What is it? (you can skip this)</span>';
   $('kindChange').textContent = k ? 'Change' : 'Choose';
@@ -193,6 +193,9 @@ function yn(id, key) {
 }
 $('send').addEventListener('click', () => {
   if (!allItems().length) return;
+  if (D.profile && allItems().some(it => !it.memory_text.trim() && !it.files.length)) {
+    say('Write a few words or attach a file for each item.',true); $('more').open = true; $('fMem').focus(); return;
+  }
   yn('qLiving', 'living'); yn('qKids', 'children');
   $('forOther').checked = !!PREFS.forOther; $('forBox').hidden = !PREFS.forOther; $('forName').value = PREFS.forName || ''; $('forOk').checked = false;
   $('bErr').hidden = true; show('before'); focusH('beforeH');
@@ -283,9 +286,14 @@ async function run() {
 async function finish() {
   const arts = D.items.map(it => {
     const fs = it.files.filter(f => f.state === 'stored');
-    return { client_artifact_id: it.cid, kind: it.kind || (fs.length ? 'other' : 'memory'), title: it.title.trim() || undefined, date_text: it.date_text.trim() || undefined, place_text: it.place_text.trim() || undefined,
-      people_text: (it.people_text.trim() + (it.people_unsure ? (it.people_text.trim() ? '; ' : '') + 'some people not known' : '')) || undefined, memory_text: it.memory_text.trim() || undefined, difference_note: it.difference_note.trim() || undefined, files: fs.map(f => f.fid) };
-  }).filter(a => a.files.length || a.memory_text || a.title);
+    return { client_artifact_id: it.cid, kind: it.kind || (fs.length ? 'other' : 'memory'), title: D.profile ? ((D.profile.parent ? 'Possible ' + D.profile.parent + ' of ' + D.profile.pid : (D.profile.kind === 'fix' ? 'Correction' : 'Memory') + ' · ' + D.profile.pid) + (it.title.trim() ? ' · ' + it.title.trim() : '')).slice(0,200) : it.title.trim() || undefined, date_text: it.date_text.trim() || undefined, place_text: it.place_text.trim() || undefined,
+      people_text: ((D.profile ? D.profile.pid + ' ' : '') + it.people_text.trim() + (it.people_unsure ? (it.people_text.trim() ? '; ' : '') + 'some people not known' : '')) || undefined, memory_text: it.memory_text.trim() || undefined, difference_note: it.difference_note.trim() || undefined, files: fs.map(f => f.fid) };
+  }).filter(a => a.files.length || a.memory_text || (!D.profile && a.title));
+  if (D.profile && !arts.length) {
+    sending = false; keepAwake(false);
+    $('prog').textContent = 'Nothing arrived yet. Please retry the upload.';
+    $('failRow').hidden = false; $('without').hidden = true; $('retry').focus(); return;
+  }
   const r = await call('finish', { batch_id: D.batch_id, artifacts: arts, privacy: D.privacy });
   D.status = 'sent'; D.receipt = r; await save(); sending = false; keepAwake(false); receipt(r);
   await FFQ.clearBlobs(); urls.forEach(u => URL.revokeObjectURL(u)); urls.clear();
@@ -302,7 +310,7 @@ function receipt(r) {
   $('recCode').textContent = `Receipt ${r.receipt_code}${r.sent_at ? ', ' + new Date(r.sent_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''}. Nothing is shown to anyone else until your keeper has looked at it.`;
   focusH('recH');
 }
-$('again').addEventListener('click', async () => { D = newDraft(); await save(); show('form'); render(); focusH('itemH'); });
+$('again').addEventListener('click', async () => { if (D.profile) { location.replace('/add/'); return; } D = newDraft(); await save(); show('form'); render(); focusH('itemH'); });
 
 // ---------- archive choice ----------
 function arcs() {
@@ -312,11 +320,37 @@ function arcs() {
 }
 $('arc').addEventListener('change', async e => { D.archive_id = e.target.value; PREFS.archive_id = D.archive_id; await FFQ.set('prefs', PREFS); await save(); arcs(); });
 
+// Profile links carry only an archive code, an opaque profile id and intent.
+function profileIntent(search) {
+  const q = new URLSearchParams(search);
+  const code = q.get('archive'), pid = q.get('person'), kind = q.get('kind');
+  if (!['GH','HLA'].includes(code) || !/^P[0-9]{3,6}$/.test(pid) || !['memory','fix'].includes(kind)) return null;
+  const parent = q.get('parent');
+  if (kind === 'fix' && (parent === 'father' || parent === 'mother')) return { code, pid, kind, parent };
+  return { code, pid, kind };
+}
+const intent = profileIntent(location.search);
+const returnPath = '/add/' + (intent ? '?' + new URLSearchParams({archive:intent.code,person:intent.pid,kind:intent.kind,...(intent.parent ? {parent:intent.parent} : {})}) : '');
+if (intent) $('out').querySelector('a').href = '/sign-in/?next=' + encodeURIComponent(returnPath);
+function profileForm(ctx) {
+  const fix = ctx.kind === 'fix';
+  $('h1').textContent = ctx.parent ? 'Who was their ' + ctx.parent + '?' : fix ? 'Suggest a correction' : 'Share a memory or photo';
+  document.title = $('h1').textContent + ' · Four Frogs Family';
+  const prompt = document.querySelector('label[for=fMem]');
+  prompt.textContent = ctx.parent ? 'What do you know about their ' + ctx.parent + '? How did you find out?' : fix ? 'What should change, and how do you know?' : 'What do you remember?';
+  const note = document.createElement('p');
+  note.textContent = 'For profile ' + ctx.pid + ' · ' + TARGETS.find(a => a.id === D.archive_id).name + '. A keeper will review this. Photos are optional.';
+  $('h1').after(note);
+  $('more').open = true;
+  $('more').prepend(prompt,$('fMem'));
+  $('kindsF').before($('more'));
+  $('arc').disabled = true;
+}
 // ---------- start ----------
 (async () => {
   const w = await FFF.where();
   if (w === 'signin') { show('out'); return; }
-  if (w === 'newpw' || w === 'mfa') { location.replace('/sign-in/?next=' + encodeURIComponent('/add/')); return; }
+  if (w === 'newpw' || w === 'mfa') { location.replace('/sign-in/?next=' + encodeURIComponent(returnPath)); return; }
   sb = FFF.sb;
   const t = await FFF.fn('contribute', { op: 'targets' });
   if (!t.ok) { $('gate').textContent = t.data.error === 'not_signed_in' ? 'Please sign in again.' : 'Couldn’t reach the family archive. Check your connection and reload this page.'; return; }
@@ -324,11 +358,28 @@ $('arc').addEventListener('change', async e => { D.archive_id = e.target.value; 
   if (!TARGETS.length) { $('out').querySelector('h2').textContent = 'Nothing to add to yet'; $('out').querySelector('p').textContent = 'This account can’t add to a family archive yet. Ask your keeper for your invite link.'; $('out').querySelector('.row').hidden = true; show('out'); return; }
   PREFS = (await FFQ.get('prefs').catch(() => null)) || {};
   D = await FFQ.get('draft').catch(() => null);
+  if (intent) {
+    const dest = TARGETS.find(a => a.code === intent.code);
+    if (!dest || (D && D.status !== 'sent' && (D.status === 'sending' || allItems().length) &&
+      (D.archive_id !== dest.id || D.profile?.pid !== intent.pid || D.profile?.kind !== intent.kind || D.profile?.parent !== intent.parent))) {
+      $('gate').textContent = !dest ? 'This account cannot add to that archive. Ask its keeper for access.' :
+        'Your previous contribution is still here. Finish it first, then reopen the profile.';
+      const link = document.createElement('a'); link.href = '/add/'; link.textContent = 'Return to Add something';
+      $('gate').append(' ',link); return;
+    }
+    if (!D || D.status === 'sent' || (D.status === 'editing' && !allItems().length)) {
+      D = newDraft(); D.archive_id = dest.id; D.cur.kind = 'memory'; D.profile = intent;
+    }
+  }
   if (!D || D.status === 'sent') D = newDraft();
+  if (D.profile && !TARGETS.some(a => a.id === D.archive_id && a.code === D.profile.code)) {
+    $('gate').textContent = 'Please sign in with the account that started this draft.'; return;
+  }
   if (!TARGETS.some(a => a.id === D.archive_id)) D.archive_id = (TARGETS.find(a => a.id === PREFS.archive_id) || TARGETS[0]).id;
   arcs();
   if (D.status === 'sending') { $('prog').textContent = 'Picking up where it stopped…'; run(); return; }
   show('form'); render();
+  if (D.profile) profileForm(D.profile);
   if (allItems().length) say(`Your ${plural(allItems().length, 'thing')} from before ${allItems().length === 1 ? 'is' : 'are'} still here.`);
   if (!(await FFQ.persistent())) say('This browser won’t keep pictures if the page closes. Send before you leave.', true);
 })();
