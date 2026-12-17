@@ -16,6 +16,8 @@ window.FFF = (() => {
     // one edge function call with the signed-in person's session (contribute, invite-signup, ...). Returns { ok, status, data }.
     async fn(name, body, opts) {
       const { data: { session } } = await sb.auth.getSession();
+      if (opts?.expectedUser && (session?.user?.id !== opts.expectedUser || !session.access_token))
+        return { ok: false, status: 401, data: { error: 'not_signed_in' } };
       const h = { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + (session ? session.access_token : KEY) };
       const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), (opts && opts.timeout) || 30000);
       try {
