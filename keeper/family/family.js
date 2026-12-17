@@ -58,6 +58,8 @@
   }
   async function load() {
     const r = await rpc('family_graph', { p_archive: ARC.id });
+    if (!access.active()) return false;
+    if (!r.ok && ROLE==='keeper') { access.lock();return false; }
     if (r.ok) { G = build(r.data); ROLE = 'keeper'; return true; }
     // not a keeper (0036: family_graph is keepers only). A member reads what row security lets them see: no protected
     // minors, no keepers-only or held people, no links touching them, and "Living" labels instead of living names.
@@ -250,7 +252,85 @@
   }
 
   /* ------------------------------------------------------------ add form (one inline card, edit in place) */
-  let viewer;
+// Local review candidate. Preserve in-progress controls across a valid return.
+function watchAccess(sb, identity, check, invalidate, resume) {
+  let generation = 0, stopped = false, checking = false;
+  const body = document.body;
+  const display=body.style.getPropertyValue('display'), priority=body.style.getPropertyPriority('display');
+  function reveal(){
+    if(display)body.style.setProperty('display',display,priority);else body.style.removeProperty('display');
+    body.inert=false;body.hidden=false;
+  }
+  let screen, renewal, expiry;
+  // Bound the lifetime of the currently rendered private view. Never run when hidden.
+  function arm(){
+    clearTimeout(renewal); clearTimeout(expiry);
+    if(stopped || document.hidden || screen || body.hidden)return;
+    renewal=setTimeout(()=>verify(true),25000);
+    expiry=setTimeout(()=>{if(!stopped)pause()},30000);
+  }
+  function pause(){
+    if(stopped)return;
+    hold(); checking=false;
+    screen=document.createElement('main');
+    const retry=document.createElement('button');
+    retry.textContent='Check access again';retry.id='recheckAccess';
+    retry.onclick=verify;
+    screen.append('Please check your access before continuing. ',retry);
+    document.documentElement.append(screen);
+  }
+  function hold(){
+    clearTimeout(renewal);clearTimeout(expiry);screen?.remove();screen=null;
+    generation++;checking=false;
+    body.style.setProperty('display','none','important');
+    body.hidden = true;
+    body.inert = true;
+  }
+  function lock(){
+    if(stopped) return;
+    stopped=true; hold(); invalidate();
+    const box=document.createElement('main'), msg=document.createElement('p'), retry=document.createElement('button');
+    msg.textContent='Please check your access before continuing.';
+    retry.textContent='Reload page';
+    retry.onclick=()=>location.reload();
+    box.append(msg,retry); body.replaceChildren(box);
+    document.title='Check access | Four Frogs Family';
+    reveal();
+  }
+  async function verify(quiet=false){
+    if(stopped || document.hidden) return;
+    quiet=quiet===true;
+    if(!quiet)hold();
+    checking=true;
+    const stamp=generation;
+    const timer=setTimeout(()=>{if(stamp===generation)pause()},15000);
+    try{
+      const u=await sb.auth.getUser();
+      const m=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+      const valid=!u.error && u.data?.user?.id===identity && !m.error && m.data &&
+        (m.data.nextLevel!=='aal2'||m.data.currentLevel==='aal2') && await check(m.data.currentLevel);
+      if(stopped||stamp!==generation||document.hidden)return;
+      if(!valid)return pause();
+      if(!quiet&&resume)resume();
+      reveal();arm();
+    }catch { if(stamp===generation)pause(); }
+    finally{clearTimeout(timer); if(stamp===generation)checking=false;}
+  }
+  window.addEventListener('pagehide',hold);
+  window.addEventListener('pageshow',e=>{if(e.persisted)verify()});
+  document.addEventListener('visibilitychange',()=>{if(!stopped){if(document.hidden)hold();else verify();}});
+  sb.auth.onAuthStateChange((event,s)=>{
+    if(stopped)return;
+    if(event==='SIGNED_OUT'||s?.user?.id!==identity){lock();return;}
+    if(event!=='INITIAL_SESSION'){
+      hold();const epoch=generation;setTimeout(()=>{if(epoch===generation)verify()},0);
+    }
+  });
+  window.addEventListener('focus',()=>{if(!stopped && !document.hidden && !checking && !screen)verify()});
+  arm();
+  return {lock,active:()=>!stopped,epoch:()=>generation};
+}
+  let viewer, access;
   const DRAFT = k => 'ff-fam-draft:' + viewer + ':' + ROLE + ':' + CODE + ':' + k;
   function radios(name, opts, val, legend, hint) {
     return `<fieldset><legend>${legend}</legend>${hint ? `<span class="hint mut">${hint}</span>` : ''}<div class="pills">${opts.map(([v, l]) => `<label class="pill"><input type="radio" name="${name}" value="${e(v)}"${v === val ? ' checked' : ''}> ${e(l)}</label>`).join('')}</div></fieldset>`;
@@ -355,7 +435,7 @@
         return;
       }
       try { sessionStorage.removeItem(DRAFT(key)); } catch {}
-      await load();
+      if(!await load()) return;
       const res = r.data, nid = res.person_id;
       const then = (() => { try { return JSON.parse(sessionStorage.getItem(DRAFT('then')) || 'null'); } catch { return null; } })();
       if (o.chain === 'grand' && then) { sessionStorage.removeItem(DRAFT('then')); S.sel = then.grand; draw(); form({ kind: 'grandchild', parent: then.grand, via: nid }); say(`${nm(nid)} was added as ${who}'s child. Now add their child.`); return; }
@@ -396,7 +476,7 @@
       ev.preventDefault(); $('fixSt').textContent = 'Saving…';
       const r = await write('family_correct', { p_archive: ARC.id, p_op_id: op, p_link: linkId, p_new_parent: $('fixTo').value || null, p_new_type: null, p_note: $('fixWhy').value || null });
       if (!r.ok) { $('fixSt').textContent = r.ambiguous ? 'We couldn’t reach the archive. Press Save again; it won’t be done twice.' : r.code === 'duplicate_link' ? 'They are already linked that way.' : r.code === 'would_make_cycle' ? 'That would make someone their own ancestor.' : 'That didn’t save.'; return; }
-      await load(); S.sel = l.child; draw(); $('formBox').innerHTML = `<p class="ok" role="status" tabindex="-1" id="okH">Fixed. ${e(n)} is ${r.data.parent_id ? e(first(r.data.parent_id)) + "'s child now" : 'no longer linked to ' + e(first(l.parent))}.</p>`; $('okH').focus();
+      if(!await load()) return; S.sel = l.child; draw(); $('formBox').innerHTML = `<p class="ok" role="status" tabindex="-1" id="okH">Fixed. ${e(n)} is ${r.data.parent_id ? e(first(r.data.parent_id)) + "'s child now" : 'no longer linked to ' + e(first(l.parent))}.</p>`; $('okH').focus();
     };
     $('fixH').focus();
   }
@@ -413,7 +493,7 @@
       ev.preventDefault(); const v = ($('resF').querySelector('input[name=rp]:checked') || {}).value; if (!v) { $('resSt').textContent = 'Please choose one.'; return; }
       const r = await write('family_resolve_claim', { p_archive: ARC.id, p_op_id: op, p_claim: claimId, p_parent: v });
       if (!r.ok) { $('resSt').textContent = r.ambiguous ? 'We couldn’t reach the archive. Press Save again; it won’t be done twice.' : 'That didn’t save.'; return; }
-      await load(); draw(); $('formBox').innerHTML = `<p class="ok" role="status" tabindex="-1" id="okH">${e(n)} is ${e(first(v))}'s child now.</p>`; $('okH').focus();
+      if(!await load()) return; draw(); $('formBox').innerHTML = `<p class="ok" role="status" tabindex="-1" id="okH">${e(n)} is ${e(first(v))}'s child now.</p>`; $('okH').focus();
     };
     $('resH').focus();
   }
@@ -465,6 +545,20 @@
     if (!session) { $('gate').innerHTML = `Please <a href="/sign-in/?next=${encodeURIComponent(location.pathname + location.search)}">sign in</a> to see this family.`; return; }
     // the archive: members read it directly; contributors only learn it from their own allowed list
     viewer = session.user.id;
+    access=watchAccess(F.sb,viewer,async level=>{
+      if(!ARC || !ROLE) return false;
+      if (ROLE==='keeper') {
+          if(level!=='aal2')return false;
+          const m=await F.sb.from('archive_membership').select('archive_id,role,status,ended_at,expires_at').eq('user_id',viewer).eq('archive_id',ARC.id);
+          return !m.error && m.data?.some(row=>row.archive_id===ARC.id && ['editor','owner'].includes(row.role) && row.status==='active' && row.ended_at===null && (row.expires_at===null||Date.parse(row.expires_at)>Date.now()));
+        }
+      if (ARC.contributorOnly) {
+          const t=await F.fn('contribute',{op:'targets'},{expectedUser:viewer,timeout:12000});
+          return t.ok && t.data.archives?.some(a=>a.id===ARC.id&&a.code===CODE);
+        }
+        const a=await F.sb.from('archive').select('id').eq('id',ARC.id).limit(1);
+      return !a.error && a.data?.[0]?.id===ARC.id;
+    },()=>{G=null;ROLE=null;});
     F.sb.auth.onAuthStateChange((event,next)=>{
       if(event!=='SIGNED_OUT' && next && next.user.id===viewer) return;
       document.body.hidden=true;
@@ -477,6 +571,7 @@
     if (!ARC) { $('gate').textContent = 'This family isn’t shared with you.'; return; }
     $('arcName').textContent = ARC.name || '';
     if (ARC.contributorOnly || !(await load())) {
+      if(!access.active())return;
       const anchor = qs.get('suggest'), label = (qs.get('n') || '').slice(0, 60);
       if (!anchor || !label) { $('gate').textContent = 'Open a person’s card in the family archive to suggest a relative.'; return; }
       // contributor: no family data is read at all; the card is just for the person they came from
