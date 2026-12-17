@@ -200,6 +200,9 @@ async function addPerson(page, rel, name, o = {}) {
   check('E18', /Changes for June/.test(ch) && /Max Mustermann/.test(ch) && /Pip Mustermann/.test(ch) && /I am her niece/.test(ch), 'Pond shows the change, the chain and the source', ch.replace(/\n/g, ' / ').slice(0, 160));
   await pk.page.click(`#art-${a.id} [data-act=accept]`); await pk.page.waitForSelector(`[data-wheelopen="${a.id}"]`);
   await pk.page.click(`[data-wheelopen="${a.id}"]`); await pk.page.waitForSelector(`#wbc-${a.id}`);
+  const choices = pk.page.locator(`#wb-${a.id} select[data-ref]`);
+  check('E18a', (await choices.count()) === 2 && (await choices.evaluateAll(xs => xs.every(x => !x.value))), 'no new or existing person preselected');
+  for (const choice of await choices.all()) await choice.selectOption('create');
   await pk.page.check(`#wbc-${a.id}`); await pk.page.click(`[data-wheelapply="${a.id}"]`); await pk.page.waitForSelector(`#wb-${a.id} .saved`);
   const pj3 = await D.person(june.id), g3 = await D.graph(), max = g3.people.find(p => p.name === 'Max Mustermann'), pip = g3.people.find(p => p.name === 'Pip Mustermann');
   check('E18b', max && pip && g3.links.some(l => l.parent === june.id && l.child === max.id) && g3.links.some(l => l.parent === max.id && l.child === pip.id)
