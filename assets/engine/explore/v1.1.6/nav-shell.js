@@ -195,6 +195,32 @@
     showB.addEventListener('click', function () { tabsOff(false, true); });
     el.addEventListener('click', function (ev) { if (ev.target.closest('.ffs-hide-b')) { closeAll(false); tabsOff(true, true); } });
     if (window.FFExplore) FFExplore.control(el.querySelector('.ffs-ctx'));
+    var context = el.querySelector('.ffs-ctx');
+    function identify() {
+      var target = context && context.querySelector('#ffx-view');
+      if (!target) return;
+      var entry = MAIN.concat(MORE).find(function (x) { return x.k === here; });
+      var month = document.getElementById('month-title');
+      var years = document.getElementById('years');
+      var activeView = new URLSearchParams(location.search).get('view');
+      var names = {stories:'Stories',papers:'Newspapers',newspapers:'Newspapers',records:'Family records',photos:'Photos',crossings:'Across the ocean',timeline:'Timeline',cards:'Discoveries',map:'Map'};
+      var title = (here === 'calendar' && month ? 'Calendar · ' + (years && !years.hidden ? 'Year by year' : month.textContent.trim()) :
+        (here === 'finds' || page === 'storymap.html') && Object.prototype.hasOwnProperty.call(names,activeView) ? names[activeView] :
+        entry ? entry.t : '');
+      if (title && target.textContent !== title) {
+        target.textContent = title;
+        document.title = title + ' · ' + (SITE.title || 'Family archive');
+      }
+    }
+    identify();
+    var titles = new MutationObserver(identify);
+    if (context) titles.observe(context,{childList:true,subtree:true});
+    var month = document.getElementById('month-title');
+    if (month) titles.observe(month,{childList:true,subtree:true,characterData:true});
+    var years = document.getElementById('years');
+    if (here === 'calendar' && years) titles.observe(years,{attributes:true,attributeFilter:['hidden']});
+    window.addEventListener('popstate',identify);
+    document.addEventListener('click',function () { setTimeout(identify,0); });
     // Words that don't fit go into More (first Home, since the archive name also goes Home; then Discoveries, Map, Wheel).
     var nav = el.querySelector('.ffs-nav'), DROP = ['home', 'finds', 'map', 'wheel'];
     function fit() {

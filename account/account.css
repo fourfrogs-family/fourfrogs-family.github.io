@@ -160,3 +160,7 @@ label.chk{display:flex;gap:10px;align-items:center;font-weight:400;min-height:44
 fieldset{border:0;margin:0 0 8px;padding:0}legend{font-weight:700;margin:0 0 2px}
 select{min-height:44px}
 .lst li.it2 .row{margin-top:6px}
+
+/* keeper slices: a proposed family chain in the Frog Pond and its "Add to Wheel" step */
+.chain{margin:4px 0 6px;padding-left:22px}.chain li{margin:2px 0}
+.wheelbox .wb{border:1.5px solid var(--line);border-radius:10px;padding:6px 10px 10px;margin:6px 0 0}.wheelbox .wb legend{font-weight:700;padding:0 4px}.wheelbox select{width:100%}

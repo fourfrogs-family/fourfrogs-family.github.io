@@ -291,7 +291,7 @@
   function say(t) { if (live) { live.textContent = ''; setTimeout(function () { live.textContent = t; }, 30); } }
   function paint() {
     if (!host) return;
-    var h = '<span class="ffx-eyebrow" id="ffx-ey">You’re exploring</span>'
+    var h = '<span class="ffx-eyebrow" id="ffx-ey">You’re exploring<span id="ffx-view" style="display:block;text-transform:none;letter-spacing:normal;line-height:1.35"></span></span>'
       + '<span class="ffx-now">' + dots(items()) + '<span class="t">' + esc(temp ? 'Everyone' : label()) + '</span></span>';
     if (temp) h += '<span class="ffx-tmp">so the ' + esc(tempWhat) + ' you opened is in view.</span><button type="button" class="ffx-back">Back to ' + esc(savedLabel) + '</button>';
     else h += '<button type="button" class="ffx-chg" aria-haspopup="true" aria-expanded="' + (pan && !pan.hidden) + '" aria-controls="ffx-pan" aria-label="Change who you’re exploring. Now: ' + esc(label()) + '">Change</button>';

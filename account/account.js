@@ -365,6 +365,7 @@ function download_() {
 }
 // ---------- routing ----------
 function render() {
+  window.FFPond?.invalidate();
   const h = decodeURIComponent(location.hash.slice(1) || 'home');
   const m = h.match(/^a\/([A-Z0-9]{1,12})(?:\/(reviews|pond|family|manage)(?:\/([a-z0-9-]{1,40}))?)?$/);
   ARC = m ? ARCS.find(a => a.code === m[1]) || null : ARC;
@@ -391,8 +392,100 @@ window.addEventListener('hashchange', e => {
   if (w === 'signin' || w === 'newpw' || w === 'mfa') { location.replace('/sign-in/?next=' + encodeURIComponent('/account/' + location.hash)); return; }
   sb = FFF.sb; USER = (await sb.auth.getUser()).data.user;
   if (!USER) { location.replace('/sign-in/'); return; }
-  if (window.FFPond) FFPond.init({ sb, esc, fmt, view, aal2: () => !!(AAL && AAL.currentLevel === 'aal2'), arc: () => ARC, rerender: async () => { await load(); rail(); } });
-  await load(); $('gate').remove(); $('top').hidden = false; $('shell').hidden = false; render();
+// Local review candidate. Preserve in-progress controls across a valid return.
+function watchAccess(sb, identity, check, invalidate, resume) {
+  let generation = 0, stopped = false, checking = false;
+  const body = document.body;
+  const display=body.style.getPropertyValue('display'), priority=body.style.getPropertyPriority('display');
+  function reveal(){
+    if(display)body.style.setProperty('display',display,priority);else body.style.removeProperty('display');
+    body.inert=false;body.hidden=false;
+  }
+  let screen, renewal, expiry;
+  // Bound the lifetime of the currently rendered private view. Never run when hidden.
+  function arm(){
+    clearTimeout(renewal); clearTimeout(expiry);
+    if(stopped || document.hidden || screen || body.hidden)return;
+    renewal=setTimeout(()=>verify(true),25000);
+    expiry=setTimeout(()=>{if(!stopped)pause()},30000);
+  }
+  function pause(){
+    if(stopped)return;
+    hold(); checking=false;
+    screen=document.createElement('main');
+    const retry=document.createElement('button');
+    retry.textContent='Check access again';retry.id='recheckAccess';
+    retry.onclick=verify;
+    screen.append('Please check your access before continuing. ',retry);
+    document.documentElement.append(screen);
+  }
+  function hold(){
+    clearTimeout(renewal);clearTimeout(expiry);screen?.remove();screen=null;
+    generation++;checking=false;
+    body.style.setProperty('display','none','important');
+    body.hidden = true;
+    body.inert = true;
+  }
+  function lock(){
+    if(stopped) return;
+    stopped=true; hold(); invalidate();
+    const box=document.createElement('main'), msg=document.createElement('p'), retry=document.createElement('button');
+    msg.textContent='Please check your access before continuing.';
+    retry.textContent='Reload page';
+    retry.onclick=()=>location.reload();
+    box.append(msg,retry); body.replaceChildren(box);
+    document.title='Check access | Four Frogs Family';
+    reveal();
+  }
+  async function verify(quiet=false){
+    if(stopped || document.hidden) return;
+    quiet=quiet===true;
+    if(!quiet)hold();
+    checking=true;
+    const stamp=generation;
+    const timer=setTimeout(()=>{if(stamp===generation)pause()},15000);
+    try{
+      const u=await sb.auth.getUser();
+      const m=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+      const valid=!u.error && u.data?.user?.id===identity && !m.error && m.data &&
+        (m.data.nextLevel!=='aal2'||m.data.currentLevel==='aal2') && await check(m.data.currentLevel);
+      if(stopped||stamp!==generation||document.hidden)return;
+      if(!valid)return pause();
+      if(!quiet&&resume)resume();
+      reveal();arm();
+    }catch { if(stamp===generation)pause(); }
+    finally{clearTimeout(timer); if(stamp===generation)checking=false;}
+  }
+  window.addEventListener('pagehide',hold);
+  window.addEventListener('pageshow',e=>{if(e.persisted)verify()});
+  document.addEventListener('visibilitychange',()=>{if(!stopped){if(document.hidden)hold();else verify();}});
+  sb.auth.onAuthStateChange((event,s)=>{
+    if(stopped)return;
+    if(event==='SIGNED_OUT'||s?.user?.id!==identity){lock();return;}
+    if(event!=='INITIAL_SESSION'){
+      hold();const epoch=generation;setTimeout(()=>{if(epoch===generation)verify()},0);
+    }
+  });
+  window.addEventListener('focus',()=>{if(!stopped && !document.hidden && !checking && !screen)verify()});
+  arm();
+  return {lock,active:()=>!stopped,epoch:()=>generation};
+}
+
+  const access=watchAccess(sb,USER.id,async level=>{
+    if(level!==AAL?.currentLevel)return false;
+    const m=await sb.from('archive_membership').select('archive_id, role, status, expires_at, ended_at').eq('user_id', USER.id);
+    const contributors=ARCS.filter(a=>a.role==='contributor');
+    if(contributors.length){
+      const t=await FFF.fn('contribute',{op:'targets'},{expectedUser:USER.id,timeout:12000});
+      if(!t.ok || !contributors.every(a=>t.data.archives?.some(x=>x.id===a.id&&x.code===a.code)))return false;
+    }
+    return !m.error && ARCS.filter(a=>a.role!=='contributor').every(a=>m.data?.some(r=>r.archive_id===a.id &&
+      r.role===a.role && r.status==='active' && r.ended_at===null && (r.expires_at===null||Date.parse(r.expires_at)>Date.now())));
+  },()=>{window.FFPond?.invalidate(); ARC=null; ARCS=[]; AAL=null;},()=>{
+    if(!document.querySelector('.famp,.part') && /^#a\/[^/]+\/(pond|family)(\/|$)/.test(location.hash))render();
+  });
+  if (window.FFPond) FFPond.init({ access, sb, esc, fmt, view, aal2: () => !!(AAL && AAL.currentLevel === 'aal2'), arc: () => ARC, rerender: async () => { await load(); rail(); } });
+  await load(); if(!access.active())return; $('gate').remove(); $('top').hidden = false; $('shell').hidden = false; render();
   sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && !leaving) location.replace('/sign-in/'); });
 })();
 }
