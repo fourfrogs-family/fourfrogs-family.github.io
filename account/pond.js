@@ -50,8 +50,55 @@ window.FFPond = (() => {
       sb.from('contribution_link').select('*').eq('archive_id', a.id), sb.from('archive_contributor').select('user_id, display_name').eq('archive_id', a.id)]);
     (who.data || []).forEach(c => { if (c.user_id && c.display_name) WHO[c.user_id] = c.display_name; });
     (batches || []).forEach(b => { const g = (arts.data || []).find(x => x.batch_id === b.id && x.suggestion && x.suggestion.name); if (g) b._said = String(g.suggestion.name).slice(0, 80); });
-    C[a.id] = { at: Date.now(), error, batches: batches || [], arts: arts.data || [], files: files.data || [], events: events.data || [], links: links.data || [] };
+    C[a.id] = { at: Date.now(), error: error || arts.error || files.error || links.error, batches: batches || [], arts: arts.data || [], files: files.data || [], events: events.data || [], links: links.data || [] };
     return C[a.id];
+  }
+  // The queue is limited to recent batches. Follow only this batch's existing
+  // relationships and repeat pointers, with the signed-in keeper's own read access.
+  async function linkedRows(archive, table, column, values) {
+    const ids = [...new Set(values.filter(Boolean))], rows = [];
+    for (let i = 0; i < ids.length; i += 32) {
+      for (let page = 0; ; page += 250) {
+        const q = X.sb.from('contribution_' + table).select('*').eq('archive_id', archive)
+          .in(column, ids.slice(i, i+32)).order('id').range(page,page+249);
+        const {data,error} = await q;
+        if (error || !Array.isArray(data)) throw Error('Comparison unavailable');
+        rows.push(...data.filter(x => x.archive_id === archive));
+        if (data.length < 250) break;
+      }
+    }
+    return rows;
+  }
+  async function relatedBatch(a,d,id) {
+    const read = (table,col,ids) => linkedRows(a.id,table,col,ids);
+    const distinct = rows => [...new Map(rows.map(x => [x.id,x])).values()];
+    const ids = d.arts.filter(x => x.batch_id === id).map(x => x.id);
+    const own = d.files.filter(f => f.batch_id === id && f.status === 'stored');
+    if (!ids.length || d.error) return d;
+    try {
+      const [from,to,previous,repeats] = await Promise.all([
+        read('link','from_artifact_id',ids), read('link','to_artifact_id',ids),
+        read('file','id',own.map(f=>f.repeat_of)), read('file','repeat_of',own.map(f=>f.id))
+      ]);
+      const active = new Set(ids);
+      const links = distinct([...from,...to]);
+      const targets = new Set([...previous,...repeats].map(f=>f.artifact_id));
+      for (const l of links) if (l.state === 'suggested') {
+        targets.add(l.from_artifact_id); targets.add(l.to_artifact_id);
+      }
+      for (const x of d.arts) targets.delete(x.id);
+      const extra = await read('artifact','id',[...targets]);
+      const batches = (await read('batch','id',extra.map(x=>x.batch_id))).filter(b=>b.status !== 'draft');
+      const allowed = new Set(batches.map(b=>b.id));
+      const arts = extra.filter(x=>allowed.has(x.batch_id));
+      const files = await read('file','artifact_id',arts.map(x=>x.id));
+      return {...d, matches:null, batches:distinct([...d.batches,...batches]),
+        arts:[...d.arts,...arts], files:distinct([...d.files,...files]),
+        links:[...d.links.filter(l=>!active.has(l.from_artifact_id) && !active.has(l.to_artifact_id)),...links]};
+    } catch {
+      // Keep regular review available; never offer decisions from an incomplete comparison.
+      return {...d, comparisonError:true};
+    }
   }
   async function newCount(a) {
     if (!X.aal2()) return 0;
@@ -69,6 +116,86 @@ window.FFPond = (() => {
   const filesOf = (d, art) => d.files.filter(f => f.artifact_id === art.id).sort((x, y) => ((ROLE_ORDER[x.part_role] ?? 9) - (ROLE_ORDER[y.part_role] ?? 9))
     || ((x.page_no || 0) - (y.page_no || 0)) || String(x.created_at || x.stored_at || '').localeCompare(String(y.created_at || y.stored_at || '')) || String(x.client_file_id || '').localeCompare(String(y.client_file_id || '')));
   const roleTxt = f => f.part_role === 'page' && f.page_no ? 'Page ' + f.page_no : (ROLE[f.part_role] || 'Picture');
+  // One comparison per pair of items. A shared side alone does not identify a whole item.
+  function compareItems(d, archive) {
+    const valid = row => !row.archive_id || row.archive_id === archive;
+    const batches = new Set(d.batches.filter(valid).map(b => b.id));
+    const arts = new Map(d.arts.filter(x => valid(x) && batches.has(x.batch_id)).map(x => [x.id,x]));
+    const incomplete = new Set(), files = new Map(), byHash = new Map(), pairs = new Map(), decided = new Set();
+    const key = (a,b) => JSON.stringify([a,b].sort());
+    const fileKey = f => {
+      const hash = String(f.sha256 || '').replace(/^\\x/, '').toLowerCase();
+      return /^[0-9a-f]{64}$/.test(hash) && Number.isSafeInteger(+f.bytes) && +f.bytes > 0 ? hash + '/' + f.bytes : null;
+    };
+    const add = (a,b,link) => {
+      if (!a || !b || a === b || !arts.has(a) || !arts.has(b)) return;
+      const k = key(a,b);
+      if (!pairs.has(k)) pairs.set(k,{a,b,links:[]});
+      if (link) pairs.get(k).links.push(link);
+    };
+    for (const f of d.files) {
+      const id = f.artifact_id;
+      if (!valid(f) || !arts.has(id) || arts.get(id).batch_id !== f.batch_id) continue;
+      if (f.status !== 'stored') { incomplete.add(id); continue; }
+      if (!files.has(id)) files.set(id,[]);
+      files.get(id).push(f);
+      const h = fileKey(f);
+      if (!h) continue;
+      if (!byHash.has(h)) byHash.set(h,new Set());
+      const ids = byHash.get(h);
+      for (const prior of ids) add(id,prior);
+      ids.add(id);
+    }
+    const fileOwner = new Map();
+    for (const [owner,list] of files) for (const f of list) fileOwner.set(f.id,owner);
+    for (const l of d.links.filter(valid)) {
+      const a = l.from_artifact_id || fileOwner.get(l.from_file_id || l.from_file);
+      const b = l.to_artifact_id || fileOwner.get(l.to_file_id || l.to_file);
+      if (l.state === 'suggested') add(a,b,l);
+      if (['confirmed','rejected'].includes(l.state)) decided.add(key(a,b));
+    }
+    const result = new Map();
+    for (const [k,p] of pairs) {
+      if (decided.has(k)) continue;
+      for (const [id,other] of [[p.a,p.b],[p.b,p.a]]) {
+        const own = files.get(id) || [], rest = [...(files.get(other) || [])], hits = [];
+        for (const f of own) {
+          const h = fileKey(f);
+          const i = h ? rest.findIndex(g => fileKey(g) === h) : -1;
+          if (i >= 0) hits.push([f,rest.splice(i,1)[0]]);
+        }
+        const full = !incomplete.has(id) && !incomplete.has(other) && hits.length > 0 && !rest.length && hits.length === own.length;
+        const side = f => f.part_role + '/' + (f.page_no || 0);
+        hits.sort((a,b) => (ROLE_ORDER[a[0].part_role] ?? 9) - (ROLE_ORDER[b[0].part_role] ?? 9));
+        const target = hits.length ? hits[0][1] : rest.find(g => g.part_role === 'front' && own.some(f => f.part_role === 'front'))
+          || rest.find(g => own.some(f => side(f) === side(g))) || rest[0];
+        if (!result.has(id)) result.set(id,[]);
+        result.get(id).push({key:k,other,hits,full,target,links:p.links});
+      }
+    }
+    for (const rows of result.values()) rows.sort((a,b) => Number(b.full)-Number(a.full) || b.hits.length-a.hits.length);
+    return result;
+  }
+  const comparisons = (a,d,id) => d.error || d.comparisonError ? [] : (d.matches ||= compareItems(d,a.id)).get(id) || [];
+  function compareCard(x, row, label) {
+    const { hits,full,target,links,other } = row;
+    const sid = e(x.id + '-' + other);
+    const repeat = hits.some(([f,g]) => (f.repeat_of && f.repeat_of === g.id) || (g.repeat_of && g.repeat_of === f.id));
+    const heading = full && repeat ? 'Same contributor sent this again' : full ? (hits.length === 1 ? 'Identical file' : 'All files match')
+      : hits.length ? 'One or more files match. Check the other sides.' : 'Could these be related?';
+    const sides = hits.map(([f,g]) => e(roleTxt(f)) + ' matches ' + e(roleTxt(g))).join(' · ');
+    const options = [...(full && hits.length === 1 && links.some(l => l.relation === 'same_file') ? ['same_file'] : []),'separate_copy','version_of','annotated_copy','supports_same_story'];
+    return `<div class="sug"><div class="sugrow">${target ? `<span class="frame sm" data-view="${e(target.id)}"></span>` : ''}
+      <div><p><b>${heading}</b> ${label}${sides ? '<br>' + sides : ''}</p>
+      ${target ? `<button type="button" class="q sm" data-dl="${e(target.id)}">Compare original · ${e(roleTxt(target))}</button>` : ''}</div></div>
+      <div class="row"><label for="rel-${sid}">How are they connected?</label>
+      <select id="rel-${sid}"><option value="">Choose a connection…</option>${options.map(r => `<option value="${r}">${e(REL[r])}</option>`).join('')}</select>
+      <label for="ln-${sid}">What’s different? (optional)</label><input id="ln-${sid}" maxlength="500" placeholder="Grandma doubled the cinnamon">
+      ${links.length ? `<button type="button" data-lk="${e(links.map(l=>l.id).join(','))}" data-first="${sid}" data-st="confirmed">Keep both, connected</button>
+        <button type="button" class="q" data-lk="${e(links.map(l=>l.id).join(','))}" data-first="${sid}" data-st="rejected">Not related</button>`
+        : `<button type="button" data-pair="${sid}" data-from="${e(x.id)}" data-to="${e(other)}">Keep both, connected</button>`}
+      </div><p class="mut">Both originals and both credits stay. You can decide later.</p></div>`;
+  }
   const showable = f => /^image\/(jpeg|png|webp|gif)$/.test(f.mime || '');
   const chip = s => { const v = STATUS[s] || ['unk', s || 'New']; return `<span class="s ${v[0]}">${e(v[1])}</span>`; };
   const need2 = () => `<section class="box"><p>To see what the family sent, sign in with 2-step. <a href="#profile">Turn on 2-step sign-in</a>, then sign out and in again.</p></section>`;
@@ -82,10 +209,11 @@ window.FFPond = (() => {
     const row = b => {
       const as = d.arts.filter(x => x.batch_id === b.id), fs = d.files.filter(f => f.batch_id === b.id && f.status === 'stored');
       const open = as.filter(x => x.status === 'awaiting_review' || x.status === 'needs_clarification').length;
-      const sug = d.links.filter(l => l.state === 'suggested' && as.some(x => x.id === l.from_artifact_id || x.id === l.to_artifact_id)).length;
+      const rows = as.flatMap(x => comparisons(a,d,x.id));
+      const sug = new Set(rows.filter(r => r.hits.length).map(r => r.key)).size;
       const isNew = !b.keeper_seen_at;
       return `<li><a class="it" href="#a/${e(a.code)}/pond/${e(b.id)}"><b>${isNew ? '<span class="dot" aria-hidden="true"></span>' : ''}${e(nameOf(b))}${behalf(b) ? ` <span class="mut">for ${e(behalf(b))}</span>` : ''}</b>
-        <span class="mut">${e(X.fmt(sent(b)))} · ${pl(as.length, 'thing')}, ${pl(fs.length, 'picture')}${sug ? ` · ${pl(sug, 'possible match', 'possible matches')}` : ''}${priv(b, 'living') !== 'no' || priv(b, 'children') !== 'no' ? ' · private' : ''}</span>
+        <span class="mut">${e(X.fmt(sent(b)))} · ${pl(as.length, 'thing')}, ${pl(fs.length, 'picture')}${sug ? ` · ${pl(sug, 'pair with matching files', 'pairs with matching files')}` : ''}${priv(b, 'living') !== 'no' || priv(b, 'children') !== 'no' ? ' · private' : ''}</span>
         ${isNew ? '<span class="s att">New</span>' : open ? `<span class="s hi">${open} to look at</span>` : '<span class="s ok">Looked at</span>'}</a></li>`;
     };
     X.view('New from family', `${failed(d)}<section class="box">${d.batches.length ? `<ul class="lst pondl">${d.batches.map(row).join('')}</ul>` : '<p class="mut">Nothing yet. When someone in the family adds something, it appears here.</p>'}</section>
@@ -96,19 +224,27 @@ window.FFPond = (() => {
   // ---------- one batch ----------
   async function batch(a, id) {
     if (!X.aal2()) { X.view('New from family', need2()); return; }
-    const d = await load(a); const b = d.batches.find(x => x.id === id);
+    const recent = await load(a); const b = recent.batches.find(x => x.id === id);
     if (!b) { X.view('Not found', '<section class="box"><p>That isn’t here. It may belong to another archive.</p></section>', [`a/${a.code}/pond`, 'New from family']); return; }
+    if (recent.error) { X.view('New from family', failed(recent)); return; }
+    if (X.arc()?.id !== a.id || !X.aal2()) return;
+    const d = await relatedBatch(a,recent,id);
+    if (X.arc()?.id !== a.id || !X.aal2() || decodeURIComponent(location.hash) !== `#a/${a.code}/pond/${id}`) return;
     if (!b.keeper_seen_at) { X.sb.rpc('pond_mark_seen', { p_batch: b.id }).then(() => { b.keeper_seen_at = new Date().toISOString(); X.rerender && X.rerender(true); }); }
     const arts = d.arts.filter(x => x.batch_id === b.id && !x.parent_artifact_id), kids = p => d.arts.filter(x => x.parent_artifact_id === p.id);
     const evs = d.events.filter(x => x.batch_id === b.id).sort((x, y) => String(x.at).localeCompare(String(y.at)));
     const loose = d.files.filter(f => f.batch_id === b.id && !f.artifact_id && f.status === 'stored');
     X.view(`From ${nameOf(b)}`, `<p class="mut">${e(X.fmt(sent(b)))}${b.receipt_code ? ' · receipt ' + e(b.receipt_code) : ''}${behalf(b) ? ` · added for <b>${e(behalf(b))}</b>${b.on_behalf_how ? ' (' + e(b.on_behalf_how.replace('_', ' ')) + ')' : ''}` : ''}</p>
       <p class="privl"><span class="s ${priv(b, 'living') === 'no' ? 'ok' : 'unk'}">Living people: ${e(YN[priv(b, 'living')] || 'Not sure')}</span> <span class="s ${priv(b, 'children') === 'no' ? 'ok' : 'unk'}">Children: ${e(YN[priv(b, 'children')] || 'Not sure')}</span></p>
+      ${d.comparisonError ? '<p role="alert">Couldn’t check for related copies. Reload before connecting items.</p>' : ''}
       <div id="psay" role="status" class="mut"></div>
       ${arts.map((x, i) => artCard(a, d, b, x, i, arts) + kids(x).map((k, j) => artCard(a, d, b, k, j, arts, x)).join('')).join('')}
       ${loose.length ? `<section class="box"><h2>Pictures not in a thing yet</h2>${frames(d, loose, arts)}</section>` : ''}
       <details class="box hist"><summary>History (${evs.length})</summary><ul class="lst">${evs.map(v => `<li class="ev"><b>${e(ACT[v.action] || v.action)}</b> <span class="mut">${e(X.fmt(v.at))}${v.actor_kind === 'contributor' ? ' · ' + e(nameOf(b)) : v.actor_kind ? ' · keeper' : ''}${v.detail?.message ? ' · “' + e(v.detail.message) + '”' : ''}</span></li>`).join('')}</ul><p class="mut">What the family sent is kept exactly as sent. Changes you make are listed here and kept beside it.</p></details>`, [`a/${a.code}/pond`, 'New from family']);
-    paint();
+    document.querySelectorAll('.compare-more').forEach(el => {
+      el.addEventListener('toggle', () => { if (el.open) paint(el,d.files); });
+    });
+    paint(document,d.files);
   }
   function frames(d, fs, arts, art) {
     return `<ul class="pfr">${fs.map(f => `<li>
@@ -124,12 +260,13 @@ window.FFPond = (() => {
   function artCard(a, d, b, x, i, arts, parent) {
     const k = KIND[ed(x, 'kind')] || KIND.other, fs = filesOf(d, x);
     const mine = l => l.from_artifact_id === x.id || l.to_artifact_id === x.id;
-    const sugg = d.links.filter(l => mine(l) && l.state === 'suggested'), conf = d.links.filter(l => mine(l) && l.state === 'confirmed');
+    const conf = d.links.filter(l => mine(l) && l.state === 'confirmed');
     const other = l => { const oa = d.arts.find(y => y.id === otherArt(l)), ob = oa && d.batches.find(y => y.id === oa.batch_id);
       return oa ? `“${e(ed(oa, 'title') || (KIND[oa.kind] || KIND.other)[1])}” from ${e(ob ? nameOf(ob) : 'the family')}` : l.to_person_id ? 'a person in the archive' : 'something already in the archive'; };
     const otherArt = l => l.from_artifact_id === x.id ? l.to_artifact_id : l.from_artifact_id;
-    const otherFile = l => d.files.find(f => f.artifact_id === otherArt(l) && f.status === 'stored');
-    const groups = ls => { const m = new Map(); ls.forEach(l => { const k = otherArt(l) || l.id; m.set(k, (m.get(k) || []).concat(l)); }); return [...m.values()]; };
+    const rows = comparisons(a,d,x.id);
+    const weak = rows.filter(r => !r.hits.length);
+    const renderMatch = r => compareCard(x,r,other({from_artifact_id:x.id,to_artifact_id:r.other}));
     const T = [['title', 'Called'], ['date_text', 'When'], ['place_text', 'Where'], ['people_text', 'Who'], ['memory_text', 'Memory'], ['difference_note', 'How it’s different']];
     const decided = x.status && x.status !== 'awaiting_review';
     return `<section class="box part${parent ? ' kid' : ''}" id="art-${e(x.id)}" aria-labelledby="ah-${e(x.id)}">
@@ -140,11 +277,10 @@ window.FFPond = (() => {
       <button type="button" class="pen" data-edit="${e(x.id)}" aria-label="Edit your wording for this thing">✎ <span>Edit</span></button>
       <div class="edbox" id="ed-${e(x.id)}" hidden>${T.map(([f, l]) => `<label for="e-${f}-${e(x.id)}">${l}</label>${f === 'memory_text' ? `<textarea id="e-${f}-${e(x.id)}" data-f="${f}">${e(ed(x, f) || '')}</textarea>` : `<input type="text" id="e-${f}-${e(x.id)}" data-f="${f}" value="${e(ed(x, f) || '')}">`}`).join('')}
         <div class="row"><button type="button" data-save="${e(x.id)}">Save wording</button><button type="button" class="q" data-cancel="${e(x.id)}">Cancel</button></div></div>
-      ${groups(sugg).map(g => { const l = g[0], ids = g.map(y => y.id).join(','), of = otherFile(l); return `<div class="sug" id="lk-${e(l.id)}"><div class="sugrow">${of ? `<span class="frame sm" data-view="${e(of.id)}"></span>` : ''}<p><b>Possible match:</b> ${other(l)}. <span class="mut">${e(REL[l.relation] || l.relation)}?</span>${l.note ? ` <span class="mut">“${e(l.note)}”</span>` : ''}</p></div>
-        <div class="row"><label class="sr" for="rel-${e(l.id)}">What is it?</label><select id="rel-${e(l.id)}">${['same_file', 'separate_copy', 'version_of', 'annotated_copy', 'supports_same_story'].map(r => `<option value="${r}"${r === l.relation ? ' selected' : ''}>${e(REL[r])}</option>`).join('')}</select>
-        <label class="sr" for="ln-${e(l.id)}">Note about the difference</label><input type="text" id="ln-${e(l.id)}" placeholder="How they differ (optional)" maxlength="500">
-        <button type="button" data-lk="${e(ids)}" data-first="${e(l.id)}" data-st="confirmed">Keep both, connected</button><button type="button" class="q" data-lk="${e(ids)}" data-first="${e(l.id)}" data-st="rejected">Not related</button></div>
-        <p class="mut">Both are kept either way, each with who sent it.</p></div>`; }).join('')}
+      ${rows.filter(r => r.hits.length).map(renderMatch).join('')}
+      ${weak.length ? `<details class="compare-more"><summary>${pl(weak.length, 'possible connection', 'possible connections')} to check</summary>
+        <p>Similar layouts can look alike. Look for different names, ingredients or handwritten notes.</p>
+        ${weak.map(renderMatch).join('')}</details>` : ''}
       ${conf.length ? `<p class="mut">Connected: ${conf.map(l => `${e(REL[l.relation] || l.relation)}, ${other(l)}${l.note ? ` (“${e(l.note)}”)` : ''}`).join('; ')}</p>` : ''}
       <div class="acts row" role="group" aria-label="Decide">
         <button type="button" data-act="accept" data-art="${e(x.id)}"${x.status === 'accepted' ? ' aria-pressed="true"' : ''}>Accept</button>
@@ -162,9 +298,10 @@ window.FFPond = (() => {
         <div class="row"><button type="button" data-consend="${e(x.id)}">Save connection</button></div></div>
     </section>`;
   }
-  async function paint() {
-    for (const el of document.querySelectorAll('[data-view]')) {
-      const f = Object.values(C).flatMap(c => c.files).find(x => x.id === el.dataset.view); if (!f || !showable(f)) continue;
+  async function paint(root, files) {
+    for (const el of root.querySelectorAll('[data-view]')) {
+      if (el.closest('.compare-more:not([open])') || el.querySelector('img') || !el.isConnected) continue;
+      const f = files.find(x => x.id === el.dataset.view); if (!f || !showable(f)) continue;
       const u = await viewUrl(f.id); if (!u || !el.isConnected) continue;
       const img = new Image(); img.alt = roleTxt(f) + (f.original_name ? ', ' + f.original_name : ''); img.src = u;
       img.onerror = () => { el.innerHTML = `<span class="doc" aria-hidden="true">🖼️</span><span class="fn">${e((f.original_name || '').slice(0, 28))}</span>`; };
@@ -192,9 +329,26 @@ window.FFPond = (() => {
     else if (d.con) { const bx = document.getElementById('con-' + d.con); bx.hidden = !bx.hidden; if (!bx.hidden) bx.querySelector('select').focus(); }
     else if (d.consend) { const id = d.consend, rel = document.getElementById('cr-' + id).value, to = document.getElementById('ct-' + id).value || null, note = document.getElementById('cn-' + id).value.trim() || null;
       if (await rpc('pond_link', { p_from: id, p_relation: rel, p_to_artifact: to, p_note: note })) { await again(`#art-${CSS.escape(id)} [data-con]`); sayP('Connection saved.'); } }
-    else if (d.lk) { const rel = document.getElementById('rel-' + d.first)?.value, note = document.getElementById('ln-' + d.first)?.value.trim() || null; let ok = true;
-      for (const id of d.lk.split(',')) ok = (await rpc('pond_decide_link', { p_link: id, p_state: d.st, p_relation: rel, p_note: note })) && ok;
-      if (ok) { await again(); sayP(d.st === 'confirmed' ? 'Kept both, connected.' : 'Marked not related. Both are kept.'); } }
+    else if (d.lk || d.pair) {
+      const id = d.first || d.pair, select = document.getElementById('rel-' + id);
+      const reject = d.st === 'rejected', rel = reject ? null : select?.value;
+      if (!reject && !rel) { sayP('Choose how they are connected first.'); select?.focus(); return; }
+      const note = document.getElementById('ln-' + id)?.value.trim() || null;
+      const buttons = t.closest('.sug').querySelectorAll('button');
+      buttons.forEach(el => el.disabled = true);
+      try {
+        if (d.pair) {
+          if (!await rpc('pond_link', {p_from:d.from,p_relation:rel,p_to_artifact:d.to,p_note:note})) return;
+        } else {
+          for (const link of d.lk.split(',')) {
+            if (!await rpc('pond_decide_link', {p_link:link,p_state:d.st,p_relation:rel,p_note:note})) {
+              sayP('Couldn’t finish saving. Reload to check which connections were saved.'); return;
+            }
+          }
+        }
+        await again(); sayP(reject ? 'Marked not related. Both are kept.' : 'Kept both, connected.');
+      } finally { buttons.forEach(el => el.disabled = false); }
+    }
     else if (d.edit) { const bx = document.getElementById('ed-' + d.edit); bx.hidden = !bx.hidden; if (!bx.hidden) bx.querySelector('input,textarea').focus(); }
     else if (d.cancel) { document.getElementById('ed-' + d.cancel).hidden = true; document.querySelector(`[data-edit="${CSS.escape(d.cancel)}"]`).focus(); }
     else if (d.save) { const bx = document.getElementById('ed-' + d.save), ed = {}; bx.querySelectorAll('[data-f]').forEach(i => { ed[i.dataset.f] = i.value.trim(); });
