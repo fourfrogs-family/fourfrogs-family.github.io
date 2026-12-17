@@ -250,7 +250,8 @@
   }
 
   /* ------------------------------------------------------------ add form (one inline card, edit in place) */
-  const DRAFT = k => 'ff-fam-draft:' + CODE + ':' + k;
+  let viewer;
+  const DRAFT = k => 'ff-fam-draft:' + viewer + ':' + ROLE + ':' + CODE + ':' + k;
   function radios(name, opts, val, legend, hint) {
     return `<fieldset><legend>${legend}</legend>${hint ? `<span class="hint mut">${hint}</span>` : ''}<div class="pills">${opts.map(([v, l]) => `<label class="pill"><input type="radio" name="${name}" value="${e(v)}"${v === val ? ' checked' : ''}> ${e(l)}</label>`).join('')}</div></fieldset>`;
   }
@@ -258,6 +259,8 @@
     // o: { kind: 'child' | 'grandchild', parent, via?, chain? }  parent = the person whose card it is
     const key = o.kind + ':' + o.parent, saved = (() => { try { return JSON.parse(sessionStorage.getItem(DRAFT(key)) || 'null'); } catch { return null; } })() || {};
     const d = Object.assign({ name: '', age: 'unknown', living: 'unknown', audience: 'keepers', type: 'parent_unspecified', other: '', via: o.via || '', match: '', op: newOp() }, saved);
+    if(o.via) d.via=o.via;
+    d.match='';
     const who = o.displayParent ? o.displayParent.split(' ')[0] : first(o.parent), kids = o.displayParent ? [] : childrenOf(o.parent);
     const title = o.kind === 'child' ? `Add ${who}'s child` : `Add ${who}'s grandchild`;
     $('relMenu') && ($('relMenu').hidden = true);
@@ -292,22 +295,29 @@
         : `A keeper of this family checks it first. Nothing changes until they add it.`;
       if (o.kind === 'grandchild') { const v = val('via'); $('viaHint').textContent = v === 'unknown' ? `${n} will be kept as ${who}'s grandchild, waiting for a parent. Nobody is made up and ${n} is not put down as ${who}'s child.` : v === 'new' ? `First you'll add ${who}'s child, then ${n}.` : ''; }
     };
-    let tm;
-    const look = () => { clearTimeout(tm); tm = setTimeout(async () => {
+    let tm, seq=0, checkedName=null;
+    const look = () => {
+      clearTimeout(tm); seq++; checkedName=null; d.match=''; $('matches').textContent=''; $('mHint').textContent='';
+      tm=setTimeout(checkName,350);
+    };
+    async function checkName() {
+      const current=++seq;
       if (!f.isConnected) return;
-      const q = $('fName').value.trim(); if (!canWrite() || q.length < 2) { $('matches').innerHTML = ''; d.match = ''; label(); return; }
-      const r = await rpc('family_find', { p_archive: ARC.id, p_name: q }); if (!r.ok || !f.isConnected || $('fName').value.trim() !== q) return;
+      const q = $('fName').value.trim(); if (!canWrite() || !q) { $('matches').innerHTML = ''; d.match = ''; label(); return; }
+      const r = await rpc('family_find', { p_archive: ARC.id, p_name: q }); if (current!==seq || !f.isConnected || $('fName').value.trim()!==q) return;
+      if(!r.ok){$('st').textContent='We couldn’t check for a match. Please try again.';return;}
+      checkedName=q;
       const hits = (r.data || []).filter(x => x.id !== o.parent);
       if (!hits.length) { $('matches').innerHTML = ''; d.match = ''; label(); return; }
       $('matches').innerHTML = `<fieldset><legend>Is this someone already here?</legend><div class="pills col">
         ${hits.map(x => { const already = childrenOf(o.parent).includes(x.id); return `<label class="pill"><input type="radio" name="match" value="${e(x.id)}"${d.match === x.id ? ' checked' : ''}${already ? ' disabled' : ''}> ${e(x.name)}<small>${x.parents && x.parents.length ? ' · child of ' + e(x.parents.join(' and ')) : ''}${already ? ' · already ' + e(who) + "'s child" : ''}</small></label>`; }).join('')}
-        <label class="pill"><input type="radio" name="match" value=""${!d.match ? ' checked' : ''}> No, someone new with the same name</label></div>
+        <label class="pill"><input type="radio" name="match" value=""> No, someone new with the same name</label></div>
         <span class="hint mut">Nobody is ever joined together without you choosing it.</span></fieldset>`;
       $('mHint').textContent = `${hits.length} ${hits.length === 1 ? 'person has' : 'people have'} a similar name.`;
       $('matches').querySelectorAll('input[name=match]').forEach(i => i.onchange = () => { d.match = i.value; keep(); label(); });
       label();
-    }, 350); };
-    f.addEventListener('input', () => { keep(); label(); }); f.addEventListener('change', () => { if (f.isConnected) { keep(); label(); } });
+    }
+    f.addEventListener('input', () => { label(); keep(); }); f.addEventListener('change', () => { if (f.isConnected) { label(); keep(); } });
     $('fName').addEventListener('input', look);
     $('pause').onclick = () => { keep(); close(`Saved for later. Open ${title} again to carry on.`); };
     $('cancel').onclick = () => { try { sessionStorage.removeItem(DRAFT(key)); } catch {} close(''); };
@@ -315,10 +325,20 @@
       ev.preventDefault(); keep();
       const name = $('fName').value.trim();
       if (!name && !d.match) { $('st').textContent = 'Please give a name or nickname.'; $('fName').focus(); return; }
+      if (canWrite()) {
+        if (name!==checkedName) { clearTimeout(tm); await checkName(); }
+        if (!f.isConnected || name!==checkedName || $('go').disabled) return;
+        const matches=$('matches');
+        if (matches.querySelector('input') && !matches.querySelector('input:checked')) {
+          $('st').textContent='Choose an existing person or confirm a new person first.';matches.querySelector('input:not(:disabled)').focus();return;
+        }
+        d.match=matches.querySelector('input:checked')?.value||'';
+      }
       const via = o.kind === 'grandchild' ? val('via') : null;
       if (o.kind === 'grandchild' && !via) { $('st').textContent = `Please choose which of ${who}'s children is their parent, or “Not known yet”.`; f.querySelector('input[name=via]').focus(); return; }
       if (via === 'new' && !canWrite()) { form({ kind: 'child', parent: o.parent, anchorRef: o.anchorRef }); return; }
-      if (via === 'new') { try { sessionStorage.setItem('ff-fam-then:' + CODE, JSON.stringify({ grand: o.parent, d })); } catch {} form({ kind: 'child', parent: o.parent, chain: 'grand' }); $('st').textContent = ''; return; }
+      if (via === 'new') { try { sessionStorage.setItem(DRAFT('then'), JSON.stringify({ grand: o.parent, d })); } catch {} form({ kind: 'child', parent: o.parent, chain: 'grand' }); $('st').textContent = ''; return; }
+      keep();
       const person = { name, age: d.age, living: d.living, audience: d.audience };
       const note = d.other === 'not_known' ? 'Other parent: not known' : d.other === 'prefer_not' ? 'Other parent: prefer not to say' : null;
       $('go').disabled = true; $('st').textContent = 'Saving…';
@@ -337,8 +357,8 @@
       try { sessionStorage.removeItem(DRAFT(key)); } catch {}
       await load();
       const res = r.data, nid = res.person_id;
-      const then = (() => { try { return JSON.parse(sessionStorage.getItem('ff-fam-then:' + CODE) || 'null'); } catch { return null; } })();
-      if (o.chain === 'grand' && then) { sessionStorage.removeItem('ff-fam-then:' + CODE); S.sel = then.grand; draw(); form({ kind: 'grandchild', parent: then.grand, via: nid }); say(`${nm(nid)} was added as ${who}'s child. Now add their child.`); return; }
+      const then = (() => { try { return JSON.parse(sessionStorage.getItem(DRAFT('then')) || 'null'); } catch { return null; } })();
+      if (o.chain === 'grand' && then) { sessionStorage.removeItem(DRAFT('then')); S.sel = then.grand; draw(); form({ kind: 'grandchild', parent: then.grand, via: nid }); say(`${nm(nid)} was added as ${who}'s child. Now add their child.`); return; }
       success(o, res);
     };
     label(); look();
@@ -444,6 +464,13 @@
     const { data: { session } } = await F.sb.auth.getSession();
     if (!session) { $('gate').innerHTML = `Please <a href="/sign-in/?next=${encodeURIComponent(location.pathname + location.search)}">sign in</a> to see this family.`; return; }
     // the archive: members read it directly; contributors only learn it from their own allowed list
+    viewer = session.user.id;
+    F.sb.auth.onAuthStateChange((event,next)=>{
+      if(event!=='SIGNED_OUT' && next && next.user.id===viewer) return;
+      document.body.hidden=true;
+      try { Object.keys(sessionStorage).filter(k=>k.startsWith('ff-fam-draft:')).forEach(k=>sessionStorage.removeItem(k)); } catch {}
+      location.reload();
+    });
     const { data: arcs } = await F.sb.from('archive').select('id, code, name').eq('code', CODE).limit(1);
     ARC = arcs && arcs[0];
     if (!ARC) { const t = await F.fn('contribute', { op: 'targets' }, { timeout: 12000 }); const a = t.ok && (t.data.archives || []).find(x => x.code === CODE); if (a) ARC = { id: a.id, code: CODE, name: a.name, contributorOnly: true }; }
