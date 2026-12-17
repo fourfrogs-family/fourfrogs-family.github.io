@@ -27,6 +27,8 @@
     var choice = focus.length > 1 ? { cmp: focus, all: false } : focus.length ? { b: focus[0] } : {};   // engine explore state shape
     sessionStorage.setItem('ff-visit:ff-explore:' + base, JSON.stringify(choice));
     sessionStorage.setItem('ff-visit:ff-family-lines:' + base, JSON.stringify({ branches: focus.length ? focus : r.all.slice(), lines: [] }));
+    // A second scan of this very same card is still a new arrival.
+    sessionStorage.removeItem('ff-myst-entry:' + base);
     sessionStorage.setItem('ff-entry:' + base, JSON.stringify({ route: '/' + name + '/' + (location.hash || ''), focus: focus, label: label }));
   } catch (e) { /* storage off: the address alone still opens the right view */ }
   location.replace(dest);
