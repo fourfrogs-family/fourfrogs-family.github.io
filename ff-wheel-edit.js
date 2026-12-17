@@ -97,6 +97,7 @@
   /* ------------------------------------------------------------ who is this */
   var hasSession = function () { try { return !!(localStorage.getItem('fff-signin') || sessionStorage.getItem('fff-signin')); } catch (x) { return false; } };
   var load = function (src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); };
+  var viewer = '', ended = false;
   var F = null, ARC = null, ROLE = null, G = null;   // ROLE: keeper | suggest ; G: family_graph (keepers and members)
   var BY_PID = {};                                     // page pid -> database person (from the graph)
 
@@ -126,12 +127,19 @@
     return true;
   }
   async function start() {
-    if (!CODE || !hasSession()) return;
+    if (!CODE || !hasSession() || (window.FFShare && FFShare.on)) return;
     try {
       if (!window.supabase) await load('/keeper/vendor/supabase-2.45.4.js');
       if (!window.FFF) await load('/fff-auth.js');
       F = window.FFF; if (!F) return;
-      var s = (await F.sb.auth.getSession()).data.session; if (!s) return;
+      var s = (await F.sb.auth.getSession()).data.session; if (!s || !s.user || !s.user.id) return;
+      viewer = s.user.id;
+      F.sb.auth.onAuthStateChange(function(event, next) {
+        if (event !== 'SIGNED_OUT' && next && next.user && next.user.id === viewer) return;
+        ended = true; ROLE = null; G = null; BY_PID = {}; ON = false; cur = null;
+        try { Object.keys(sessionStorage).filter(function(k){return k.indexOf('ffwe-draft:')===0;}).forEach(function(k){sessionStorage.removeItem(k);}); } catch (_) {}
+        document.body.hidden = true; location.reload();
+      });
       var a = (await F.sb.from('archive').select('id, code, name').eq('code', CODE).limit(1)).data;
       ARC = a && a[0] || null;
       if (ARC && await loadGraph()) ROLE = 'keeper';          // family_graph answers keepers only (0036)
@@ -142,6 +150,7 @@
         if (hit) { ARC = { id: hit.id, code: CODE, name: hit.name }; ROLE = 'suggest'; }
       }
     } catch (x) { ROLE = null; }
+    if (ended) return;
     if (ROLE) control();
     // signed-in family see people added in the database in the card's Children list, too
     if (G) addDbChildren();
@@ -206,7 +215,7 @@
   var cur = null;        // { ahn, p (page), db (database record, keepers), init (field values), chain (suggestions) }
   var PENDING = null;   // a message for the panel that is being redrawn
   var say = function (t, bad) { var s = $('ffwe-st'); if (s) { s.textContent = t; s.style.color = bad ? '#8a1c1c' : ''; } else PENDING = [t, bad]; };
-  var DRAFT = function (ahn) { return 'ffwe-draft:' + CODE + ':' + ahn; };
+  var DRAFT = function (ahn) { return 'ffwe-draft:' + viewer + ':' + ROLE + ':' + CODE + ':' + location.pathname + ':' + (ANCESTORS[ahn] || {}).pid + ':' + ahn; };
 
   function factOf(db, kind) { var f = (db && db.facts || []).filter(function (x) { return x.kind === kind; }); return f[f.length - 1] || null; }
   function initial(p, db) {
@@ -297,7 +306,8 @@
       var child = ANCESTORS[Math.floor(ahn / 2)], role = ahn % 2 === 0 ? 'father' : 'mother';
       if (!child || child.private) { box.innerHTML = '<div class="ffwe"><h2 id="ffwe-h" tabindex="-1">Not found yet</h2><p class="mut">Choose someone on the Wheel to ' + (ROLE === 'keeper' ? 'edit' : 'suggest changes for') + ' them.</p></div>'; return; }
       cur = { ahn: Math.floor(ahn / 2), p: child, db: null, init: {}, chain: [] };
-      await withDb(); if (cur.ahn !== Math.floor(ahn / 2)) return;
+      await withDb(); if (!cur || cur.ahn !== Math.floor(ahn / 2)) return;
+      if (ROLE === 'keeper' && !cur.db) { box.textContent = 'This record is unavailable. Go back to the family and try again.'; return; }
       box.innerHTML = '<div class="ffwe"><h2 id="ffwe-h" tabindex="-1">' + e(first(child.name)) + '’s ' + role + '</h2><p class="sub">Not found yet.</p><div id="ffwe-guard" hidden></div><div id="ffwe-addbox"></div>' + bar() + '</div>';
       addForm('parent', { parentRole: role });
       wire(); return;
@@ -313,7 +323,7 @@
     cur.init = initial(p, cur.db);
     var i = cur.init, nm = first(i.name), keeper = ROLE === 'keeper', f = fam(p, ahn), minor = cur.db && cur.db.person.age !== 'adult' && cur.db.person.living !== 'deceased';
     var list = function (title, xs, show) {
-      return '<p class="lbl">' + title + '</p>' + (xs.length ? '<ul class="fam">' + xs.map(function (x) { return '<li><span class="sp">' + e(x.n || 'Name not known') + (show && x.t && TYPE[x.t] ? ' <small>' + e(TYPE[x.t]) + '</small>' : '') + '</span></li>'; }).join('') + '</ul>' : '<p class="mut">None recorded yet.</p>');
+      return '<p class="lbl">' + title + '</p>' + (xs.length ? '<ul class="fam">' + xs.map(function (x) { return '<li><span class="sp">' + (keeper && x.id ? '<a data-ffwe-leave="1" href="/keeper/family/?a=' + encodeURIComponent(CODE) + '&amp;m=desc&amp;p=' + encodeURIComponent(x.id) + '">' + e(x.n || 'Name not known') + '</a>' : e(x.n || 'Name not known')) + (show && x.t && TYPE[x.t] ? ' <small>' + e(TYPE[x.t]) + '</small>' : '') + '</span></li>'; }).join('') + '</ul>' : '<p class="mut">None recorded yet.</p>');
     };
     var waiting = (f.claims || []).map(function (c) {
       return '<li><span class="sp">' + e(c.name || 'Someone') + ' <small>' + (c.kind === 'other_relative' ? e(LABEL[c.label] || 'relative') : c.kind === 'sibling_parent_unknown' ? (c.from_here ? 'brother or sister, parents not known yet' : 'brother or sister of this person') : c.from_here ? 'grandchild, parent not known yet' : 'grandchild') + '</small></span></li>';
@@ -373,8 +383,9 @@
   }
   async function withDb() {
     if (ROLE !== 'keeper' || !cur || !cur.p) return;
-    var m = BY_PID[cur.p.pid]; if (!m) { cur.db = null; return; }
+    var owner = cur, m = BY_PID[cur.p.pid]; if (!m) { cur.db = null; return; }
     var r = await rpc('family_person', { p_archive: ARC.id, p_person: m.id });
+    if (owner !== cur || ended) return;
     cur.db = r.ok ? r.data : null;
     if (!r.ok && r.code === 'not found') { say('Your keeper rights may have changed.', true); }
   }
@@ -407,12 +418,15 @@
     var kids = cur.db ? cur.db.children : [];
     var head = { child: 'Add ' + an + '’s child', parent: 'Add ' + an + '’s ' + (o.parentRole || 'parent'), sibling: 'Add ' + an + '’s brother or sister', partner: 'Add ' + an + '’s partner', grandchild: 'Add ' + an + '’s grandchild', other: 'Add another relative of ' + an }[rel];
     var extra = '';
+    if (rel === 'child' && ROLE !== 'keeper') extra = '<label for="ffwe-other-parent">Other parent, if known (optional)</label><input type="text" id="ffwe-other-parent" maxlength="120" autocomplete="off"><p class="mut">This goes to the keeper as a note. They’ll check the relationship before linking anyone.</p>';
     if (rel === 'parent') extra = '<label for="ffwe-at">How they are a parent</label><select id="ffwe-at"><option value="parent_unspecified">Not sure</option><option value="biological_parent">Birth parent</option><option value="adoptive_parent">Adoptive parent</option><option value="step_parent">Step-parent</option><option value="foster_parent">Foster parent</option><option value="guardian">Guardian</option></select>';
     if (rel === 'partner') extra = '<label for="ffwe-at">Together as</label><select id="ffwe-at"><option value="partnership">Partners</option><option value="marriage">Married</option></select>';
-    if (rel === 'sibling') extra = '<fieldset><legend>Same parents?</legend><div class="pills"><label><input type="radio" name="ffwe-via" value="all" checked> Same parents as ' + e(an) + '</label><label><input type="radio" name="ffwe-via" value=""> Not known yet</label></div></fieldset>';
+    if (rel === 'sibling') extra = '<fieldset><legend>Which parents do they share?</legend><div class="pills"><label><input type="radio" name="ffwe-via" value="all"> Same parents as ' + e(an) + '</label>' +
+      (cur.db ? cur.db.parents.map(function(p){return '<label><input type="radio" name="ffwe-via" value="' + e(p.id) + '"> Only ' + e(p.name) + '</label>';}).join('') : '') +
+      '<label><input type="radio" name="ffwe-via" value="" checked> Not known yet</label></div></fieldset>';
     if (rel === 'grandchild') extra = '<fieldset><legend>Which of ' + e(an) + '’s children is their parent?</legend><div class="pills">' +
-      (ROLE === 'keeper' ? kids.map(function (k, ix) { return '<label><input type="radio" name="ffwe-via" value="' + e(k.id) + '"' + (ix ? '' : ' checked') + '> ' + e(k.name) + '</label>'; }).join('') : '') +
-      '<label><input type="radio" name="ffwe-via" value=""' + (ROLE === 'keeper' && kids.length ? '' : ' checked') + '> Not known yet</label></div></fieldset>';
+      (ROLE === 'keeper' ? kids.map(function (k, ix) { return '<label><input type="radio" name="ffwe-via" value="' + e(k.id) + '"' + '' + '> ' + e(k.name) + '</label>'; }).join('') : '') +
+      '<label><input type="radio" name="ffwe-via" value=""' + ' checked' + '> Not known yet</label></div></fieldset>';
     if (rel === 'other') extra = '<label for="ffwe-at">How they are related to ' + e(an) + '</label><select id="ffwe-at"><option value="cousin">Cousin</option><option value="aunt_or_uncle">Aunt or uncle</option><option value="niece_or_nephew">Niece or nephew</option><option value="in_law">In-law</option><option value="grandparent">Grandparent</option><option value="other">Something else</option></select>';
     box.innerHTML = '<div class="box addf" role="group" aria-labelledby="ffwe-ah"><p class="lbl" id="ffwe-ah" tabindex="-1">' + e(head) + '</p>' +
       '<label for="ffwe-an">Name or nickname</label><input type="text" id="ffwe-an" autocomplete="off">' +
@@ -432,22 +446,36 @@
       if (aw) { aw.disabled = !(age === 'adult' || lv === 'deceased'); if (aw.disabled) document.querySelector('input[name=ffwe-aw][value=keepers]').checked = true; }
       if (aw) okB.textContent = (document.querySelector('input[name=ffwe-aw]:checked').value === 'keepers' ? 'Add ' + n + ' privately' : 'Add ' + n);
     };
-    box.addEventListener('input', sync); box.addEventListener('change', sync); sync();
-    var tm = null;
-    nameEl.addEventListener('input', function () { clearTimeout(tm); tm = setTimeout(look, 350); });
+    box.oninput = sync; box.onchange = sync; sync();
+    var tm = null, matched = null, serial = 0;
+    nameEl.addEventListener('input', function () { clearTimeout(tm); matched = null; serial++; $('ffwe-match').textContent = ''; tm = setTimeout(look, 350); });
     async function look() {
       if (ROLE !== 'keeper' || !nameEl.isConnected) return;
       var q = nfc(nameEl.value), m = $('ffwe-match'); if (!m) return;
-      if (q.length < 2) { m.innerHTML = ''; return; }
+      if (!q) { m.innerHTML = ''; return; }
+      var seq = ++serial;
       var r = await rpc('family_find', { p_archive: ARC.id, p_name: q });
-      if (!nameEl.isConnected || nfc(nameEl.value) !== q) return;
+      if (!nameEl.isConnected || nfc(nameEl.value) !== q || seq !== serial) return;
+      if (!r.ok) { m.textContent = 'We couldn’t check for a match. Please try again.'; return; }
+      matched = q;
       var xs = r.ok ? r.data : [];
       m.innerHTML = xs.length ? '<div class="match" role="group" aria-label="Is this someone already in the family?"><p class="mut">Is this someone already in the family?</p>' +
         xs.map(function (x) { return '<label><input type="radio" name="ffwe-ex" value="' + e(x.id) + '"> ' + e(x.name) + (x.parents && x.parents.length ? ' <small class="mut">child of ' + e(x.parents.join(' and ')) + '</small>' : '') + '</label>'; }).join('') +
-        '<label><input type="radio" name="ffwe-ex" value="" checked> No, someone new with the same name</label></div>' : '';
+        '<label><input type="radio" name="ffwe-ex" value=""> No, someone new with the same name</label></div>' : '';
     }
     $('ffwe-ax').onclick = closeAdd;
-    okB.onclick = function () { addSave(rel, o); };
+    okB.onclick = async function () {
+      var q = nfc(nameEl.value);
+      if (ROLE === 'keeper' && q) {
+        if (matched !== q) { clearTimeout(tm); await look(); }
+        if (!okB.isConnected || matched !== q || okB.disabled) return;
+        if (box.querySelector('[name=ffwe-ex]') && !box.querySelector('[name=ffwe-ex]:checked')) {
+          $('ffwe-aerr').textContent = 'Choose the person you mean, or tell us this is someone new.';
+          box.querySelector('[name=ffwe-ex]').focus(); return;
+        }
+      }
+      await addSave(rel, o);
+    };
     $('ffwe-ah').focus();
   }
 
@@ -463,37 +491,47 @@
     var an = first(o.parent ? o.parent.n : cur.p.name);
     if (ROLE !== 'keeper') {
       // suggestion chain: nothing is written until "Send for review"
-      var ref = 'r' + ((cur.chain || []).length + 1);
+      var ref = 'r' + (cur.chain || []).reduce(function(n,x){return Math.max(n,Number(x.ref.slice(1))+1);},1);
       var item = { ref: ref, relation: rel, name: name, age: person.age, living: person.living, audience: 'keepers', parentName: an };
-      if (rel === 'child') item.parent = o.parent ? o.parent.ref : 'anchor';
+      if (rel === 'child') {
+        item.parent = o.parent ? o.parent.ref : 'anchor';
+        var other = $('ffwe-other-parent') && nfc($('ffwe-other-parent').value);
+        if (other) item.note = 'Other parent of ' + name + ' for the keeper to verify: ' + other;
+      }
       if (rel === 'grandchild') item.parent = null;
       if (rel === 'sibling') item.via = via || null;
       if (rel === 'parent' || rel === 'partner') item.type = at;
       if (rel === 'other') item.label = at;
       cur.chain = (cur.chain || []).concat([item]); saveDraft();
-      done(rel, { n: name, ref: ref }, an, true); return;
+      done(rel, { n: name, ref: ref }, an, true, null, o.parent); return;
     }
-    var anchorId = o.parent ? o.parent.id : cur.db.person.id, op = newOp(), r;
+    var anchorId = o.parent ? o.parent.id : cur.db.person.id, op = o.op || (o.op = newOp()), r, owner = cur, submit = $('ffwe-aok');
     $('ffwe-aok').disabled = true; err.textContent = '';
     if (rel === 'child') r = await write('family_add_child', { p_archive: ARC.id, p_op_id: op, p_parent: anchorId, p_child: ex ? null : person, p_existing: ex });
     else if (rel === 'grandchild') r = await write('family_add_grandchild', { p_archive: ARC.id, p_op_id: op, p_grandparent: anchorId, p_via: via || null, p_child: ex ? null : person, p_existing: ex });
     else r = await write('family_add_relative', { p_archive: ARC.id, p_op_id: op, p_anchor: anchorId, p_relation: rel, p_new: ex ? null : person, p_existing: ex,
       p_via: rel === 'sibling' ? (via || null) : null, p_type: rel === 'parent' || rel === 'partner' ? at : null, p_label: rel === 'other' ? at : null });
-    if (!$('ffwe-aok')) return;
+    if (cur !== owner || submit !== $('ffwe-aok')) return;
+    if (!r.ambiguous) o.op = null;
     $('ffwe-aok').disabled = false;
     if (!r.ok) {
+      if (r.ambiguous) {
+        submit.closest('.addf').querySelectorAll('input,select').forEach(function(i){i.disabled=true;});
+        submit.textContent='Retry this exact entry';
+      }
       err.textContent = r.ambiguous ? 'We couldn’t reach the archive. Press the button again; it won’t be added twice.'
         : ({ duplicate_link: 'They are already linked that way.', would_make_cycle: 'That would make someone their own ancestor, so it wasn’t saved.', self_link: 'That is the same person.',
              not_their_child: 'That person isn’t one of ' + an + '’s children.', not_their_parent: 'That person isn’t one of ' + an + '’s parents.', name_required: 'Please give a name or nickname.' }[r.code]
            || (r.code === 'not found' ? 'You can’t change this family right now. Your keeper rights may have changed. Nothing was saved.' : 'That didn’t save. Nothing was changed.'));
       return;
     }
-    var nm = name || (document.querySelector('input[name=ffwe-ex]:checked').parentNode.textContent.trim());
-    await loadGraph(); await withDb();
-    done(rel, { n: nm, id: r.data.person_id }, an, false, r.data);
+    var nm = ex ? ((G.people || []).find(function(x){return x.id === ex;}) || {}).name || name : name;
+    await loadGraph(); if (cur !== owner) return; await withDb(); if (cur !== owner) return;
+    o.savedParent = o.parent;
+    done(rel, { n: nm, id: r.data.person_id }, an, false, r.data, o.savedParent);
   }
   // success: say what happened in plain words, offer the next step right away
-  function done(rel, who, an, suggested, res) {
+  function done(rel, who, an, suggested, res, parent) {
     var box = $('ffwe-addbox'); if (!box) return;
     var waiting = res && res.claim_id;
     var what = { child: an + '’s child', parent: an + '’s parent', sibling: an + '’s brother or sister', partner: an + '’s partner', grandchild: an + '’s grandchild', other: 'a relative of ' + an }[rel];
@@ -503,7 +541,15 @@
       '<button type="button" class="link" id="ffwe-n3">Done</button></div></div>';
     if (rel === 'child') {
       $('ffwe-n1').onclick = function () { addForm('child', { parent: { id: who.id, ref: who.ref, n: who.n } }); };
-      $('ffwe-n2').onclick = function () { addForm('child', {}); };
+      $('ffwe-n2').onclick = function () { addForm('child', {parent:parent}); };
+      if (!suggested && who.id) {
+        var other = document.createElement('button'); other.type='button'; other.textContent='Add another parent for ' + n;
+        other.onclick=function(){addForm('parent',{parent:who});};
+        $('ffwe-n2').after(other);
+        var view=document.createElement('a'); view.textContent='See ' + n + ' on the Wheel';
+        view.href='/keeper/family/?a='+encodeURIComponent(CODE)+'&m=desc&p='+encodeURIComponent(parent ? parent.id : cur.db.person.id);
+        view.setAttribute('data-ffwe-leave','1'); other.after(view);
+      }
     }
     $('ffwe-n3').onclick = function () { if (suggested) chainList(); else { var a = cur.ahn; renderDossier(a); } };
     if (suggested) chainList();
@@ -514,25 +560,28 @@
     var xs = cur.chain || [];
     c.innerHTML = xs.length ? '<p class="lbl">In your suggestion</p><ul class="fam">' + xs.map(function (x) {
       var w = { child: x.parentName + '’s child', parent: 'parent', sibling: 'brother or sister', partner: 'partner', grandchild: 'grandchild', other: LABEL[x.label] || 'relative' }[x.relation];
-      return '<li><span class="sp">' + e(x.name) + ' <small>' + e(w) + '</small></span><button type="button" class="link" data-ffwe-unq="' + e(x.ref) + '">Remove</button></li>'; }).join('') + '</ul>' : '';
+      return '<li><span class="sp">' + e(x.name) + ' <small>' + e(w) + (x.note ? ' · ' + e(x.note) : '') + '</small></span><button type="button" class="link" data-ffwe-unq="' + e(x.ref) + '">Remove</button></li>'; }).join('') + '</ul>' : '';
     [].slice.call(c.querySelectorAll('[data-ffwe-unq]')).forEach(function (b) {
-      b.onclick = function () { var ref = b.getAttribute('data-ffwe-unq'); cur.chain = cur.chain.filter(function (x) { return x.ref !== ref && x.parent !== ref; }); saveDraft(); chainList(); };
+      b.onclick = function () { var ref = b.getAttribute('data-ffwe-unq'); var gone = new Set([ref]); cur.chain = cur.chain.filter(function(x){if (gone.has(x.parent)) gone.add(x.ref); return !gone.has(x.ref);}); closeAdd(); saveDraft(); chainList(); };
     });
   }
 
   /* ------------------------------------------------------------ save / send */
   async function save() {
-    if (!cur) return;
+    if (!cur || ended) return;
+    if ($('ffwe-an') && nfc($('ffwe-an').value)) { $('ffwe-aerr').textContent='Finish adding this person first, or cancel their entry.'; $('ffwe-an').focus(); return; }
+    var owner = cur;
     var ch = changed(), st = statusChange(), sv = $('ffwe-save');
     if (ROLE === 'keeper') {
+      if (!cur.db) { say('Reopen this person to check access before saving.',true); return; }
       if (!ch.length && !Object.keys(st).length) { say('Nothing has changed yet.'); return; }
       if (ch.some(function (c) { return c.kind === 'name' && !c.value; })) { say('A name can’t be left empty.', true); $('ffwe-name').focus(); return; }
       sv.disabled = true; say('Saving…');
       var r = await write('family_edit_person', { p_archive: ARC.id, p_op_id: cur.op || (cur.op = newOp()), p_person: cur.db.person.id, p_changes: ch, p_status: st });
-      sv.disabled = false;
+      if (owner !== cur || !sv.isConnected) return; sv.disabled = false;
       if (!r.ok) { say(r.ambiguous ? 'We couldn’t reach the archive. Press Save again; nothing will be saved twice.' : r.code === 'not found' ? 'You can’t change this family right now. Your keeper rights may have changed. Nothing was saved.' : 'That didn’t save. Nothing was changed.', true); return; }
       cur.op = null; dropDraft(cur.ahn);
-      await loadGraph(); await withDb();
+      await loadGraph(); if (owner!==cur) return; await withDb(); if (owner!==cur) return;
       var a = cur.ahn; PENDING = ['Saved. Earlier versions are kept.']; renderDossier(a); announce('Saved.');
       return;
     }
@@ -549,7 +598,7 @@
       if (r2.status && r2.status < 500 && r2.status !== 429) break;
       await new Promise(function (ok) { setTimeout(ok, [1500, 4000, 0][k]); });
     }
-    sv.disabled = false;
+    if (owner !== cur || !sv.isConnected) return; sv.disabled = false;
     if (r2 && r2.ok && r2.data.receipt_code) {
       dropDraft(cur.ahn); cur.chain = []; cur.client = null; cur.init = values();
       var b = document.querySelector('.ffwe');
@@ -562,14 +611,13 @@
 
   /* ------------------------------------------------------------ Explore: relatives from the record in the card */
   function addDbChildren() {
-    var box = $('dossier-content'), wrap = box && box.querySelector('.wc-children'); if (!wrap || !G) return;
+    var box = $('dossier-content'), wrap = box && box.querySelector('.wc-children'); if (!box || !G || ROLE !== 'keeper' || (window.FFShare && FFShare.on)) return;
     var p = ANCESTORS[state.selectedAhn]; var me = p && BY_PID[p.pid]; if (!me) return;
-    var names = [].slice.call(wrap.querySelectorAll('li')).map(function (li) { return li.textContent.trim().toLowerCase(); });
-    var kids = (G.links || []).filter(function (l) { return l.parent === me.id; }).map(function (l) { return (G.people || []).find(function (x) { return x.id === l.child; }); })
-      .filter(function (k) { return k && names.every(function (n) { return n.indexOf(String(k.name).toLowerCase()) !== 0; }); });
-    if (!kids.length) return;
-    var ul = wrap.querySelector('ul.wc-kids'); wrap.hidden = false;
-    kids.forEach(function (k) { var li = document.createElement('li'); li.innerHTML = '<span>' + e(k.name) + '</span>'; ul.appendChild(li); });
+    if (p.private || box.querySelector('.ffwe-person')) return;
+    var dest=box.querySelector('.wc-family,.wc-l1'); if (!dest) return;
+    var a=document.createElement('a'); a.className='wc-link ffwe-person';
+    a.href='/keeper/family/?a='+encodeURIComponent(CODE)+'&m=desc&p='+encodeURIComponent(me.id);
+    a.textContent='Show descendants'; dest.appendChild(a);
   }
 
   /* ------------------------------------------------------------ hook into the card */
