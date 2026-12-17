@@ -26,8 +26,38 @@ $('big').addEventListener('click', () => { const on = !document.documentElement.
 
 // ---------- draft ----------
 const newItem = kind => ({ cid: uuid(), kind: kind || '', title: '', date_text: '', place_text: '', people_text: '', people_unsure: false, memory_text: '', difference_note: '', files: [] });
-const newDraft = () => ({ id: uuid(), archive_id: (D && D.archive_id) || PREFS.archive_id || null, status: 'editing', items: [], cur: newItem(''), batch_id: null, receipt_code: null, receipt: null, created: Date.now() });
-const save = () => FFQ.set('draft', D).catch(() => {});
+const newDraft = () => ({ owner, id: uuid(), archive_id: (D && D.archive_id) || PREFS.archive_id || null, status: 'editing', items: [], cur: newItem(''), batch_id: null, receipt_code: null, receipt: null, created: Date.now() });
+let owner = '', ended = false;
+const draftKey = () => 'contribution:v2:' + owner;
+const blobKey = id => draftKey() + ':' + D.id + ':' + id;
+const save = () => !owner || ended || D?.owner !== owner || D.status === 'sent' ? Promise.resolve() :
+  FFQ.set(draftKey(), D).catch(() => say('Keep this page open. The browser could not save your draft.', true));
+function stopSession() {
+  if (ended) return;
+  ended = true; document.body.hidden = true;
+  urls.forEach(u => URL.revokeObjectURL(u)); urls.clear();
+  location.reload();
+}
+async function sameSession() {
+  const session = (await sb.auth.getSession()).data.session;
+  if (ended || !owner || session?.user?.id !== owner) {
+    stopSession(); throw Object.assign(new Error('Session changed'), {code:'not_signed_in'});
+  }
+}
+let releaseQueue;
+window.addEventListener('pagehide', () => {
+  document.body.hidden = true; ended = true; releaseQueue?.();
+});
+async function singleWriter() {
+  if (!navigator.locks) { FFQ.memoryOnly(); return true; }
+  return new Promise(resolve => {
+    navigator.locks.request(draftKey(), {ifAvailable:true}, lock => {
+      if (!lock || ended) { resolve(false); return; }
+      return new Promise(done => { releaseQueue = done; resolve(true); });
+    }).catch(()=>resolve(false));
+  });
+}
+window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 const hasContent = it => it.files.length || ['title', 'date_text', 'place_text', 'people_text', 'memory_text', 'difference_note'].some(k => (it[k] || '').trim());
 const allItems = () => D.items.concat(hasContent(D.cur) ? [D.cur] : []);
 const kindName = k => (KINDS.find(x => x[0] === k) || [, 'Thing'])[1];
@@ -70,7 +100,7 @@ function roleLabel(f) { return f.role === 'page' ? `Page ${f.page_no}` : (ROLES.
 async function blobUrl(f) {
   if (urls.has(f.fid)) return urls.get(f.fid);
   if (!/^image\/(jpeg|png|webp)$/.test(f.mime) && !(f.mime === 'image/heic' && f.shows)) return '';
-  const b = await FFQ.getBlob(f.fid); if (!b) return '';
+  const b = await FFQ.getBlob(blobKey(f.fid)); if (!b) return '';
   const u = URL.createObjectURL(b); urls.set(f.fid, u); return u;
 }
 async function thumbs() {
@@ -97,7 +127,7 @@ $('thumbs').addEventListener('change', e => {
 $('thumbs').addEventListener('click', async e => {
   const b = e.target.closest('[data-rm]'); if (!b) return;
   const i = D.cur.files.findIndex(x => x.fid === b.dataset.rm); if (i < 0) return;
-  const [f] = D.cur.files.splice(i, 1); FFQ.delBlob(f.fid); if (urls.has(f.fid)) { URL.revokeObjectURL(urls.get(f.fid)); urls.delete(f.fid); }
+  const [f] = D.cur.files.splice(i, 1); FFQ.delBlob(blobKey(f.fid)); if (urls.has(f.fid)) { URL.revokeObjectURL(urls.get(f.fid)); urls.delete(f.fid); }
   D.cur.files.forEach((x, j) => { if (!x.roleSet) x.role = defRole(D.cur.kind, j); }); renumber(); save(); await thumbs();
   const nx = $('thumbs').querySelector('[data-rm]') || $('cam').previousElementSibling; nx && nx.focus();
   say(`Picture removed. ${plural(D.cur.files.length, 'picture')} in this thing.`);
@@ -133,7 +163,13 @@ async function addFiles(list, from) {
     const buf = await file.arrayBuffer(), fid = uuid(), blob = new Blob([buf], { type: mime });
     const f = { fid, name: file.name || 'photo.jpg', mime, bytes: file.size, sha256: await sha256(buf), dhash: mime === 'application/pdf' ? null : await dhash(blob), captured_at: file.lastModified ? new Date(file.lastModified).toISOString() : null, role: defRole(D.cur.kind, D.cur.files.length), roleSet: false, state: 'new' };
     f.shows = !!f.dhash;
-    await FFQ.putBlob(fid, blob); D.cur.files.push(f);
+    if (ended || D.status !== 'editing') return;
+    D.cur.files.push(f);
+    try { await FFQ.savePhoto(draftKey(), D, blobKey(fid), blob); }
+    catch {
+      D.cur.files = D.cur.files.filter(x=>x.fid!==fid);
+      bad.push(file.name + ': could not save this picture. Please check device storage.');
+    }
   }
   renumber(); await save(); kindOpen = false; tiles(); await thumbs();
   const added = D.cur.files.length - start;
@@ -169,7 +205,7 @@ function doneList() {
 $('done').addEventListener('click', async e => {
   const ed = e.target.closest('[data-edit]'), del = e.target.closest('[data-del]');
   if (ed) { const i = +ed.dataset.edit, it = D.items[i]; if (hasContent(D.cur)) D.items.splice(i, 1, D.cur); else D.items.splice(i, 1); D.cur = it; await save(); render(); focusH('itemH'); }
-  if (del) { const i = +del.dataset.del, [it] = D.items.splice(i, 1); it.files.forEach(f => FFQ.delBlob(f.fid)); await save(); render(); say(`Thing ${i + 1} taken out.`); ($('done').querySelector('button') || $('next')).focus(); }
+  if (del) { const i = +del.dataset.del, [it] = D.items.splice(i, 1); it.files.forEach(f => FFQ.delBlob(blobKey(f.fid))); await save(); render(); say(`Thing ${i + 1} taken out.`); ($('done').querySelector('button') || $('next')).focus(); }
 });
 function counts() {
   const items = allItems(), files = items.reduce((n, it) => n + it.files.length, 0);
@@ -207,7 +243,7 @@ $('go').addEventListener('click', async () => {
   const forOther = $('forOther').checked, forName = $('forName').value.trim();
   if (forOther && !forName) return err('Please type the name of the person you’re adding this for.', $('forName'));
   if (forOther && !$('forOk').checked) return err('Please tick that they asked you to do it for them.', $('forOk'));
-  PREFS = { ...PREFS, privacy: { living, children }, forOther, forName: forOther ? forName : '' }; await FFQ.set('prefs', PREFS);
+  PREFS = {};
   if (hasContent(D.cur)) { D.items.push(D.cur); D.cur = newItem(D.cur.kind); }
   D.privacy = { living, children }; D.on_behalf_of = forOther ? { name: forName, how: 'in_person' } : null; D.status = 'sending'; await save();
   run();
@@ -220,7 +256,10 @@ const PERM = new Set(['not_allowed', 'bad_type', 'too_big', 'batch_closed', 'bad
 async function call(op, body) {
   for (let i = 0; ; i++) {
     await online();
-    const r = await FFF.fn('contribute', { op, ...body }, { timeout: op === 'confirm' ? 90000 : 30000 });
+    await sameSession();
+    if (!D || D.profile || D.owner !== owner || !TARGETS.some(a=>a.id===D.archive_id)) throw Object.assign(new Error('Archive unavailable'), {code:'not_allowed'});
+    const r = await FFF.fn('contribute', { op, ...body }, { expectedUser:owner, timeout: op === 'confirm' ? 90000 : 30000 });
+    await sameSession();
     if (r.ok) return r.data;
     const code = r.data.error || 'server';
     if (code === 'not_signed_in' && i < 2) { await sb.auth.refreshSession().catch(() => {}); continue; }
@@ -244,8 +283,9 @@ async function sendFile(it, f) {
     try {
       const r = await call('file', { batch_id: D.batch_id, client_file_id: f.fid, client_artifact_id: it.cid, part_role: f.role, page_no: f.page_no || undefined, sha256: f.sha256, dhash: f.dhash || undefined, bytes: f.bytes, mime: f.mime, original_name: f.name, captured_at: f.captured_at || undefined });
       if (r.status !== 'stored') {
-        const blob = await FFQ.getBlob(f.fid); if (!blob) { f.state = 'failed'; f.why = 'the picture is no longer on this device'; return; }
+        const blob = await FFQ.getBlob(blobKey(f.fid)); if (!blob) { f.state = 'failed'; f.why = 'the picture is no longer on this device'; return; }
         await online();
+        await sameSession();
         const up = await sb.storage.from('quarantine').uploadToSignedUrl(r.upload.path, r.upload.token, blob, { contentType: f.mime });
         if (up.error) throw Object.assign(new Error('upload'), { code: 'network' });
         await call('confirm', { batch_id: D.batch_id, client_file_id: f.fid });
@@ -287,8 +327,17 @@ async function finish() {
       people_text: (it.people_text.trim() + (it.people_unsure ? (it.people_text.trim() ? '; ' : '') + 'some people not known' : '')) || undefined, memory_text: it.memory_text.trim() || undefined, difference_note: it.difference_note.trim() || undefined, files: fs.map(f => f.fid) };
   }).filter(a => a.files.length || a.memory_text || a.title);
   const r = await call('finish', { batch_id: D.batch_id, artifacts: arts, privacy: D.privacy });
-  D.status = 'sent'; D.receipt = r; await save(); sending = false; keepAwake(false); receipt(r);
-  await FFQ.clearBlobs(); urls.forEach(u => URL.revokeObjectURL(u)); urls.clear();
+  D.status = 'sent'; sending = false; keepAwake(false);
+  const keys = files().map(({f})=>blobKey(f.fid));
+  let clean = true;
+  try {
+    await FFQ.complete(draftKey(), D.id, keys);
+  } catch { clean = false; }
+  urls.forEach(u => URL.revokeObjectURL(u)); urls.clear();
+  if (ended) return;
+  D.items = []; D.cur = newItem(''); D.on_behalf_of = null;
+  receipt(r);
+  if (!clean) $('recSum').textContent += ' Your browser could not clear the local copy. Keep this device private.';
 }
 $('retry').addEventListener('click', () => { $('without').hidden = false; run(); });
 $('without').addEventListener('click', async () => { $('failRow').hidden = true; sending = true; try { await finish(); } catch { sending = false; $('failRow').hidden = false; } });
@@ -310,7 +359,7 @@ function arcs() {
   if (TARGETS.length > 1) { sel.hidden = false; sel.innerHTML = TARGETS.map(a => `<option value="${esc(a.id)}"${a.id === D.archive_id ? ' selected' : ''}>${esc(a.name)}</option>`).join(''); }
   const a = TARGETS.find(x => x.id === D.archive_id); $('to').textContent = a && TARGETS.length === 1 ? `for the ${a.name} archive` : '';
 }
-$('arc').addEventListener('change', async e => { D.archive_id = e.target.value; PREFS.archive_id = D.archive_id; await FFQ.set('prefs', PREFS); await save(); arcs(); });
+$('arc').addEventListener('change', async e => { if (ended || D.profile || D.status !== 'editing' || D.batch_id || !TARGETS.some(a => a.id === e.target.value)) { arcs(); return; } D.archive_id = e.target.value; PREFS = {}; await save(); arcs(); });
 
 // ---------- start ----------
 (async () => {
@@ -318,14 +367,30 @@ $('arc').addEventListener('change', async e => { D.archive_id = e.target.value; 
   if (w === 'signin') { show('out'); return; }
   if (w === 'newpw' || w === 'mfa') { location.replace('/sign-in/?next=' + encodeURIComponent('/add/')); return; }
   sb = FFF.sb;
-  const t = await FFF.fn('contribute', { op: 'targets' });
+  const verified = await sb.auth.getUser();
+  owner = verified.data?.user?.id;
+  if (!owner || verified.error) { $('gate').textContent = 'Please sign in again before adding anything.'; return; }
+  sb.auth.onAuthStateChange((event,session) => {
+    if (event === 'SIGNED_OUT' || session?.user?.id !== owner) stopSession();
+  });
+  await sameSession();
+  const t = await FFF.fn('contribute', { op: 'targets' }, {expectedUser:owner});
+  await sameSession();
   if (!t.ok) { $('gate').textContent = t.data.error === 'not_signed_in' ? 'Please sign in again.' : 'Couldn’t reach the family archive. Check your connection and reload this page.'; return; }
   TARGETS = t.data.archives || [];
   if (!TARGETS.length) { $('out').querySelector('h2').textContent = 'Nothing to add to yet'; $('out').querySelector('p').textContent = 'This account can’t add to a family archive yet. Ask your keeper for your invite link.'; $('out').querySelector('.row').hidden = true; show('out'); return; }
-  PREFS = (await FFQ.get('prefs').catch(() => null)) || {};
-  D = await FFQ.get('draft').catch(() => null);
+  if (!await singleWriter()) {
+    $('gate').textContent = 'Add something is already open. Close the other tab and reload this page.'; return;
+  }
+  // Never adopt an ownerless legacy queue. Do not erase someone else's work.
+  try { D = await FFQ.get(draftKey()); }
+  catch { $('gate').textContent = 'Your draft could not be opened. Please try again.'; return; }
+  await sameSession();
+  if (D && (D.profile || D.owner !== owner || !TARGETS.some(a=>a.id===D.archive_id))) {
+    $('gate').textContent = 'This draft is unavailable. Please check your family access before continuing.'; return;
+  }
   if (!D || D.status === 'sent') D = newDraft();
-  if (!TARGETS.some(a => a.id === D.archive_id)) D.archive_id = (TARGETS.find(a => a.id === PREFS.archive_id) || TARGETS[0]).id;
+  if (!D.archive_id && D.status === 'editing') D.archive_id = TARGETS[0].id;
   arcs();
   if (D.status === 'sending') { $('prog').textContent = 'Picking up where it stopped…'; run(); return; }
   show('form'); render();
