@@ -5,8 +5,20 @@
 // the contributor's words stay as sent, and the keeper's wording is kept beside them.
 window.FFPond = (() => {
   let X = null; // { sb, esc, fmt, view, aal2, rerender }
-  const C = {}; // archive id -> loaded data
-  const urls = new Map(); // file id -> { url, at }
+  let sequence = 0;
+  function begin(a, route) {
+    const token = ++sequence;
+    const context = X;
+    const expected = '#a/'+a.code+'/'+route;
+    return () => {
+      const current = X.arc();
+      return token === sequence && X === context && current?.keeper && current.id === a.id &&
+        X.aal2() && !document.hidden && decodeURIComponent(location.hash) === expected;
+    };
+  }
+  let opened=null;
+  function invalidate(){ sequence++; WHO={}; opened=null; }
+  const detail=()=>opened?.valid()?opened.data:null;
   const KIND = { photograph: ['📷', 'Photograph'], document: ['📄', 'Document'], recipe: ['📝', 'Recipe'], treasure: ['🏺', 'Family treasure'], memory: ['💬', 'Memory'], collection: ['🧺', 'Collection'], other: ['✳️', 'Something else'] };
   const ROLE = { front: 'Front', back: 'Back', angle: 'Another side', page: 'Page', related: 'Goes with it', whole_collection: 'Everything together', other: 'Other' };
   const STATUS = { awaiting_review: ['att', 'New'], accepted: ['ok', 'Accepted'], needs_clarification: ['hi', 'Question asked'], deferred: ['unk', 'Later'], declined: ['off', 'Declined (kept)'] };
@@ -76,18 +88,21 @@ window.FFPond = (() => {
   const priv = (b, k) => b['privacy_' + k] || 'not_sure';
   const sent = b => b.submitted_at || b.created_at;
 
-  async function load(a, force) {
-    if (!force && C[a.id] && Date.now() - C[a.id].at < 20000) return C[a.id];
+  async function load(a, valid) {
+    if (!valid()) return null;
     const sb = X.sb;
     const { data: batches, error } = await sb.from('contribution_batch').select('*').eq('archive_id', a.id).neq('status', 'draft').order('created_at', { ascending: false }).limit(200);
+    if (!valid()) return null;
     const ids = (batches || []).map(b => b.id);
     const q = (t, sel) => ids.length ? sb.from(t).select(sel || '*').in('batch_id', ids) : Promise.resolve({ data: [] });
     const [arts, files, events, links, who] = await Promise.all([q('contribution_artifact'), q('contribution_file'), q('contribution_event'),
       sb.from('contribution_link').select('*').eq('archive_id', a.id), sb.from('archive_contributor').select('user_id, display_name').eq('archive_id', a.id)]);
+    if (!valid()) return null;
+    WHO = {};
     (who.data || []).forEach(c => { if (c.user_id && c.display_name) WHO[c.user_id] = c.display_name; });
     (batches || []).forEach(b => { const g = (arts.data || []).find(x => x.batch_id === b.id && x.suggestion && x.suggestion.name); if (g) b._said = String(g.suggestion.name).slice(0, 80); });
-    C[a.id] = { at: Date.now(), error: error || arts.error || files.error || links.error, batches: batches || [], arts: arts.data || [], files: files.data || [], events: events.data || [], links: links.data || [] };
-    return C[a.id];
+    return { at: Date.now(), error: error || arts.error || files.error || links.error, batches: batches || [], arts: arts.data || [], files: files.data || [], events: events.data || [], links: links.data || [] };
+
   }
   // The queue is limited to recent batches. Follow only this batch's existing
   // relationships and repeat pointers, with the signed-in keeper's own read access.
@@ -141,11 +156,17 @@ window.FFPond = (() => {
     const { count } = await X.sb.from('contribution_batch').select('id', { count: 'exact', head: true }).eq('archive_id', a.id).eq('status', 'submitted').is('keeper_seen_at', null);
     return count || 0;
   }
+  const available = epoch => !document.hidden && !document.body.hidden && !document.body.inert &&
+    X.access?.active() && X.access.epoch()===epoch;
   async function viewUrl(fid, download) {
-    const c = urls.get(fid); if (!download && c && Date.now() - c.at < 240000) return c.url;
+    const epoch=X.access?.epoch();
+    if(!available(epoch))return '';
+    const stamp=sequence, route=location.hash, archive=X.arc();
+    if (!archive?.keeper || !X.aal2() || document.hidden) return '';
     const r = await FFF.fn('contribute', { op: 'view', file_id: fid, download: !!download });
     if (!r.ok || !/^https:\/\//.test(r.data.url || '')) return '';
-    if (!download) urls.set(fid, { url: r.data.url, at: Date.now() }); return r.data.url;
+    if (!available(epoch) || stamp!==sequence || route!==location.hash || X.arc()?.id!==archive.id || !X.arc()?.keeper || !X.aal2() || document.hidden) return '';
+    return r.data.url;
   }
   const ROLE_ORDER = { whole_collection: 0, front: 1, back: 2, angle: 3, page: 4, related: 5 };
   // front, back, other sides, pages in page order, then the rest; ties by the order they were added
@@ -241,7 +262,8 @@ window.FFPond = (() => {
   async function list(a) {
     if (!X.aal2()) { X.view('New from family', need2()); return; }
     X.view('New from family', '<p class="mut" role="status">Loading…</p>');
-    const d = await load(a, true);
+    const valid = begin(a,'pond');
+    const d = await load(a,valid); if (!d || !valid()) return;
     const row = b => {
       const as = d.arts.filter(x => x.batch_id === b.id), fs = d.files.filter(f => f.batch_id === b.id && f.status === 'stored');
       const open = as.filter(x => x.status === 'awaiting_review' || x.status === 'needs_clarification').length;
@@ -260,12 +282,17 @@ window.FFPond = (() => {
   // ---------- one batch ----------
   async function batch(a, id) {
     if (!X.aal2()) { X.view('New from family', need2()); return; }
-    const recent = await load(a); const b = recent.batches.find(x => x.id === id);
+    if(!a?.keeper||X.arc()?.id!==a.id||decodeURIComponent(location.hash)!=='#a/'+a.code+'/pond/'+id)return;
+    const valid = begin(a,'pond/'+id);
+    if(!valid())return;
+    X.view('New from family','<p role="status">Loading…</p>');
+    const recent = await load(a,valid); if (!recent || !valid()) return; const b = recent.batches.find(x => x.id === id);
     if (!b) { X.view('Not found', '<section class="box"><p>That isn’t here. It may belong to another archive.</p></section>', [`a/${a.code}/pond`, 'New from family']); return; }
     if (recent.error) { X.view('New from family', failed(recent)); return; }
     if (X.arc()?.id !== a.id || !X.aal2()) return;
-    const d = await relatedBatch(a,recent,id);
+    const d = await relatedBatch(a,recent,id); if (!valid()) return;
     if (X.arc()?.id !== a.id || !X.aal2() || decodeURIComponent(location.hash) !== `#a/${a.code}/pond/${id}`) return;
+    opened={data:d,valid};
     if (!b.keeper_seen_at) { X.sb.rpc('pond_mark_seen', { p_batch: b.id }).then(() => { b.keeper_seen_at = new Date().toISOString(); X.rerender && X.rerender(true); }); }
     const arts = d.arts.filter(x => x.batch_id === b.id && !x.parent_artifact_id), kids = p => d.arts.filter(x => x.parent_artifact_id === p.id);
     const evs = d.events.filter(x => x.batch_id === b.id).sort((x, y) => String(x.at).localeCompare(String(y.at)));
@@ -352,12 +379,12 @@ window.FFPond = (() => {
     if (ok) sayP(ok); return true;
   }
   const curArc = () => X.arc();
-  async function again(focusSel) { const a = curArc(); const id = location.hash.split('/').pop(); await load(a, true); await batch(a, id); if (focusSel) { const el = document.querySelector(focusSel); el && el.focus(); } }
+  async function again(focusSel) { const a = curArc(); const id = location.hash.split('/').pop(); await batch(a, id); if (focusSel) { const el = document.querySelector(focusSel); el && el.focus(); } }
 
   document.addEventListener('click', async ev => {
     const t = ev.target.closest('button'); if (!t || !X || !document.querySelector('.part, .famp, .pondl')) return;
     const d = t.dataset;
-    if (d.dl) { t.disabled = true; const u = await viewUrl(d.dl, true); t.disabled = false; if (u) { const l = document.createElement('a'); l.href = u; l.rel = 'noopener noreferrer'; l.target = '_blank'; l.click(); } else sayP('Couldn’t open the original. Please try again.'); }
+    if (d.dl) { const epoch=X.access?.epoch(); if(!available(epoch))return; t.disabled = true; const u = await viewUrl(d.dl, true); t.disabled = false; if (!available(epoch)||!t.isConnected)return; if (u) { const l = document.createElement('a'); l.href = u; l.rel = 'noopener noreferrer'; l.target = '_blank'; l.click(); } else sayP('Couldn’t open the original. Please try again.'); }
     else if (d.act) { const A = { accept: 'Accepted. Nothing is shown to anyone yet.', defer: 'Saved for later.', decline: 'Declined. The pictures are kept, not deleted.', reopen: 'Undone.' };
       if (await rpc('pond_review', { p_artifact: d.art, p_action: d.act }, A[d.act])) await again(`#art-${CSS.escape(d.art)} [data-act="${d.act === 'reopen' ? 'accept' : d.act}"]`), sayP(A[d.act]); }
     else if (d.ask) { const bx = document.getElementById('ask-' + d.ask); bx.hidden = !bx.hidden; if (!bx.hidden) bx.querySelector('textarea').focus(); }
@@ -402,22 +429,24 @@ window.FFPond = (() => {
     const s = ev.target.closest('select[data-mv]'); if (!s || !s.value) return;
     const v = s.value, fid = s.dataset.mv; let args = { p_file: fid };
     if (v.startsWith('role:')) args.p_part_role = v.slice(5); else if (v.startsWith('art:')) args.p_artifact = v.slice(4); else args.p_artifact = null;
-    if (v.startsWith('role:')) { const f = Object.values(C).flatMap(c => c.files).find(x => x.id === fid); args.p_artifact = f ? f.artifact_id : null; }
+    if (v.startsWith('role:')) { const f = detail()?.files.find(x => x.id === fid); args.p_artifact = f ? f.artifact_id : null; }
     if (await rpc('pond_set_file', args)) { await again(`#mv-${CSS.escape(fid)}`); sayP('Picture moved.'); }
   });
 
   // ---------- "Add to Wheel": an explicit keeper step after review (keeper slices 0035) ----------
   // Per person: add as new, or it is someone already here (matches the keeper may see), or don't add. A person whose
   // proposed parent is not added is kept as a grandchild waiting for a parent, never attached elsewhere.
-  const artOf = id => Object.values(C).flatMap(c => c.arts || []).find(y => y.id === id);
+  const artOf = id => detail()?.arts.find(y => y.id === id);
   async function wheelBox(id) {
     const x = artOf(id), bx = document.getElementById('wb-' + id); if (!x || !bx) return;
     bx.hidden = !bx.hidden; if (bx.hidden) return;
     const done = await X.sb.from('family_change').select('id, result, created_at').eq('archive_id', x.archive_id).eq('action', 'apply_suggestion').filter('request->>artifact', 'eq', id).limit(1);
+    if (x!==artOf(id)||!bx.isConnected) return;
     if (done.error) { bx.textContent='We couldn’t check whether this was already added. Close this panel and try again.'; return; }
     if (done.data && done.data.length) { bx.innerHTML = `<p class="saved" role="status" tabindex="-1">Already added to the Wheel on ${e(new Date(done.data[0].created_at).toLocaleDateString())}.</p>`; bx.firstChild.focus(); return; }
     const ps = x.suggestion.people || [], cs = x.suggestion.changes || [];
     const finds = await Promise.all(ps.map(q => X.sb.rpc('family_find', { p_archive: x.archive_id, p_name: q.name || '' })));
+    if (x!==artOf(id)||!bx.isConnected) return;
     if (finds.some(f => f.error)) { bx.textContent = 'We couldn’t check for existing people. Close this panel and try again.'; return; }
     bx.innerHTML = `<fieldset class="wb"><legend>What should be added?</legend>${ps.map((q, i) => { const m = (finds[i].data || []);
       return `<div class="f"><label for="wb-${e(id)}-${e(q.ref)}">${e(q.name || 'No name')}</label><select id="wb-${e(id)}-${e(q.ref)}" data-ref="${e(q.ref)}">
@@ -448,9 +477,13 @@ window.FFPond = (() => {
   async function family(a, flash) {
     if (!X.aal2()) { X.view('Family who can add', need2()); return; }
     const sb = X.sb;
+    if(!a?.keeper||X.arc()?.id!==a.id||decodeURIComponent(location.hash)!=='#a/'+a.code+'/family')return;
+    const valid = begin(a,'family');
+    if (!valid())return;
     const [inv, con] = await Promise.all([
       sb.from('archive_invitation').select('id, note, email_lock, expires_at, uses, max_uses, revoked_at, created_at, purpose').eq('archive_id', a.id).eq('purpose', 'contribute').order('created_at', { ascending: false }),
       sb.from('archive_contributor').select('*').eq('archive_id', a.id).order('created_at', { ascending: false })]);
+    if (!valid()) return;
     const live = i => !i.revoked_at && new Date(i.expires_at) > new Date() && (i.uses || 0) < (i.max_uses || 1);
     const state = i => i.revoked_at ? 'Stopped' : (i.uses || 0) >= (i.max_uses || 1) ? 'Used' : new Date(i.expires_at) <= new Date() ? 'Ran out' : `Waiting, until ${new Date(i.expires_at).toLocaleDateString([], { month: 'short', day: 'numeric' })}`;
     const people = con.data || [];
@@ -467,26 +500,31 @@ window.FFPond = (() => {
     document.getElementById('invF').addEventListener('submit', async ev => {
       ev.preventDefault(); const n = document.getElementById('invN').value.trim(), m = document.getElementById('invE').value.trim().toLowerCase(), er = document.getElementById('invErr');
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) { er.textContent = 'Please type their email address.'; er.hidden = false; document.getElementById('invE').focus(); return; }
+      if (!valid()) return;
       const { data: code, error } = await sb.rpc('create_invitation', { p_archive: a.id, p_purpose: 'contribute', p_email: m, p_days: 30, p_note: n || null });
+      if (!valid()) return;
       if (error || !code) { er.textContent = 'That didn’t work. Please try again.'; er.hidden = false; return; }
       const link = `https://fourfrogs.family/join/#${code}`, msg = `Hi${n ? ' ' + n.split(' ').pop() : ''}! Here’s your link to add photos, recipes and memories to our family archive: ${link}\nIt works once, with this email: ${m}. You’ll choose a password, then tap Add something.`;
       family(a, `<section class="box made" id="made" tabindex="-1"><h2>Invite link for ${e(n || m)}</h2><p class="mut">Copy it now: for safety it is shown only once.</p>
         <label for="mkL">Link</label><input id="mkL" type="text" readonly value="${e(link)}"><div class="row"><button type="button" data-copy="mkL">Copy link</button></div>
         <label for="mkM">A message you can send</label><textarea id="mkM" readonly rows="4">${e(msg)}</textarea><div class="row"><button type="button" class="q" data-copy="mkM">Copy message</button></div>
-        <p class="mut">Setting it up for them (“just do it for me”)? Open the link on their phone with them and type their email and a password they choose.</p><p id="cpS" class="mut" role="status"></p></section>`).then(() => document.getElementById('made').focus());
+        <p class="mut">Setting it up for them (“just do it for me”)? Open the link on their phone with them and type their email and a password they choose.</p><p id="cpS" class="mut" role="status"></p></section>`).then(() => document.getElementById('made')?.focus());
     });
   }
   document.addEventListener('click', async ev => {
     const t = ev.target.closest('button'); if (!t || !X || !document.querySelector('.famp')) return;
-    const a = curArc(), d = t.dataset;
+    const a = curArc(), d = t.dataset, stamp=sequence, opEpoch=X.access?.epoch();
+    const stillHere=()=>available(opEpoch)&&stamp===sequence && t.isConnected && a?.keeper && X.aal2() &&
+      !document.hidden && !document.body.inert && X.arc()?.id===a.id && decodeURIComponent(location.hash)==='#a/'+a.code+'/family';
+    if (!stillHere())return;
     if (d.copy) { const el = document.getElementById(d.copy); el.select(); let ok = false; try { await navigator.clipboard.writeText(el.value); ok = true; } catch { try { ok = document.execCommand('copy'); } catch {} } const s = document.getElementById('cpS') || document.getElementById('rcS'); if (s) s.textContent = ok ? 'Copied.' : 'Select the text and copy it.'; }
     if (d.revoke) { const { error } = await X.sb.rpc('revoke_invitation', { p_invitation: d.revoke }); family(a, error ? '<p class="err" role="alert">That didn’t work. Please try again.</p>' : '<p class="saved" role="status">Invite stopped. The link no longer works.</p>'); }
     if (d.stop) { if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.textContent = `Yes, stop ${d.who} adding`; return; }
       const ok = (await X.sb.rpc('pond_revoke_contributor', { p_contributor: d.stop })).error == null; family(a, ok ? `<p class="saved" role="status">${e(d.who)} can no longer add things. What they already sent is kept.</p>` : '<p class="err" role="alert">That didn’t work. Please try again.</p>'); }
-    if (d.rec) { t.disabled = true; const r = await FFF.fn('contribute', { op: 'recovery_link', contributor_id: d.rec }); t.disabled = false;
+    if (d.rec) { t.disabled = true; const r = await FFF.fn('contribute', { op: 'recovery_link', contributor_id: d.rec }); t.disabled = false; if(!stillHere())return;
       if (!r.ok || !/^https:\/\//.test(r.data.url || '')) { family(a, '<p class="err" role="alert">Couldn’t make a sign-in link. Please try again.</p>'); return; }
-      family(a, `<section class="box made" id="made" tabindex="-1"><h2>New sign-in link</h2><p class="mut">Works once. Pass it on privately (text or email to them only). They open it and choose a new password.</p><label for="rcL">Link</label><input id="rcL" type="text" readonly value="${e(r.data.url)}"><div class="row"><button type="button" data-copy="rcL">Copy link</button></div><p id="rcS" class="mut" role="status"></p></section>`).then(() => document.getElementById('made').focus()); }
+      family(a, `<section class="box made" id="made" tabindex="-1"><h2>New sign-in link</h2><p class="mut">Works once. Pass it on privately (text or email to them only). They open it and choose a new password.</p><label for="rcL">Link</label><input id="rcL" type="text" readonly value="${e(r.data.url)}"><div class="row"><button type="button" data-copy="rcL">Copy link</button></div><p id="rcS" class="mut" role="status"></p></section>`).then(() => document.getElementById('made')?.focus()); }
   });
 
-  return { init(x) { X = x; }, list, batch, family, newCount };
+  return { init(x) { X = x; }, invalidate, list, batch, family, newCount };
 })();
