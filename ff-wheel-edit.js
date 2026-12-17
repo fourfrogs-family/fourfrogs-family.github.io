@@ -97,6 +97,85 @@
   /* ------------------------------------------------------------ who is this */
   var hasSession = function () { try { return !!(localStorage.getItem('fff-signin') || sessionStorage.getItem('fff-signin')); } catch (x) { return false; } };
   var load = function (src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); };
+// Local review candidate. Preserve in-progress controls across a valid return.
+function watchAccess(sb, identity, check, invalidate, resume) {
+  let generation = 0, stopped = false, checking = false;
+  const body = document.body;
+  const display=body.style.getPropertyValue('display'), priority=body.style.getPropertyPriority('display');
+  function reveal(){
+    if(display)body.style.setProperty('display',display,priority);else body.style.removeProperty('display');
+    body.inert=false;body.hidden=false;
+  }
+  let screen, renewal, expiry;
+  // Bound the lifetime of the currently rendered private view. Never run when hidden.
+  function arm(){
+    clearTimeout(renewal); clearTimeout(expiry);
+    if(stopped || document.hidden || screen || body.hidden)return;
+    renewal=setTimeout(()=>verify(true),25000);
+    expiry=setTimeout(()=>{if(!stopped)pause()},30000);
+  }
+  function pause(){
+    if(stopped)return;
+    hold(); checking=false;
+    screen=document.createElement('main');
+    const retry=document.createElement('button');
+    retry.textContent='Check access again';retry.id='recheckAccess';
+    retry.onclick=verify;
+    screen.append('Please check your access before continuing. ',retry);
+    document.documentElement.append(screen);
+  }
+  function hold(){
+    clearTimeout(renewal);clearTimeout(expiry);screen?.remove();screen=null;
+    generation++;checking=false;
+    body.style.setProperty('display','none','important');
+    body.hidden = true;
+    body.inert = true;
+  }
+  function lock(){
+    if(stopped) return;
+    stopped=true; hold(); invalidate();
+    if(ended)return; // The editor reloads on identity change. Keep its layout mounted and invisible until navigation.
+    const box=document.createElement('main'), msg=document.createElement('p'), retry=document.createElement('button');
+    msg.textContent='Please check your access before continuing.';
+    retry.textContent='Reload page';
+    retry.onclick=()=>location.reload();
+    box.append(msg,retry); body.replaceChildren(box);
+    document.title='Check access | Four Frogs Family';
+    reveal();
+  }
+  async function verify(quiet=false){
+    if(stopped || document.hidden) return;
+    quiet=quiet===true;
+    if(!quiet)hold();
+    checking=true;
+    const stamp=generation;
+    const timer=setTimeout(()=>{if(stamp===generation)pause()},15000);
+    try{
+      const u=await sb.auth.getUser();
+      const m=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+      const valid=!u.error && u.data?.user?.id===identity && !m.error && m.data &&
+        (m.data.nextLevel!=='aal2'||m.data.currentLevel==='aal2') && await check(m.data.currentLevel);
+      if(stopped||stamp!==generation||document.hidden)return;
+      if(!valid)return pause();
+      if(!quiet&&resume)resume();
+      reveal();arm();
+    }catch { if(stamp===generation)pause(); }
+    finally{clearTimeout(timer); if(stamp===generation)checking=false;}
+  }
+  window.addEventListener('pagehide',hold);
+  window.addEventListener('pageshow',e=>{if(e.persisted)verify()});
+  document.addEventListener('visibilitychange',()=>{if(!stopped){if(document.hidden)hold();else verify();}});
+  sb.auth.onAuthStateChange((event,s)=>{
+    if(stopped)return;
+    if(event==='SIGNED_OUT'||s?.user?.id!==identity){lock();return;}
+    if(event!=='INITIAL_SESSION'){
+      hold();const epoch=generation;setTimeout(()=>{if(epoch===generation)verify()},0);
+    }
+  });
+  window.addEventListener('focus',()=>{if(!stopped && !document.hidden && !checking && !screen)verify()});
+  arm();
+  return {lock,active:()=>!stopped,epoch:()=>generation};
+}
   var viewer = '', ended = false;
   var F = null, ARC = null, ROLE = null, G = null;   // ROLE: keeper | suggest ; G: family_graph (keepers and members)
   var BY_PID = {};                                     // page pid -> database person (from the graph)
@@ -121,7 +200,13 @@
   }
   async function loadGraph() {
     var r = await rpc('family_graph', { p_archive: ARC.id });
-    if (!r.ok) return false;
+    if (!r.ok || ended) {
+      G = null; BY_PID = {};
+      if (ROLE === 'keeper' && !ended) {
+        ROLE = null; ended = true; document.body.style.setProperty('display','none','important'); document.body.hidden = true; location.reload();
+      }
+      return false;
+    }
     G = r.data; BY_PID = {};
     (G.people || []).forEach(function (p) { BY_PID[p.legacy_id] = p; });
     return true;
@@ -219,7 +304,7 @@
         if (event !== 'SIGNED_OUT' && next && next.user && next.user.id === viewer) return;
         ended = true; ROLE = null; G = null; BY_PID = {}; ON = false; cur = null;
         try { Object.keys(sessionStorage).filter(function(k){return k.indexOf('ffwe-draft:')===0;}).forEach(function(k){sessionStorage.removeItem(k);}); } catch (_) {}
-        document.body.hidden = true; location.reload();
+        document.body.style.setProperty('display','none','important'); document.body.hidden = true; location.reload();
       });
       var a = (await F.sb.from('archive').select('id, code, name').eq('code', CODE).limit(1)).data;
       ARC = a && a[0] || null;
@@ -228,10 +313,26 @@
       else {
         var t = await F.fn('contribute', { op: 'targets' }, { timeout: 12000 });
         var hit = t.ok && (t.data.archives || []).find(function (x) { return x.code === CODE; });
-        if (hit) { ARC = { id: hit.id, code: CODE, name: hit.name }; ROLE = 'suggest'; }
+        if (hit) { ARC = { id: hit.id, code: CODE, name: hit.name, contributorOnly:true }; ROLE = 'suggest'; }
       }
     } catch (x) { ROLE = null; }
     if (ended) return;
+    if (ROLE && ARC) {
+      watchAccess(F.sb,viewer,async level=>{
+        if (!ARC || !ROLE) return false;
+        if (ROLE==='keeper') {
+          if(level!=='aal2')return false;
+          const m=await F.sb.from('archive_membership').select('archive_id,role,status,ended_at,expires_at').eq('user_id',viewer).eq('archive_id',ARC.id);
+          return !m.error && m.data?.some(row=>row.archive_id===ARC.id && ['editor','owner'].includes(row.role) && row.status==='active' && row.ended_at===null && (row.expires_at===null||Date.parse(row.expires_at)>Date.now()));
+        }
+        if (ARC.contributorOnly) {
+          const t=await F.fn('contribute',{op:'targets'},{expectedUser:viewer,timeout:12000});
+          return t.ok && t.data.archives?.some(a=>a.id===ARC.id&&a.code===CODE);
+        }
+        const a=await F.sb.from('archive').select('id').eq('id',ARC.id).limit(1);
+        return !a.error && a.data?.[0]?.id===ARC.id;
+      },()=>{ended=true;G=null;BY_PID={};ROLE=null;ON=false;cur=null;});
+    }
     if (ROLE) control();
     if (ROLE === 'keeper') familySearch();
     // signed-in family see people added in the database in the card's Children list, too
@@ -608,7 +709,7 @@
       return;
     }
     var nm = ex ? ((G.people || []).find(function(x){return x.id === ex;}) || {}).name || name : name;
-    await loadGraph(); if (cur !== owner) return; await withDb(); if (cur !== owner) return;
+    if (!await loadGraph() || cur !== owner) return; await withDb(); if (cur !== owner) return;
     o.savedParent = o.parent;
     done(rel, { n: nm, id: r.data.person_id }, an, false, r.data, o.savedParent);
   }
@@ -663,7 +764,7 @@
       if (owner !== cur || !sv.isConnected) return; sv.disabled = false;
       if (!r.ok) { say(r.ambiguous ? 'We couldn’t reach the archive. Press Save again; nothing will be saved twice.' : r.code === 'not found' ? 'You can’t change this family right now. Your keeper rights may have changed. Nothing was saved.' : 'That didn’t save. Nothing was changed.', true); return; }
       cur.op = null; dropDraft(cur.ahn);
-      await loadGraph(); if (owner!==cur) return; await withDb(); if (owner!==cur) return;
+      if (!await loadGraph() || owner!==cur) return; await withDb(); if (owner!==cur) return;
       var a = cur.ahn; PENDING = ['Saved. Earlier versions are kept.']; renderDossier(a); announce('Saved.');
       return;
     }
