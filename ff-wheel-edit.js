@@ -126,6 +126,87 @@
     (G.people || []).forEach(function (p) { BY_PID[p.legacy_id] = p; });
     return true;
   }
+  // Search the authorized family graph as well as the public ancestor slices.
+  function familySearch() {
+    var input = $('search-input'), box = $('search-results');
+    if (!input || !box || ROLE !== 'keeper') return;
+    var timer, seq = 0, section, empty;
+    function clear() {
+      clearTimeout(timer); seq++;
+      if (empty) empty.hidden = false;
+      empty = null;
+      if (section) section.remove();
+      section = null;
+    }
+    function plain(s) {
+      return nfc(s).toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    }
+    function available() {
+      return !ended && ROLE === 'keeper' && ARC && !document.hidden && !(window.FFShare && FFShare.on);
+    }
+    function search() {
+      clear();
+      var q = plain(input.value), turn = seq;
+      if (!available() || !q) return;
+      timer = setTimeout(async function () {
+        if (!available() || turn !== seq) return;
+        var r = await rpc('family_graph', {p_archive: ARC.id});
+        if (!available() || turn !== seq || plain(input.value) !== q) return;
+        var words = q.split(' '), graph = r.ok && r.data;
+        var slices = new Map(Object.values(ANCESTORS).filter(function(p){return p && p.pid && !p.private;}).map(function(p){return [p.pid,plain(p.name)];}));
+        var people = graph && graph.people || [];
+        var hits = people.filter(function(p){
+          var name = plain(p.name);
+          return p.id && name && name !== slices.get(p.legacy_id) && words.every(function(w){return name.includes(w);});
+        }).sort(function(a,b){
+          return Number(plain(b.name) === q) - Number(plain(a.name) === q) || a.name.localeCompare(b.name);
+        });
+        if (graph && !hits.length && !box.classList.contains('hidden')) return;
+        section = document.createElement('div');
+        section.setAttribute('role','region');
+        section.setAttribute('aria-label','Family records');
+        var title = document.createElement('div');
+        title.className = 'px-3 py-2 text-xs text-muted';
+        title.setAttribute('role','status');
+        title.textContent = !graph ? 'Family records unavailable. Try again.' : !hits.length ? 'No matching relatives found.' : 'Family records · ' + hits.length + (hits.length === 1 ? ' match' : ' matches');
+        section.appendChild(title);
+        var byId = new Map(people.map(function(p){return [p.id,p.name];}));
+        hits.slice(0,20).forEach(function(p){
+          var a = document.createElement('a');
+          a.className = 'block px-3 py-2 text-left hover:bg-parchment text-ink';
+          a.style.cssText = 'display:block;min-height:44px;overflow-wrap:anywhere';
+          a.href = '/keeper/family/?a=' + encodeURIComponent(CODE) + '&m=desc&p=' + encodeURIComponent(p.id);
+          a.textContent = p.name;
+          var parents = (graph.links || []).filter(function(l){return l.child === p.id;}).map(function(l){return byId.get(l.parent);}).filter(Boolean);
+          var hint = document.createElement('span');
+          hint.className = 'block text-xs text-muted';
+          hint.textContent = (parents.length ? 'Child of ' + parents.join(' and ') + ' · ' : '') + (p.audience === 'keepers' ? 'Keepers only · ' : '') + 'View family';
+          a.appendChild(hint);
+          a.onclick = function(ev){
+            if (!available() || turn !== seq) { ev.preventDefault(); return; }
+            if (ON && dirty()) { ev.preventDefault(); guard(function(){location.assign(a.href);}); }
+          };
+          section.appendChild(a);
+        });
+        if (hits.length > 20) title.textContent += ' · Showing 20. Type more to narrow the list.';
+        if (box.childElementCount === 1 && box.firstElementChild.textContent.trim() === 'No matching ancestors found.') {
+          empty = box.firstElementChild;
+          empty.hidden = true;
+        }
+        box.prepend(section);
+        box.classList.remove('hidden');
+      }, 280);
+    }
+    input.setAttribute('aria-label','Find someone on the Wheel or in family records');
+    input.placeholder = 'Find someone in your family';
+    input.addEventListener('input',search);
+    input.addEventListener('focus',search);
+    input.addEventListener('keydown',function(ev){if(ev.key === 'Escape'){clear();box.classList.add('hidden');}});
+    document.addEventListener('click',function(ev){if(ev.target !== input && !box.contains(ev.target)) clear();},true);
+    document.addEventListener('visibilitychange',clear);
+    window.addEventListener('pagehide',clear);
+    if (document.activeElement === input) search();
+  }
   async function start() {
     if (!CODE || !hasSession() || (window.FFShare && FFShare.on)) return;
     try {
@@ -152,6 +233,7 @@
     } catch (x) { ROLE = null; }
     if (ended) return;
     if (ROLE) control();
+    if (ROLE === 'keeper') familySearch();
     // signed-in family see people added in the database in the card's Children list, too
     if (G) addDbChildren();
   }
