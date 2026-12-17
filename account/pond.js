@@ -24,19 +24,33 @@ window.FFPond = (() => {
   const RELW = { parent: 'parent', sibling: 'brother or sister', partner: 'partner', other: 'relative' };
   const OTHER = { cousin: 'cousin', aunt_or_uncle: 'aunt or uncle', niece_or_nephew: 'niece or nephew', in_law: 'in-law', grandparent: 'grandparent', other: 'relative' };
   const FACT = { name: 'Name', other_name: 'Also known as', birth: 'Born', death: 'Died', residence: 'Lived in', occupation: 'Work', detail: 'Something to add', source: 'Where it is from' };
+  // The same note may travel both as evidence for the suggestion and as a proposed source.
+  // Keep both fields intact for review and application. Collapse identical display text only.
+  function changeLabel(cs, name) {
+    const sources = cs.filter(c => c.kind === 'source').length;
+    const facts = cs.length - sources;
+    const notes = sources === 1 ? 'this source' : sources + ' sources';
+    if (!facts) return 'Add ' + notes + ' to the record for ' + e(name);
+    return 'Apply ' + (facts === 1 ? 'the change' : facts + ' changes') + ' to ' + e(name) +
+      (sources ? ' and save ' + notes : '') + ' (earlier versions are kept)';
+  }
   function relChain(x) {
     const g = x.suggestion || {}, ps = Array.isArray(g.people) ? g.people : [], cs = Array.isArray(g.changes) ? g.changes : [];
     if (!ps.length && !cs.length) return '';
     const an = (g.anchor && g.anchor.label) || 'the person they started from';
+    const facts = cs.filter(c => c.kind !== 'source');
+    const sources = cs.filter(c => c.kind === 'source');
+    const sameSource = sources.some(c => typeof c.value === 'string' && c.value.trim() === String(g.source || '').trim());
     const par = q => q.parent === 'anchor' ? an : q.parent ? ((ps.find(y => y.ref === q.parent) || {}).name || 'one of ' + an + '’s children') : null;
     const how = q => { const r = q.relation || 'child';
       if (r === 'child' || r === 'grandchild') return par(q) ? 'child of ' + e(par(q)) : 'grandchild of ' + e(an) + ', parent not known';
       if (r === 'other') return e(OTHER[q.label] || 'relative') + ' of ' + e(an);
       if (r === 'sibling') return 'brother or sister of ' + e(an) + (q.via === 'all' ? ', same parents' : ', parents not known');
       return e(RELW[r] || r) + ' of ' + e(an); };
-    return `${cs.length ? `<p class="mut">Changes for ${e(an)}:</p><ul class="chain">${cs.map(c => `<li><b>${e(FACT[c.kind] || c.kind)}</b>: ${e([c.value, c.date, c.place].filter(Boolean).join(', '))}${c.note ? ` <span class="mut">(${e(c.note)})</span>` : ''}</li>`).join('')}</ul>` : ''}
+    return `${facts.length ? `<p class="mut">Changes for ${e(an)}:</p><ul class="chain">${facts.map(c => `<li><b>${e(FACT[c.kind] || c.kind)}</b>: ${e([c.value, c.date, c.place].filter(Boolean).join(', '))}${c.note ? ` <span class="mut">(${e(c.note)})</span>` : ''}</li>`).join('')}</ul>` : ''}
       ${ps.length ? `<ol class="chain">${ps.map(q => `<li><b>${e(q.name || 'No name')}</b> <span class="mut">${how(q)} · ${e(AGE[q.age] || '')}, ${e(LIV[q.living] || '')} · ${q.audience === 'family' ? 'family can see' : 'keepers only'}</span>${q.note ? ` <span class="mut">(${e(q.note)})</span>` : ''}</li>`).join('')}</ol>` : ''}
-      ${g.source ? `<p class="mut">How they know: “${e(g.source)}”</p>` : ''}
+      ${sources.map(c => `<p class="mut"><b>Source</b> “${e([c.value, c.date, c.place].filter(Boolean).join(', '))}”${c.note ? ` (${e(c.note)})` : ''}</p>`).join('')}
+      ${g.source && !sameSource ? `<p class="mut">How they know: “${e(g.source)}”</p>` : ''}
       ${x.status === 'accepted' ? `<div class="row"><button type="button" data-wheelopen="${e(x.id)}">Add to Wheel…</button></div><div class="wheelbox" id="wb-${e(x.id)}" hidden></div>`
         : `<p class="mut">Accept it first. Then “Add to Wheel” lets you choose, piece by piece, what is added.</p>`}`;
   }
@@ -409,7 +423,7 @@ window.FFPond = (() => {
       return `<div class="f"><label for="wb-${e(id)}-${e(q.ref)}">${e(q.name || 'No name')}</label><select id="wb-${e(id)}-${e(q.ref)}" data-ref="${e(q.ref)}">
         <option value="">Choose what to do</option><option value="create">Add as a new person</option>${m.map(p => `<option value="link:${e(p.id)}">Same person as ${e(p.name)}${p.parents && p.parents.length ? ', child of ' + e(p.parents.join(' and ')) : ''}</option>`).join('')}
         <option value="skip">Don’t add</option></select></div>`; }).join('')}
-      ${cs.length ? `<label class="f chk"><input type="checkbox" id="wbc-${e(id)}"> Apply the ${cs.length === 1 ? 'change' : cs.length + ' changes'} to ${e((x.suggestion.anchor || {}).label || 'this person')} (earlier versions are kept)</label>` : ''}
+      ${cs.length ? `<label class="f chk"><input type="checkbox" id="wbc-${e(id)}"> ${changeLabel(cs, (x.suggestion.anchor || {}).label || 'this person')}</label>` : ''}
       <p class="mut">Nothing is joined together unless you pick it. If you don’t add someone’s parent, their child waits as a grandchild with the parent not named.</p>
       <div class="row"><button type="button" data-wheelapply="${e(id)}">Add to Wheel</button></div><p role="status" id="wbs-${e(id)}"></p></fieldset>`;
     (bx.querySelector('select, input') || bx).focus();
