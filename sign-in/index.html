@@ -29,6 +29,9 @@ button.ghost{background:transparent;color:var(--ink);border-color:var(--lav)}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2d6cdf;outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
 .meta{font-size:15px;color:var(--soft)}
+.entry-choices{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.entry-choices a{box-sizing:border-box;display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;border:1px solid var(--lav);border-radius:999px;font-weight:600;text-underline-offset:.2em}
+.entry-choices [aria-current="page"]{border-color:var(--pur);box-shadow:inset 0 -3px var(--pur)}
 .msg{border-radius:8px;padding:10px 12px;margin:10px 0}.msg.bad{background:#fbe3e3;color:var(--bad)}.msg.good{background:#eef5d6}
 #qr{background:#fff;border-radius:8px}
 [hidden]{display:none!important}
@@ -40,6 +43,10 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2d6c
 <noscript><p class="card">Signing in needs JavaScript switched on in your browser.</p></noscript>
 <section id="signin">
 <h1>Sign in</h1>
+<nav class="entry-choices" aria-label="Account entry">
+  <a href="#email" aria-current="page">Sign in</a>
+  <a id="create" href="/create-account/">Create an account</a>
+</nav>
 
 <form id="pwForm" class="card" novalidate>
 <label for="email">Email</label><input id="email" type="email" autocomplete="username" required>
@@ -49,7 +56,6 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2d6c
 <div class="row"><button type="submit">Sign in</button></div>
 <div id="msg" class="msg" role="alert" hidden></div>
 </form>
-<p class="meta">New to Four Frogs Family? <a id="create" href="/create-account/">Create an account</a></p>
 <details id="recoverBox" class="card">
 <summary style="cursor:pointer;padding:10px 0;font-weight:700">Forgot your password?</summary>
 <form id="recoverForm" method="post" novalidate>
