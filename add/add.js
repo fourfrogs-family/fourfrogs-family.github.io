@@ -45,6 +45,22 @@ async function cfn(body, opts) {
     return { ok: r.ok, status: r.status, data: data || {} };
   } catch { return { ok: false, status: 0, data: { error: 'network' } }; } finally { clearTimeout(t); }
 }
+// Guest upload (backend 0041, Security M-1): no signed upload URL; the file goes to the function, which reads at most
+// 15 MB and stores it only when size, SHA-256 and kind match what was declared.
+async function guestPut(f, blob) {
+  await sameSession();
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 120000);
+  let r;
+  try {
+    r = await fetch(FFF.url + '/functions/v1/contribute?op=put&batch_id=' + encodeURIComponent(D.batch_id) + '&client_file_id=' + encodeURIComponent(f.fid),
+      { method: 'POST', headers: { 'Content-Type': f.mime, apikey: FFF.key, 'X-FF-Guest': GUEST.key }, body: blob, signal: ctl.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
+  } catch { throw Object.assign(new Error('network'), { code: 'network' }); } finally { clearTimeout(t); }
+  await sameSession();
+  if (r.ok) return;
+  let code = 'server'; try { code = (await r.json()).error || code; } catch {}
+  if (r.status === 401) { try { localStorage.setItem(GSTORE(GUEST.code), JSON.stringify({ key: null })); } catch {} }
+  throw Object.assign(new Error(code), { code: code === 'not_stored' ? 'network' : code });  // not_stored: ask again and resend
+}
 const draftKey = () => 'contribution:v2:' + owner;
 const blobKey = id => draftKey() + ':' + D.id + ':' + id;
 const save = () => !owner || ended || D?.owner !== owner || D.status === 'sent' ? Promise.resolve() :
@@ -351,9 +367,12 @@ async function sendFile(it, f) {
         const blob = await FFQ.getBlob(blobKey(f.fid)); if (!blob) { f.state = 'failed'; f.why = 'the picture is no longer on this device'; return; }
         await online();
         await sameSession();
-        const up = await sb.storage.from('quarantine').uploadToSignedUrl(r.upload.path, r.upload.token, blob, { contentType: f.mime });
-        if (up.error) throw Object.assign(new Error('upload'), { code: 'network' });
-        await call('confirm', { batch_id: D.batch_id, client_file_id: f.fid });
+        if (GUEST) await guestPut(f, blob);  // guests: the bytes go through the function, which checks and stores them
+        else {
+          const up = await sb.storage.from('quarantine').uploadToSignedUrl(r.upload.path, r.upload.token, blob, { contentType: f.mime });
+          if (up.error) throw Object.assign(new Error('upload'), { code: 'network' });
+          await call('confirm', { batch_id: D.batch_id, client_file_id: f.fid });
+        }
       }
       f.state = 'stored'; f.why = null;
     } catch (e) {
