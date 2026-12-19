@@ -399,7 +399,8 @@
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeAll(true); });
     document.addEventListener('pointerdown', function (ev) { if (!ev.target.closest('.ffs-more')) closeAll(false); }, true);
   }
-  function css() { if (document.getElementById('ffs-css')) return; var st = document.createElement('style'); st.id = 'ffs-css'; st.textContent = CSS; (document.head || document.documentElement).appendChild(st); }
+  // hotfix 19 Dec: own id; branch-share.js already uses "ffs-css", so the bar's style was skipped and the logo filled the page
+  function css() { if (document.getElementById('ffs-shell-css')) return; var st = document.createElement('style'); st.id = 'ffs-shell-css'; st.textContent = CSS; (document.head || document.documentElement).appendChild(st); }
   // v1.1.10: style now, bar as soon as <body> exists (loaded in <head> without defer), so the page never paints without it
   css();
   // v1.1.10: the page under the bar stays out of sight while it is still being put together (its own scripts add rows,
