@@ -35,6 +35,7 @@
     '#ffwe-btn{font:600 13px/1 Inter,system-ui,sans-serif;min-height:34px;padding:0 14px;border-radius:999px;border:1px solid #e4dccf;background:#fff;color:#2a1a2c;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}',
     '#ffwe-btn:hover{border-color:#2a1a2c}#ffwe-btn:focus-visible{outline:3px solid #2a1a2c;outline-offset:2px}',
     '#ffwe-btn svg{width:14px;height:14px}',
+    '#ffwe-btn.ffwe-tight{padding:0;width:44px;min-height:44px;justify-content:center}#ffwe-btn.ffwe-tight span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}#ffwe-btn.ffwe-tight svg{width:18px;height:18px}',   /* 06 F-b2-b: when the row is full, the pen alone (its name stays for screen readers and as a tooltip) */
     '#wh-bar .tlb-row>#ffwe-btn{margin-left:auto}',
     '#wh-toggle-row>#ffwe-btn{margin-left:auto;min-height:44px}',
     '#ffwe-sheetrow{position:sticky;top:0;z-index:5;display:flex;justify-content:flex-end;padding:6px 12px;background:#fff;border-bottom:1px solid #f0e9dc}',
@@ -345,6 +346,7 @@ function watchAccess(sb, identity, check, invalidate, resume) {
   function label() {
     btn.innerHTML = PEN + '<span>' + (ON ? 'Done editing' : ROLE === 'keeper' ? 'Edit Wheel' : 'Suggest changes') + '</span>';
     btn.setAttribute('aria-pressed', ON ? 'true' : 'false');
+    if (btn.parentNode) fitBtn();
   }
   // Phone: while a person's card is open as a bottom sheet it covers the toggle row (06 F-we-a),
   // so the control moves to the top of the sheet and goes back when the sheet closes.
@@ -367,6 +369,18 @@ function watchAccess(sb, identity, check, invalidate, resume) {
       if (had) btn.focus();
       if (window.ffMoreFit) window.ffMoreFit();   // Halley 19 Dec: the "N older · Show" pill moves rather than push Edit Wheel onto its own row
     }
+    fitBtn();
+  }
+  // 06 F-b2-b (19 Dec): Edit Wheel never drops to its own line. If the full label doesn't fit beside the other
+  // controls, the button shows just the pen (same place, same name for screen readers).
+  function fitBtn() {
+    if (!btn || !btn.parentNode) return;
+    btn.classList.remove('ffwe-tight'); btn.title = '';
+    var row = btn.parentNode; if (row.id !== 'wh-toggle-row' && !row.classList.contains('tlb-row')) return;
+    var first = [].filter.call(row.children, function (c) { return c !== btn && c.offsetParent && !/absolute|fixed/.test(getComputedStyle(c).position); })[0];
+    if (!first) return;
+    var wrapped = function () { return btn.getBoundingClientRect().top > first.getBoundingClientRect().top + 20; };
+    if (wrapped()) { btn.classList.add('ffwe-tight'); btn.title = btn.textContent; if (window.ffMoreFit) window.ffMoreFit(); }
   }
   function watchSheet() {
     var panel = $('dossier-panel');
@@ -376,6 +390,8 @@ function watchAccess(sb, identity, check, invalidate, resume) {
   function control() {
     btn = document.createElement('button'); btn.type = 'button'; btn.id = 'ffwe-btn';
     label(); place(); watchSheet(); window.matchMedia('(max-width: 640px)').addEventListener('change', place);
+    var fitSoon = 0; window.addEventListener('resize', function () { clearTimeout(fitSoon); fitSoon = setTimeout(fitBtn, 120); });
+    if (window.MutationObserver) new MutationObserver(function () { clearTimeout(fitSoon); fitSoon = setTimeout(fitBtn, 120); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });   // Bigger text
     var tag = document.createElement('div'); tag.id = 'ffwe-tag'; tag.textContent = ROLE === 'keeper' ? 'Editing' : 'Suggesting changes';
     var stage = $('chart-container'); if (stage) { if (getComputedStyle(stage).position === 'static') stage.style.position = 'relative'; stage.appendChild(tag); }
     var live = document.createElement('div'); live.id = 'ffwe-live'; live.setAttribute('aria-live', 'polite'); live.className = 'sr-only';
