@@ -179,7 +179,15 @@ v1.1.8 (Halley 19 Dec 2026): Change opens ONE picker (Everyone, Surprise me, fam
   // a family that the page shows as one of its tabs plus some of that tab's lines. The archive's side-view script sets
   // window.FF_SIDE.native = { family: { tab: 'hiam', lines: ['hiam|WunderGroup'] } } before this file runs; with no such
   // map nothing here changes. The page's tab is driven for the family, and the Family lines row (StoryMap) for its lines.
-  function sideMap() { return (window.FF_SIDE && FF_SIDE.native) || null; }
+  // only for a family the page has no button of its own for (a page with a Wunder tab keeps pressing that tab)
+  function sideMap() {
+    var m = window.FF_SIDE && FF_SIDE.native; if (!m) return null;
+    var have = {}; nativeBtns().forEach(function (el) { have[btnKey(el)] = 1; });
+    var o = null; Object.keys(m).forEach(function (k) { if (!have[k] && m[k] && have[m[k].tab]) { o = o || {}; o[k] = m[k]; } });
+    if (!o) return null;
+    Object.keys(m).forEach(function (k) { if (!o[k] && m[k] && Object.keys(o).some(function (x) { return o[x].tab === m[k].tab; })) o[k] = m[k]; });   // its tab-mate too, so "both on" means the whole tab
+    return o;
+  }
   function nativeWant(w) {
     var m = sideMap(); if (!m) return w;
     var o = []; w.forEach(function (k) { var t = m[k] ? m[k].tab : k; if (o.indexOf(t) < 0) o.push(t); }); return o;
