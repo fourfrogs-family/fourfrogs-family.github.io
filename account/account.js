@@ -25,6 +25,36 @@ let NEWF = {}; // archive id -> batches from family not yet opened (Frog Pond)
 let sb = FFF.sb, USER = null, AAL = null, FACTORS = [], ARCS = [], SETS = [], PICKS = {}, NOTES = {}, busy = false, lastList = null;
 
 // ---------- data ----------
+async function readJoinQueue(a) {
+  try {
+    const { data, error } = await sb.rpc('join_request_list', { p_archive: a.id });
+    return !error && Array.isArray(data) ? data : null;
+  } catch { return null; }
+}
+async function readPondCount(a) {
+  try { return await window.FFPond.newCount(a); }
+  catch { return null; }
+}
+const keeperQueuesAvailable = () => AAL?.currentLevel === 'aal2';
+const queueRetries = new Set();
+async function retryKeeperQueue(button) {
+  const a = ARC, kind = button.dataset.queueRetry;
+  if (!a?.keeper || !keeperQueuesAvailable() || !['join', 'pond'].includes(kind)) return;
+  const key = a.id + ':' + kind;
+  if (queueRetries.has(key)) return;
+  const route = location.hash;
+  const results = kind === 'join' ? JOINQ : NEWF;
+  const read = kind === 'join' ? readJoinQueue : readPondCount;
+  queueRetries.add(key);
+  button.disabled = true;
+  try { results[a.id] = await read(a); }
+  finally { queueRetries.delete(key); }
+  if (results !== (kind === 'join' ? JOINQ : NEWF)) return;
+  if (location.hash !== route || ARC?.id !== a.id || !ARC.keeper || !keeperQueuesAvailable()) return;
+  render();
+  const focus = document.querySelector(`[data-queue-retry="${kind}"]`) || $(`queue-${kind}-title`);
+  focus?.focus();
+}
 async function load() {
   const [{ data: arcs }, { data: mem }, picksFile, lv, fl] = await Promise.all([
     sb.from('archive').select('id, code, name'),
@@ -43,8 +73,11 @@ async function load() {
       sb.from('keeper_note').select('body, created_at').eq('archive_id', a.id).order('created_at', { ascending: false })]);
     PICKS[a.id] = p.data || []; NOTES[a.id] = n.data || [];
   }));
-  JOINQ = {}; await Promise.all(ARCS.filter(a => a.keeper).map(async a => { const { data } = await sb.rpc('join_request_list', { p_archive: a.id }); JOINQ[a.id] = data || []; }));
-  NEWF = {}; if (window.FFPond) await Promise.all(ARCS.filter(a => a.keeper).map(async a => { try { NEWF[a.id] = await FFPond.newCount(a); } catch { NEWF[a.id] = 0; } }));
+  const joinQueues = {}, pondCounts = {};
+  if (keeperQueuesAvailable()) await Promise.all(ARCS.filter(a => a.keeper).map(async a => {
+    [joinQueues[a.id], pondCounts[a.id]] = await Promise.all([readJoinQueue(a), readPondCount(a)]);
+  }));
+  JOINQ = joinQueues; NEWF = pondCounts;
   if (AAL && AAL.currentLevel === 'aal2') { const { data } = await sb.from('desk_office').select('id').limit(1); $('adminLink').hidden = !(data && data.length); }
   // invitations waiting for this person, contributor places (can add, not a member), own account row, own requests
   // an invited person may not read the archive's name until they accept (0007 archive_read: active members only)
@@ -238,6 +271,8 @@ function askView(code) {
     await load(); rail(); view('Request sent', `<section class="box"><p>We’ve sent your request to the family keeper.</p><p>When they approve, open <a href="#invitations">Invitations and requests</a> and choose <b>Accept</b>. You’ll then find the Wheel in My Wheels.</p><div class="row">${FROM ? `<a class="btn q" href="${esc(FROM)}">Back to where you were</a>` : ''}<a class="btn q" href="/mustermann-vandersample/wheel.html">Explore the example family</a><a class="btn q" href="/#cw-word">Enter a family codeword</a></div></section>`); });
 }
 document.addEventListener('click', async e => {
+  const retry = e.target.closest('button[data-queue-retry]');
+  if (retry) { await retryKeeperQueue(retry); return; }
   const w = e.target.closest('button[data-wd]'); if (w) { w.disabled = true; await sb.rpc('join_request_withdraw', { p_request: w.dataset.wd }); await load(); render(); return; }
   const d = e.target.closest('button[data-jr]'); if (!d) return; d.disabled = true;
   const { error } = await sb.rpc('join_request_decide', { p_request: d.dataset.jr, p_decision: d.dataset.do });
@@ -247,8 +282,9 @@ document.addEventListener('click', async e => {
 // keeper home for one Wheel: every keeper task in one place (directive §7). Members and role changes: Wheel Edit thread.
 function manage(a) {
   view(`Manage ${a.name}`, `<div class="grid">
-   <section class="box"><h2>Asking to join</h2>${!(AAL && AAL.currentLevel === 'aal2') ? `<p class="mut">To see who is asking and let them in, sign in with 2-step first. <a href="#security">Sign-in and security</a></p>` : (JOINQ[a.id] || []).length ? `<ul class="lst">${JOINQ[a.id].map(r => `<li class="it2"><b>${esc(r.name || r.email)}</b> <span class="mut">${esc([r.relation, r.email, fmt(r.created_at)].filter(Boolean).join(' · '))}</span>${r.note ? `<p>${esc(r.note)}</p>` : ''}<div class="row"><button type="button" data-jr="${esc(r.id)}" data-do="approve">Let them join</button><button type="button" class="q" data-jr="${esc(r.id)}" data-do="decline">Decline</button></div></li>`).join('')}</ul><p class="mut">Joining lets them explore and suggest as a family member. Which person they are in the family, and editing, are separate choices.</p>` : '<p class="mut">Nobody is waiting.</p>'}<p id="jrS" class="mut" role="status" tabindex="-1"></p></section>
-   <section class="box"><h2>From family</h2><ul class="lst"><li><a class="it" href="#a/${esc(a.code)}/pond"><b>New from family</b><span class="mut">${NEWF[a.id] ? NEWF[a.id] + ' new · ' : ''}pictures, stories and corrections waiting for you</span></a></li>
+   <section class="box"><h2 id="queue-join-title" tabindex="-1">Asking to join</h2>${!keeperQueuesAvailable() ? `<p class="mut">To see who is asking and let them in, sign in with 2-step first. <a href="#security">Sign-in and security</a></p>` : JOINQ[a.id] === null ? '<p class="mut">We couldn’t check who is asking to join.</p><button type="button" class="q" data-queue-retry="join">Try again</button>' : (JOINQ[a.id] || []).length ? `<ul class="lst">${JOINQ[a.id].map(r => `<li class="it2"><b>${esc(r.name || r.email)}</b> <span class="mut">${esc([r.relation, r.email, fmt(r.created_at)].filter(Boolean).join(' · '))}</span>${r.note ? `<p>${esc(r.note)}</p>` : ''}<div class="row"><button type="button" data-jr="${esc(r.id)}" data-do="approve">Let them join</button><button type="button" class="q" data-jr="${esc(r.id)}" data-do="decline">Decline</button></div></li>`).join('')}</ul><p class="mut">Joining lets them explore and suggest as a family member. Which person they are in the family, and editing, are separate choices.</p>` : '<p class="mut">Nobody is waiting.</p>'}<p id="jrS" class="mut" role="status" tabindex="-1"></p></section>
+   <section class="box"><h2 id="queue-pond-title" tabindex="-1">From family</h2>
+    ${NEWF[a.id] === null ? '<p class="mut">We couldn’t check for new contributions.</p><button type="button" class="q" data-queue-retry="pond">Try again</button>' : ''}<ul class="lst"><li><a class="it" href="#a/${esc(a.code)}/pond"><b>New from family</b><span class="mut">${NEWF[a.id] ? NEWF[a.id] + ' new · ' : ''}Pictures, stories and corrections</span></a></li>
      <li><a class="it" href="#a/${esc(a.code)}/reviews"><b>Reviews and approvals</b><span class="mut">${waiting(a) ? waiting(a) + ' waiting' : 'Nothing waiting'}</span></a></li></ul></section>
    <section class="box"><h2>People</h2><ul class="lst"><li><a class="it" href="#a/${esc(a.code)}/family"><b>Invitations and family who can add</b><span class="mut">Invite someone, stop an invite, make a new sign-in link</span></a></li></ul><p class="mut">You are the ${esc((ROLE[a.role] || a.role).toLowerCase())} of this Wheel.</p></section>
    <section class="box"><h2>Sponsorship</h2><p class="mut">Sponsoring or supporting this Wheel never changes who can see or edit it.</p><p><a href="/pricing/">Ways to support</a></p></section></div>`);
