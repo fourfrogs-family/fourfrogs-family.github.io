@@ -33,7 +33,7 @@ let owner = '', ended = false;
 // for that one archive, and reads back nothing but this device's own reference numbers.
 let GUEST = null;
 const GSTORE = c => 'ff-guest:' + c;
-function guestGet(c) { try { const g = JSON.parse(localStorage.getItem(GSTORE(c)) || 'null'); return g && /^ffg_[A-Za-z0-9_-]{43}$/.test(g.key) ? { code: c, key: g.key, name: String(g.name || '').slice(0, 120) } : null; } catch { return null; } }
+function guestGet(c) { try { const g = JSON.parse(localStorage.getItem(GSTORE(c)) || 'null'); return g && /^ffg_[A-Za-z0-9_-]{43}$/.test(g.key) ? { code: c, key: g.key, name: String(g.name || '').slice(0, 120), relation: String(g.relation || '').slice(0, 80) } : null; } catch { return null; } }
 async function cfn(body, opts) {
   if (!GUEST) return FFF.fn('contribute', body, { expectedUser: owner, ...(opts || {}) });
   if (guestGet(GUEST.code)?.key !== GUEST.key) return { ok: false, status: 401, data: { error: 'not_signed_in' } };
@@ -369,7 +369,7 @@ async function run() {
   try {
     if (!D.batch_id) {
       const me = GUEST ? null : (await sb.auth.getUser()).data.user, nm = GUEST ? GUEST.name : me?.user_metadata?.name || me?.user_metadata?.full_name || '';
-      const r = await call('start', { archive_id: D.archive_id, client_submission_id: D.id, contributor: nm ? { name: nm } : undefined, on_behalf_of: D.on_behalf_of || undefined, privacy: D.privacy });
+      const r = await call('start', { archive_id: D.archive_id, client_submission_id: D.id, contributor: nm ? { name: nm, ...(GUEST && GUEST.relation ? { relation: GUEST.relation } : {}) } : undefined, on_behalf_of: D.on_behalf_of || undefined, privacy: D.privacy });
       D.batch_id = r.batch_id; D.receipt_code = r.receipt_code; await save();
     }
     files().forEach(({ f }) => { if (f.state === 'failed') { f.state = 'new'; f.code = null; } }); progress();
@@ -531,17 +531,21 @@ async function guestBoot() {
   p.textContent = 'Share a photo, a document or a memory with the family keeper. You’ll get a reference number when it arrives.';
   mut.hidden = true; row.hidden = false;
   row.innerHTML = (codes.length > 1 ? '<fieldset class="gfam"><legend>Which family is this for?</legend>' + codes.map((c, i) => `<label class="chk"><input type="radio" name="gfam" value="${esc(c)}"${i ? '' : ' checked'}> ${esc(ASK_NAMES[c] ? ASK_NAMES[c].replace(/^the /, 'The ') : c)}</label>`).join('') + '</fieldset>' : '') +
-    '<label for="gName">Your name (so the keeper knows who sent it)</label><input id="gName" autocomplete="name" maxlength="120">' +
+    '<label for="gName">Your name</label><input id="gName" autocomplete="name" maxlength="120" required aria-describedby="gNameH"><p id="gNameH" class="mut">So the keeper knows who sent it.</p>' +
+    '<label for="gRel">How are you related? <span class="mut">(optional)</span></label><input id="gRel" maxlength="80" autocomplete="off" placeholder="Peggy’s niece">' +
+    '<label class="chk"><input type="checkbox" id="gMine"> These are mine to share, or I have permission</label>' +
     '<label class="chk"><input type="checkbox" id="gAdult"> I’m 18 or older</label>' +
     '<button type="button" id="gGo">Continue</button><a class="btn q" href="/sign-in/?next=' + encodeURIComponent(returnPath) + '">I have an account: sign in</a><p id="gS" class="mut" role="status"></p>';
   show('out');
   return new Promise(resolve => {
     $('gGo').addEventListener('click', async () => {
       const code = codes.length > 1 ? document.querySelector('input[name=gfam]:checked')?.value : codes[0];
+      if (!$('gName').value.trim()) { $('gS').textContent = 'Please type your name, so the keeper knows who sent it.'; $('gName').focus(); return; }
+      if (!$('gMine').checked) { $('gS').textContent = 'Please tick that these are yours to share, or that you have permission.'; $('gMine').focus(); return; }
       if (!$('gAdult').checked) { $('gS').textContent = 'Please tick “I’m 18 or older”. Younger family members add things with a grown-up’s help.'; $('gAdult').focus(); return; }
       $('gGo').disabled = true; $('gS').textContent = 'One moment…';
       let r = null;
-      try { r = await fetch(FFF.url + '/functions/v1/contribute', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: FFF.key }, body: JSON.stringify({ op: 'guest_start', archive_code: code, adult: true }), credentials: 'omit', referrerPolicy: 'no-referrer' }); } catch {}
+      try { r = await fetch(FFF.url + '/functions/v1/contribute', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: FFF.key }, body: JSON.stringify({ op: 'guest_start', archive_code: code, adult: true, mine_to_share: true }), credentials: 'omit', referrerPolicy: 'no-referrer' }); } catch {}
       const d = r ? await r.json().catch(() => ({})) : {};
       if (!r || !r.ok || !d.guest_key) {
         $('gGo').disabled = false;
@@ -549,7 +553,7 @@ async function guestBoot() {
           r && r.status === 403 ? 'This family isn’t taking things without an account. Please sign in, or ask your keeper.' : 'Couldn’t reach the family archive. Check your connection and try again.';
         return;
       }
-      try { localStorage.setItem(GSTORE(code), JSON.stringify({ key: d.guest_key, name: $('gName').value.trim().slice(0, 120) })); } catch {}
+      try { localStorage.setItem(GSTORE(code), JSON.stringify({ key: d.guest_key, name: $('gName').value.trim().slice(0, 120), relation: $('gRel').value.trim().slice(0, 80) })); } catch {}
       GUEST = guestGet(code);
       if (!GUEST) { $('gGo').disabled = false; $('gS').textContent = 'This browser won’t keep your place. Please allow site storage, or sign in.'; return; }
       owner = 'guest:' + code + ':' + GUEST.key.slice(4, 16);

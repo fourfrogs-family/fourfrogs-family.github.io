@@ -84,6 +84,8 @@ window.FFPond = (() => {
   const ed = (art, k) => (art.editorial && art.editorial[k] != null && art.editorial[k] !== '') ? art.editorial[k] : art[k];
   let WHO = {};
   const nameOf = b => b.contributor_name || b.contributor?.name || (b.submitted_by && WHO[b.submitted_by]) || b._said || 'A relative';
+  // 0039: sent without an account. The name is what they typed (not checked), so say so wherever the sender shows.
+  const guestTag = b => b.from_guest ? ' <span class="mut">(no account)</span>' : '';
   const behalf = b => b.on_behalf_name || null;
   const priv = (b, k) => b['privacy_' + k] || 'not_sure';
   const sent = b => b.submitted_at || b.created_at;
@@ -271,7 +273,7 @@ window.FFPond = (() => {
       const rows = as.flatMap(x => comparisons(a,d,x.id));
       const sug = new Set(rows.filter(r => r.hits.length).map(r => r.key)).size;
       const isNew = !b.keeper_seen_at;
-      return `<li><a class="it" href="#a/${e(a.code)}/pond/${e(b.id)}"><b>${isNew ? '<span class="dot" aria-hidden="true"></span>' : ''}${e(nameOf(b))}${behalf(b) ? ` <span class="mut">for ${e(behalf(b))}</span>` : ''}</b>
+      return `<li><a class="it" href="#a/${e(a.code)}/pond/${e(b.id)}"><b>${isNew ? '<span class="dot" aria-hidden="true"></span>' : ''}${e(nameOf(b))}${guestTag(b)}${behalf(b) ? ` <span class="mut">for ${e(behalf(b))}</span>` : ''}</b>
         <span class="mut">${e(X.fmt(sent(b)))} · ${pl(as.length, 'thing')}, ${pl(fs.length, 'picture')}${sug ? ` · ${pl(sug, 'pair with matching files', 'pairs with matching files')}` : ''}${priv(b, 'living') !== 'no' || priv(b, 'children') !== 'no' ? ' · private' : ''}</span>
         ${isNew ? '<span class="s att">New</span>' : open ? `<span class="s hi">${open} to look at</span>` : '<span class="s ok">Looked at</span>'}</a></li>`;
     };
@@ -298,7 +300,7 @@ window.FFPond = (() => {
     const arts = d.arts.filter(x => x.batch_id === b.id && !x.parent_artifact_id), kids = p => d.arts.filter(x => x.parent_artifact_id === p.id);
     const evs = d.events.filter(x => x.batch_id === b.id).sort((x, y) => String(x.at).localeCompare(String(y.at)));
     const loose = d.files.filter(f => f.batch_id === b.id && !f.artifact_id && f.status === 'stored');
-    X.view(`From ${nameOf(b)}`, `<p class="mut">${e(X.fmt(sent(b)))}${b.receipt_code ? ' · receipt ' + e(b.receipt_code) : ''}${behalf(b) ? ` · added for <b>${e(behalf(b))}</b>${b.on_behalf_how ? ' (' + e(b.on_behalf_how.replace('_', ' ')) + ')' : ''}` : ''}</p>
+    X.view(`From ${nameOf(b)}`, `<p class="mut">${b.from_guest ? 'Sent without an account: the name is what they typed. · ' : ''}${e(X.fmt(sent(b)))}${b.receipt_code ? ' · receipt ' + e(b.receipt_code) : ''}${behalf(b) ? ` · added for <b>${e(behalf(b))}</b>${b.on_behalf_how ? ' (' + e(b.on_behalf_how.replace('_', ' ')) + ')' : ''}` : ''}</p>
       <p class="privl"><span class="s ${priv(b, 'living') === 'no' ? 'ok' : 'unk'}">Living people: ${e(YN[priv(b, 'living')] || 'Not sure')}</span> <span class="s ${priv(b, 'children') === 'no' ? 'ok' : 'unk'}">Children: ${e(YN[priv(b, 'children')] || 'Not sure')}</span></p>
       ${d.comparisonError ? '<p role="alert">Couldn’t check for related copies. Reload before connecting items.</p>' : ''}
       <div id="psay" role="status" class="mut"></div>
