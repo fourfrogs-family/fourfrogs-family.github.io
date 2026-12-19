@@ -9,7 +9,7 @@
    The archive's own title comes from window.FF_SHELL_SITE = { title: '...' }.
 
    v1.1.0 = v1.0.1 + a second phone layout to compare, NOT a replacement (Council evening review 13 Dec, NAV-07).
-   v1.1.12 = v1.1.11 byte-for-byte (the side-view family change is in explore.js only).
+   v1.1.12 = the same code as v1.1.11 (the side-view family change is in explore.js only).
    v1.1.11 = v1.1.10 byte-for-byte, under a new path so browsers holding the broken pre-hotfix v1.1.10 (cached up to 4 h) fetch fresh (19 Dec).
    v1.1.10 = v1.1.9 + (Halley 19 Dec 2026: "how do we stop the pages from jumping each time i load a new page?"): the page's
      old header was painted first and swapped for this bar only once the page had finished loading (defer), so every page
