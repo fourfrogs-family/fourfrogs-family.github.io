@@ -64,10 +64,10 @@ const ov = (a, b) => a && b && a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1]
           await pg.setViewportSize({ width: w, height: 700 }); await pg.waitForTimeout(350);
           const s = await pg.evaluate(() => { const v = q => [...document.querySelectorAll('#ffs ' + q)].some(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
             const all = q => [...document.querySelectorAll(q)].filter(e => !document.getElementById('ffs').contains(e) && e.getClientRects().length).length;
-            return { acct: v('.ff-acct-w'), add: v('.ff-add'), addAny: !!document.querySelector('.ff-add'), text: v('.ff-textsize'), stray: all('.ff-acct-w, .ff-add, .ff-textsize'), inFfs: document.getElementById('ffs').contains(document.activeElement) }; });
+            return { acct: v('.ff-acct-w'), add: v('.ff-add'), addAny: !!document.querySelector('.ff-add'), addMenu: !!document.querySelector('#ffs #ff-acct-menu .ffs-acadd a[href="/add/"]'), text: v('.ff-textsize'), stray: all('.ff-acct-w, .ff-add, .ff-textsize'), inFfs: document.getElementById('ffs').contains(document.activeElement) }; });
           const tag = `K1 ${a} ${url} ${w}px`;
           if (!s.acct) note(tag + ': Account not visible in the header');
-          if (s.addAny && !s.add) note(tag + ': Add not visible in the header');
+          if (s.addAny && !s.add && !s.addMenu) note(tag + ': Add not visible in the header or the Account menu');   // explore v1.1.8 moves Add into the Account menu
           if (!s.text) note(tag + ': Bigger text not visible in the header');
           if (s.stray) note(tag + ': a header control is showing outside the header');
           if (target && !s.inFfs) note(tag + ': keyboard focus left the header');
