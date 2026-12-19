@@ -35,6 +35,7 @@ const ALLOW = {
   'keeper/': 'sign-in form page: title and one short line (§2.5)',
   'sign-in/': 'sign-in form page: title and one short line (§2.5)',
   'pricing/thank-you/': 'short feedback after an action (§1 exception)',
+  'privacy/': 'legal notice: the one Effective date line is an essential notice (FQC-060, 17 Dec); h1 is 20 px',
 };
 
 // Audit 14 Dec 2026: pages that still open with the banned pattern. Each one is owed a fix by its owner; the check
@@ -42,9 +43,7 @@ const ALLOW = {
 const OWED = {
   'account/': 'h1 36 px (account page, Slim/header thread)',
   'admin/': 'h1 22 px (staff page, not public)',
-  'family-stories/': 'h1 46 px (story form; §2.5 allows a title, not a big one)',
   'how-i-built-this/': 'h1 48 px + lede (Halley’s own story: her call)',
-  'privacy/': 'h1 48 px (privacy notice)',
   'your-family/': 'lede under the waitlist heading',
   'waitlist/': 'lede under the waitlist heading',
   'silly-gilly/': 'stage page: 116–354 px of stage frame before the first piece (needs a look)',
