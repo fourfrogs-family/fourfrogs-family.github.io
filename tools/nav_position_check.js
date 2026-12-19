@@ -11,7 +11,7 @@
          different place or size on any of the five Discoveries pages than on All finds;
      N3  the Newspapers section tabs (Front / News / Weddings / Obits / All) move when you switch sections;
      N4  on a computer (900 px and wider) the header row is not at the top of the window after scrolling down;
-     N5  a page with the shared navigation has no visible header row, or a Discoveries page has no visible tab bar;
+     N5  a page with the shared navigation has no visible header row, or a Collection page (discoveries.html?view=all|album|records|stories|papers) has no visible tab bar;
      N6  a page opens scrolled down (it moved itself, so its bars are not where its peers' are).
    Tolerance 0.5 px. Pages the archive leaves out of the shared navigation (trial pages, 404, secret share pages)
    are listed, not failed.
@@ -110,12 +110,12 @@ async function run(selftest) {
       }
       if (pages.indexOf('discoveries.html') >= 0) {
         let base = null, pbase = null;
-        for (const v of ['', '?view=album', '?view=records', '?view=stories', '?view=papers']) {
+        for (const v of ['?view=all', '?view=album', '?view=records', '?view=stories', '?view=papers']) {   // v1.1.9: the tab bar is Collection's (Halley 19 Dec split); plain discoveries.html is Discoveries, with none
           const m = await load('discoveries.html' + v);
           if (m.sy) fails.push(tag + ' N6 discoveries' + v + ': opened scrolled down ' + m.sy + ' px');
-          if (!m.finds || !m.finds.bar) { fails.push(tag + ' N5 discoveries' + v + ': no Discoveries tab bar'); continue; }
+          if (!m.finds || !m.finds.bar) { fails.push(tag + ' N5 discoveries' + v + ': no Collection tab bar'); continue; }
           if (!base) { base = m.finds; continue; }
-          const d = diff(base, m.finds); if (d.length) fails.push(tag + ' N2 discoveries' + (v || '') + ' vs All finds: ' + d.slice(0, 4).join('; '));
+          const d = diff(base, m.finds); if (d.length) fails.push(tag + ' N2 discoveries' + (v || '') + ' vs Collection All: ' + d.slice(0, 4).join('; '));
         }
         // N3: switch the paper's sections in place
         const secs = await pg.$$('#pd .pd-tb[data-sec]:not([disabled])');

@@ -9,11 +9,11 @@
    The archive's own title comes from window.FF_SHELL_SITE = { title: '...' }.
 
    v1.1.0 = v1.0.1 + a second phone layout to compare, NOT a replacement (Council evening review 13 Dec, NAV-07).
-   v1.1.9 = v1.1.8 + (Halley 19 Dec 2026: "we're forcing 2 different pages into one page"): Discoveries is split in two.
+   v1.1.9 = v1.1.8 (2ac3a46) + (Halley 19 Dec 2026: "we're forcing 2 different pages into one page"): Discoveries is split in two.
      "Collection" (discoveries.html?view=all, and the Photographs/Records/Stories/Newspapers views) is its own main item,
-     before Discoveries (the Surprising Find, Explore & Play, Family Mysteries). Computers: Home, Family Wheel, Map, Collection,
+     before Discoveries (the Surprising Find, Explore & Play, Family Mysteries). Computers: Home, Wheel, Map, Collection,
      Discoveries, More. Phones keep five bottom tabs (Home, Wheel, Map, Collection, More), so Discoveries is the first line of
-     the phone's More. The current item follows the view as the page changes it without a reload.
+     the phone's More. The current item follows the view as the page changes it without a reload. Nothing else changes.
    v1.1.8 = v1.1.7 + (Halley 19 Dec 2026): the row loses "You're exploring" / "Exploring:" (dots, names, Change); explore.js has
      one tickbox picker; postcard "Back to …" and "Sign in" sit at the row's right end, Sign in under the Account pill.
    v1.1.7 = v1.1.6 + (FQC-027, 06 F-027-a, 19 Dec 2026): pages reached through More say their exact name inline at the start of the
@@ -74,7 +74,7 @@
   function ic(k) { return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[k] + '</svg>'; }
   var MAIN = [
     { k: 'home', t: 'Home', s: 'Home', href: 'index.html' },
-    { k: 'wheel', t: 'Family Wheel', s: 'Wheel', href: 'wheel.html' },
+    { k: 'wheel', t: 'Wheel', s: 'Wheel', href: 'wheel.html' },
     { k: 'map', t: 'Map', s: 'Map', href: 'storymap.html' },
     { k: 'coll', t: 'Collection', s: 'Collection', href: 'discoveries.html?view=all' },
     { k: 'finds', t: 'Discoveries', s: 'Discover', href: 'discoveries.html' }
@@ -84,9 +84,14 @@
   var COLL_VIEWS = { all: 1, album: 1, photos: 1, records: 1, stories: 1, papers: 1, newspapers: 1 };
   var MORE = [
     { k: 'timeline', t: 'Timeline', d: 'Every event in order', href: 'storymap.html?view=timeline' },
-    { k: 'calendar', t: 'Family Calendar', d: 'Birthdays and anniversaries by day', href: 'calendar.html' },
-    { k: 'mysteries', t: 'Family Mysteries', d: 'Questions the family can help answer', href: 'mysteries.html' },
-    { k: 'add-date', t: 'Add a date', d: 'Tell us about a birthday or anniversary', href: 'add-date.html' }
+    { k: 'calendar', t: 'Calendar', d: 'Birthdays and anniversaries by day', href: 'calendar.html' },
+    { k: 'mysteries', t: 'Mysteries', d: 'Questions the family can help answer', href: 'mysteries.html' }
+  ];
+  // v1.1.8 (Halley 19 Dec: "pick a lane! I think both should live under account"): Add something and Add a date sit at the
+  // top of the Account menu, signed in or not. The separate + Add pill is hidden and Add a date is no longer in More.
+  var ACCT = [
+    { k: 'add', t: 'Add something', href: '/add/' },
+    { k: 'add-date', t: 'Add a date', href: 'add-date.html' }
   ];
   // which section this page belongs to: its own name first, then the old header's current tab
   function section() {
@@ -127,7 +132,8 @@
     + '.ffs-ctx{display:flex;align-items:center;gap:12px;padding:4px 20px 6px;min-height:48px;box-sizing:border-box;border-top:1px solid #efe8dc}'
     + '.ffs-more{position:relative}.ffs-mpan{position:absolute;right:0;top:calc(100% + 4px);z-index:1300;width:300px;background:#fff;border:1px solid #d8cfc0;border-radius:14px;box-shadow:0 12px 32px rgba(42,26,44,.2);padding:8px;list-style:none;margin:0}'
     + '.ffs-mpan[hidden]{display:none}.ffs-mpan a{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;min-height:52px;padding:4px 12px;border-radius:10px;text-decoration:none;font-weight:600}'
-    + '.ffs-mpan a span{font-weight:400;font-size:14px;color:#5c5262}.ffs-mpan a:hover{background:#f6f1e8}.ffs-mpan a[aria-current="page"]{background:#f3ede3;box-shadow:inset 3px 0 var(--ink);font-weight:700}'
+    + '.ffs-mpan a span{font-weight:400;font-size:14px;color:#5c5262}.ffs-mpan a:hover{background:#f6f1e8}.ffs-mpan a[aria-current="page"]{background:#f3ede3;box-shadow:inset 3px 0 var(--ink);font-weight:700;color:var(--ink)!important}'
+    + 'html body .ff-add{display:none!important}html body .ff-acct-menu .ffs-acadd{list-style:none;margin:0;padding:0}html body .ff-acct-menu .ffs-acadd a[aria-current="page"]{background:#f3ede3;box-shadow:inset 3px 0 #2a1a2c;font-weight:700}html body .ff-acct-menu .ffs-acadd .pl{flex:none;width:18px;height:18px;margin-left:auto}' // v1.1.8
     + '.ffs-nav > a[aria-current="page"],.ffs-nav .ffs-more-b[data-contains-current]{text-decoration:underline;text-underline-offset:4px}'
     + '.ffs-tabs{display:none}.ffs-more-b .gm{display:none}'
     + '.ffs-mpan li.ffs-mx{display:none}.ffs-mpan li.ffs-mx.on{display:block}.ffs-mpan li.ffs-mx.last{border-bottom:1px solid #efe8dc;margin-bottom:4px;padding-bottom:4px}.ffs-mpan li.ffs-tx{border-bottom:1px solid #efe8dc;margin-bottom:4px;padding-bottom:4px}.ffs-nav a.ffs-off{display:none}'
@@ -137,7 +143,7 @@
     + ' #ffs .ff-textsize{padding:0 10px!important;font-size:0!important;gap:0!important}#ffs .ff-textsize .aa{font-size:16px!important}'
     + ' #ffs .ffx:not(:has(.ffx-tmp)){flex-wrap:nowrap}#ffs .ffx-chg{flex:none}#ffs .ffx-now{overflow:hidden}#ffs .ffx-view{flex:none;max-width:62%;overflow:hidden;text-overflow:ellipsis}#ffs .ffx-view:not(:empty)::after{margin-left:8px} #ffs .ffx{flex-wrap:wrap;row-gap:0}#ffs .ffx-eyebrow{display:none}#ffs .ffx-now{flex:0 1 auto;min-width:0;max-width:100%}#ffs .ffx-now .t{min-width:0}'
     + ' #ffs .ffx-tmp{order:9;flex:1 0 100%;font-size:14px;padding-bottom:4px}#ffs .ffx-back{white-space:nowrap;margin-left:auto}'
-    + '}@media (max-width:639px){#ffs .ffx:has(.ffx-end){flex-wrap:wrap}#ffs .ffx:has(.ffx-end) .ffx-now{flex:0 1 auto;max-width:calc(100% - 110px)}#ffs .ffx-end{flex:1 0 100%;justify-content:flex-end;padding-bottom:2px}' // v1.1.8: a card visitor's Back button gets its own right-aligned line on phones (same on every page of the visit)
+    + '}@media (max-width:639px){#ffs .ffx:has(.ffx-end){flex-wrap:wrap}#ffs .ffx:has(.ffx-end) .ffx-now{flex:0 1 auto;max-width:calc(100% - 110px)}#ffs .ffx-end{flex:1 0 100%;flex-wrap:wrap;justify-content:flex-end;row-gap:0;padding-bottom:2px}' // v1.1.8: a card visitor's Back button gets its own right-aligned line on phones (same on every page of the visit)
     + '}@media (max-width:899px){'
     + ' .ffs-tabs{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:1250;background:#fff;border-top:1px solid #d8cfc0;padding:0 0 env(safe-area-inset-bottom)}'
     + ' .ffs-tabs a,.ffs-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;border:0;background:none;text-decoration:none;font:600 13px Inter,system-ui,sans-serif;color:var(--ink);cursor:pointer}'
@@ -182,6 +188,7 @@
     if (document.getElementById('ffs')) return;
     var here = section();
     var hereMore = MORE.filter(function (m) { return m.k === here; })[0] || null;
+    var hereAcct = ACCT.filter(function (m) { return m.k === here; })[0] || null;
     var FAMILY = (window.FFExplore ? FFExplore.order() : []).join(' · ');
     var st = document.createElement('style'); st.id = 'ffs-css'; st.textContent = CSS; document.head.appendChild(st);
     var icon = (document.querySelector('link[rel="icon"][type="image/svg+xml"]') || {}).href || '/favicon.svg'; // an archive without its own icon link uses the Four Frogs icon
@@ -229,11 +236,11 @@
       var pb = tabs.querySelector('.ffs-more-b'); pb.toggleAttribute('data-contains-current', !!hereMore || here === 'finds');
       fit();
     }
-    function phoneTabs() { return tabs.getClientRects().length > 0 && getComputedStyle(tabs).display !== "none"; }
+    function phoneTabs() { return tabs.getClientRects().length > 0 && getComputedStyle(tabs).display !== 'none'; }
     function identify() {
       follow();
       var target = context && context.querySelector('#ffx-view');
-      var entry = MAIN.concat(MORE).find(function (x) { return x.k === here; });
+      var entry = MAIN.concat(MORE, ACCT).find(function (x) { return x.k === here; });
       var years = document.getElementById('years');
       var activeView = new URLSearchParams(location.search).get('view');
       var names = {stories:'Stories',papers:'Newspapers',newspapers:'Newspapers',records:'Family records',photos:'Photos',album:'Photos',all:'Collection',crossings:'Across the ocean',timeline:'Timeline',cards:'Discoveries',map:'Map'};
@@ -242,7 +249,7 @@
         entry ? entry.t : '');
       if (title && document.title.indexOf(title + ' · ') !== 0) document.title = title + ' · ' + (SITE.title || 'Family archive');
       // v1.1.7: shown in the row only where the page is out of sight in More (FQC-027 / 06 F-027-a)
-      var show = (hereMore || dropped.indexOf(here) >= 0 || (here === 'finds' && phoneTabs())) ? title : '';
+      var show = (hereMore || hereAcct || dropped.indexOf(here) >= 0 || (here === 'finds' && phoneTabs())) ? title : '';
       if (target && target.textContent !== show) target.textContent = show;
     }
     identify();
@@ -254,12 +261,15 @@
     document.addEventListener('click',function () { setTimeout(identify,0); });
     // Words that don't fit go into More (first Home, since the archive name also goes Home; then Discoveries, Map, Wheel).
     var nav = el.querySelector('.ffs-nav'), DROP = ['home', 'finds', 'coll', 'map', 'wheel'];
+    var nameB = el.querySelector('.ffs-brand b');   // v1.1.9 (06 F-cl-b)
     function fit() {
       if (!nav.offsetParent) return;
       var links = {}; nav.querySelectorAll(':scope > a').forEach(function (a, i) { links[MAIN[i].k] = a; a.classList.remove('ffs-off'); });
       var mxs = el.querySelectorAll('#ffs-mpan li.ffs-mx'); mxs.forEach(function (li) { li.classList.remove('on', 'last'); });
       var row = el.querySelector('.ffs-row'), off = [];
-      function over() { return MODE === 'top' && innerWidth < 900 ? nav.scrollWidth > nav.clientWidth + 1 : row.scrollWidth > row.clientWidth + 1; }
+      // v1.1.9: six main words can squeeze the family's name to nothing before the row overflows (06 F-cl-b, 1280 + Bigger text),
+      // so a name narrower than 140 px also counts as full and the next word folds into More
+      function over() { return MODE === 'top' && innerWidth < 900 ? nav.scrollWidth > nav.clientWidth + 1 : row.scrollWidth > row.clientWidth + 1 || (nameB && nameB.getClientRects().length && nameB.getBoundingClientRect().width < 140); }
       for (var i = 0; i < DROP.length && over(); i++) { links[DROP[i]].classList.add('ffs-off'); off.push(DROP[i]); }
       var shown = []; mxs.forEach(function (li) { if (off.indexOf(li.getAttribute('data-k')) >= 0) { li.classList.add('on'); shown.push(li); } });
       if (shown.length) shown[shown.length - 1].classList.add('last');
@@ -269,7 +279,8 @@
       if (inMore) more.setAttribute('aria-describedby', 'ffx-view'); else more.removeAttribute('aria-describedby');
       identify();
     }
-    fit(); if (window.ResizeObserver) new ResizeObserver(fit).observe(el); addEventListener('resize', fit);
+    fit(); if (window.ResizeObserver) { var fitRO = new ResizeObserver(fit); fitRO.observe(el); if (nameB) fitRO.observe(nameB); }   // v1.1.9: also when the page's own styles squeeze the name (06 F-cl-b)
+    addEventListener('resize', fit);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     var row = el.querySelector('.ffs-row'), ctxEl = el.querySelector('.ffs-ctx'), H = document.documentElement;
     var modalT = 0;
@@ -349,6 +360,17 @@
       if (moved && lastF && end.contains(lastF) && (a === document.body || !a)) lastF.focus({ preventScroll: true });
       return !!end.querySelector('.ff-acct-w');
     }
+    // v1.1.8: Add something + Add a date at the top of the Account menu, whatever the menu shows (signed in or not).
+    // The account script rewrites the menu when the sign-in state is known, so the list is put back each time.
+    function acctAdd() {
+      var m = document.getElementById('ff-acct-menu'); if (!m || m.querySelector('.ffs-acadd')) return;
+      var ul = document.createElement('ul'); ul.className = 'ffs-acadd';
+      ul.innerHTML = ACCT.map(function (x) { return '<li><a class="ffa-go" href="' + esc(x.href) + '"' + (x.k === here ? ' aria-current="page"' : '') + '>' + esc(x.t) + '</a></li>'; }).join('')
+        + '<li class="ffa-sep" role="presentation"></li>';
+      m.insertBefore(ul, m.firstChild);
+    }
+    acctAdd();
+    if (window.MutationObserver) new MutationObserver(acctAdd).observe(document.body, { childList: true, subtree: true });
     var lastF = null;
     end.addEventListener('focusin', function (ev) { lastF = ev.target; });
     end.addEventListener('focusout', function (ev) { if (ev.relatedTarget) lastF = null; });
