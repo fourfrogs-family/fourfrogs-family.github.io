@@ -11,10 +11,10 @@
   'use strict';
   var ROUTES = {
     // Halley 19 Dec: one family per surname address; the postcard QR codes open the pairs.
-    // Halley 19 Dec 07:59Z: the Hiam & Berg QR opens the mom's-side fan (her mom and siblings at the centre,
-    // Hiam line left, Berg line right): the existing unlisted share page, not the main Wheel with slices lit.
-    'hiam-berg':         { a: 'georgeson-hiam', all: ['georgeson', 'rosenow', 'hiam', 'berg'], focus: ['hiam', 'berg'], label: 'Hiam & Berg', page: 'wheel-hiam-berg-r7kq4m2x.html' },
-    'georgeson-rosenow': { a: 'georgeson-hiam', all: ['georgeson', 'rosenow', 'hiam', 'berg'], focus: ['georgeson', 'rosenow'], label: 'Georgeson & Rosenow' },
+    // Halley 19 Dec: each postcard QR opens that side of the family as its own view (the whole archive shared down to
+    // the two families, centred on that generation, four grandparent colours), not the main Wheel with slices lit.
+    'hiam-berg':         { a: 'georgeson-hiam', all: ['georgeson', 'rosenow', 'hiam', 'berg'], focus: ['hiam', 'berg'], label: 'Hiam & Berg', page: 'wheel.html?share=hiam,berg' },
+    'georgeson-rosenow': { a: 'georgeson-hiam', all: ['georgeson', 'rosenow', 'hiam', 'berg'], focus: ['georgeson', 'rosenow'], label: 'Georgeson & Rosenow', page: 'wheel.html?share=georgeson,rosenow' },
     hiam:      { a: 'georgeson-hiam', all: ['georgeson', 'rosenow', 'hiam', 'berg'], focus: ['hiam'], label: 'Hiam' },
     georgeson: { a: 'georgeson-hiam', all: ['georgeson', 'rosenow', 'hiam', 'berg'], focus: ['georgeson'], label: 'Georgeson' },
     clint:     { a: 'harris-ledford-archive', all: ['harris', 'lunsford', 'ledford', 'gibson'], focus: [], label: '' },

@@ -30,8 +30,8 @@ const results = [];
 function rec(id, ok, note) { results.push({ id, ok, note }); console.log((ok ? 'PASS ' : 'FAIL ') + id + (note ? ' — ' + note : '')); }
 // Halley's final Christmas QC (19 Dec 2026), FQC-043/051: each family address lights every eligible slice of the named
 // families (by the archive's own branch per slot), opens on at least five generations, and wins over a saved view or depth.
-// /hiam-berg is the Hiam & Berg postcard QR: it opens the share fan page, checked in card_entry_test.js R0.
-const ROUTES = { 'georgeson-rosenow': ['Georgeson', 'Rosenow'], hiam: ['Hiam'], georgeson: ['Georgeson'], berg: ['Berg'], rosenow: ['Rosenow'],
+// /hiam-berg and /georgeson-rosenow (postcard QRs) open the side views (?share=), checked in card_entry_test.js R0/R1/R7.
+const ROUTES = { hiam: ['Hiam'], georgeson: ['Georgeson'], berg: ['Berg'], rosenow: ['Rosenow'],
   harris: ['Harris'], ledford: ['Ledford'], gibson: ['Gibson'], lunsford: ['Lunsford'], clint: null };
 async function membership(page) {
   await page.waitForFunction(() => typeof state !== 'undefined' && document.querySelector('#fan-svg .wedge-path'), null, { timeout: 20000 });
