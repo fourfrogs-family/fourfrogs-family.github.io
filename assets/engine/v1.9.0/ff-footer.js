@@ -293,6 +293,7 @@
   }
   function settings() {
     if (dlg) dlg.remove();
+    var opener = document.activeElement;   // FQC-063: where focus goes back to when Preferences closes
     var big = root.classList.contains('ff-big'), still = root.classList.contains('ff-calm');
     dlg = document.createElement('dialog'); dlg.className = 'ffst'; dlg.setAttribute('aria-labelledby', 'ffst-h');
     dlg.innerHTML = '<div class="ffst-hd"><h2 id="ffst-h">Preferences</h2><button type="button" class="ffst-x">Close</button></div>' +
@@ -305,7 +306,17 @@
     document.body.appendChild(dlg);
     dlg.querySelector('.ffst-x').addEventListener('click', function () { dlg.close(); });
     dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });   // a click on the dimmed backdrop
-    dlg.addEventListener('close', function () { dlg.remove(); dlg = null; });
+    dlg.addEventListener('close', function () {
+      dlg.remove(); dlg = null;
+      // FQC-063 (Founder QC 17 Dec): opened from the account menu, the Preferences item has gone with the menu, so focus
+      // fell to the page. Go back to the opener if it is still on screen, else to the account button, else the top-bar Preferences.
+      setTimeout(function () {
+        var a = document.activeElement; if (a && a !== document.body && a.isConnected) return;
+        var vis = function (el) { return el && el.isConnected && el.getClientRects().length && !el.closest('[hidden],[inert]'); };
+        var t = vis(opener) ? opener : [].slice.call(document.querySelectorAll('.ff-acct, .ffts-b[data-k=prefs], .ffcf-set')).filter(vis)[0];
+        if (t) t.focus();
+      }, 0);
+    });
     dlg.addEventListener('change', function (e) {
       var t = e.target, on = t.value === '1';
       if (t.name === 'ffst-size') setBig(on);

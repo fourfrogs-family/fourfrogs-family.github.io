@@ -153,8 +153,9 @@ window.FFPond = (() => {
   }
   async function newCount(a) {
     if (!X.aal2()) return 0;
-    const { count } = await X.sb.from('contribution_batch').select('id', { count: 'exact', head: true }).eq('archive_id', a.id).eq('status', 'submitted').is('keeper_seen_at', null);
-    return count || 0;
+    const { count, error } = await X.sb.from('contribution_batch').select('id', { count: 'exact', head: true }).eq('archive_id', a.id).eq('status', 'submitted').is('keeper_seen_at', null);
+    if (error || !Number.isInteger(count) || count < 0) throw new Error('Could not check for new contributions');
+    return count;
   }
   const available = epoch => !document.hidden && !document.body.hidden && !document.body.inert &&
     X.access?.active() && X.access.epoch()===epoch;

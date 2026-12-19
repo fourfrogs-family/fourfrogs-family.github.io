@@ -65,6 +65,49 @@ const plural = (n, a, b) => `${n} ${n === 1 ? a : (b || a + 's')}`;
 
 // ---------- page states ----------
 function show(id) { for (const s of ['gate', 'out', 'held', 'form', 'before', 'sending', 'receipt']) $(s).hidden = s !== id; }
+
+// No archive to add to (19 Dec): keepers and members made before the 18+ question have never answered it, and
+// adding needs it (contribute_role). Ask once, then look again. Otherwise point to Ask to join for the family card
+// this visit came from (a hint only, never access; no family list, RC03), or to the link their family shared.
+const ASK_NAMES = { GH: 'the Georgeson–Hiam family', HLA: 'the Harris–Ledford family' };
+function askHint() {
+  try { for (const k of Object.keys(sessionStorage)) { const m = k.match(/^ff-entry:\/([a-z0-9-]+)\/$/);
+    const c = m && { 'georgeson-hiam': 'GH', 'harris-ledford-archive': 'HLA' }[m[1]]; if (c) return c; } } catch {}
+  return '';
+}
+async function nothingYet() {
+  const out = $('out'), h2 = out.querySelector('h2'), p = out.querySelector('p'), row = out.querySelector('.row'), mut = out.querySelector('p.mut');
+  mut.hidden = true;
+  const { data: acc } = await sb.from('account').select('adult_attested_at').eq('user_id', owner).maybeSingle();
+  await sameSession();
+  if (acc && !acc.adult_attested_at) {
+    h2.textContent = 'One question first';
+    p.textContent = 'Adding to a family archive is for grown-ups. Younger family members add things with a grown-up’s help.';
+    row.hidden = false;
+    row.innerHTML = '<label class="chk"><input type="checkbox" id="adultOk"> I’m 18 or older</label><button type="button" id="adultGo">Continue</button><p id="adultS" class="mut" role="status"></p>';
+    show('out');
+    $('adultGo').addEventListener('click', async () => {
+      if (!$('adultOk').checked) { $('adultS').textContent = 'Please tick “I’m 18 or older”.'; $('adultOk').focus(); return; }
+      $('adultGo').disabled = true; $('adultS').textContent = 'One moment…';
+      const { error } = await sb.rpc('attest_adult');
+      if (error) { $('adultGo').disabled = false; $('adultS').textContent = 'That didn’t work. Please try again in a moment.'; return; }
+      location.reload();
+    });
+    return;
+  }
+  h2.textContent = 'Nothing to add to yet';
+  const code = askHint();
+  if (code) {
+    p.textContent = `This account can’t add to ${ASK_NAMES[code]}’s archive yet. Ask its keeper, and once they say yes you can add here.`;
+    row.hidden = false; row.innerHTML = '';
+    const a = document.createElement('a'); a.className = 'btn'; a.href = '/account/?from=' + encodeURIComponent('/add/') + '#ask/' + code;
+    a.textContent = `Ask to join ${ASK_NAMES[code]}’s Wheel`; row.append(a);
+  } else {
+    p.textContent = 'This account can’t add to a family archive yet. Open the link or card your family shared and choose “Ask to join this Wheel”, or ask your keeper for an invite link.';
+    row.hidden = true;
+  }
+  show('out');
+}
 function focusH(id) { const h = $(id); if (h) { h.focus({ preventScroll: false }); } }
 
 // ---------- the current thing ----------
@@ -472,7 +515,7 @@ function profileForm(ctx) {
   await sameSession();
   // the draft's archive is no longer open to this account: keep the draft here, say so (never move it silently)
   if (D && D.owner === owner && D.status !== 'sent' && !TARGETS.some(a=>a.id===D.archive_id) && allItems().length) { held(); return; }
-  if (!TARGETS.length) { $('out').querySelector('h2').textContent = 'Nothing to add to yet'; $('out').querySelector('p').textContent = 'This account can’t add to a family archive yet. Ask your keeper for your invite link.'; $('out').querySelector('.row').hidden = true; show('out'); return; }
+  if (!TARGETS.length) { await nothingYet(); return; }
   if (D && (D.owner !== owner || !TARGETS.some(a=>a.id===D.archive_id))) {
     $('gate').textContent = 'This draft is unavailable. Please check your family access before continuing.'; return;
   }
