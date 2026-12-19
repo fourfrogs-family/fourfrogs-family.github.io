@@ -121,7 +121,7 @@ function rail() {
   const open = $('rail').classList.contains('open'), here = $('rail').dataset.here || 'My account';
   const ni = INV.length + ASKS.length + REQS.filter(r => !/done|refused/.test(r.status)).length;
   $('rail').innerHTML = `<button type="button" class="q" id="menuBtn" aria-expanded="${open}" aria-controls="rail"><span>Menu · ${esc(here)}</span><span aria-hidden="true">${open ? '▴' : '▾'}</span></button><h3>Your account</h3>`
-    + navLink('home', 'Overview') + navLink('profile', 'Personal information') + navLink('security', 'Sign-in and security') + navLink('prefs', 'Preferences')
+    + navLink('home', 'Overview') + navLink('profile', 'Personal information') + navLink('security', 'Sign-in and security') + navLink('prefs', 'Preferences') + navLink('notify', 'Notifications')
     + navLink('wheels', 'My Wheels and family roles') + navLink('invitations', 'Invitations and requests', ni) + navLink('privacy', 'Privacy and permissions')
     + navLink('support', 'Membership and support') + navLink('download', 'Download my information') + navLink('close', 'Close account')
     + (a ? `<h3>${esc(a.name)}</h3>` + (a.keeper ? navLink(`a/${a.code}/manage`, 'Manage this Wheel', (JOINQ[a.id] || []).length) + navLink(`a/${a.code}/pond`, 'New from family', NEWF[a.id]) + navLink(`a/${a.code}/reviews`, 'Reviews and approvals', waiting(a)) + navLink(`a/${a.code}/family`, 'Invitations and family who can add') : '')
@@ -243,8 +243,37 @@ function prefsView() {
   view('Preferences', `<section class="box"><form id="prF">${seg('big', ['Text size', 'Normal', 'Bigger'], p.big)}${seg('calm', ['Motion', 'Normal', 'Less motion'], p.calm)}<fieldset><legend>Language</legend><label class="chk"><input type="radio" name="lang" checked> English</label></fieldset></form>
    <p class="mut">Saved on this device and on your account, so they follow you when you sign in on another phone or computer.</p><p id="prS" class="mut" role="status"></p></section>`);
   $('prF').addEventListener('change', async () => { const v = { big: document.querySelector('input[name=big]:checked').value === '1', calm: document.querySelector('input[name=calm]:checked').value === '1' };
-    applyPrefs(v); ACC.preferences = Object.assign({}, ACC.preferences, { ff: v });
-    const { error } = await sb.from('account').update({ preferences: ACC.preferences }).eq('user_id', USER.id); $('prS').textContent = error ? 'Saved on this device. Your account didn’t save it: please try again.' : 'Saved.'; });
+    applyPrefs(v);
+    const { error } = await savePrefsKey('ff', v); $('prS').textContent = error ? 'Saved on this device. Your account didn’t save it: please try again.' : 'Saved.'; });
+}
+// ---------- notifications (Halley, 19 Dec 2026): Email / Text / Both / Off for each kind, kept on the account
+// (public.account.preferences.notify, own row only). Nothing sends yet; texts wait for the provider (see sms-sign-in
+// scoping: the number is asked for and checked with a code only when texts start, so none is stored now).
+const NOTE_KINDS = [
+  ['calendar', 'Calendar reminders', 'Birthdays, anniversaries and dates in your family'],
+  ['mysteries', 'New family mysteries', 'A new question you might be able to help with'],
+  ['shared', 'New things shared', 'Photos, stories and finds added to your family’s Wheel'],
+  ['replies', 'Answers to what you added', 'When something you shared or suggested is accepted or needs a word'],
+  ['keeper', 'Waiting for you as keeper', 'People asking to join, and new things from family to review', a => a.some(x => x.keeper)],
+  ['features', 'New Four Frogs features', 'A short note when something new is ready. Never ads.']];
+const NOTE_WAYS = [['email', 'Email'], ['text', 'Text'], ['both', 'Both'], ['off', 'Off']];
+function curNotify() { const n = (ACC.preferences && ACC.preferences.notify) || {}, o = {};
+  NOTE_KINDS.forEach(([k]) => { o[k] = NOTE_WAYS.some(w => w[0] === n[k]) ? n[k] : 'off'; }); return o; }
+async function savePrefsKey(key, val) {   // read the row again first, so another tab's choices are kept
+  const { data } = await sb.from('account').select('preferences').eq('user_id', USER.id).maybeSingle();
+  ACC.preferences = Object.assign({}, (data && data.preferences) || ACC.preferences || {}, { [key]: val });
+  return sb.from('account').update({ preferences: ACC.preferences }).eq('user_id', USER.id);
+}
+function notifyView() {
+  const n = curNotify(), kinds = NOTE_KINDS.filter(k => !k[3] || k[3](ARCS));
+  view('Notifications', `<section class="box"><p class="mut">Choose how we tell you about each thing. We don’t send these yet: your choices are saved and used as each one starts. Texts come a little later. When they do, we’ll ask for your mobile number and check it with a code.</p>
+   <form id="ntF" class="ntf">${kinds.map(([k, t, h]) => `<fieldset><legend>${esc(t)} <span class="mut">${esc(h)}</span></legend><div class="seg">${NOTE_WAYS.map(([v, l]) => `<label class="chk"><input type="radio" name="nt-${k}" value="${v}"${n[k] === v ? ' checked' : ''}> ${l}</label>`).join('')}</div></fieldset>`).join('')}</form>
+   <p class="mut">Email goes to ${esc(USER.email)}. Sign-in and security messages always come by email.</p><p id="ntS" class="mut" role="status"></p></section>`);
+  $('ntF').addEventListener('change', async () => { const v = { v: 1 };
+    kinds.forEach(([k]) => { const r = document.querySelector(`input[name="nt-${k}"]:checked`); v[k] = r ? r.value : 'off'; });
+    Object.keys(n).forEach(k => { if (!(k in v)) v[k] = n[k]; });   // a kind not shown here (e.g. keeper) keeps its value
+    const { error } = await savePrefsKey('notify', v);
+    $('ntS').textContent = error ? 'That didn’t save. Please try again.' : 'Saved.' + (Object.values(v).some(x => x === 'text' || x === 'both') ? ' Texts start a little later.' : ''); });
 }
 function curPrefs() { try { return { big: localStorage.getItem('ff-bigger-text') === '1', calm: localStorage.getItem('ff-less-motion') === '1' }; } catch { return { big: false, calm: false }; } }
 function applyPrefs(v) { try { localStorage.setItem('ff-bigger-text', v.big ? '1' : '0'); localStorage.setItem('ff-less-motion', v.calm ? '1' : '0'); } catch {}
@@ -412,7 +441,7 @@ function render() {
     else if (sec === 'family' && ARC.keeper) FFPond.family(ARC);
     else if (sec === 'reviews' && ARC.keeper) { if (sub) reviewItem(ARC, sub); else reviewList(ARC); } else archHome(ARC); }
   else if (/^ask\/[A-Z]{2,6}$/.test(h)) askView(h.slice(4));
-  else { const V = { archives: wheels, wheels, profile, security, prefs: prefsView, invitations, privacy, help: privacy, support, download, close: closeAcct, start };
+  else { const V = { archives: wheels, wheels, profile, security, prefs: prefsView, notify: notifyView, invitations, privacy, help: privacy, support, download, close: closeAcct, start };
     (V[h] || home)(); }
   const t = M().querySelector('h1')?.textContent || 'My account'; document.title = t + ' | Four Frogs Family';
   $('rail').dataset.here = t; $('rail').classList.remove('open'); rail();
