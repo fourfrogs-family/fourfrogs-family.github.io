@@ -37,6 +37,7 @@
     '#ffwe-btn svg{width:14px;height:14px}',
     '#ffwe-btn.ffwe-tight{padding:0;width:44px;min-height:44px;justify-content:center}#ffwe-btn.ffwe-tight span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}#ffwe-btn.ffwe-tight svg{width:18px;height:18px}',   /* 06 F-b2-b: when the row is full, the pen alone (its name stays for screen readers and as a tooltip) */
     '#wh-bar .tlb-row>#ffwe-btn{margin-left:auto}',
+    '#wh-lens-row>#ffwe-btn{margin-left:auto}',
     '#wh-toggle-row>#ffwe-btn{margin-left:auto;min-height:44px}',
     '#ffwe-sheetrow{position:sticky;top:0;z-index:5;display:flex;justify-content:flex-end;padding:6px 12px;background:#fff;border-bottom:1px solid #f0e9dc}',
     '#ffwe-sheetrow>#ffwe-btn,html.ff-big #ffwe-btn{min-height:44px}',
@@ -376,11 +377,15 @@ function watchAccess(sb, identity, check, invalidate, resume) {
   function fitBtn() {
     if (!btn || !btn.parentNode) return;
     btn.classList.remove('ffwe-tight'); btn.title = '';
+    if (btn.classList.contains('ffwe-inkey')) { btn.classList.remove('ffwe-inkey'); var home = btn.ffHome; if (home && home.isConnected) { var had0 = document.activeElement === btn; home.appendChild(btn); if (had0) btn.focus(); } }
     var row = btn.parentNode; if (row.id !== 'wh-toggle-row' && !row.classList.contains('tlb-row')) return;
     var first = [].filter.call(row.children, function (c) { return c !== btn && c.offsetParent && !/absolute|fixed/.test(getComputedStyle(c).position); })[0];
     if (!first) return;
     var wrapped = function () { return btn.getBoundingClientRect().top > first.getBoundingClientRect().top + 20; };
     if (wrapped()) { btn.classList.add('ffwe-tight'); btn.title = btn.textContent; if (window.ffMoreFit) window.ffMoreFit(); }
+    // even the pen has no room (768 px, or 1280 px with Bigger text): it goes to the end of the key row below, never a line of its own
+    var key = $('wh-lens-row');
+    if (wrapped() && key && key.offsetParent && row !== key) { var had = document.activeElement === btn; btn.ffHome = row; key.appendChild(btn); btn.classList.add('ffwe-inkey'); if (had) btn.focus(); }
   }
   function watchSheet() {
     var panel = $('dossier-panel');
