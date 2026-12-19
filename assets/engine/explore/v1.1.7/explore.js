@@ -106,7 +106,7 @@
     var list = (pidList || []).filter(Boolean);
     if (S.p) { var ps = personSet(S.p, S.sc); return list.some(function (p) { return ps.has(p); }); }
     if (S.cmp) {
-      var hit = function (k) { return list.length ? list.some(function (p) { return pidsOf(k).has(p); }) : (!LINE[k] && b === k); };
+      var hit = function (k) { return (!LINE[k] && !!b && b === k) || list.some(function (p) { return pidsOf(k).has(p); }); };   // a record in a picked family counts even when its person is on none of that family's lines (19 Dec, Wunder-only postcard)
       return meetMode() ? S.cmp.every(hit) : S.cmp.some(hit);
     }
     if (S.l) { if (b && BR[b] && b !== bOf(S.l)) return false; return list.some(function (p) { return pidsOf(S.l).has(p); }); }
