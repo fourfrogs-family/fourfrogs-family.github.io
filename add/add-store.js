@@ -35,7 +35,34 @@ window.FFQ = (() => {
     async putBlob(id, b) { return tx('blobs', 'readwrite', (s, m) => m ? m.set(id, b) : req(s.put(b, id))); },
     async getBlob(id) { return tx('blobs', 'readonly', (s, m) => m ? m.get(id) : req(s.get(id))); },
     async delBlob(id) { return tx('blobs', 'readwrite', (s, m) => m ? m.delete(id) : req(s.delete(id))); },
-    async clearBlobs() { return tx('blobs', 'readwrite', (s, m) => m ? m.clear() : req(s.clear())); },
+    memoryOnly() { dbp = Promise.resolve(null); },
+    async savePhoto(key, draft, file, blob) {
+      const copy = structuredClone(draft);
+      const db = await open();
+      if (!db) { mem.kv.set(key,copy); mem.blobs.set(file,blob); return; }
+      await new Promise((resolve,reject)=>{
+        const t = db.transaction(['kv','blobs'],'readwrite');
+        t.oncomplete=resolve; t.onabort=t.onerror=()=>reject(t.error);
+        try { t.objectStore('kv').put(copy,key); t.objectStore('blobs').put(blob,file); }
+        catch(e) { t.abort(); reject(e); }
+      });
+    },
+    async complete(key, id, files) {
+      const db = await open();
+      if (!db) {
+        if (mem.kv.get(key)?.id === id) mem.kv.delete(key);
+        files.forEach(f=>mem.blobs.delete(f)); return;
+      }
+      await new Promise((resolve,reject)=>{
+        const t = db.transaction(['kv','blobs'],'readwrite');
+        const kv=t.objectStore('kv'), blobs=t.objectStore('blobs'), r=kv.get(key);
+        r.onsuccess=()=>{
+          if (r.result?.id === id) kv.delete(key);
+          files.forEach(f=>blobs.delete(f));
+        };
+        t.oncomplete=resolve; t.onabort=t.onerror=()=>reject(t.error);
+      });
+    },
     async persistent() { return !!(await open()); },
   };
 })();

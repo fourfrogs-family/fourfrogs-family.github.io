@@ -123,8 +123,8 @@ const myName = () => ACC.display_name || USER.user_metadata?.display_name || USE
 function start() {
   view('Find your family', `<div class="grid">
    <section class="box"><h2>Explore an example family</h2><p>Walk around a made-up family’s Wheel, maps and stories to see how it works.</p><div class="row"><a class="btn q" href="/mustermann-vandersample/wheel.html">Explore the example family</a></div></section>
-   <section class="box"><h2>Have a family code or invite code?</h2><form id="codeF" novalidate><label for="fc">Code</label><input id="fc" type="text" autocomplete="off" autocapitalize="characters" maxlength="40">
-     ${ACC.adult_attested_at ? '' : '<label class="chk"><input type="checkbox" id="fcAdult"> I’m 18 or older</label>'}<div class="row"><button type="submit">Open my family’s Wheel</button></div></form><p class="mut">Got a family word on a card instead? <a href="/#cw-word">Type it on the home page</a>.</p><p id="fcS" class="mut" role="status"></p></section>
+   <section class="box"><h2>Have a codeword from a family card?</h2><p><a class="btn q" href="/#cw-word">Enter your family codeword</a></p><h2>Have an invitation code?</h2><form id="codeF" novalidate><label for="fc">Invitation code</label><input id="fc" type="text" autocomplete="off" autocapitalize="characters" maxlength="40">
+     ${ACC.adult_attested_at ? '' : '<label class="chk"><input type="checkbox" id="fcAdult"> I’m 18 or older</label>'}<div class="row"><button type="submit">Open my family’s Wheel</button></div></form><p class="mut">Use the invitation code your keeper gave you.</p><p id="fcS" class="mut" role="status"></p></section>
    <section class="box"><h2>Ask to join a family’s Wheel</h2>${hint() ? `<p>The keeper of ${esc(askName(hint()))}’s Wheel decides who joins.</p><div class="row"><a class="btn q" href="#ask/${hint()}">Ask to join ${esc(askName(hint()).replace(/^the /, 'the '))}</a></div>` : `<p>Open your family’s Wheel from the link or card they gave you, then choose <b>Ask to join this Wheel</b> in the account menu. Or tell us whose family it is and we’ll pass it on.</p><div class="row"><a class="btn q" href="mailto:${HELP}?subject=${encodeURIComponent('Please let me join a family Wheel')}&body=${encodeURIComponent('Family name or keeper:\nHow I am related:\n')}">Ask us to pass it on</a></div>`}</section>
    <section class="box"><h2>Start your own family’s Wheel</h2><p>See the ways to begin, including the free Family &amp; Friends preview.</p><div class="row"><a class="btn q" href="/pricing/">Start a Wheel</a></div></section>
    ${INV.length || REQS.length || ASKS.length ? `<section class="box"><h2>Waiting</h2>${pendingList()}</section>` : ''}</div>`);
@@ -161,7 +161,7 @@ function pendingList() {
 }
 function invitations() {
   view('Invitations and requests', `<div class="grid">
-   <section class="box"><h2>Invitations</h2>${INV.length ? `<ul class="lst">${INV.map(a => `<li class="it2"><b>${esc(a.name)}</b> <span class="mut">${a.fromAsk ? 'The keeper said yes. ' : ''}as ${esc((ROLE[a.role] || a.role).toLowerCase())}</span><div class="row"><button type="button" data-acc="${esc(a.id)}">Accept</button></div></li>`).join('')}</ul>` : '<p class="mut">None waiting.</p>'}
+   <section class="box"><h2>Invitations</h2>${INV.length ? `<ul class="lst">${INV.map(a => `<li class="it2"><b>${esc(a.name)}</b> <span class="mut">${a.fromAsk ? 'The keeper approved your request. ' : ''}Your role will be ${esc(ROLE[a.role] || a.role)}.</span><div class="row"><button type="button" data-acc="${esc(a.id)}">Accept</button></div></li>`).join('')}</ul>` : '<p class="mut">None waiting.</p>'}
      <p><a href="#start">Have a code? Type it here</a></p><p id="invS" class="mut" role="status"></p></section>
    <section class="box"><h2>Your requests</h2>${REQS.length || ASKS.length || DECL.length ? pendingList().replace(/<li class="it2"><b>Invitation[\s\S]*?<\/li>/g, '') : '<p class="mut">None.</p>'}</section></div>`);
 }
@@ -219,7 +219,7 @@ function applyPrefs(v) { try { localStorage.setItem('ff-bigger-text', v.big ? '1
 function askView(code) {
   if (ARCS.some(a => a.code === code)) { location.replace('#wheels'); return; }
   const done = ASKS.some(r => r.archive_code === code);
-  view(`Ask to join ${askName(code)}`, done ? `<section class="box"><p>You asked already. The keeper decides, and the Wheel appears under My Wheels once they say yes.</p><p><a href="#invitations">See or withdraw your request</a></p></section>`
+  view(`Ask to join ${askName(code)}`, done ? `<section class="box"><p>Your request is waiting for the family keeper. If they approve, open Invitations and requests and choose Accept.</p><p><a href="#invitations">See or withdraw your request</a></p></section>`
    : `<section class="box"><p>The keeper of this Wheel decides who joins. They see your name, how you’re related, your note and your email.</p>
    <form id="askF" novalidate><label for="akN">Your name</label><input id="akN" type="text" autocomplete="name" maxlength="120" value="${esc(myName())}">
    <label for="akR">How you’re related (optional)</label><input id="akR" type="text" maxlength="120" placeholder="For example: Peggy’s granddaughter">
@@ -235,7 +235,7 @@ function askView(code) {
     if (ad) { const { error } = await sb.rpc('attest_adult'); if (error) { $('akS').textContent = 'That didn’t send. Please try again.'; return; } ACC.adult_attested_at = 1; }
     const { error } = await sb.rpc('join_request_send', { p_archive_code: code, p_name: $('akN').value, p_relation: $('akR').value, p_note: $('akT').value });
     if (error) { $('akS').textContent = 'That didn’t send. Please try again in a moment.'; return; }
-    await load(); rail(); view('Request sent', `<section class="box"><p>Thank you. The keeper of ${esc(askName(code))}’s Wheel decides. Once they say yes, it appears under My Wheels.</p><div class="row">${FROM ? `<a class="btn q" href="${esc(FROM)}">Back to where you were</a>` : ''}<a class="btn q" href="/mustermann-vandersample/wheel.html">Explore the example family meanwhile</a></div></section>`); });
+    await load(); rail(); view('Request sent', `<section class="box"><p>We’ve sent your request to the family keeper.</p><p>When they approve, open <a href="#invitations">Invitations and requests</a> and choose <b>Accept</b>. You’ll then find the Wheel in My Wheels.</p><div class="row">${FROM ? `<a class="btn q" href="${esc(FROM)}">Back to where you were</a>` : ''}<a class="btn q" href="/mustermann-vandersample/wheel.html">Explore the example family</a><a class="btn q" href="/#cw-word">Enter a family codeword</a></div></section>`); });
 }
 document.addEventListener('click', async e => {
   const w = e.target.closest('button[data-wd]'); if (w) { w.disabled = true; await sb.rpc('join_request_withdraw', { p_request: w.dataset.wd }); await load(); render(); return; }
@@ -365,6 +365,7 @@ function download_() {
 }
 // ---------- routing ----------
 function render() {
+  window.FFPond?.invalidate();
   const h = decodeURIComponent(location.hash.slice(1) || 'home');
   const m = h.match(/^a\/([A-Z0-9]{1,12})(?:\/(reviews|pond|family|manage)(?:\/([a-z0-9-]{1,40}))?)?$/);
   ARC = m ? ARCS.find(a => a.code === m[1]) || null : ARC;
@@ -391,8 +392,100 @@ window.addEventListener('hashchange', e => {
   if (w === 'signin' || w === 'newpw' || w === 'mfa') { location.replace('/sign-in/?next=' + encodeURIComponent('/account/' + location.hash)); return; }
   sb = FFF.sb; USER = (await sb.auth.getUser()).data.user;
   if (!USER) { location.replace('/sign-in/'); return; }
-  if (window.FFPond) FFPond.init({ sb, esc, fmt, view, aal2: () => !!(AAL && AAL.currentLevel === 'aal2'), arc: () => ARC, rerender: async () => { await load(); rail(); } });
-  await load(); $('gate').remove(); $('top').hidden = false; $('shell').hidden = false; render();
+// Local review candidate. Preserve in-progress controls across a valid return.
+function watchAccess(sb, identity, check, invalidate, resume) {
+  let generation = 0, stopped = false, checking = false;
+  const body = document.body;
+  const display=body.style.getPropertyValue('display'), priority=body.style.getPropertyPriority('display');
+  function reveal(){
+    if(display)body.style.setProperty('display',display,priority);else body.style.removeProperty('display');
+    body.inert=false;body.hidden=false;
+  }
+  let screen, renewal, expiry;
+  // Bound the lifetime of the currently rendered private view. Never run when hidden.
+  function arm(){
+    clearTimeout(renewal); clearTimeout(expiry);
+    if(stopped || document.hidden || screen || body.hidden)return;
+    renewal=setTimeout(()=>verify(true),25000);
+    expiry=setTimeout(()=>{if(!stopped)pause()},30000);
+  }
+  function pause(){
+    if(stopped)return;
+    hold(); checking=false;
+    screen=document.createElement('main');
+    const retry=document.createElement('button');
+    retry.textContent='Check access again';retry.id='recheckAccess';
+    retry.onclick=verify;
+    screen.append('Please check your access before continuing. ',retry);
+    document.documentElement.append(screen);
+  }
+  function hold(){
+    clearTimeout(renewal);clearTimeout(expiry);screen?.remove();screen=null;
+    generation++;checking=false;
+    body.style.setProperty('display','none','important');
+    body.hidden = true;
+    body.inert = true;
+  }
+  function lock(){
+    if(stopped) return;
+    stopped=true; hold(); invalidate();
+    const box=document.createElement('main'), msg=document.createElement('p'), retry=document.createElement('button');
+    msg.textContent='Please check your access before continuing.';
+    retry.textContent='Reload page';
+    retry.onclick=()=>location.reload();
+    box.append(msg,retry); body.replaceChildren(box);
+    document.title='Check access | Four Frogs Family';
+    reveal();
+  }
+  async function verify(quiet=false){
+    if(stopped || document.hidden) return;
+    quiet=quiet===true;
+    if(!quiet)hold();
+    checking=true;
+    const stamp=generation;
+    const timer=setTimeout(()=>{if(stamp===generation)pause()},15000);
+    try{
+      const u=await sb.auth.getUser();
+      const m=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+      const valid=!u.error && u.data?.user?.id===identity && !m.error && m.data &&
+        (m.data.nextLevel!=='aal2'||m.data.currentLevel==='aal2') && await check(m.data.currentLevel);
+      if(stopped||stamp!==generation||document.hidden)return;
+      if(!valid)return pause();
+      if(!quiet&&resume)resume();
+      reveal();arm();
+    }catch { if(stamp===generation)pause(); }
+    finally{clearTimeout(timer); if(stamp===generation)checking=false;}
+  }
+  window.addEventListener('pagehide',hold);
+  window.addEventListener('pageshow',e=>{if(e.persisted)verify()});
+  document.addEventListener('visibilitychange',()=>{if(!stopped){if(document.hidden)hold();else verify();}});
+  sb.auth.onAuthStateChange((event,s)=>{
+    if(stopped)return;
+    if(event==='SIGNED_OUT'||s?.user?.id!==identity){lock();return;}
+    if(event!=='INITIAL_SESSION'){
+      hold();const epoch=generation;setTimeout(()=>{if(epoch===generation)verify()},0);
+    }
+  });
+  window.addEventListener('focus',()=>{if(!stopped && !document.hidden && !checking && !screen)verify()});
+  arm();
+  return {lock,active:()=>!stopped,epoch:()=>generation};
+}
+
+  const access=watchAccess(sb,USER.id,async level=>{
+    if(level!==AAL?.currentLevel)return false;
+    const m=await sb.from('archive_membership').select('archive_id, role, status, expires_at, ended_at').eq('user_id', USER.id);
+    const contributors=ARCS.filter(a=>a.role==='contributor');
+    if(contributors.length){
+      const t=await FFF.fn('contribute',{op:'targets'},{expectedUser:USER.id,timeout:12000});
+      if(!t.ok || !contributors.every(a=>t.data.archives?.some(x=>x.id===a.id&&x.code===a.code)))return false;
+    }
+    return !m.error && ARCS.filter(a=>a.role!=='contributor').every(a=>m.data?.some(r=>r.archive_id===a.id &&
+      r.role===a.role && r.status==='active' && r.ended_at===null && (r.expires_at===null||Date.parse(r.expires_at)>Date.now())));
+  },()=>{window.FFPond?.invalidate(); ARC=null; ARCS=[]; AAL=null;},()=>{
+    if(!document.querySelector('.famp,.part') && /^#a\/[^/]+\/(pond|family)(\/|$)/.test(location.hash))render();
+  });
+  if (window.FFPond) FFPond.init({ access, sb, esc, fmt, view, aal2: () => !!(AAL && AAL.currentLevel === 'aal2'), arc: () => ARC, rerender: async () => { await load(); rail(); } });
+  await load(); if(!access.active())return; $('gate').remove(); $('top').hidden = false; $('shell').hidden = false; render();
   sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && !leaving) location.replace('/sign-in/'); });
 })();
 }
