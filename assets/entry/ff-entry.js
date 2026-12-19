@@ -35,7 +35,11 @@
   else if (r.all.indexOf(h) >= 0) { focus = [h]; label = CAP(h); }
   var base = '/' + r.a + '/';
   // A route with its own page opens that page as it is (no Wheel starting view to set); "#all"/"#<branch>" still open the Wheel.
-  if (r.page && !h) { location.replace(base + r.page); return; }
+  if (r.page && !h) {
+    // a postcard arrival: the Wheel opens on its full depth, also on a phone (no other view state to set)
+    try { sessionStorage.setItem('ff-arrival:' + base, '/' + name + '/'); sessionStorage.removeItem('ff-wheel-depth'); } catch (e) { /* storage off */ }
+    location.replace(base + r.page); return;
+  }
   var dest = base + 'wheel.html' + (focus.length === 1 ? '?branch=' + focus[0] : focus.length > 1 ? '?branches=' + focus.join(',') : '');
   try {
     // this visit's starting view (overrides an older saved view only until the tab closes)

@@ -47,6 +47,11 @@ async function wheelState(page) {
   let fan = await page.evaluate(() => ({ path: decodeURIComponent(location.pathname + location.search), t: document.querySelector('#fan-svg').textContent }));
   rec('R0 /hiam-berg opens the Hiam + Berg side view', fan.path === '/georgeson-hiam/wheel.html?share=hiam,berg' && /Thomas Duane Hiam/.test(fan.t) && /Margaret Ann Berg/.test(fan.t) && !/Donald Dean Georgeson/.test(fan.t), fan.path);
   await page.screenshot({ path: (process.env.OUT || '/tmp/ce/') + 'shots/hiam-berg-1280.png' });
+  // R0p the postcard QR on a phone opens the side view on its full depth (not the 4-ring phone default)
+  { const c2 = await ctxFor(browser, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); const p2 = await c2.newPage();
+    await p2.goto('https://fourfrogs.family/hiam-berg'); await wheelState(p2);
+    const rings = await p2.evaluate(() => shownGen());
+    rec('R0p /hiam-berg on a 390 px phone opens at least 5 rings', rings >= 5, 'rings=' + rings); await c2.close(); }
   // R1 /georgeson-rosenow -> the Georgeson + Rosenow side view
   await page.goto('https://fourfrogs.family/georgeson-rosenow');
   await page.waitForFunction(() => document.querySelector('#fan-svg path'), null, { timeout: 20000 }); await page.waitForTimeout(1200);
