@@ -509,28 +509,26 @@ function profileForm(ctx) {
 }
 // ---------- no account: which family, then a guest key ----------
 const CODE_OF = { 'georgeson-hiam': 'GH', 'harris-ledford-archive': 'HLA' };
+// Which family? Only from where this visit came from: a Wheel card link (?archive=GH), the page that sent them here
+// (same-site referrer path) or the family card they arrived by (ff-entry). Otherwise they choose; never a silent default.
+const GUEST_FAMILIES = ['GH', 'HLA'];
 function guestCodes() {
   const q = new URLSearchParams(location.search), asked = (q.get('archive') || q.get('a') || '').toUpperCase();
-  if (/^[A-Z]{2,6}$/.test(asked)) return [asked];
-  const hint = askHint(); if (hint) return [hint];
-  const seen = new Set();
-  try { for (const k of Object.keys(localStorage)) { const m = k.match(/^(?:ff-explore|ff-family-lines|ff-guest):\/?([a-z0-9-]+|[A-Z]{2,6})\/?$/); const c = m && (CODE_OF[m[1]] || (/^[A-Z]{2,6}$/.test(m[1]) ? m[1] : '')); if (c) seen.add(c); } } catch {}
-  return [...seen];
+  if (/^[A-Z]{2,6}$/.test(asked)) return { codes: [asked], sure: true };
+  try { const r = new URL(document.referrer); const m = r.origin === location.origin && r.pathname.match(/^\/([a-z0-9-]+)\//); const c = m && CODE_OF[m[1]]; if (c) return { codes: [c], sure: true }; } catch {}
+  const hint = askHint(); if (hint) return { codes: [hint], sure: true };
+  return { codes: GUEST_FAMILIES, sure: false };
 }
 async function guestBoot() {
-  const codes = guestCodes();
-  for (const c of codes) { const g = guestGet(c); if (g) { GUEST = g; owner = 'guest:' + c + ':' + g.key.slice(4, 16); return true; } }
+  const { codes, sure } = guestCodes();
+  // a returning guest carries on with the family they chose before, but only when this visit points at it too
+  if (sure) { const g = guestGet(codes[0]); if (g) { GUEST = g; owner = 'guest:' + codes[0] + ':' + g.key.slice(4, 16); return true; } }
   const out = $('out'), h2 = out.querySelector('h2'), p = out.querySelector('p'), row = out.querySelector('.row'), mut = out.querySelector('p.mut');
-  if (!codes.length) {
-    h2.textContent = 'Which family is this for?';
-    p.textContent = 'Open the link, card or code word your family shared, then choose “+ Add”. You don’t need an account.';
-    row.hidden = false; row.innerHTML = '<a class="btn q" href="/sign-in/?next=%2Fadd%2F">I have an account: sign in</a>';
-    mut.hidden = true; show('out'); return false;
-  }
-  h2.textContent = 'Add something, no account needed';
+  const famName = c => ASK_NAMES[c] ? ASK_NAMES[c].replace(/^the /, 'The ') : c;
+  h2.textContent = sure && ASK_NAMES[codes[0]] ? `Add something for ${ASK_NAMES[codes[0]]}` : 'Add something, no account needed';
   p.textContent = 'Share a photo, a document or a memory with the family keeper. You’ll get a reference number when it arrives.';
   mut.hidden = true; row.hidden = false;
-  row.innerHTML = (codes.length > 1 ? '<fieldset class="gfam"><legend>Which family is this for?</legend>' + codes.map((c, i) => `<label class="chk"><input type="radio" name="gfam" value="${esc(c)}"${i ? '' : ' checked'}> ${esc(ASK_NAMES[c] ? ASK_NAMES[c].replace(/^the /, 'The ') : c)}</label>`).join('') + '</fieldset>' : '') +
+  row.innerHTML = (!sure ? '<fieldset class="gfam"><legend>Which family is this for?</legend>' + codes.map(c => `<label class="chk"><input type="radio" name="gfam" value="${esc(c)}"> ${esc(famName(c))}</label>`).join('') + '</fieldset>' : '') +
     '<label for="gName">Your name</label><input id="gName" autocomplete="name" maxlength="120" required aria-describedby="gNameH"><p id="gNameH" class="mut">So the keeper knows who sent it.</p>' +
     '<label for="gRel">How are you related? <span class="mut">(optional)</span></label><input id="gRel" maxlength="80" autocomplete="off" placeholder="Peggy’s niece">' +
     '<label class="chk"><input type="checkbox" id="gMine"> These are mine to share, or I have permission</label>' +
@@ -539,7 +537,10 @@ async function guestBoot() {
   show('out');
   return new Promise(resolve => {
     $('gGo').addEventListener('click', async () => {
-      const code = codes.length > 1 ? document.querySelector('input[name=gfam]:checked')?.value : codes[0];
+      const code = sure ? codes[0] : document.querySelector('input[name=gfam]:checked')?.value;
+      if (!code) { $('gS').textContent = 'Please choose which family this is for.'; document.querySelector('input[name=gfam]').focus(); return; }
+      const prev = guestGet(code);  // this device already sends to that family: carry on, no new key
+      if (prev) { GUEST = prev; owner = 'guest:' + code + ':' + prev.key.slice(4, 16); $('gate').textContent = 'Opening…'; show('gate'); resolve(true); return; }
       if (!$('gName').value.trim()) { $('gS').textContent = 'Please type your name, so the keeper knows who sent it.'; $('gName').focus(); return; }
       if (!$('gMine').checked) { $('gS').textContent = 'Please tick that these are yours to share, or that you have permission.'; $('gMine').focus(); return; }
       if (!$('gAdult').checked) { $('gS').textContent = 'Please tick “I’m 18 or older”. Younger family members add things with a grown-up’s help.'; $('gAdult').focus(); return; }
@@ -554,7 +555,7 @@ async function guestBoot() {
         return;
       }
       try { localStorage.setItem(GSTORE(code), JSON.stringify({ key: d.guest_key, name: $('gName').value.trim().slice(0, 120), relation: $('gRel').value.trim().slice(0, 80) })); } catch {}
-      GUEST = guestGet(code);
+      GUEST = guestGet(code); if (GUEST) GUEST.code = code;
       if (!GUEST) { $('gGo').disabled = false; $('gS').textContent = 'This browser won’t keep your place. Please allow site storage, or sign in.'; return; }
       owner = 'guest:' + code + ':' + GUEST.key.slice(4, 16);
       $('gate').textContent = 'Opening…'; show('gate');
