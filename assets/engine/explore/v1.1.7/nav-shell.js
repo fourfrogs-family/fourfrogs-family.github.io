@@ -123,6 +123,8 @@
     + ' #ffs .ff-textsize{padding:0 10px!important;font-size:0!important;gap:0!important}#ffs .ff-textsize .aa{font-size:16px!important}'
     + ' #ffs .ffx:not(:has(.ffx-tmp)){flex-wrap:nowrap}#ffs .ffx-chg{flex:none}#ffs .ffx-now{overflow:hidden}#ffs .ffx-view{flex:none;max-width:62%;overflow:hidden;text-overflow:ellipsis}#ffs .ffx:has(.ffx-view:not(:empty)) .ffx-now::before{display:none}#ffs .ffx-view:not(:empty)::after{margin-left:8px} #ffs .ffx{flex-wrap:wrap;row-gap:0}#ffs .ffx-eyebrow{display:none}#ffs .ffx-now{flex:0 1 auto;min-width:0;max-width:100%}#ffs .ffx-now .t{min-width:0}#ffs .ffx-now::before{content:"Exploring:";font-weight:500;color:#5c5262;margin-right:2px}'
     + ' #ffs .ffx-tmp{order:9;flex:1 0 100%;font-size:14px;padding-bottom:4px}#ffs .ffx-back{white-space:nowrap;margin-left:auto}'
+    + '}@media (max-width:639px){#ffs .ffx:has(.ffx-card){flex-wrap:wrap}#ffs .ffx:has(.ffx-card) .ffx-now{flex:0 1 auto;max-width:calc(100% - 110px)}#ffs .ffx .ffx-card{margin-left:auto}' // 06 F-xc-a: a card visitor's Back button wraps to its own right-aligned line on phones instead of panning the page
+    + '}@media (max-width:899px){'
     + ' .ffs-tabs{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:1250;background:#fff;border-top:1px solid #d8cfc0;padding:0 0 env(safe-area-inset-bottom)}'
     + ' .ffs-tabs a,.ffs-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;border:0;background:none;text-decoration:none;font:600 13px Inter,system-ui,sans-serif;color:var(--ink);cursor:pointer}'
     + ' .ffs-tabs > [aria-current="page"],.ffs-tabs .ffs-more-b[data-contains-current]{background:#f3ede3;box-shadow:inset 0 3px 0 var(--ink)}'
