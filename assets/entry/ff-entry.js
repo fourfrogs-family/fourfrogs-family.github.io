@@ -11,7 +11,14 @@
   var ROUTES = {
     hiam:      { a: 'georgeson-hiam', all: ['georgeson', 'rosenow', 'hiam', 'berg'], focus: ['hiam', 'berg'], label: 'Hiam & Berg' },
     georgeson: { a: 'georgeson-hiam', all: ['georgeson', 'rosenow', 'hiam', 'berg'], focus: ['georgeson', 'rosenow'], label: 'Georgeson & Rosenow' },
-    clint:     { a: 'harris-ledford-archive', all: ['harris', 'lunsford', 'ledford', 'gibson'], focus: [], label: '' }
+    clint:     { a: 'harris-ledford-archive', all: ['harris', 'lunsford', 'ledford', 'gibson'], focus: [], label: '' },
+    // single-family addresses (Halley, final Christmas QC 19 Dec): every eligible slice of the named family lights
+    berg:      { a: 'georgeson-hiam', all: ['georgeson', 'rosenow', 'hiam', 'berg'], focus: ['berg'], label: 'Berg' },
+    rosenow:   { a: 'georgeson-hiam', all: ['georgeson', 'rosenow', 'hiam', 'berg'], focus: ['rosenow'], label: 'Rosenow' },
+    harris:    { a: 'harris-ledford-archive', all: ['harris', 'lunsford', 'ledford', 'gibson'], focus: ['harris'], label: 'Harris' },
+    ledford:   { a: 'harris-ledford-archive', all: ['harris', 'lunsford', 'ledford', 'gibson'], focus: ['ledford'], label: 'Ledford' },
+    gibson:    { a: 'harris-ledford-archive', all: ['harris', 'lunsford', 'ledford', 'gibson'], focus: ['gibson'], label: 'Gibson' },
+    lunsford:  { a: 'harris-ledford-archive', all: ['harris', 'lunsford', 'ledford', 'gibson'], focus: ['lunsford'], label: 'Lunsford' }
   };
   var CAP = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
   var name = (location.pathname.split('/')[1] || '').toLowerCase();
@@ -29,6 +36,7 @@
     sessionStorage.setItem('ff-visit:ff-family-lines:' + base, JSON.stringify({ branches: focus.length ? focus : r.all.slice(), lines: [] }));
     // A second scan of this very same card is still a new arrival.
     sessionStorage.removeItem('ff-myst-entry:' + base);
+    sessionStorage.removeItem('ff-wheel-depth');   // the card decides the starting depth, not a depth picked earlier in this tab
     sessionStorage.setItem('ff-entry:' + base, JSON.stringify({ route: '/' + name + '/' + (location.hash || ''), focus: focus, label: label }));
   } catch (e) { /* storage off: the address alone still opens the right view */ }
   location.replace(dest);
