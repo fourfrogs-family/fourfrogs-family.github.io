@@ -463,7 +463,6 @@ function profileForm(ctx) {
   await sameSession();
   if (!t.ok) { $('gate').textContent = t.data.error === 'not_signed_in' ? 'Please sign in again.' : 'Couldn’t reach the family archive. Check your connection and reload this page.'; return; }
   TARGETS = t.data.archives || [];
-  if (!TARGETS.length) { $('out').querySelector('h2').textContent = 'Nothing to add to yet'; $('out').querySelector('p').textContent = 'This account can’t add to a family archive yet. Ask your keeper for your invite link.'; $('out').querySelector('.row').hidden = true; show('out'); return; }
   if (!await singleWriter()) {
     $('gate').textContent = 'Add something is already open. Close the other tab and reload this page.'; return;
   }
@@ -473,6 +472,7 @@ function profileForm(ctx) {
   await sameSession();
   // the draft's archive is no longer open to this account: keep the draft here, say so (never move it silently)
   if (D && D.owner === owner && D.status !== 'sent' && !TARGETS.some(a=>a.id===D.archive_id) && allItems().length) { held(); return; }
+  if (!TARGETS.length) { $('out').querySelector('h2').textContent = 'Nothing to add to yet'; $('out').querySelector('p').textContent = 'This account can’t add to a family archive yet. Ask your keeper for your invite link.'; $('out').querySelector('.row').hidden = true; show('out'); return; }
   if (D && (D.owner !== owner || !TARGETS.some(a=>a.id===D.archive_id))) {
     $('gate').textContent = 'This draft is unavailable. Please check your family access before continuing.'; return;
   }
