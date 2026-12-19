@@ -410,7 +410,7 @@ async function run() {
 // a draft for an archive this account can no longer add to: it stays on this device, bound to that archive
 function held() {
   const n = allItems().length, was = D.archive_name || 'family';
-  $('heldMsg').textContent = `This account can no longer add to the ${was} archive. Your ${plural(n, 'thing')} ${n === 1 ? 'was' : 'were'} not sent and ${n === 1 ? 'is' : 'are'} still on this device. Ask that archive's keeper, then open this page again.`;
+  $('heldMsg').textContent = `This account can no longer add to the ${arcLabel(was)}. Your ${plural(n, 'thing')} ${n === 1 ? 'was' : 'were'} not sent and ${n === 1 ? 'is' : 'are'} still on this device. Ask that archive's keeper, then open this page again.`;
   show('held'); focusH('heldH');
 }
 async function finish() {
@@ -444,7 +444,7 @@ $('without').addEventListener('click', async () => { $('failRow').hidden = true;
 function receipt(r) {
   show('receipt');
   const miss = r.files_missing || 0;
-  $('recSum').textContent = `${plural(r.items.length, 'thing')} and ${plural(r.files_arrived, 'picture')} arrived safely in the ${r.archive_name || 'family'} archive${miss ? `. ${plural(miss, 'picture')} didn’t arrive` : ''}. The keepers of that archive have them now.`;
+  $('recSum').textContent = `${plural(r.items.length, 'thing')} and ${plural(r.files_arrived, 'picture')} arrived safely in the ${arcLabel(r.archive_name)}${miss ? `. ${plural(miss, 'picture')} didn’t arrive` : ''}. The keepers of that archive have them now.`;
   $('recList').innerHTML = r.items.map((it, i) => `<li class="it"><b>${i + 1}. ${esc(it.title || kindName(it.kind))}</b><span class="mut">${plural(it.files_arrived, 'picture')} arrived${it.files_missing ? `, ${it.files_missing} missing` : ''}</span></li>`).join('');
   $('recCode').textContent = `Receipt ${r.receipt_code}${r.sent_at ? ', ' + new Date(r.sent_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''}. Nothing is shown to anyone else until your keeper has looked at it.`;
   focusH('recH');
@@ -455,6 +455,8 @@ $('again').addEventListener('click', async () => { if (D.profile) { location.rep
 // accepted is a keeper's decision only; "added to the archive" is said only when the server says it was applied
 const ST = { awaiting_review: 'Waiting for a keeper to look at it.', needs_clarification: 'A keeper has a question for you.', accepted: 'A keeper accepted it. It isn’t in the archive yet.',
   deferred: 'A keeper will come back to it later.', declined: 'A keeper looked at it and didn’t add it.' };
+// an archive's name may already end in "archive" ("Georgeson–Hiam family archive"): never say it twice (06 L-gl-a)
+const arcLabel = n => { n = String(n || 'family').trim(); return /\barchive$/i.test(n) ? n : n + ' archive'; };
 const stText = it => it.applied_at ? 'Added to the archive.' : (ST[it.status] || 'Arrived safely. Waiting for a keeper to look at it.');
 async function sentList() {
   const box = $('sent'); box.textContent = 'Looking…';
@@ -462,7 +464,7 @@ async function sentList() {
   if (!r.ok) { box.innerHTML = '<p class="err">Couldn’t check just now. Please try again later.</p>'; return; }
   const bs = (r.data.batches || []).filter(b => b.sent_at);
   if (!bs.length) { box.innerHTML = `<p class="mut">Nothing sent from this ${GUEST ? 'phone or computer' : 'account'} yet.</p>`; return; }
-  box.innerHTML = `<ul class="lst">${bs.slice(0, 20).map(b => `<li class="it2"><span><b>${esc(new Date(b.sent_at).toLocaleDateString([], { month: 'short', day: 'numeric' }))}</b> · ${plural(b.items, 'thing')} to the ${esc(b.archive_name || 'family')} archive <span class="mut">${esc(b.receipt_code || '')}</span></span><button type="button" class="q sm" data-chk="${esc(b.batch_id)}">Check</button><div class="st" id="st-${esc(b.batch_id)}"></div></li>`).join('')}</ul>`;
+  box.innerHTML = `<ul class="lst">${bs.slice(0, 20).map(b => `<li class="it2"><span><b>${esc(new Date(b.sent_at).toLocaleDateString([], { month: 'short', day: 'numeric' }))}</b> · ${plural(b.items, 'thing')} to the ${esc(arcLabel(b.archive_name))} <span class="mut">${esc(b.receipt_code || '')}</span></span><button type="button" class="q sm" data-chk="${esc(b.batch_id)}">Check</button><div class="st" id="st-${esc(b.batch_id)}"></div></li>`).join('')}</ul>`;
 }
 $('sentW').addEventListener('toggle', () => { if ($('sentW').open) sentList(); });
 $('sent').addEventListener('click', async e => {
@@ -480,9 +482,9 @@ function arcs() {
   // once sending has started, the batch belongs to that archive: no switching
   sel.disabled = !!D.batch_id;
   const a = TARGETS.find(x => x.id === D.archive_id); if (a) D.archive_name = a.name;
-  $('to').textContent = a && TARGETS.length === 1 ? `for the ${a.name} archive` : '';
+  $('to').textContent = a && TARGETS.length === 1 ? `for the ${arcLabel(a.name)}` : '';
   // who gets it and how it is looked at, said where the person decides to send
-  $('bTo').textContent = `This goes to the keepers of the ${arcName(D.archive_id)} archive. They look at everything first: nothing is shown to anyone else, and nothing in the archive changes, until a keeper adds it.`;
+  $('bTo').textContent = `This goes to the keepers of the ${arcLabel(arcName(D.archive_id))}. They look at everything first: nothing is shown to anyone else, and nothing in the archive changes, until a keeper adds it.`;
 }
 // switching archive with things already in the draft: ask, never move them silently
 let arcWant = null;
@@ -491,14 +493,14 @@ $('arc').addEventListener('change', async e => {
   if (ended || D.profile || D.status !== 'editing' || D.batch_id || !TARGETS.some(a => a.id === to) || to === D.archive_id) { arcs(); return; }
   if (allItems().length) {
     arcWant = to; e.target.value = D.archive_id;
-    $('arcAskQ').textContent = `Send your ${plural(allItems().length, 'thing')} to the ${arcName(to)} archive instead of the ${arcName(D.archive_id)} archive?`;
-    $('arcYes').textContent = `Yes, the ${arcName(to)} archive`; $('arcNo').textContent = `Keep the ${arcName(D.archive_id)} archive`;
+    $('arcAskQ').textContent = `Send your ${plural(allItems().length, 'thing')} to the ${arcLabel(arcName(to))} instead of the ${arcLabel(arcName(D.archive_id))}?`;
+    $('arcYes').textContent = `Yes, the ${arcLabel(arcName(to))}`; $('arcNo').textContent = `Keep the ${arcLabel(arcName(D.archive_id))}`;
     $('arcAsk').hidden = false; $('arcYes').focus(); return;
   }
   await setArc(to);
 });
 async function setArc(to) { D.archive_id = to; D.archive_name = arcName(to); PREFS = {}; await save(); arcs(); }
-$('arcYes').addEventListener('click', async () => { $('arcAsk').hidden = true; if (arcWant && D.status === 'editing' && !D.batch_id && TARGETS.some(a => a.id === arcWant)) { await setArc(arcWant); say(`Now going to the ${arcName(D.archive_id)} archive.`); } arcWant = null; $('arc').focus(); });
+$('arcYes').addEventListener('click', async () => { $('arcAsk').hidden = true; if (arcWant && D.status === 'editing' && !D.batch_id && TARGETS.some(a => a.id === arcWant)) { await setArc(arcWant); say(`Now going to the ${arcLabel(arcName(D.archive_id))}.`); } arcWant = null; $('arc').focus(); });
 $('arcNo').addEventListener('click', () => { $('arcAsk').hidden = true; arcWant = null; $('arc').focus(); });
 
 // Profile links carry only an archive code, an opaque profile id and intent.
