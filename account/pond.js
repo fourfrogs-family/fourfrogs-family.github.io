@@ -504,7 +504,7 @@ window.FFPond = (() => {
       const { data: code, error } = await sb.rpc('create_invitation', { p_archive: a.id, p_purpose: 'contribute', p_email: m, p_days: 30, p_note: n || null });
       if (!valid()) return;
       if (error || !code) { er.textContent = 'That didn’t work. Please try again.'; er.hidden = false; return; }
-      const link = `https://fourfrogs.family/join/#${code}`, msg = `Hi${n ? ' ' + n.split(' ').pop() : ''}! Here’s your link to add photos, recipes and memories to our family archive: ${link}\nIt works once, with this email: ${m}. You’ll choose a password, then tap Add something.`;
+      const link = `https://fourfrogs.family/join/#${code}`, msg = `Hi${n ? ' ' + n.trim().split(/\s+/)[0] : ''}! Here’s your link to add photos, recipes and memories to our family archive: ${link}\nIt works once, with this email: ${m}. You’ll choose a password, then tap Add something.`;
       family(a, `<section class="box made" id="made" tabindex="-1"><h2>Invite link for ${e(n || m)}</h2><p class="mut">Copy it now: for safety it is shown only once.</p>
         <label for="mkL">Link</label><input id="mkL" type="text" readonly value="${e(link)}"><div class="row"><button type="button" data-copy="mkL">Copy link</button></div>
         <label for="mkM">A message you can send</label><textarea id="mkM" readonly rows="4">${e(msg)}</textarea><div class="row"><button type="button" class="q" data-copy="mkM">Copy message</button></div>
