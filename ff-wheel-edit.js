@@ -365,6 +365,7 @@ function watchAccess(sb, identity, check, invalidate, resume) {
       var had = document.activeElement === btn;
       host.appendChild(btn);
       if (had) btn.focus();
+      if (window.ffMoreFit) window.ffMoreFit();   // Halley 19 Dec: the "N older · Show" pill moves rather than push Edit Wheel onto its own row
     }
   }
   function watchSheet() {
