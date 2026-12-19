@@ -4,7 +4,9 @@
     const nav = input.closest('.ff-nav');
     const action = document.createElement('div');
     action.className = 'ff-counter-action';
-    nav.after(action);
+    // Halley 19 Dec ("way too much of a gap"): the action sits under the question, not on its own row below the pager.
+    const copy = root.querySelector('.ff-copy');
+    if (copy) copy.append(action); else nav.after(action);
     action.append(read, reset);
     let total = 0;
     let index = 0;
