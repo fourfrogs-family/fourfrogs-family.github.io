@@ -200,7 +200,7 @@
     var u = val('u18');
     var note = liv === 'No' ? 'Once ' + (KEEPER ? KEEPER + ' adds' : "it's added") + ', people who have died can be shown like the rest of the tree.'
       : (u === 'Yes' || u === 'Not sure') && liv !== 'No'
-        ? 'Children under 18 are never shown publicly. Only family the keeper lets in can see them, and their parent and the keeper decide who.'
+        ? 'Children stay private. Their parent and the keeper choose which family can see them.'
         : 'Living people stay hidden. They are shown only if they say yes, or if they ask ' + (KEEPER || 'the keeper') + ' to record their yes for them.';
     $('ffar-privnote').textContent = note;
     var h = dlg.querySelector('#ffar-h');
