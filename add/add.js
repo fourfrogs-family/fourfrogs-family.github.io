@@ -14,7 +14,7 @@ const HINT = { collection: 'Take one photo of everything together. You can point
 const ROLES = [['front', 'Front'], ['back', 'Back'], ['angle', 'Another side'], ['page', 'Page'], ['related', 'Goes with it'], ['whole_collection', 'Everything together']];
 const OK_TYPE = /^(image\/(jpeg|png|heic|heif|webp|tiff)|application\/pdf)$/;
 const EXT_TYPE = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', heic: 'image/heic', heif: 'image/heif', webp: 'image/webp', tif: 'image/tiff', tiff: 'image/tiff', pdf: 'application/pdf' };
-const MAX = 50 * 1024 * 1024;
+const MAX = 50 * 1024 * 1024, GUEST_MAX = 15 * 1024 * 1024;  // guests: 15 MB a file (0040)
 const YN = [['yes', 'Yes'], ['no', 'No'], ['not_sure', 'Not sure']];
 
 let sb = null, TARGETS = [], D = null, PREFS = {}, CUR = null, sending = false, urls = new Map();
@@ -28,6 +28,39 @@ $('big').addEventListener('click', () => { const on = !document.documentElement.
 const newItem = kind => ({ cid: uuid(), kind: kind || '', title: '', date_text: '', place_text: '', people_text: '', people_unsure: false, memory_text: '', difference_note: '', files: [] });
 const newDraft = () => ({ owner, id: uuid(), archive_id: (D && D.archive_id) || PREFS.archive_id || null, status: 'editing', items: [], cur: newItem(''), batch_id: null, receipt_code: null, receipt: null, created: Date.now() });
 let owner = '', ended = false;
+// Guest (no account; Halley 19 Dec, backend 0039): someone who reached a family's site by its link, card or code word
+// may send to that family's Frog Pond with a guest key from `contribute`. The key lives on this device only, is good
+// for that one archive, and reads back nothing but this device's own reference numbers.
+let GUEST = null;
+const GSTORE = c => 'ff-guest:' + c;
+function guestGet(c) { try { const g = JSON.parse(localStorage.getItem(GSTORE(c)) || 'null'); return g && /^ffg_[A-Za-z0-9_-]{43}$/.test(g.key) ? { code: c, key: g.key, name: String(g.name || '').slice(0, 120), relation: String(g.relation || '').slice(0, 80) } : null; } catch { return null; } }
+async function cfn(body, opts) {
+  if (!GUEST) return FFF.fn('contribute', body, { expectedUser: owner, ...(opts || {}) });
+  if (guestGet(GUEST.code)?.key !== GUEST.key) return { ok: false, status: 401, data: { error: 'not_signed_in' } };
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), (opts && opts.timeout) || 30000);
+  try {
+    const r = await fetch(FFF.url + '/functions/v1/contribute', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: FFF.key, 'X-FF-Guest': GUEST.key }, body: JSON.stringify(body || {}), signal: ctl.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
+    let data = null; try { data = await r.json(); } catch {}
+    if (r.status === 401) { try { localStorage.setItem(GSTORE(GUEST.code), JSON.stringify({ key: null })); } catch {} }  // keeps which family, drops the key
+    return { ok: r.ok, status: r.status, data: data || {} };
+  } catch { return { ok: false, status: 0, data: { error: 'network' } }; } finally { clearTimeout(t); }
+}
+// Guest upload (backend 0041, Security M-1): no signed upload URL; the file goes to the function, which reads at most
+// 15 MB and stores it only when size, SHA-256 and kind match what was declared.
+async function guestPut(f, blob) {
+  await sameSession();
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 120000);
+  let r;
+  try {
+    r = await fetch(FFF.url + '/functions/v1/contribute?op=put&batch_id=' + encodeURIComponent(D.batch_id) + '&client_file_id=' + encodeURIComponent(f.fid),
+      { method: 'POST', headers: { 'Content-Type': f.mime, apikey: FFF.key, 'X-FF-Guest': GUEST.key }, body: blob, signal: ctl.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
+  } catch { throw Object.assign(new Error('network'), { code: 'network' }); } finally { clearTimeout(t); }
+  await sameSession();
+  if (r.ok) return;
+  let code = 'server'; try { code = (await r.json()).error || code; } catch {}
+  if (r.status === 401) { try { localStorage.setItem(GSTORE(GUEST.code), JSON.stringify({ key: null })); } catch {} }
+  throw Object.assign(new Error(code), { code: code === 'not_stored' ? 'network' : code });  // not_stored: ask again and resend
+}
 const draftKey = () => 'contribution:v2:' + owner;
 const blobKey = id => draftKey() + ':' + D.id + ':' + id;
 const save = () => !owner || ended || D?.owner !== owner || D.status === 'sent' ? Promise.resolve() :
@@ -39,6 +72,7 @@ function stopSession() {
   location.reload();
 }
 async function sameSession() {
+  if (GUEST) { if (ended || guestGet(GUEST.code)?.key !== GUEST.key) { stopSession(); throw Object.assign(new Error('Session changed'), {code:'not_signed_in'}); } return; }
   const session = (await sb.auth.getSession()).data.session;
   if (ended || !owner || session?.user?.id !== owner) {
     stopSession(); throw Object.assign(new Error('Session changed'), {code:'not_signed_in'});
@@ -201,7 +235,7 @@ async function addFiles(list, from) {
   for (const file of files) {
     const mime = mimeOf(file);
     if (!OK_TYPE.test(mime)) { bad.push(`${file.name}: this kind of file can’t be added (photos and PDFs only)`); continue; }
-    if (file.size > MAX) { bad.push(`${file.name}: too big (over 50 MB)`); continue; }
+    if (file.size > (GUEST ? GUEST_MAX : MAX)) { bad.push(`${file.name}: too big (over ${GUEST ? 15 : 50} MB)`); continue; }
     if (!file.size) { bad.push(`${file.name}: the file is empty`); continue; }
     const buf = await file.arrayBuffer(), fid = uuid(), blob = new Blob([buf], { type: mime });
     const f = { fid, name: file.name || 'photo.jpg', mime, bytes: file.size, sha256: await sha256(buf), dhash: mime === 'application/pdf' ? null : await dhash(blob), captured_at: file.lastModified ? new Date(file.lastModified).toISOString() : null, role: defRole(D.cur.kind, D.cur.files.length), roleSet: false, state: 'new' };
@@ -304,11 +338,11 @@ async function call(op, body) {
     await online();
     await sameSession();
     if (!D || D.owner !== owner || !TARGETS.some(a=>a.id===D.archive_id)) throw Object.assign(new Error('Archive unavailable'), {code:'not_allowed'});
-    const r = await FFF.fn('contribute', { op, ...body }, { expectedUser:owner, timeout: op === 'confirm' ? 90000 : 30000 });
+    const r = await cfn({ op, ...body }, { timeout: op === 'confirm' ? 90000 : 30000 });
     await sameSession();
     if (r.ok) return r.data;
     const code = r.data.error || 'server';
-    if (code === 'not_signed_in' && i < 2) { await sb.auth.refreshSession().catch(() => {}); continue; }
+    if (code === 'not_signed_in' && i < 2 && !GUEST) { await sb.auth.refreshSession().catch(() => {}); continue; }
     if (PERM.has(code) || code === 'not_stored' || code === 'not_signed_in' || i >= 3) { const e = new Error(code); e.code = code; throw e; }
     await wait([1500, 4000, 10000][i] * (code === 'rate_limited' ? 3 : 1));
   }
@@ -323,6 +357,7 @@ function progress() {
   $('meter').style.width = (fs.length ? Math.round(done / fs.length * 100) : 100) + '%';
   $('plist').innerHTML = fs.filter(x => x.f.state === 'failed').map(x => `<li>${esc(x.f.name)}: ${esc(x.f.why || 'didn’t arrive')}</li>`).join('');
 }
+const WHY_GUEST = { too_big: 'too big (over 15 MB)', rate_limited: 'that’s a lot for one day. Please try again tomorrow' };
 const WHY = { bad_type: 'this kind of file can’t be added', too_big: 'too big (over 50 MB)', not_stored: 'it didn’t arrive whole', network: 'no connection', not_allowed: 'this account can’t add to this archive', not_signed_in: 'you were signed out', rate_limited: 'too many at once', server: 'the archive didn’t answer' };
 async function sendFile(it, f) {
   for (let t = 0; t < 3 && f.state !== 'stored'; t++) {
@@ -332,13 +367,16 @@ async function sendFile(it, f) {
         const blob = await FFQ.getBlob(blobKey(f.fid)); if (!blob) { f.state = 'failed'; f.why = 'the picture is no longer on this device'; return; }
         await online();
         await sameSession();
-        const up = await sb.storage.from('quarantine').uploadToSignedUrl(r.upload.path, r.upload.token, blob, { contentType: f.mime });
-        if (up.error) throw Object.assign(new Error('upload'), { code: 'network' });
-        await call('confirm', { batch_id: D.batch_id, client_file_id: f.fid });
+        if (GUEST) await guestPut(f, blob);  // guests: the bytes go through the function, which checks and stores them
+        else {
+          const up = await sb.storage.from('quarantine').uploadToSignedUrl(r.upload.path, r.upload.token, blob, { contentType: f.mime });
+          if (up.error) throw Object.assign(new Error('upload'), { code: 'network' });
+          await call('confirm', { batch_id: D.batch_id, client_file_id: f.fid });
+        }
       }
       f.state = 'stored'; f.why = null;
     } catch (e) {
-      f.why = WHY[e.code] || WHY.server; f.code = e.code;
+      f.why = (GUEST && WHY_GUEST[e.code]) || WHY[e.code] || WHY.server; f.code = e.code;
       if (PERM.has(e.code) || e.code === 'not_signed_in') { f.state = 'failed'; break; }
       await wait([2000, 6000, 15000][t]);
     }
@@ -350,8 +388,8 @@ async function run() {
   if (sending) return; sending = true; show('sending'); $('failRow').hidden = true; focusH('sendH'); keepAwake(true);
   try {
     if (!D.batch_id) {
-      const me = (await sb.auth.getUser()).data.user, nm = me?.user_metadata?.name || me?.user_metadata?.full_name || '';
-      const r = await call('start', { archive_id: D.archive_id, client_submission_id: D.id, contributor: nm ? { name: nm } : undefined, on_behalf_of: D.on_behalf_of || undefined, privacy: D.privacy });
+      const me = GUEST ? null : (await sb.auth.getUser()).data.user, nm = GUEST ? GUEST.name : me?.user_metadata?.name || me?.user_metadata?.full_name || '';
+      const r = await call('start', { archive_id: D.archive_id, client_submission_id: D.id, contributor: nm ? { name: nm, ...(GUEST && GUEST.relation ? { relation: GUEST.relation } : {}) } : undefined, on_behalf_of: D.on_behalf_of || undefined, privacy: D.privacy });
       D.batch_id = r.batch_id; D.receipt_code = r.receipt_code; await save();
     }
     files().forEach(({ f }) => { if (f.state === 'failed') { f.state = 'new'; f.code = null; } }); progress();
@@ -364,7 +402,7 @@ async function run() {
     await finish();
   } catch (e) {
     sending = false; keepAwake(false);
-    if (e.code === 'not_allowed') { const t = await FFF.fn('contribute', { op: 'targets' }, {expectedUser:owner}); if (t.ok) { TARGETS = (t.data.archives || []); if (!TARGETS.some(a => a.id === D.archive_id)) { D.status = 'editing'; await save(); held(); return; } } }
+    if (e.code === 'not_allowed') { const t = await cfn({ op: 'targets' }); if (t.ok) { TARGETS = (t.data.archives || []); if (!TARGETS.some(a => a.id === D.archive_id)) { D.status = 'editing'; await save(); held(); return; } } }
     $('prog').textContent = e.code === 'not_allowed' ? 'This account can’t add to this family archive. Please ask your keeper.' : e.code === 'not_signed_in' ? 'You were signed out. Sign in again and this carries on where it stopped.' : 'Couldn’t reach the archive. Check your connection, then try again.';
     $('failRow').hidden = false; $('without').hidden = true; $('retry').focus(); return;
   }
@@ -420,16 +458,16 @@ const ST = { awaiting_review: 'Waiting for a keeper to look at it.', needs_clari
 const stText = it => it.applied_at ? 'Added to the archive.' : (ST[it.status] || 'Arrived safely. Waiting for a keeper to look at it.');
 async function sentList() {
   const box = $('sent'); box.textContent = 'Looking…';
-  const r = await FFF.fn('contribute', { op: 'my_batches' }, {expectedUser:owner});
+  const r = await cfn({ op: 'my_batches' });
   if (!r.ok) { box.innerHTML = '<p class="err">Couldn’t check just now. Please try again later.</p>'; return; }
   const bs = (r.data.batches || []).filter(b => b.sent_at);
-  if (!bs.length) { box.innerHTML = '<p class="mut">Nothing sent from this account yet.</p>'; return; }
+  if (!bs.length) { box.innerHTML = `<p class="mut">Nothing sent from this ${GUEST ? 'phone or computer' : 'account'} yet.</p>`; return; }
   box.innerHTML = `<ul class="lst">${bs.slice(0, 20).map(b => `<li class="it2"><span><b>${esc(new Date(b.sent_at).toLocaleDateString([], { month: 'short', day: 'numeric' }))}</b> · ${plural(b.items, 'thing')} to the ${esc(b.archive_name || 'family')} archive <span class="mut">${esc(b.receipt_code || '')}</span></span><button type="button" class="q sm" data-chk="${esc(b.batch_id)}">Check</button><div class="st" id="st-${esc(b.batch_id)}"></div></li>`).join('')}</ul>`;
 }
 $('sentW').addEventListener('toggle', () => { if ($('sentW').open) sentList(); });
 $('sent').addEventListener('click', async e => {
   const btn = e.target.closest('[data-chk]'); if (!btn) return; const out = $('st-' + btn.dataset.chk); out.textContent = 'Checking…'; btn.disabled = true;
-  const r = await FFF.fn('contribute', { op: 'receipt', batch_id: btn.dataset.chk }, {expectedUser:owner}); btn.disabled = false;
+  const r = await cfn({ op: 'receipt', batch_id: btn.dataset.chk }); btn.disabled = false;
   if (!r.ok) { out.textContent = 'Couldn’t check just now. Please try again later.'; return; }
   out.innerHTML = `<ul class="sts">${(r.data.items || []).map((it, i) => `<li><b>${i + 1}. ${esc(it.title || kindName(it.kind))}</b>: ${esc(stText(it))}${it.status === 'needs_clarification' && it.status_note ? `<br><span class="q2">The keeper asks: ${esc(it.status_note)}</span>` : ''}${it.files_missing ? ` <span class="mut">${plural(it.files_missing, 'picture')} didn’t arrive.</span>` : ''}</li>`).join('')}</ul>`;
 });
@@ -489,21 +527,80 @@ function profileForm(ctx) {
   $('kindsF').before($('more'));
   $('arc').disabled = true;
 }
+// ---------- no account: which family, then a guest key ----------
+const CODE_OF = { 'georgeson-hiam': 'GH', 'harris-ledford-archive': 'HLA' };
+// Which family? Only from where this visit came from: a Wheel card link (?archive=GH), the page that sent them here
+// (same-site referrer path) or the family card they arrived by (ff-entry). Otherwise they choose; never a silent default.
+const GUEST_FAMILIES = ['GH', 'HLA'];
+function guestCodes() {
+  const q = new URLSearchParams(location.search), asked = (q.get('archive') || q.get('a') || '').toUpperCase();
+  if (/^[A-Z]{2,6}$/.test(asked)) return { codes: [asked], sure: true };
+  try { const r = new URL(document.referrer); const m = r.origin === location.origin && r.pathname.match(/^\/([a-z0-9-]+)\//); const c = m && CODE_OF[m[1]]; if (c) return { codes: [c], sure: true }; } catch {}
+  const hint = askHint(); if (hint) return { codes: [hint], sure: true };
+  return { codes: GUEST_FAMILIES, sure: false };
+}
+async function guestBoot() {
+  const { codes, sure } = guestCodes();
+  // a returning guest carries on with the family they chose before, but only when this visit points at it too
+  if (sure) { const g = guestGet(codes[0]); if (g) { GUEST = g; owner = 'guest:' + codes[0] + ':' + g.key.slice(4, 16); return true; } }
+  const out = $('out'), h2 = out.querySelector('h2'), p = out.querySelector('p'), row = out.querySelector('.row'), mut = out.querySelector('p.mut');
+  const famName = c => ASK_NAMES[c] ? ASK_NAMES[c].replace(/^the /, 'The ') : c;
+  h2.textContent = sure && ASK_NAMES[codes[0]] ? `Add something for ${ASK_NAMES[codes[0]]}` : 'Add something, no account needed';
+  p.textContent = 'Share a photo, a document or a memory with the family keeper. You’ll get a reference number when it arrives.';
+  mut.hidden = true; row.hidden = false;
+  row.innerHTML = (!sure ? '<fieldset class="gfam"><legend>Which family is this for?</legend>' + codes.map(c => `<label class="chk"><input type="radio" name="gfam" value="${esc(c)}"> ${esc(famName(c))}</label>`).join('') + '</fieldset>' : '') +
+    '<label for="gName">Your name</label><input id="gName" autocomplete="name" maxlength="120" required aria-describedby="gNameH"><p id="gNameH" class="mut">So the keeper knows who sent it.</p>' +
+    '<label for="gRel">How are you related? <span class="mut">(optional)</span></label><input id="gRel" maxlength="80" autocomplete="off" placeholder="Peggy’s niece">' +
+    '<label class="chk"><input type="checkbox" id="gMine"> These are mine to share, or I have permission</label>' +
+    '<label class="chk"><input type="checkbox" id="gAdult"> I’m 18 or older</label>' +
+    '<button type="button" id="gGo">Continue</button><a class="btn q" href="/sign-in/?next=' + encodeURIComponent(returnPath) + '">I have an account: sign in</a><p id="gS" class="mut" role="status"></p>';
+  show('out');
+  return new Promise(resolve => {
+    $('gGo').addEventListener('click', async () => {
+      const code = sure ? codes[0] : document.querySelector('input[name=gfam]:checked')?.value;
+      if (!code) { $('gS').textContent = 'Please choose which family this is for.'; document.querySelector('input[name=gfam]').focus(); return; }
+      const prev = guestGet(code);  // this device already sends to that family: carry on, no new key
+      if (prev) { GUEST = prev; owner = 'guest:' + code + ':' + prev.key.slice(4, 16); $('gate').textContent = 'Opening…'; show('gate'); resolve(true); return; }
+      if (!$('gName').value.trim()) { $('gS').textContent = 'Please type your name, so the keeper knows who sent it.'; $('gName').focus(); return; }
+      if (!$('gMine').checked) { $('gS').textContent = 'Please tick that these are yours to share, or that you have permission.'; $('gMine').focus(); return; }
+      if (!$('gAdult').checked) { $('gS').textContent = 'Please tick “I’m 18 or older”. Younger family members add things with a grown-up’s help.'; $('gAdult').focus(); return; }
+      $('gGo').disabled = true; $('gS').textContent = 'One moment…';
+      let r = null;
+      try { r = await fetch(FFF.url + '/functions/v1/contribute', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: FFF.key }, body: JSON.stringify({ op: 'guest_start', archive_code: code, adult: true, mine_to_share: true }), credentials: 'omit', referrerPolicy: 'no-referrer' }); } catch {}
+      const d = r ? await r.json().catch(() => ({})) : {};
+      if (!r || !r.ok || !d.guest_key) {
+        $('gGo').disabled = false;
+        $('gS').textContent = r && r.status === 429 ? 'Lots of people are adding right now. Please try again in a few minutes.' :
+          r && r.status === 403 ? 'This family isn’t taking things without an account. Please sign in, or ask your keeper.' : 'Couldn’t reach the family archive. Check your connection and try again.';
+        return;
+      }
+      try { localStorage.setItem(GSTORE(code), JSON.stringify({ key: d.guest_key, name: $('gName').value.trim().slice(0, 120), relation: $('gRel').value.trim().slice(0, 80) })); } catch {}
+      GUEST = guestGet(code); if (GUEST) GUEST.code = code;
+      if (!GUEST) { $('gGo').disabled = false; $('gS').textContent = 'This browser won’t keep your place. Please allow site storage, or sign in.'; return; }
+      owner = 'guest:' + code + ':' + GUEST.key.slice(4, 16);
+      $('gate').textContent = 'Opening…'; show('gate');
+      resolve(true);
+    });
+  });
+}
 // ---------- start ----------
 (async () => {
   const w = await FFF.where();
-  if (w === 'signin') { show('out'); return; }
-  if (w === 'newpw' || w === 'mfa') { location.replace('/sign-in/?next=' + encodeURIComponent(returnPath)); return; }
   sb = FFF.sb;
+  if (w === 'signin') { if (!await guestBoot()) return; }
+  else {
+  if (w === 'newpw' || w === 'mfa') { location.replace('/sign-in/?next=' + encodeURIComponent(returnPath)); return; }
   const verified = await sb.auth.getUser();
   owner = verified.data?.user?.id;
   if (!owner || verified.error) { $('gate').textContent = 'Please sign in again before adding anything.'; return; }
   sb.auth.onAuthStateChange((event,session) => {
     if (event === 'SIGNED_OUT' || session?.user?.id !== owner) stopSession();
   });
+  }
   await sameSession();
-  const t = await FFF.fn('contribute', { op: 'targets' }, {expectedUser:owner});
+  const t = await cfn({ op: 'targets' });
   await sameSession();
+  if (!t.ok && GUEST && t.data.error === 'not_signed_in') { location.reload(); return; }
   if (!t.ok) { $('gate').textContent = t.data.error === 'not_signed_in' ? 'Please sign in again.' : 'Couldn’t reach the family archive. Check your connection and reload this page.'; return; }
   TARGETS = t.data.archives || [];
   if (!await singleWriter()) {
@@ -543,5 +640,5 @@ function profileForm(ctx) {
   if (D.profile) profileForm(D.profile);
   if (allItems().length) say(`Your ${plural(allItems().length, 'thing')} from before ${allItems().length === 1 ? 'is' : 'are'} still here.`);
   if (!(await FFQ.persistent())) say('This browser won’t keep pictures if the page closes. Send before you leave.', true);
-})();
+})().catch(e => { if (e?.code !== 'not_signed_in') throw e; });  // a changed session or key reloads the page (06 L-gs-a)
 }
