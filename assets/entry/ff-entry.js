@@ -1,4 +1,5 @@
-/* Card entry routes (Christmas postcards, C1 brief 15 Dec 2026): https://fourfrogs.family/hiam, /georgeson, /clint.
+/* Card entry routes (Christmas postcards, C1 brief 15 Dec 2026; family addresses 19 Dec): /hiam-berg and /georgeson-rosenow
+   (postcard QR codes), /clint, and one address per family (/hiam /berg /georgeson /rosenow /harris /ledford /gibson /lunsford).
    A printed address is a LOCATOR, never a key (RC03). It opens the same public Wheel anyone can already open, with a
    starting view picked for that card. It grants nothing, stores no identity and sends nothing anywhere.
    - Destinations are fixed here, inside this site only (no third-party redirect, no scan tracker).
@@ -9,9 +10,21 @@
 (function () {
   'use strict';
   var ROUTES = {
-    hiam:      { a: 'georgeson-hiam', all: ['georgeson', 'rosenow', 'hiam', 'berg'], focus: ['hiam', 'berg'], label: 'Hiam & Berg' },
-    georgeson: { a: 'georgeson-hiam', all: ['georgeson', 'rosenow', 'hiam', 'berg'], focus: ['georgeson', 'rosenow'], label: 'Georgeson & Rosenow' },
-    clint:     { a: 'harris-ledford-archive', all: ['harris', 'lunsford', 'ledford', 'gibson'], focus: [], label: '' }
+    // Halley 19 Dec: one family per surname address; the postcard QR codes open the pairs.
+    // Halley 19 Dec: each postcard QR opens that side of the family as its own view (the whole archive shared down to
+    // the two families, centred on that generation, four grandparent colours), not the main Wheel with slices lit.
+    'hiam-berg':         { a: 'georgeson-hiam', all: ['georgeson', 'rosenow', 'hiam', 'berg'], focus: ['hiam', 'berg'], label: 'Hiam & Berg', page: 'wheel.html?share=hiam,berg' },
+    'georgeson-rosenow': { a: 'georgeson-hiam', all: ['georgeson', 'rosenow', 'hiam', 'berg'], focus: ['georgeson', 'rosenow'], label: 'Georgeson & Rosenow', page: 'wheel.html?share=georgeson,rosenow' },
+    hiam:      { a: 'georgeson-hiam', all: ['georgeson', 'rosenow', 'hiam', 'berg'], focus: ['hiam'], label: 'Hiam' },
+    georgeson: { a: 'georgeson-hiam', all: ['georgeson', 'rosenow', 'hiam', 'berg'], focus: ['georgeson'], label: 'Georgeson' },
+    clint:     { a: 'harris-ledford-archive', all: ['harris', 'lunsford', 'ledford', 'gibson'], focus: [], label: '' },
+    // single-family addresses (Halley, final Christmas QC 19 Dec): every eligible slice of the named family lights
+    berg:      { a: 'georgeson-hiam', all: ['georgeson', 'rosenow', 'hiam', 'berg'], focus: ['berg'], label: 'Berg' },
+    rosenow:   { a: 'georgeson-hiam', all: ['georgeson', 'rosenow', 'hiam', 'berg'], focus: ['rosenow'], label: 'Rosenow' },
+    harris:    { a: 'harris-ledford-archive', all: ['harris', 'lunsford', 'ledford', 'gibson'], focus: ['harris'], label: 'Harris' },
+    ledford:   { a: 'harris-ledford-archive', all: ['harris', 'lunsford', 'ledford', 'gibson'], focus: ['ledford'], label: 'Ledford' },
+    gibson:    { a: 'harris-ledford-archive', all: ['harris', 'lunsford', 'ledford', 'gibson'], focus: ['gibson'], label: 'Gibson' },
+    lunsford:  { a: 'harris-ledford-archive', all: ['harris', 'lunsford', 'ledford', 'gibson'], focus: ['lunsford'], label: 'Lunsford' }
   };
   var CAP = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
   var name = (location.pathname.split('/')[1] || '').toLowerCase();
@@ -21,6 +34,8 @@
   if (h === 'all') { focus = []; label = ''; }
   else if (r.all.indexOf(h) >= 0) { focus = [h]; label = CAP(h); }
   var base = '/' + r.a + '/';
+  // A route with its own page opens that page as it is (no Wheel starting view to set); "#all"/"#<branch>" still open the Wheel.
+  if (r.page && !h) { location.replace(base + r.page); return; }
   var dest = base + 'wheel.html' + (focus.length === 1 ? '?branch=' + focus[0] : focus.length > 1 ? '?branches=' + focus.join(',') : '');
   try {
     // this visit's starting view (overrides an older saved view only until the tab closes)
@@ -29,6 +44,7 @@
     sessionStorage.setItem('ff-visit:ff-family-lines:' + base, JSON.stringify({ branches: focus.length ? focus : r.all.slice(), lines: [] }));
     // A second scan of this very same card is still a new arrival.
     sessionStorage.removeItem('ff-myst-entry:' + base);
+    sessionStorage.removeItem('ff-wheel-depth');   // the card decides the starting depth, not a depth picked earlier in this tab
     sessionStorage.setItem('ff-entry:' + base, JSON.stringify({ route: '/' + name + '/' + (location.hash || ''), focus: focus, label: label }));
   } catch (e) { /* storage off: the address alone still opens the right view */ }
   location.replace(dest);

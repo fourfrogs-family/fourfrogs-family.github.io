@@ -28,7 +28,7 @@ OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'assets', 'codeword', 
 PATH_OK = re.compile(r'^/[a-z0-9][a-z0-9\-]*/(#[a-z]+)?$')  # an archive front door or a card route (Security 15 Dec): never a deep page
 # Family words (C1 Christmas brief, 15 Dec 2026): short surnames like "Hiam" may route ONLY to a printed card route,
 # which is already public on the card; a starting view after # is allowed. Real codewords keep the 8+ rule.
-ALIAS_OK = re.compile(r'^/(hiam|georgeson|clint)/(#[a-z]+)?$')
+ALIAS_OK = re.compile(r'^/(hiam|georgeson|clint|berg|rosenow|harris|ledford|gibson|lunsford|hiam-berg|georgeson-rosenow)/(#[a-z]+)?$')
 
 
 def norm(s):
