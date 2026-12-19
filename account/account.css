@@ -164,3 +164,6 @@ select{min-height:44px}
 /* keeper slices: a proposed family chain in the Frog Pond and its "Add to Wheel" step */
 .chain{margin:4px 0 6px;padding-left:22px}.chain li{margin:2px 0}
 .wheelbox .wb{border:1.5px solid var(--line);border-radius:10px;padding:6px 10px 10px;margin:6px 0 0}.wheelbox .wb legend{font-weight:700;padding:0 4px}.wheelbox select{width:100%}
+
+/* Notifications: one row per kind, four choices side by side (wrap on a phone) */
+.ntf fieldset{border-top:1px solid var(--line,rgba(127,127,127,.3));padding:8px 0 2px;margin:0}.ntf legend{float:left;width:100%;padding:0}.ntf legend .mut{display:block;font-weight:400;font-size:.9em}.ntf .seg{clear:both;display:flex;flex-wrap:wrap;gap:0 18px}.ntf .seg label.chk{margin:0}
