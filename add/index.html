@@ -33,8 +33,16 @@
     <p class="mut">No invite yet? Ask your keeper for your invite link.</p>
   </section>
 
+  <!-- a draft whose archive this account can no longer add to: kept on this device, never moved without asking -->
+  <section id="held" class="box" hidden aria-labelledby="heldH">
+    <h2 id="heldH" tabindex="-1">Your things are still here</h2>
+    <p id="heldMsg"></p>
+    <p class="mut">Ask your keeper if you think this is a mistake.</p>
+  </section>
+
   <!-- the form: one thing at a time; earlier things listed above it -->
   <section id="form" hidden>
+    <div id="arcAsk" class="box ask" role="alert" hidden><p id="arcAskQ"></p><div class="row"><button type="button" id="arcYes"></button><button type="button" class="q" id="arcNo"></button></div></div>
     <details id="doneW" class="donew"><summary id="doneS"></summary><ol id="done" class="done" aria-label="Ready to send"></ol></details>
     <section class="box item" id="item" aria-labelledby="itemH">
       <h2><span id="itemH" tabindex="-1">Thing 1</span> <span class="mut" id="to"></span></h2>
@@ -69,6 +77,7 @@
       <button type="button" id="send">Send</button>
       <span class="mut" id="count" aria-live="polite"></span>
     </div>
+    <details id="sentW" class="donew sentw"><summary>What you’ve sent before</summary><div id="sent" aria-live="polite"></div></details>
   </section>
 
   <!-- before sending: the privacy answers (carried over from last time, shown so they can be changed) -->
@@ -78,7 +87,7 @@
     <fieldset class="yn"><legend>Does any of it show a child (under 18)?</legend><div class="row" id="qKids"></div></fieldset>
     <label class="chk"><input type="checkbox" id="forOther"> I’m adding this for someone else</label>
     <div id="forBox" hidden><label for="forName">Their name</label><input id="forName" type="text" maxlength="120" autocomplete="off"><label class="chk"><input type="checkbox" id="forOk"> They asked me to do it for them</label></div>
-    <p class="mut">Only your family keeper sees what you send. Nothing is shown to anyone else until they have looked at it.</p>
+    <p class="mut" id="bTo">Only your family keeper sees what you send. Nothing is shown to anyone else until they have looked at it.</p>
     <p class="err" id="bErr" role="alert" hidden></p>
     <div class="row"><button type="button" id="go">Send now</button><button type="button" class="q" id="back">Back</button></div>
   </section>

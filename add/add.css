@@ -83,3 +83,11 @@ body.add form.box label:not(.chk){margin-top:10px}
 .donew>summary::after{content:"Show";margin-left:auto;font-weight:600;font-size:15px;color:var(--pond);text-decoration:underline}
 .donew[open]>summary::after{content:"Hide"}
 .donew>summary::-webkit-details-marker{display:none}
+/* what you've sent: one line per sending, status per thing after Check */
+.sentw .it2 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; justify-content: space-between; padding: 8px 0; border-top: 1px solid #e6dfd0; }
+.sentw .sm { min-height: 44px; padding: 0 14px; }
+.sentw .st { flex: 1 1 100%; }
+.sentw .sts { margin: 4px 0 0; padding-left: 18px; }
+.sentw .sts li { margin: 4px 0; }
+.sentw .q2 { font-weight: 600; }
+.ask { border-color: #b8c636; }

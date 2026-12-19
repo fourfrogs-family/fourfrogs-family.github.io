@@ -64,7 +64,7 @@ const kindName = k => (KINDS.find(x => x[0] === k) || [, 'Thing'])[1];
 const plural = (n, a, b) => `${n} ${n === 1 ? a : (b || a + 's')}`;
 
 // ---------- page states ----------
-function show(id) { for (const s of ['gate', 'out', 'form', 'before', 'sending', 'receipt']) $(s).hidden = s !== id; }
+function show(id) { for (const s of ['gate', 'out', 'held', 'form', 'before', 'sending', 'receipt']) $(s).hidden = s !== id; }
 function focusH(id) { const h = $(id); if (h) { h.focus({ preventScroll: false }); } }
 
 // ---------- the current thing ----------
@@ -295,7 +295,7 @@ async function sendFile(it, f) {
       }
       f.state = 'stored'; f.why = null;
     } catch (e) {
-      f.why = WHY[e.code] || WHY.server;
+      f.why = WHY[e.code] || WHY.server; f.code = e.code;
       if (PERM.has(e.code) || e.code === 'not_signed_in') { f.state = 'failed'; break; }
       await wait([2000, 6000, 15000][t]);
     }
@@ -311,17 +311,26 @@ async function run() {
       const r = await call('start', { archive_id: D.archive_id, client_submission_id: D.id, contributor: nm ? { name: nm } : undefined, on_behalf_of: D.on_behalf_of || undefined, privacy: D.privacy });
       D.batch_id = r.batch_id; D.receipt_code = r.receipt_code; await save();
     }
-    files().forEach(({ f }) => { if (f.state === 'failed') f.state = 'new'; }); progress();
+    files().forEach(({ f }) => { if (f.state === 'failed') { f.state = 'new'; f.code = null; } }); progress();
     const q = files().filter(x => x.f.state !== 'stored');
     const worker = async () => { while (q.length) { const { it, f } = q.shift(); await sendFile(it, f); } };
     await Promise.all([worker(), worker()]);
+    // access withdrawn after sending began: the same path as a refused start (held, never moved)
+    if (files().some(x => x.f.state === 'failed' && x.f.code === 'not_allowed')) throw Object.assign(new Error('not_allowed'), { code: 'not_allowed' });
     if (files().some(x => x.f.state === 'failed')) { sending = false; keepAwake(false); $('failRow').hidden = false; $('prog').textContent += ' Check your connection, then try again.'; $('retry').focus(); return; }
     await finish();
   } catch (e) {
     sending = false; keepAwake(false);
+    if (e.code === 'not_allowed') { const t = await FFF.fn('contribute', { op: 'targets' }, {expectedUser:owner}); if (t.ok) { TARGETS = (t.data.archives || []); if (!TARGETS.some(a => a.id === D.archive_id)) { D.status = 'editing'; await save(); held(); return; } } }
     $('prog').textContent = e.code === 'not_allowed' ? 'This account can’t add to this family archive. Please ask your keeper.' : e.code === 'not_signed_in' ? 'You were signed out. Sign in again and this carries on where it stopped.' : 'Couldn’t reach the archive. Check your connection, then try again.';
     $('failRow').hidden = false; $('without').hidden = true; $('retry').focus(); return;
   }
+}
+// a draft for an archive this account can no longer add to: it stays on this device, bound to that archive
+function held() {
+  const n = allItems().length, was = D.archive_name || 'family';
+  $('heldMsg').textContent = `This account can no longer add to the ${was} archive. Your ${plural(n, 'thing')} ${n === 1 ? 'was' : 'were'} not sent and ${n === 1 ? 'is' : 'are'} still on this device. Ask that archive's keeper, then open this page again.`;
+  show('held'); focusH('heldH');
 }
 async function finish() {
   const arts = D.items.map(it => {
@@ -348,26 +357,68 @@ async function finish() {
   if (!clean) $('recSum').textContent += ' Your browser could not clear the local copy. Keep this device private.';
 }
 $('retry').addEventListener('click', () => { $('without').hidden = false; run(); });
-$('without').addEventListener('click', async () => { $('failRow').hidden = true; sending = true; try { await finish(); } catch { sending = false; $('failRow').hidden = false; } });
+$('without').addEventListener('click', async () => { $('failRow').hidden = true; sending = true; try { await finish(); } catch (e) { sending = false; if (e.code === 'not_allowed') { D.status = 'sending'; return run(); } $('failRow').hidden = false; } });
 
 // ---------- receipt ----------
 function receipt(r) {
   show('receipt');
   const miss = r.files_missing || 0;
-  $('recSum').textContent = `${plural(r.items.length, 'thing')} and ${plural(r.files_arrived, 'picture')} arrived safely in the ${r.archive_name || 'family'} archive${miss ? `. ${plural(miss, 'picture')} didn’t arrive` : ''}. Your keeper has them now.`;
+  $('recSum').textContent = `${plural(r.items.length, 'thing')} and ${plural(r.files_arrived, 'picture')} arrived safely in the ${r.archive_name || 'family'} archive${miss ? `. ${plural(miss, 'picture')} didn’t arrive` : ''}. The keepers of that archive have them now.`;
   $('recList').innerHTML = r.items.map((it, i) => `<li class="it"><b>${i + 1}. ${esc(it.title || kindName(it.kind))}</b><span class="mut">${plural(it.files_arrived, 'picture')} arrived${it.files_missing ? `, ${it.files_missing} missing` : ''}</span></li>`).join('');
   $('recCode').textContent = `Receipt ${r.receipt_code}${r.sent_at ? ', ' + new Date(r.sent_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''}. Nothing is shown to anyone else until your keeper has looked at it.`;
   focusH('recH');
 }
 $('again').addEventListener('click', async () => { if (D.profile) { location.replace('/add/'); return; } D = newDraft(); await save(); show('form'); render(); focusH('itemH'); });
 
+// ---------- what you've sent: the server's own receipts, read again (never from this device's memory) ----------
+// accepted is a keeper's decision only; "added to the archive" is said only when the server says it was applied
+const ST = { awaiting_review: 'Waiting for a keeper to look at it.', needs_clarification: 'A keeper has a question for you.', accepted: 'A keeper accepted it. It isn’t in the archive yet.',
+  deferred: 'A keeper will come back to it later.', declined: 'A keeper looked at it and didn’t add it.' };
+const stText = it => it.applied_at ? 'Added to the archive.' : (ST[it.status] || 'Arrived safely. Waiting for a keeper to look at it.');
+async function sentList() {
+  const box = $('sent'); box.textContent = 'Looking…';
+  const r = await FFF.fn('contribute', { op: 'my_batches' }, {expectedUser:owner});
+  if (!r.ok) { box.innerHTML = '<p class="err">Couldn’t check just now. Please try again later.</p>'; return; }
+  const bs = (r.data.batches || []).filter(b => b.sent_at);
+  if (!bs.length) { box.innerHTML = '<p class="mut">Nothing sent from this account yet.</p>'; return; }
+  box.innerHTML = `<ul class="lst">${bs.slice(0, 20).map(b => `<li class="it2"><span><b>${esc(new Date(b.sent_at).toLocaleDateString([], { month: 'short', day: 'numeric' }))}</b> · ${plural(b.items, 'thing')} to the ${esc(b.archive_name || 'family')} archive <span class="mut">${esc(b.receipt_code || '')}</span></span><button type="button" class="q sm" data-chk="${esc(b.batch_id)}">Check</button><div class="st" id="st-${esc(b.batch_id)}"></div></li>`).join('')}</ul>`;
+}
+$('sentW').addEventListener('toggle', () => { if ($('sentW').open) sentList(); });
+$('sent').addEventListener('click', async e => {
+  const btn = e.target.closest('[data-chk]'); if (!btn) return; const out = $('st-' + btn.dataset.chk); out.textContent = 'Checking…'; btn.disabled = true;
+  const r = await FFF.fn('contribute', { op: 'receipt', batch_id: btn.dataset.chk }, {expectedUser:owner}); btn.disabled = false;
+  if (!r.ok) { out.textContent = 'Couldn’t check just now. Please try again later.'; return; }
+  out.innerHTML = `<ul class="sts">${(r.data.items || []).map((it, i) => `<li><b>${i + 1}. ${esc(it.title || kindName(it.kind))}</b>: ${esc(stText(it))}${it.status === 'needs_clarification' && it.status_note ? `<br><span class="q2">The keeper asks: ${esc(it.status_note)}</span>` : ''}${it.files_missing ? ` <span class="mut">${plural(it.files_missing, 'picture')} didn’t arrive.</span>` : ''}</li>`).join('')}</ul>`;
+});
+
 // ---------- archive choice ----------
+const arcName = id => (TARGETS.find(x => x.id === id) || {}).name || (id === D.archive_id && D.archive_name) || 'family';
 function arcs() {
   const sel = $('arc');
   if (TARGETS.length > 1) { sel.hidden = false; sel.innerHTML = TARGETS.map(a => `<option value="${esc(a.id)}"${a.id === D.archive_id ? ' selected' : ''}>${esc(a.name)}</option>`).join(''); }
-  const a = TARGETS.find(x => x.id === D.archive_id); $('to').textContent = a && TARGETS.length === 1 ? `for the ${a.name} archive` : '';
+  // once sending has started, the batch belongs to that archive: no switching
+  sel.disabled = !!D.batch_id;
+  const a = TARGETS.find(x => x.id === D.archive_id); if (a) D.archive_name = a.name;
+  $('to').textContent = a && TARGETS.length === 1 ? `for the ${a.name} archive` : '';
+  // who gets it and how it is looked at, said where the person decides to send
+  $('bTo').textContent = `This goes to the keepers of the ${arcName(D.archive_id)} archive. They look at everything first: nothing is shown to anyone else, and nothing in the archive changes, until a keeper adds it.`;
 }
-$('arc').addEventListener('change', async e => { if (ended || D.profile || D.status !== 'editing' || D.batch_id || !TARGETS.some(a => a.id === e.target.value)) { arcs(); return; } D.archive_id = e.target.value; PREFS = {}; await save(); arcs(); });
+// switching archive with things already in the draft: ask, never move them silently
+let arcWant = null;
+$('arc').addEventListener('change', async e => {
+  const to = e.target.value;
+  if (ended || D.profile || D.status !== 'editing' || D.batch_id || !TARGETS.some(a => a.id === to) || to === D.archive_id) { arcs(); return; }
+  if (allItems().length) {
+    arcWant = to; e.target.value = D.archive_id;
+    $('arcAskQ').textContent = `Send your ${plural(allItems().length, 'thing')} to the ${arcName(to)} archive instead of the ${arcName(D.archive_id)} archive?`;
+    $('arcYes').textContent = `Yes, the ${arcName(to)} archive`; $('arcNo').textContent = `Keep the ${arcName(D.archive_id)} archive`;
+    $('arcAsk').hidden = false; $('arcYes').focus(); return;
+  }
+  await setArc(to);
+});
+async function setArc(to) { D.archive_id = to; D.archive_name = arcName(to); PREFS = {}; await save(); arcs(); }
+$('arcYes').addEventListener('click', async () => { $('arcAsk').hidden = true; if (arcWant && D.status === 'editing' && !D.batch_id && TARGETS.some(a => a.id === arcWant)) { await setArc(arcWant); say(`Now going to the ${arcName(D.archive_id)} archive.`); } arcWant = null; $('arc').focus(); });
+$('arcNo').addEventListener('click', () => { $('arcAsk').hidden = true; arcWant = null; $('arc').focus(); });
 
 // Profile links carry only an archive code, an opaque profile id and intent.
 function profileIntent(search) {
@@ -412,7 +463,6 @@ function profileForm(ctx) {
   await sameSession();
   if (!t.ok) { $('gate').textContent = t.data.error === 'not_signed_in' ? 'Please sign in again.' : 'Couldn’t reach the family archive. Check your connection and reload this page.'; return; }
   TARGETS = t.data.archives || [];
-  if (!TARGETS.length) { $('out').querySelector('h2').textContent = 'Nothing to add to yet'; $('out').querySelector('p').textContent = 'This account can’t add to a family archive yet. Ask your keeper for your invite link.'; $('out').querySelector('.row').hidden = true; show('out'); return; }
   if (!await singleWriter()) {
     $('gate').textContent = 'Add something is already open. Close the other tab and reload this page.'; return;
   }
@@ -420,6 +470,9 @@ function profileForm(ctx) {
   try { D = await FFQ.get(draftKey()); }
   catch { $('gate').textContent = 'Your draft could not be opened. Please try again.'; return; }
   await sameSession();
+  // the draft's archive is no longer open to this account: keep the draft here, say so (never move it silently)
+  if (D && D.owner === owner && D.status !== 'sent' && !TARGETS.some(a=>a.id===D.archive_id) && allItems().length) { held(); return; }
+  if (!TARGETS.length) { $('out').querySelector('h2').textContent = 'Nothing to add to yet'; $('out').querySelector('p').textContent = 'This account can’t add to a family archive yet. Ask your keeper for your invite link.'; $('out').querySelector('.row').hidden = true; show('out'); return; }
   if (D && (D.owner !== owner || !TARGETS.some(a=>a.id===D.archive_id))) {
     $('gate').textContent = 'This draft is unavailable. Please check your family access before continuing.'; return;
   }
