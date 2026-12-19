@@ -2,5 +2,5 @@
    Only the card and family routes are matched; anything else stays on the friendly 404 page. */
 (function () {
   var p = location.pathname.toLowerCase().replace(/\/+$/, '').replace(/\/index\.html$/, '');
-  if (/^\/(hiam|georgeson|clint|berg|rosenow|harris|ledford|gibson|lunsford)$/.test(p)) location.replace(p + '/' + location.hash);
+  if (/^\/(hiam|georgeson|clint|berg|rosenow|harris|ledford|gibson|lunsford|hiam-berg|georgeson-rosenow)$/.test(p)) location.replace(p + '/' + location.hash);
 })();

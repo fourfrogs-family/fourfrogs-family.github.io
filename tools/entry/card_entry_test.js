@@ -41,30 +41,37 @@ async function wheelState(page) {
   const browser = await chromium.launch();
   let ctx = await ctxFor(browser), page = await ctx.newPage();
   const errs = []; page.on('pageerror', (e) => errs.push(e.message));
-  // R1 /hiam (no slash) -> Hiam + Berg
-  await page.goto('https://fourfrogs.family/hiam'); let s = await wheelState(page);
-  rec('R1 /hiam opens Halley Wheel on Hiam+Berg', s.path === '/georgeson-hiam/wheel.html?branches=hiam,berg' && s.multi.join() === 'Berg,Hiam' && s.pill && !s.pill.hidden && /Hiam and Berg/.test(s.pill.text) && /Show all four branches/.test(s.pill.text), JSON.stringify(s));
-  await page.screenshot({ path: (process.env.OUT || '/tmp/ce/') + 'shots/hiam-1280.png' });
+  // R0 /hiam-berg (Hiam & Berg postcard QR) -> the mom's-side fan page, not the main Wheel (Halley 19 Dec 07:59Z)
+  await page.goto('https://fourfrogs.family/hiam-berg');
+  await page.waitForFunction(() => document.querySelector('#fan-svg path'), null, { timeout: 20000 }); await page.waitForTimeout(1200);
+  let fan = await page.evaluate(() => ({ path: location.pathname + location.search, t: document.querySelector('#fan-svg').textContent, robots: (document.querySelector('meta[name=robots]') || {}).content || '' }));
+  rec('R0 /hiam-berg opens the Hiam + Berg fan page', fan.path === '/georgeson-hiam/wheel-hiam-berg-r7kq4m2x.html' && /Thomas Duane Hiam/.test(fan.t) && /Margaret Ann Berg/.test(fan.t) && /noindex/.test(fan.robots), fan.path + ' ' + fan.robots);
+  await page.screenshot({ path: (process.env.OUT || '/tmp/ce/') + 'shots/hiam-berg-1280.png' });
+  // R1 the pair Wheel (Georgeson & Rosenow card), no slash
+  await page.goto('https://fourfrogs.family/georgeson-rosenow'); let s = await wheelState(page);
+  rec('R1 /georgeson-rosenow opens Halley Wheel on Georgeson+Rosenow', s.path === '/georgeson-hiam/wheel.html?branches=georgeson,rosenow' && s.multi.join() === 'Georgeson,Rosenow' && s.pill && !s.pill.hidden && /Georgeson and Rosenow/.test(s.pill.text) && /Show all four branches/.test(s.pill.text), JSON.stringify(s));
+  await page.screenshot({ path: (process.env.OUT || '/tmp/ce/') + 'shots/pair-1280.png' });
   // R2 Show all four, then back
   await page.click('#ffx .ffx-card'); await page.waitForTimeout(600); s = await wheelState(page);
-  rec('R2 Show all four branches shows the whole Wheel', s.multi.length === 0 && s.root === s.home && /Everyone/.test(s.pill.text) && /Back to Hiam and Berg/.test(s.pill.text), JSON.stringify(s));
+  rec('R2 Show all four branches shows the whole Wheel', s.multi.length === 0 && s.root === s.home && /Everyone/.test(s.pill.text) && /Back to Georgeson and Rosenow/.test(s.pill.text), JSON.stringify(s));
   await page.click('#ffx .ffx-card'); await page.waitForTimeout(600); s = await wheelState(page);
-  rec('R3 Back to the starting pair', s.multi.join() === 'Berg,Hiam' && /Show all four/.test(s.pill.text), JSON.stringify(s));
+  rec('R3 Back to the starting pair', s.multi.join() === 'Georgeson,Rosenow' && /Show all four/.test(s.pill.text), JSON.stringify(s));
   // R4 focus carries across pages (StoryMap reads the visit copy)
   const fl = await page.evaluate(() => sessionStorage.getItem('ff-visit:ff-family-lines:/georgeson-hiam/'));
   await page.goto('https://fourfrogs.family/georgeson-hiam/calendar.html'); await page.waitForTimeout(1500);
   const calB = await page.evaluate(() => window.FFLines ? FFLines.branches() : null);
-  rec('R4 focus carries to other pages this visit', calB && calB.sort().join() === 'berg,hiam', 'visit=' + fl + ' calendar FFLines=' + JSON.stringify(calB));
-  // R5 /georgeson/ second scan overrides
-  await page.goto('https://fourfrogs.family/georgeson/'); s = await wheelState(page);
-  rec('R5 second scan (/georgeson/) opens Georgeson+Rosenow', s.multi.join() === 'Georgeson,Rosenow' && /Georgeson and Rosenow/.test(s.pill.text), JSON.stringify(s));
+  rec('R4 focus carries to other pages this visit', calB && calB.sort().join() === 'georgeson,rosenow', 'visit=' + fl + ' calendar FFLines=' + JSON.stringify(calB));
+  // R5 second scan overrides: /hiam/ is Hiam alone
+  await page.goto('https://fourfrogs.family/hiam/'); s = await wheelState(page);
+  rec('R5 second scan (/hiam/) opens Hiam alone', s.path === '/georgeson-hiam/wheel.html?branch=hiam' && s.multi.length === 0 && s.pill && /Hiam/.test(s.pill.text) && !/Berg/.test(s.pill.text), JSON.stringify(s));
   // R6 /clint -> Clint's full Wheel, no pill
   await page.goto('https://fourfrogs.family/clint'); s = await wheelState(page);
   rec('R6 /clint opens Clint full Wheel', s.path === '/harris-ledford-archive/wheel.html' && s.multi.length === 0 && s.root === s.home && !s.pill, JSON.stringify(s));
   // R7 any case
-  for (const u of ['/HIAM', '/Hiam/', '/GeOrGeSoN', '/CLINT/', '/hiam//']) {
-    await page.goto('https://fourfrogs.family' + u); s = await wheelState(page);
-    const want = /hiam/i.test(u) ? 'branches=hiam,berg' : /georg/i.test(u) ? 'branches=georgeson,rosenow' : 'harris-ledford-archive/wheel.html';
+  for (const u of ['/HIAM-BERG', '/Hiam-Berg/', '/GeOrGeSoN-RoSeNoW', '/CLINT/', '/hiam-berg//']) {
+    await page.goto('https://fourfrogs.family' + u);
+    if (/hiam/i.test(u)) { await page.waitForTimeout(1500); const pth = await page.evaluate(() => location.pathname); rec('R7 ' + u + ' (any case / extra slash)', pth === '/georgeson-hiam/wheel-hiam-berg-r7kq4m2x.html', pth); continue; }
+    s = await wheelState(page); const want = /georg/i.test(u) ? 'branches=georgeson,rosenow' : 'harris-ledford-archive/wheel.html';
     rec('R7 ' + u + ' (any case / extra slash)', s.path.includes(want), s.path);
   }
   // R8 line words via route hash
@@ -86,23 +93,23 @@ async function wheelState(page) {
   // P1 saved preference survives a scan (visit only)
   ctx = await ctxFor(browser); page = await ctx.newPage();
   await page.goto('https://fourfrogs.family/georgeson-hiam/wheel.html'); await wheelState(page);
-  await page.evaluate(() => localStorage.setItem('ff-explore:/georgeson-hiam/', JSON.stringify({ b: 'rosenow' })));
-  await page.goto('https://fourfrogs.family/hiam/'); s = await wheelState(page);
+  await page.evaluate(() => localStorage.setItem('ff-explore:/georgeson-hiam/', JSON.stringify({ b: 'hiam' })));
+  await page.goto('https://fourfrogs.family/georgeson-rosenow/'); s = await wheelState(page);
   const ls1 = await page.evaluate(() => localStorage.getItem('ff-explore:/georgeson-hiam/'));
   await page.click('#ffx .ffx-card'); await page.waitForTimeout(500);
   const ls2 = await page.evaluate(() => localStorage.getItem('ff-explore:/georgeson-hiam/'));
-  rec('P1 scan overrides the saved view for this visit', s.multi.join() === 'Berg,Hiam', JSON.stringify(s.multi));
-  rec('P2 saved view untouched while browsing the card visit', JSON.parse(ls1).b === 'rosenow' && JSON.parse(ls2).b === 'rosenow', ls1 + ' / ' + ls2);
+  rec('P1 scan overrides the saved view for this visit', s.multi.join() === 'Georgeson,Rosenow', JSON.stringify(s.multi));
+  rec('P2 saved view untouched while browsing the card visit', JSON.parse(ls1).b === 'hiam' && JSON.parse(ls2).b === 'hiam', ls1 + ' / ' + ls2);
   const p2 = await ctx.newPage();   // a new tab = a new visit
   await p2.goto('https://fourfrogs.family/georgeson-hiam/wheel.html'); const s2 = await wheelState(p2);
-  const rosenowRoot = await p2.evaluate(() => state.rootAhn === BRANCH_ROOT.Rosenow);
+  const rosenowRoot = await p2.evaluate(() => state.rootAhn === BRANCH_ROOT.Hiam);
   rec('P3 next visit comes back to the saved view, no card pill', rosenowRoot && !s2.pill, JSON.stringify(s2));
   await ctx.close();
 
   // K1 keyboard + phone sizes
   for (const vp of [{ width: 390, height: 844 }, { width: 320, height: 640 }]) {
     ctx = await ctxFor(browser, { viewport: vp, hasTouch: true, isMobile: true }); page = await ctx.newPage();
-    await page.goto('https://fourfrogs.family/hiam'); s = await wheelState(page);
+    await page.goto('https://fourfrogs.family/georgeson-rosenow'); s = await wheelState(page);
     const box = await page.evaluate(() => { const b = document.querySelector('#ffx').getBoundingClientRect(), btn = document.querySelector('#ffx .ffx-card').getBoundingClientRect(); return { l: btn.left, r: btn.right, w: innerWidth, bh: btn.height, bw: btn.width, sw: document.documentElement.scrollWidth }; });
     rec('K1 pill fits at ' + vp.width + ' px, button ≥ 24 px target', box.l >= 0 && box.r <= box.w && box.bh >= 24 && box.sw <= box.w, JSON.stringify(box));
     await page.screenshot({ path: (process.env.OUT || '/tmp/ce/') + `shots/hiam-${vp.width}.png` });
@@ -112,19 +119,19 @@ async function wheelState(page) {
   }
   // L1 list view carries the same control
   ctx = await ctxFor(browser); page = await ctx.newPage();
-  await page.goto('https://fourfrogs.family/hiam'); await wheelState(page);
+  await page.goto('https://fourfrogs.family/georgeson-rosenow'); await wheelState(page);
   const lb = await page.$('text=Show as a list'); if (lb) { await lb.click(); await page.waitForTimeout(600); }
   const inList = await page.evaluate(() => { const tl = document.getElementById('tree-list'); const c = document.querySelector('#ffx .ffx-card'); return (tl && tl.offsetParent ? 'list shown; ' : 'list hidden; ') + (c && c.offsetParent ? c.innerText : 'no control'); });
   await page.screenshot({ path: (process.env.OUT || '/tmp/ce/') + 'shots/hiam-list-1280.png' });
   rec('L1 the list view has the same control', /list shown/.test(inList) && /Show all four/.test(inList), inList);
   // S1 signed out: Sign in link returns to the card route
   const si = await page.evaluate(() => (document.querySelector('#ffx .ffx-si') || null) && document.querySelector('#ffx .ffx-si').getAttribute('href'));
-  rec('S1 signed out: Sign in returns to this card', si === '/sign-in/?next=%2Fhiam%2F', si);
+  rec('S1 signed out: Sign in returns to this card', si === '/sign-in/?next=%2Fgeorgeson-rosenow%2F', si);
   await ctx.close();
 
   // C1 homepage family words (case-insensitive, sealed)
   ctx = await ctxFor(browser); page = await ctx.newPage();
-  const words = { 'Hiam': '/hiam/', 'BERG': '/hiam/', 'georgeson': '/georgeson/', 'Rosenow': '/georgeson/', 'halley': '/georgeson/#all', 'Clint': '/clint/', 'harris': '/clint/#harris', 'LEDFORD': '/clint/#ledford', 'Lunsford': '/clint/#lunsford', 'gibson': '/clint/#gibson' };
+  const words = { 'Hiam': '/hiam/', 'BERG': '/berg/', 'georgeson': '/georgeson/', 'Rosenow': '/rosenow/', 'halley': '/georgeson/#all', 'Clint': '/clint/', 'harris': '/clint/#harris', 'LEDFORD': '/clint/#ledford', 'Lunsford': '/clint/#lunsford', 'gibson': '/clint/#gibson' };
   for (const [w, want] of Object.entries(words)) {
     await page.goto('https://fourfrogs.family/'); await page.fill('#cw-word', w);
     await page.evaluate(() => { const o = location.assign.bind(location); window.__went = null; });

@@ -1,4 +1,5 @@
-/* Card entry routes (Christmas postcards, C1 brief 15 Dec 2026): https://fourfrogs.family/hiam, /georgeson, /clint.
+/* Card entry routes (Christmas postcards, C1 brief 15 Dec 2026; family addresses 19 Dec): /hiam-berg and /georgeson-rosenow
+   (postcard QR codes), /clint, and one address per family (/hiam /berg /georgeson /rosenow /harris /ledford /gibson /lunsford).
    A printed address is a LOCATOR, never a key (RC03). It opens the same public Wheel anyone can already open, with a
    starting view picked for that card. It grants nothing, stores no identity and sends nothing anywhere.
    - Destinations are fixed here, inside this site only (no third-party redirect, no scan tracker).
@@ -9,8 +10,13 @@
 (function () {
   'use strict';
   var ROUTES = {
-    hiam:      { a: 'georgeson-hiam', all: ['georgeson', 'rosenow', 'hiam', 'berg'], focus: ['hiam', 'berg'], label: 'Hiam & Berg' },
-    georgeson: { a: 'georgeson-hiam', all: ['georgeson', 'rosenow', 'hiam', 'berg'], focus: ['georgeson', 'rosenow'], label: 'Georgeson & Rosenow' },
+    // Halley 19 Dec: one family per surname address; the postcard QR codes open the pairs.
+    // Halley 19 Dec 07:59Z: the Hiam & Berg QR opens the mom's-side fan (her mom and siblings at the centre,
+    // Hiam line left, Berg line right): the existing unlisted share page, not the main Wheel with slices lit.
+    'hiam-berg':         { a: 'georgeson-hiam', all: ['georgeson', 'rosenow', 'hiam', 'berg'], focus: ['hiam', 'berg'], label: 'Hiam & Berg', page: 'wheel-hiam-berg-r7kq4m2x.html' },
+    'georgeson-rosenow': { a: 'georgeson-hiam', all: ['georgeson', 'rosenow', 'hiam', 'berg'], focus: ['georgeson', 'rosenow'], label: 'Georgeson & Rosenow' },
+    hiam:      { a: 'georgeson-hiam', all: ['georgeson', 'rosenow', 'hiam', 'berg'], focus: ['hiam'], label: 'Hiam' },
+    georgeson: { a: 'georgeson-hiam', all: ['georgeson', 'rosenow', 'hiam', 'berg'], focus: ['georgeson'], label: 'Georgeson' },
     clint:     { a: 'harris-ledford-archive', all: ['harris', 'lunsford', 'ledford', 'gibson'], focus: [], label: '' },
     // single-family addresses (Halley, final Christmas QC 19 Dec): every eligible slice of the named family lights
     berg:      { a: 'georgeson-hiam', all: ['georgeson', 'rosenow', 'hiam', 'berg'], focus: ['berg'], label: 'Berg' },
@@ -28,6 +34,8 @@
   if (h === 'all') { focus = []; label = ''; }
   else if (r.all.indexOf(h) >= 0) { focus = [h]; label = CAP(h); }
   var base = '/' + r.a + '/';
+  // A route with its own page opens that page as it is (no Wheel starting view to set); "#all"/"#<branch>" still open the Wheel.
+  if (r.page && !h) { location.replace(base + r.page); return; }
   var dest = base + 'wheel.html' + (focus.length === 1 ? '?branch=' + focus[0] : focus.length > 1 ? '?branches=' + focus.join(',') : '');
   try {
     // this visit's starting view (overrides an older saved view only until the tab closes)
