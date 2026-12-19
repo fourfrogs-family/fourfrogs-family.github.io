@@ -37,7 +37,7 @@
     '#ffwe-btn svg{width:14px;height:14px}',
     '#ffwe-btn.ffwe-tight{padding:0;width:44px;min-height:44px;justify-content:center}#ffwe-btn.ffwe-tight span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}#ffwe-btn.ffwe-tight svg{width:18px;height:18px}',   /* 06 F-b2-b: when the row is full, the pen alone (its name stays for screen readers and as a tooltip) */
     '#wh-bar .tlb-row>#ffwe-btn{margin-left:auto}',
-    '#wh-lens-row>#ffwe-btn{margin-left:auto}',
+    '#wh-lens-row>#ffwe-btn,.ff-bp-row>#ffwe-btn{margin-left:0;flex:none}',
     '#wh-toggle-row>#ffwe-btn{margin-left:auto;min-height:44px}',
     '#ffwe-sheetrow{position:sticky;top:0;z-index:5;display:flex;justify-content:flex-end;padding:6px 12px;background:#fff;border-bottom:1px solid #f0e9dc}',
     '#ffwe-sheetrow>#ffwe-btn,html.ff-big #ffwe-btn{min-height:44px}',
@@ -377,15 +377,22 @@ function watchAccess(sb, identity, check, invalidate, resume) {
   function fitBtn() {
     if (!btn || !btn.parentNode) return;
     btn.classList.remove('ffwe-tight'); btn.title = '';
+    var key0 = btn.classList.contains('ffwe-inkey') && btn.parentNode, sl0 = key0 ? key0.scrollLeft : 0;
     if (btn.classList.contains('ffwe-inkey')) { btn.classList.remove('ffwe-inkey'); var home = btn.ffHome; if (home && home.isConnected) { var had0 = document.activeElement === btn; home.appendChild(btn); if (had0) btn.focus(); } }
     var row = btn.parentNode; if (row.id !== 'wh-toggle-row' && !row.classList.contains('tlb-row')) return;
     var first = [].filter.call(row.children, function (c) { return c !== btn && c.offsetParent && !/absolute|fixed/.test(getComputedStyle(c).position); })[0];
     if (!first) return;
     var wrapped = function () { return btn.getBoundingClientRect().top > first.getBoundingClientRect().top + 20; };
     if (wrapped()) { btn.classList.add('ffwe-tight'); btn.title = btn.textContent; if (window.ffMoreFit) window.ffMoreFit(); }
-    // even the pen has no room (768 px, or 1280 px with Bigger text): it goes to the end of the key row below, never a line of its own
-    var key = $('wh-lens-row');
-    if (wrapped() && key && key.offsetParent && row !== key) { var had = document.activeElement === btn; btn.ffHome = row; key.appendChild(btn); btn.classList.add('ffwe-inkey'); if (had) btn.focus(); }
+    // even the pen has no room (768 px, or 1280 px with Bigger text): it goes to the start of the key row below, never a line of its own
+    var key = $('wh-lens-row'); if (!key || !key.offsetParent) key = document.querySelector('#wh-keys .ff-bp-row');   // Branch colouring: the branch pills row is the key
+    if (wrapped() && key && key.offsetParent && row !== key) {
+      var had = document.activeElement === btn; btn.ffHome = row; btn.classList.add('ffwe-inkey');
+      key.appendChild(btn);   // at the end when the row has room for it
+      if (key.scrollWidth > key.clientWidth + 1) { key.insertBefore(btn, key.firstChild); key.scrollLeft = key0 === key ? sl0 : 0; }   // 06 F-b2-b-3: otherwise first, never past the row's visible edge
+      else if (key0 === key) key.scrollLeft = sl0;
+      if (had) btn.focus();
+    }
   }
   function watchSheet() {
     var panel = $('dossier-panel');
@@ -397,6 +404,20 @@ function watchAccess(sb, identity, check, invalidate, resume) {
     label(); place(); watchSheet(); window.matchMedia('(max-width: 640px)').addEventListener('change', place);
     var fitSoon = 0; window.addEventListener('resize', function () { clearTimeout(fitSoon); fitSoon = setTimeout(fitBtn, 120); });
     if (window.MutationObserver) new MutationObserver(function () { clearTimeout(fitSoon); fitSoon = setTimeout(fitBtn, 120); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });   // Bigger text
+    // 06 F-b2-b-2: re-fit when the bar itself changes (a colouring picked, the key row shown, hidden or redrawn, the
+    // older-generations pill moved). A redraw of the key row can take the button with it, so then it is put back.
+    var bar = $('wh-bar'), refits = [], barObs = null;
+    function refit() {
+      var now = Date.now(); refits = refits.filter(function (t) { return now - t < 1000; });
+      if (refits.length >= 8) return; refits.push(now);   // never a loop with another fitter
+      if (!btn.isConnected) { btn.classList.remove('ffwe-inkey', 'ffwe-tight'); place(); } else fitBtn();
+      if (barObs) barObs.takeRecords();   // our own moves don't count as changes
+    }
+    if (bar && window.MutationObserver) {
+      var barSoon = 0;
+      barObs = new MutationObserver(function () { clearTimeout(barSoon); barSoon = setTimeout(refit, 60); });
+      barObs.observe(bar, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'hidden'] });
+    }
     var tag = document.createElement('div'); tag.id = 'ffwe-tag'; tag.textContent = ROLE === 'keeper' ? 'Editing' : 'Suggesting changes';
     var stage = $('chart-container'); if (stage) { if (getComputedStyle(stage).position === 'static') stage.style.position = 'relative'; stage.appendChild(tag); }
     var live = document.createElement('div'); live.id = 'ffwe-live'; live.setAttribute('aria-live', 'polite'); live.className = 'sr-only';
