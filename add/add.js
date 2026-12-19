@@ -28,6 +28,23 @@ $('big').addEventListener('click', () => { const on = !document.documentElement.
 const newItem = kind => ({ cid: uuid(), kind: kind || '', title: '', date_text: '', place_text: '', people_text: '', people_unsure: false, memory_text: '', difference_note: '', files: [] });
 const newDraft = () => ({ owner, id: uuid(), archive_id: (D && D.archive_id) || PREFS.archive_id || null, status: 'editing', items: [], cur: newItem(''), batch_id: null, receipt_code: null, receipt: null, created: Date.now() });
 let owner = '', ended = false;
+// Guest (no account; Halley 19 Dec, backend 0039): someone who reached a family's site by its link, card or code word
+// may send to that family's Frog Pond with a guest key from `contribute`. The key lives on this device only, is good
+// for that one archive, and reads back nothing but this device's own reference numbers.
+let GUEST = null;
+const GSTORE = c => 'ff-guest:' + c;
+function guestGet(c) { try { const g = JSON.parse(localStorage.getItem(GSTORE(c)) || 'null'); return g && /^ffg_[A-Za-z0-9_-]{43}$/.test(g.key) ? { code: c, key: g.key, name: String(g.name || '').slice(0, 120) } : null; } catch { return null; } }
+async function cfn(body, opts) {
+  if (!GUEST) return FFF.fn('contribute', body, { expectedUser: owner, ...(opts || {}) });
+  if (guestGet(GUEST.code)?.key !== GUEST.key) return { ok: false, status: 401, data: { error: 'not_signed_in' } };
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), (opts && opts.timeout) || 30000);
+  try {
+    const r = await fetch(FFF.url + '/functions/v1/contribute', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: FFF.key, 'X-FF-Guest': GUEST.key }, body: JSON.stringify(body || {}), signal: ctl.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
+    let data = null; try { data = await r.json(); } catch {}
+    if (r.status === 401) { try { localStorage.setItem(GSTORE(GUEST.code), JSON.stringify({ key: null })); } catch {} }  // keeps which family, drops the key
+    return { ok: r.ok, status: r.status, data: data || {} };
+  } catch { return { ok: false, status: 0, data: { error: 'network' } }; } finally { clearTimeout(t); }
+}
 const draftKey = () => 'contribution:v2:' + owner;
 const blobKey = id => draftKey() + ':' + D.id + ':' + id;
 const save = () => !owner || ended || D?.owner !== owner || D.status === 'sent' ? Promise.resolve() :
@@ -39,6 +56,7 @@ function stopSession() {
   location.reload();
 }
 async function sameSession() {
+  if (GUEST) { if (ended || guestGet(GUEST.code)?.key !== GUEST.key) { stopSession(); throw Object.assign(new Error('Session changed'), {code:'not_signed_in'}); } return; }
   const session = (await sb.auth.getSession()).data.session;
   if (ended || !owner || session?.user?.id !== owner) {
     stopSession(); throw Object.assign(new Error('Session changed'), {code:'not_signed_in'});
@@ -304,11 +322,11 @@ async function call(op, body) {
     await online();
     await sameSession();
     if (!D || D.owner !== owner || !TARGETS.some(a=>a.id===D.archive_id)) throw Object.assign(new Error('Archive unavailable'), {code:'not_allowed'});
-    const r = await FFF.fn('contribute', { op, ...body }, { expectedUser:owner, timeout: op === 'confirm' ? 90000 : 30000 });
+    const r = await cfn({ op, ...body }, { timeout: op === 'confirm' ? 90000 : 30000 });
     await sameSession();
     if (r.ok) return r.data;
     const code = r.data.error || 'server';
-    if (code === 'not_signed_in' && i < 2) { await sb.auth.refreshSession().catch(() => {}); continue; }
+    if (code === 'not_signed_in' && i < 2 && !GUEST) { await sb.auth.refreshSession().catch(() => {}); continue; }
     if (PERM.has(code) || code === 'not_stored' || code === 'not_signed_in' || i >= 3) { const e = new Error(code); e.code = code; throw e; }
     await wait([1500, 4000, 10000][i] * (code === 'rate_limited' ? 3 : 1));
   }
@@ -350,7 +368,7 @@ async function run() {
   if (sending) return; sending = true; show('sending'); $('failRow').hidden = true; focusH('sendH'); keepAwake(true);
   try {
     if (!D.batch_id) {
-      const me = (await sb.auth.getUser()).data.user, nm = me?.user_metadata?.name || me?.user_metadata?.full_name || '';
+      const me = GUEST ? null : (await sb.auth.getUser()).data.user, nm = GUEST ? GUEST.name : me?.user_metadata?.name || me?.user_metadata?.full_name || '';
       const r = await call('start', { archive_id: D.archive_id, client_submission_id: D.id, contributor: nm ? { name: nm } : undefined, on_behalf_of: D.on_behalf_of || undefined, privacy: D.privacy });
       D.batch_id = r.batch_id; D.receipt_code = r.receipt_code; await save();
     }
@@ -364,7 +382,7 @@ async function run() {
     await finish();
   } catch (e) {
     sending = false; keepAwake(false);
-    if (e.code === 'not_allowed') { const t = await FFF.fn('contribute', { op: 'targets' }, {expectedUser:owner}); if (t.ok) { TARGETS = (t.data.archives || []); if (!TARGETS.some(a => a.id === D.archive_id)) { D.status = 'editing'; await save(); held(); return; } } }
+    if (e.code === 'not_allowed') { const t = await cfn({ op: 'targets' }); if (t.ok) { TARGETS = (t.data.archives || []); if (!TARGETS.some(a => a.id === D.archive_id)) { D.status = 'editing'; await save(); held(); return; } } }
     $('prog').textContent = e.code === 'not_allowed' ? 'This account can’t add to this family archive. Please ask your keeper.' : e.code === 'not_signed_in' ? 'You were signed out. Sign in again and this carries on where it stopped.' : 'Couldn’t reach the archive. Check your connection, then try again.';
     $('failRow').hidden = false; $('without').hidden = true; $('retry').focus(); return;
   }
@@ -420,16 +438,16 @@ const ST = { awaiting_review: 'Waiting for a keeper to look at it.', needs_clari
 const stText = it => it.applied_at ? 'Added to the archive.' : (ST[it.status] || 'Arrived safely. Waiting for a keeper to look at it.');
 async function sentList() {
   const box = $('sent'); box.textContent = 'Looking…';
-  const r = await FFF.fn('contribute', { op: 'my_batches' }, {expectedUser:owner});
+  const r = await cfn({ op: 'my_batches' });
   if (!r.ok) { box.innerHTML = '<p class="err">Couldn’t check just now. Please try again later.</p>'; return; }
   const bs = (r.data.batches || []).filter(b => b.sent_at);
-  if (!bs.length) { box.innerHTML = '<p class="mut">Nothing sent from this account yet.</p>'; return; }
+  if (!bs.length) { box.innerHTML = `<p class="mut">Nothing sent from this ${GUEST ? 'phone or computer' : 'account'} yet.</p>`; return; }
   box.innerHTML = `<ul class="lst">${bs.slice(0, 20).map(b => `<li class="it2"><span><b>${esc(new Date(b.sent_at).toLocaleDateString([], { month: 'short', day: 'numeric' }))}</b> · ${plural(b.items, 'thing')} to the ${esc(b.archive_name || 'family')} archive <span class="mut">${esc(b.receipt_code || '')}</span></span><button type="button" class="q sm" data-chk="${esc(b.batch_id)}">Check</button><div class="st" id="st-${esc(b.batch_id)}"></div></li>`).join('')}</ul>`;
 }
 $('sentW').addEventListener('toggle', () => { if ($('sentW').open) sentList(); });
 $('sent').addEventListener('click', async e => {
   const btn = e.target.closest('[data-chk]'); if (!btn) return; const out = $('st-' + btn.dataset.chk); out.textContent = 'Checking…'; btn.disabled = true;
-  const r = await FFF.fn('contribute', { op: 'receipt', batch_id: btn.dataset.chk }, {expectedUser:owner}); btn.disabled = false;
+  const r = await cfn({ op: 'receipt', batch_id: btn.dataset.chk }); btn.disabled = false;
   if (!r.ok) { out.textContent = 'Couldn’t check just now. Please try again later.'; return; }
   out.innerHTML = `<ul class="sts">${(r.data.items || []).map((it, i) => `<li><b>${i + 1}. ${esc(it.title || kindName(it.kind))}</b>: ${esc(stText(it))}${it.status === 'needs_clarification' && it.status_note ? `<br><span class="q2">The keeper asks: ${esc(it.status_note)}</span>` : ''}${it.files_missing ? ` <span class="mut">${plural(it.files_missing, 'picture')} didn’t arrive.</span>` : ''}</li>`).join('')}</ul>`;
 });
@@ -489,21 +507,75 @@ function profileForm(ctx) {
   $('kindsF').before($('more'));
   $('arc').disabled = true;
 }
+// ---------- no account: which family, then a guest key ----------
+const CODE_OF = { 'georgeson-hiam': 'GH', 'harris-ledford-archive': 'HLA' };
+function guestCodes() {
+  const q = new URLSearchParams(location.search), asked = (q.get('archive') || q.get('a') || '').toUpperCase();
+  if (/^[A-Z]{2,6}$/.test(asked)) return [asked];
+  const hint = askHint(); if (hint) return [hint];
+  const seen = new Set();
+  try { for (const k of Object.keys(localStorage)) { const m = k.match(/^(?:ff-explore|ff-family-lines|ff-guest):\/?([a-z0-9-]+|[A-Z]{2,6})\/?$/); const c = m && (CODE_OF[m[1]] || (/^[A-Z]{2,6}$/.test(m[1]) ? m[1] : '')); if (c) seen.add(c); } } catch {}
+  return [...seen];
+}
+async function guestBoot() {
+  const codes = guestCodes();
+  for (const c of codes) { const g = guestGet(c); if (g) { GUEST = g; owner = 'guest:' + c + ':' + g.key.slice(4, 16); return true; } }
+  const out = $('out'), h2 = out.querySelector('h2'), p = out.querySelector('p'), row = out.querySelector('.row'), mut = out.querySelector('p.mut');
+  if (!codes.length) {
+    h2.textContent = 'Which family is this for?';
+    p.textContent = 'Open the link, card or code word your family shared, then choose “+ Add”. You don’t need an account.';
+    row.hidden = false; row.innerHTML = '<a class="btn q" href="/sign-in/?next=%2Fadd%2F">I have an account: sign in</a>';
+    mut.hidden = true; show('out'); return false;
+  }
+  h2.textContent = 'Add something, no account needed';
+  p.textContent = 'Share a photo, a document or a memory with the family keeper. You’ll get a reference number when it arrives.';
+  mut.hidden = true; row.hidden = false;
+  row.innerHTML = (codes.length > 1 ? '<fieldset class="gfam"><legend>Which family is this for?</legend>' + codes.map((c, i) => `<label class="chk"><input type="radio" name="gfam" value="${esc(c)}"${i ? '' : ' checked'}> ${esc(ASK_NAMES[c] ? ASK_NAMES[c].replace(/^the /, 'The ') : c)}</label>`).join('') + '</fieldset>' : '') +
+    '<label for="gName">Your name (so the keeper knows who sent it)</label><input id="gName" autocomplete="name" maxlength="120">' +
+    '<label class="chk"><input type="checkbox" id="gAdult"> I’m 18 or older</label>' +
+    '<button type="button" id="gGo">Continue</button><a class="btn q" href="/sign-in/?next=' + encodeURIComponent(returnPath) + '">I have an account: sign in</a><p id="gS" class="mut" role="status"></p>';
+  show('out');
+  return new Promise(resolve => {
+    $('gGo').addEventListener('click', async () => {
+      const code = codes.length > 1 ? document.querySelector('input[name=gfam]:checked')?.value : codes[0];
+      if (!$('gAdult').checked) { $('gS').textContent = 'Please tick “I’m 18 or older”. Younger family members add things with a grown-up’s help.'; $('gAdult').focus(); return; }
+      $('gGo').disabled = true; $('gS').textContent = 'One moment…';
+      let r = null;
+      try { r = await fetch(FFF.url + '/functions/v1/contribute', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: FFF.key }, body: JSON.stringify({ op: 'guest_start', archive_code: code, adult: true }), credentials: 'omit', referrerPolicy: 'no-referrer' }); } catch {}
+      const d = r ? await r.json().catch(() => ({})) : {};
+      if (!r || !r.ok || !d.guest_key) {
+        $('gGo').disabled = false;
+        $('gS').textContent = r && r.status === 429 ? 'Lots of people are adding right now. Please try again in a few minutes.' :
+          r && r.status === 403 ? 'This family isn’t taking things without an account. Please sign in, or ask your keeper.' : 'Couldn’t reach the family archive. Check your connection and try again.';
+        return;
+      }
+      try { localStorage.setItem(GSTORE(code), JSON.stringify({ key: d.guest_key, name: $('gName').value.trim().slice(0, 120) })); } catch {}
+      GUEST = guestGet(code);
+      if (!GUEST) { $('gGo').disabled = false; $('gS').textContent = 'This browser won’t keep your place. Please allow site storage, or sign in.'; return; }
+      owner = 'guest:' + code + ':' + GUEST.key.slice(4, 16);
+      $('gate').textContent = 'Opening…'; show('gate');
+      resolve(true);
+    });
+  });
+}
 // ---------- start ----------
 (async () => {
   const w = await FFF.where();
-  if (w === 'signin') { show('out'); return; }
-  if (w === 'newpw' || w === 'mfa') { location.replace('/sign-in/?next=' + encodeURIComponent(returnPath)); return; }
   sb = FFF.sb;
+  if (w === 'signin') { if (!await guestBoot()) return; }
+  else {
+  if (w === 'newpw' || w === 'mfa') { location.replace('/sign-in/?next=' + encodeURIComponent(returnPath)); return; }
   const verified = await sb.auth.getUser();
   owner = verified.data?.user?.id;
   if (!owner || verified.error) { $('gate').textContent = 'Please sign in again before adding anything.'; return; }
   sb.auth.onAuthStateChange((event,session) => {
     if (event === 'SIGNED_OUT' || session?.user?.id !== owner) stopSession();
   });
+  }
   await sameSession();
-  const t = await FFF.fn('contribute', { op: 'targets' }, {expectedUser:owner});
+  const t = await cfn({ op: 'targets' });
   await sameSession();
+  if (!t.ok && GUEST && t.data.error === 'not_signed_in') { location.reload(); return; }
   if (!t.ok) { $('gate').textContent = t.data.error === 'not_signed_in' ? 'Please sign in again.' : 'Couldn’t reach the family archive. Check your connection and reload this page.'; return; }
   TARGETS = t.data.archives || [];
   if (!await singleWriter()) {
