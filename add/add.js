@@ -14,7 +14,7 @@ const HINT = { collection: 'Take one photo of everything together. You can point
 const ROLES = [['front', 'Front'], ['back', 'Back'], ['angle', 'Another side'], ['page', 'Page'], ['related', 'Goes with it'], ['whole_collection', 'Everything together']];
 const OK_TYPE = /^(image\/(jpeg|png|heic|heif|webp|tiff)|application\/pdf)$/;
 const EXT_TYPE = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', heic: 'image/heic', heif: 'image/heif', webp: 'image/webp', tif: 'image/tiff', tiff: 'image/tiff', pdf: 'application/pdf' };
-const MAX = 50 * 1024 * 1024;
+const MAX = 50 * 1024 * 1024, GUEST_MAX = 15 * 1024 * 1024;  // guests: 15 MB a file (0040)
 const YN = [['yes', 'Yes'], ['no', 'No'], ['not_sure', 'Not sure']];
 
 let sb = null, TARGETS = [], D = null, PREFS = {}, CUR = null, sending = false, urls = new Map();
@@ -219,7 +219,7 @@ async function addFiles(list, from) {
   for (const file of files) {
     const mime = mimeOf(file);
     if (!OK_TYPE.test(mime)) { bad.push(`${file.name}: this kind of file can’t be added (photos and PDFs only)`); continue; }
-    if (file.size > MAX) { bad.push(`${file.name}: too big (over 50 MB)`); continue; }
+    if (file.size > (GUEST ? GUEST_MAX : MAX)) { bad.push(`${file.name}: too big (over ${GUEST ? 15 : 50} MB)`); continue; }
     if (!file.size) { bad.push(`${file.name}: the file is empty`); continue; }
     const buf = await file.arrayBuffer(), fid = uuid(), blob = new Blob([buf], { type: mime });
     const f = { fid, name: file.name || 'photo.jpg', mime, bytes: file.size, sha256: await sha256(buf), dhash: mime === 'application/pdf' ? null : await dhash(blob), captured_at: file.lastModified ? new Date(file.lastModified).toISOString() : null, role: defRole(D.cur.kind, D.cur.files.length), roleSet: false, state: 'new' };
@@ -341,6 +341,7 @@ function progress() {
   $('meter').style.width = (fs.length ? Math.round(done / fs.length * 100) : 100) + '%';
   $('plist').innerHTML = fs.filter(x => x.f.state === 'failed').map(x => `<li>${esc(x.f.name)}: ${esc(x.f.why || 'didn’t arrive')}</li>`).join('');
 }
+const WHY_GUEST = { too_big: 'too big (over 15 MB)', rate_limited: 'that’s a lot for one day. Please try again tomorrow' };
 const WHY = { bad_type: 'this kind of file can’t be added', too_big: 'too big (over 50 MB)', not_stored: 'it didn’t arrive whole', network: 'no connection', not_allowed: 'this account can’t add to this archive', not_signed_in: 'you were signed out', rate_limited: 'too many at once', server: 'the archive didn’t answer' };
 async function sendFile(it, f) {
   for (let t = 0; t < 3 && f.state !== 'stored'; t++) {
@@ -356,7 +357,7 @@ async function sendFile(it, f) {
       }
       f.state = 'stored'; f.why = null;
     } catch (e) {
-      f.why = WHY[e.code] || WHY.server; f.code = e.code;
+      f.why = (GUEST && WHY_GUEST[e.code]) || WHY[e.code] || WHY.server; f.code = e.code;
       if (PERM.has(e.code) || e.code === 'not_signed_in') { f.state = 'failed'; break; }
       await wait([2000, 6000, 15000][t]);
     }
