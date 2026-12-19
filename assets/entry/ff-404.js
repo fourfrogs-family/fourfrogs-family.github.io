@@ -1,6 +1,6 @@
 /* 404 helper (C1 brief 15 Dec 2026): a card address typed in another case, or with extra slashes, still opens.
-   Only the three printed card routes are matched; anything else stays on the friendly 404 page. */
+   Only the card and family routes are matched; anything else stays on the friendly 404 page. */
 (function () {
   var p = location.pathname.toLowerCase().replace(/\/+$/, '').replace(/\/index\.html$/, '');
-  if (p === '/hiam' || p === '/georgeson' || p === '/clint') location.replace(p + '/' + location.hash);
+  if (/^\/(hiam|georgeson|clint|berg|rosenow|harris|ledford|gibson|lunsford|hiam-berg|georgeson-rosenow)$/.test(p)) location.replace(p + '/' + location.hash);
 })();
