@@ -276,7 +276,7 @@
     var e = null; try { e = JSON.parse(sessionStorage.getItem('ff-entry:' + base) || 'null'); } catch (x) { e = null; }
     if (!e || !Array.isArray(e.focus)) return null;
     var f = e.focus.filter(function (k) { return BR[k]; }); if (!f.length || f.length >= ALL.length) return null;
-    var route = /^\/(hiam|georgeson|clint|berg|rosenow|harris|ledford|gibson|lunsford)\/(#[a-z]+)?$/.test(e.route || '') ? e.route : '';
+    var route = /^\/(hiam|georgeson|georgeson-rosenow|clint|berg|rosenow|harris|ledford|gibson|lunsford)\/(#[a-z]+)?$/.test(e.route || '') ? e.route : '';
     var signedIn = false; try { signedIn = !!(localStorage.getItem('fff-signin') || sessionStorage.getItem('fff-signin')); } catch (x) {}
     return { s: clean(f.length > 1 ? { cmp: f, all: false } : { b: f[0] }), route: route, signIn: !signedIn && !!route };
   })();
