@@ -55,6 +55,7 @@
     '.jmap .jsty-attr{font:400 11px/1.3 Inter,system-ui,sans-serif;color:#5b5160;margin-left:auto;align-self:center}',
     '.jmap .jsty-attr[hidden]{display:none}',
     '.jmap .j-ctl .jsty-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}',
+    '@media (max-width:860px){.jmap .j-ctl{flex-wrap:wrap;row-gap:6px;border-radius:28px;width:fit-content}}',   // the extra button must never push the phone rail off screen (06 F-js-a: 320 + Bigger text)
     '.jsty-menu{position:fixed;z-index:3000;display:flex;flex-direction:column;gap:2px;padding:4px;background:#fff;border:1px solid #e4dccf;border-radius:12px;box-shadow:0 10px 28px rgba(42,26,44,.22)}',
     '.jsty-menu[hidden]{display:none}',
     '.jsty-menu button{min-height:44px;min-width:150px;border:0;border-radius:8px;background:#fff;color:#2a1a2c;text-align:left;padding:0 14px;font:500 15px/1.2 Inter,system-ui,sans-serif;cursor:pointer}',
