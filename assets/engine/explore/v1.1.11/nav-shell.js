@@ -129,6 +129,7 @@
     + '.ffs-row{display:flex;align-items:center;gap:12px;padding:6px 20px;min-height:56px;box-sizing:border-box}'
     + '.ffs-brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;color:var(--ink);min-width:0;flex:0 1 auto;overflow:hidden}'
     + '.ffs-brand img{width:36px;height:36px;flex:none}.ffs-brand .n{display:flex;flex-direction:column;min-width:0}'
+    + '#ffs.ffs-nosub .ffs-brand small{display:none}#ffs.ffs-nosub .ffs-brand b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}'   // 19 Dec: never show part of a family name (06 F-hd-a)
     + '.ffs-brand b{font:700 17px/1.15 "Playfair Display",Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ffs-brand small{font:500 15px/1.2 Inter,system-ui,sans-serif;color:#5c5262;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
     + '.ffs-nav{display:flex;align-items:center;gap:2px;margin-left:auto;flex:none}'
     + '@media (max-width:1180px){#ffs .ff-textsize{padding:0 10px!important;font-size:0!important;gap:0!important}#ffs .ff-textsize .aa{font-size:16px!important}.ffs-nav a,.ffs-nav button.ffs-more-b{padding:0 10px}}'
@@ -271,6 +272,7 @@
     var nameB = el.querySelector('.ffs-brand b');   // v1.1.9 (06 F-cl-b)
     function fit() {
       if (!nav.offsetParent) return;
+      el.classList.remove('ffs-nosub');   // 19 Dec (06 F-hd-a): the family-lines line shows whole or not at all
       var links = {}; nav.querySelectorAll(':scope > a').forEach(function (a, i) { links[MAIN[i].k] = a; a.classList.remove('ffs-off'); });
       var mxs = el.querySelectorAll('#ffs-mpan li.ffs-mx'); mxs.forEach(function (li) { li.classList.remove('on', 'last'); });
       var row = el.querySelector('.ffs-row'), off = [];
@@ -278,6 +280,15 @@
       // so a name narrower than 140 px also counts as full and the next word folds into More
       function over() { return MODE === 'top' && innerWidth < 900 ? nav.scrollWidth > nav.clientWidth + 1 : row.scrollWidth > row.clientWidth + 1 || (nameB && nameB.getClientRects().length && nameB.getBoundingClientRect().width < 140); }
       for (var i = 0; i < DROP.length && over(); i++) { links[DROP[i]].classList.add('ffs-off'); off.push(DROP[i]); }
+      var sub = el.querySelector('.ffs-brand small');
+      var whole = function (e) { return !e || !e.getClientRects().length || e.scrollWidth <= e.clientWidth + 1; };
+      if (!whole(sub) || !whole(nameB)) {
+        // the name or the lines' names would be cut: the lines' names step aside and the archive's name may take two lines, never cut;
+        // if it still doesn't fit in two, more words fold into More
+        el.classList.add('ffs-nosub');
+        var cut = function () { return nameB && nameB.getClientRects().length && (nameB.scrollHeight > nameB.clientHeight + 1 || nameB.scrollWidth > nameB.clientWidth + 1); };
+        for (; i < DROP.length && (over() || cut()); i++) { links[DROP[i]].classList.add('ffs-off'); off.push(DROP[i]); }
+      }
       var shown = []; mxs.forEach(function (li) { if (off.indexOf(li.getAttribute('data-k')) >= 0) { li.classList.add('on'); shown.push(li); } });
       if (shown.length) shown[shown.length - 1].classList.add('last');
       dropped = off;
