@@ -1,6 +1,6 @@
 import segno, cv2, numpy as np, json, os
 OUT = '/mnt/project-files/christmas-cards-15dec/qr/'
-URLS = {'hiam': 'https://fourfrogs.family/hiam', 'georgeson': 'https://fourfrogs.family/georgeson', 'clint': 'https://fourfrogs.family/clint'}
+URLS = {'hiam-berg': 'https://fourfrogs.family/hiam-berg', 'georgeson-rosenow': 'https://fourfrogs.family/georgeson-rosenow', 'hiam': 'https://fourfrogs.family/hiam', 'georgeson': 'https://fourfrogs.family/georgeson', 'clint': 'https://fourfrogs.family/clint'}
 rep = {}
 rng = np.random.default_rng(7)
 det = cv2.QRCodeDetector()
