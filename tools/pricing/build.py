@@ -70,6 +70,8 @@ h2{margin:0 0 8px;font-size:var(--t-lead);line-height:1.3;color:var(--purple)}
 .plan{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:12px;align-content:start}
 .plan.main{border:2px solid var(--purple)}
 .plan p{margin:0}
+.eq .pb{display:grid;gap:12px;align-content:start}
+@supports (grid-template-rows:subgrid){.eq{row-gap:0}.eq>.plan{grid-row:span 4;grid-template-rows:subgrid;row-gap:12px;margin-bottom:16px}.eq .btn{align-self:start}}
 .plan :is(h2,h3){margin:0;font-size:var(--t-lead);line-height:1.3;color:var(--purple)}
 .price{display:grid;gap:4px;margin:0;padding:0;list-style:none}
 .price li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
@@ -211,24 +213,24 @@ else:
 left = max(GIFT_WHEELS_CAP - GIFT_WHEELS_SOLD, 0)
 if CHECKOUT['gift_wheel'] and left:
     count = (f'<p class="note"><strong>{left} of {GIFT_WHEELS_CAP} left.</strong></p>' if left < 25 else '')
-    gw = f"""<p>Founding member price for the first {GIFT_WHEELS_CAP} gift Wheels. We build a Family Wheel for someone you choose.</p>
+    gw = f"""<p>Founding member price for the first {GIFT_WHEELS_CAP} families. We build a Family Wheel for your family, or as a gift for someone you choose.</p>
   <ul class="inc">
    <li>$99: the Wheel and 1 year of service</li>
    <li>$149: 3 years of service</li>
    <li>$199: 5 years of service</li>
   </ul>
   {count}
-  <p class="note">We email you a gift code to pass on. It never expires. It starts their Wheel and doesn&rsquo;t open any other archive.</p>
-  <a class="btn" href="{html.escape(CHECKOUT['gift_wheel'])}">Gift a Wheel</a>
+  <p class="note">We email you a code to use yourself or pass on. It never expires. It starts one Wheel and doesn&rsquo;t open any other archive.</p>
+  <a class="btn" href="{html.escape(CHECKOUT['gift_wheel'])}">Become a founding family</a>
   {PAY_NOTE.replace('You choose the amount on Stripe&rsquo;s secure page.', 'On Stripe&rsquo;s secure page, add 2 or 4 more years if you like. No automatic renewal.')}"""
 else:
-    gw = f"""<p>All {GIFT_WHEELS_CAP} founding gift Wheels have been given. Thank you!</p>"""
+    gw = f"""<p>All {GIFT_WHEELS_CAP} founding family places are taken. Thank you!</p>"""
 gc = (f"""<p>Give any amount to spend later on anything from Four Frogs Family. It&rsquo;s a nice way to support us now and keep a little something for later.</p>
   <p class="note">We email you a gift card code. It never expires and has no fees. A gift card doesn&rsquo;t open any archive.</p>
   <a class="btn" href="{html.escape(CHECKOUT['gift_card'])}">Buy a gift card</a>
   {PAY_NOTE}""" if CHECKOUT['gift_card'] else '')
 gifts = (f""" <section class="plan" aria-labelledby="h-gw">
-  <h2 id="h-gw">Gift a family Wheel</h2>
+  <h2 id="h-gw">Become a founding family</h2>
   {gw}
  </section>
 """ if CHECKOUT['gift_wheel'] else '') + (f""" <section class="plan" aria-labelledby="h-gc">
@@ -239,22 +241,35 @@ gifts = (f""" <section class="plan" aria-labelledby="h-gw">
 # Founder correction, 14 Dec 2026 (10:10 am PT): one compact row, then the three choices straight away. No big
 # heading, lede or "Want to help?". Support has no suggested amount: visitors choose their own, nothing preselected.
 preview = f"""<div class="ph"><h1>Family &amp; Friends &mdash; Free preview</h1></div>
-<div class="plans">
+<div class="plans eq">
  <section class="plan" aria-labelledby="h-chip">
   <h2 id="h-chip">Chip in for this Wheel</h2>
   {chip}
+ </section>
+{gifts}
+ <section class="plan" aria-labelledby="h-side">
+  <h2 id="h-side">Not ready yet?</h2>
+  <p>Not ready to be a founding member? Sign up for our waitlist and we&rsquo;ll let you know when Wheels open for everyone.</p>
+  <a class="btn" href="/your-family/#waitlist">Join the waitlist</a>
  </section>
  <section class="plan" aria-labelledby="h-sup">
   <h2 id="h-sup">Support Four Frogs</h2>
   {sup}
  </section>
-{gifts}
- <section class="plan" aria-labelledby="h-side">
-  <h2 id="h-side">Start another Wheel</h2>
-  <p>Want a Wheel for another side of your family? We&rsquo;d love to hear from you.</p>
-  <a class="btn" href="/your-family/#waitlist">I&rsquo;m interested</a>
- </section>
 </div>"""
+# Founder 19 Dec 2026: every card's green button sits at the same height, with its small print fixed at the bottom of
+# the card, whatever the length of the copy. Each card becomes 4 parts (heading, body, button, small print) laid on
+# shared rows (CSS subgrid); a card with no small print gets an empty slot so the rows still line up.
+def _card(m):
+    head, inner = m.group(1), m.group(2)
+    i = inner.find('<a class="btn"')
+    if i < 0:
+        return m.group(0)
+    body, rest = inner[:i].strip(), inner[i:].strip()
+    j = rest.find('</a>') + 4
+    btn, note = rest[:j], rest[j:].strip() or '<p class="note" aria-hidden="true"></p>'
+    return f'{head}\n  <div class="pb">{body}</div>\n  {btn}\n  {note}\n </section>'
+preview = re.sub(r'(<section class="plan" aria-labelledby="h-[a-z]+">\s*<h2[^>]*>.*?</h2>)(.*?)</section>', _card, preview, flags=re.S)
 if FAMILY_PREVIEW:
     pricing = preview
 
