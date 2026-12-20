@@ -544,7 +544,10 @@ function guestCodes() {
   try { const r = new URL(document.referrer); const m = r.origin === location.origin && r.pathname.match(/^\/([a-z0-9-]+)\//); const c = m && CODE_OF[m[1]]; if (c) return { codes: [c], sure: true };
     // Came from the example family: it is practice only, so never fall back to a real family remembered from earlier (FQC-025/053).
     if (m && PRACTICE[m[1]]) return { codes: [], sure: false, practice: m[1] }; } catch {}
-  const hint = askHint(); if (hint) return { codes: [hint], sure: true };
+  // No referrer (typed or bookmarked /add/) and this browser has opened the example family: don't guess a real family
+  // from an earlier card, let the person choose (06 L-g3-a, 20 Dec).
+  let sawPractice = false; try { sawPractice = Object.keys(localStorage).some(k => Object.keys(PRACTICE).some(d => k.includes('/' + d + '/'))); } catch {}
+  const hint = sawPractice ? '' : askHint(); if (hint) return { codes: [hint], sure: true };
   return { codes: GUEST_FAMILIES, sure: false };
 }
 async function guestBoot() {
