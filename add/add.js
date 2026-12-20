@@ -105,9 +105,12 @@ function show(id) { for (const s of ['gate', 'out', 'held', 'form', 'before', 's
 // this visit came from (a hint only, never access; no family list, RC03), or to the link their family shared.
 const ASK_NAMES = { GH: 'the Georgeson–Hiam family', HLA: 'the Harris–Ledford family' };
 function askHint() {
+  // G3 site review 20 Dec (FQC-025/053): a hint only counts when this visit came by exactly one real family card.
+  // Two family cards in one tab = not sure (the person chooses).
+  const seen = new Set();
   try { for (const k of Object.keys(sessionStorage)) { const m = k.match(/^ff-entry:\/([a-z0-9-]+)\/$/);
-    const c = m && { 'georgeson-hiam': 'GH', 'harris-ledford-archive': 'HLA' }[m[1]]; if (c) return c; } } catch {}
-  return '';
+    const c = m && { 'georgeson-hiam': 'GH', 'harris-ledford-archive': 'HLA' }[m[1]]; if (c) seen.add(c); } } catch {}
+  return seen.size === 1 ? [...seen][0] : '';
 }
 async function nothingYet() {
   const out = $('out'), h2 = out.querySelector('h2'), p = out.querySelector('p'), row = out.querySelector('.row'), mut = out.querySelector('p.mut');
@@ -534,15 +537,25 @@ const CODE_OF = { 'georgeson-hiam': 'GH', 'harris-ledford-archive': 'HLA' };
 // Which family? Only from where this visit came from: a Wheel card link (?archive=GH), the page that sent them here
 // (same-site referrer path) or the family card they arrived by (ff-entry). Otherwise they choose; never a silent default.
 const GUEST_FAMILIES = ['GH', 'HLA'];
+const PRACTICE = { 'mustermann-vandersample': '/mustermann-vandersample/share.html' };
 function guestCodes() {
   const q = new URLSearchParams(location.search), asked = (q.get('archive') || q.get('a') || '').toUpperCase();
   if (/^[A-Z]{2,6}$/.test(asked)) return { codes: [asked], sure: true };
-  try { const r = new URL(document.referrer); const m = r.origin === location.origin && r.pathname.match(/^\/([a-z0-9-]+)\//); const c = m && CODE_OF[m[1]]; if (c) return { codes: [c], sure: true }; } catch {}
+  try { const r = new URL(document.referrer); const m = r.origin === location.origin && r.pathname.match(/^\/([a-z0-9-]+)\//); const c = m && CODE_OF[m[1]]; if (c) return { codes: [c], sure: true };
+    // Came from the example family: it is practice only, so never fall back to a real family remembered from earlier (FQC-025/053).
+    if (m && PRACTICE[m[1]]) return { codes: [], sure: false, practice: m[1] }; } catch {}
   const hint = askHint(); if (hint) return { codes: [hint], sure: true };
   return { codes: GUEST_FAMILIES, sure: false };
 }
 async function guestBoot() {
-  const { codes, sure } = guestCodes();
+  const { codes, sure, practice } = guestCodes();
+  if (practice) {  // stop before any personal question; send them to the example's own practice form
+    const out = $('out'); out.querySelector('h2').textContent = 'This is the example family';
+    out.querySelector('p').textContent = 'The Mustermann–Vandersample family is made up, so nothing is sent from it. You can try adding something on its practice page.';
+    const row = out.querySelector('.row'); row.hidden = false; row.innerHTML = '';
+    const a = document.createElement('a'); a.className = 'btn'; a.href = PRACTICE[practice]; a.textContent = 'Try the practice page'; row.append(a);
+    out.querySelector('p.mut').hidden = true; show('out'); return false;
+  }
   // a returning guest carries on with the family they chose before, but only when this visit points at it too
   if (sure) { const g = guestGet(codes[0]); if (g) { GUEST = g; owner = 'guest:' + codes[0] + ':' + g.key.slice(4, 16); return true; } }
   const out = $('out'), h2 = out.querySelector('h2'), p = out.querySelector('p'), row = out.querySelector('.row'), mut = out.querySelector('p.mut');
