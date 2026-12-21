@@ -16,7 +16,7 @@ const HELP = 'ribbit@fourfrogs.family';
 const FROM = (() => { const ok = n => n && n.length < 400 && /^\/(?![\/\\])[\w\-.\/%?=&#~]*$/.test(n) && !/^\/(account|sign-in)\//.test(n);
   const n = new URLSearchParams(location.search).get('from'); if (location.search) history.replaceState(null, '', location.pathname + location.hash);
   try { if (ok(n)) sessionStorage.setItem('ff-acct-from', n); const v = sessionStorage.getItem('ff-acct-from'); return ok(v) ? v : ''; } catch { return ok(n) ? n : ''; } })();
-let INV = [], ACC = {}, REQS = [], ASKS = [], DECL = [], JOINQ = {}, REQERR = false;
+let INV = [], ACC = {}, REQS = [], ASKS = [], DECL = [], JOINQ = {}, REQERR = false, CLOSING = null;
 // public family pages name their own Wheel; a request never learns a family's name from the database (0037)
 const NAMES = { GH: 'the Georgeson–Hiam family', HLA: 'the Harris–Ledford family', MV: 'the example family' };
 const askName = c => NAMES[c] || 'this family';
@@ -83,11 +83,12 @@ async function load() {
   // an invited person may not read the archive's name until they accept (0007 archive_read: active members only)
   INV = (mem || []).filter(x => x.status === 'invited' && !x.ended_at && (!x.expires_at || new Date(x.expires_at) > new Date()))
     .map(m => { const a = (arcs || []).find(x => x.id === m.archive_id); return { id: m.archive_id, code: a ? a.code : '', name: a ? a.name : 'a family Wheel', role: m.role }; });
-  const [acc, rq, tg, jr] = await Promise.all([
+  const [acc, rq, tg, jr, cl] = await Promise.all([
     sb.from('account').select('display_name, preferences, adult_attested_at').eq('user_id', USER.id).maybeSingle(),
     sb.from('privacy_request').select('id, kind, status, created_at, due_at, resolution_note').eq('requester_user', USER.id).order('created_at', { ascending: false }),
-    FFF.fn('contribute', { op: 'targets' }, { timeout: 8000 }), sb.rpc('join_request_mine')]);
+    FFF.fn('contribute', { op: 'targets' }, { timeout: 8000 }), sb.rpc('join_request_mine'), sb.rpc('account_closure_mine')]);
   ACC = acc.data || {};
+  CLOSING = (!cl.error && cl.data && cl.data.erase_after) ? cl.data : null;   // D3: closing, 30 days to keep it
   // a failed read is never shown as "nothing waiting" (Council 20 Dec, critical): say we couldn't check, offer Try again
   REQERR = !!(rq.error || jr.error); REQS = rq.data || []; ASKS = (jr.data || []).filter(r => r.status === 'pending');
   // a keeper said no: shown privately to the person for 30 days, then dropped from view (the row stays for the log)
@@ -140,7 +141,17 @@ $('signOut').addEventListener('click', async () => { leaving = true; await FFF.s
 
 // ---------- views ----------
 const M = () => $('main');
-function view(title, body, back) { M().innerHTML = (back ? `<p class="back"><a href="#${back[0]}">← ${esc(back[1])}</a></p>` : '') + `<div class="head"><h1>${esc(title)}</h1></div>` + body; }
+const longDate = t => new Date(t).toLocaleDateString([], { year: 'numeric', month: 'long', day: 'numeric' });
+// While an account is closing (D3), every view starts with the way back: Keep my account.
+const closingBox = () => CLOSING ? `<section class="box" aria-labelledby="clgH"><h2 id="clgH">Your account is closing</h2><p>It will be erased on <b>${esc(longDate(CLOSING.erase_after))}</b>. Until then you can change your mind, and your place in each family comes back.</p><div class="row"><button type="button" id="keepAcct">Keep my account</button></div><p id="kpS" class="mut" role="status"></p></section>` : '';
+function view(title, body, back) { M().innerHTML = (back ? `<p class="back"><a href="#${back[0]}">← ${esc(back[1])}</a></p>` : '') + `<div class="head"><h1>${esc(title)}</h1></div>` + closingBox() + body; }
+document.addEventListener('click', async e => {
+  const b = e.target.closest('#keepAcct'); if (!b) return; b.disabled = true; $('kpS').textContent = 'Keeping your account…';
+  const { error } = await sb.rpc('account_keep');
+  if (error) { b.disabled = false; $('kpS').textContent = `That didn’t work, so nothing changed yet. Try again, or write to ${HELP}.`; return; }
+  await load(); rail(); render(); const h = M().querySelector('h1'); if (h) { h.tabIndex = -1; h.focus(); }
+  const s = document.createElement('p'); s.className = 'mut'; s.setAttribute('role', 'status'); s.textContent = 'Your account is kept. Your families are back as they were.'; M().querySelector('.head')?.after(s);
+});
 function home() {
   if (!ARCS.length && !INV.length) { start(); return; }
   const items = ARCS.filter(a => a.keeper && (JOINQ[a.id] || []).length).map(a => ({ h: `a/${a.code}/manage`, t: `${JOINQ[a.id].length} asking to join`, m: a.name })).concat(INV.map(a => ({ h: 'invitations', t: `Invitation to ${a.name}`, m: 'Accept it to open the Wheel' }))
@@ -215,11 +226,25 @@ function privacy() {
    <section class="box"><h2>Ask us</h2><form id="pvF" novalidate><label for="pvK">What would you like?</label><select id="pvK"><option value="correction">Correct something about me</option><option value="withdraw_consent">Withdraw a permission I gave</option><option value="deletion">Remove information about me</option><option value="other">Something else about my privacy</option></select><label for="pvD">Details (optional)</label><textarea id="pvD" maxlength="2000"></textarea><div class="row"><button type="submit">Send to a person</button></div></form><p id="pvS" class="mut" role="status"></p></section></div>`);
   $('pvF').addEventListener('submit', e => { e.preventDefault(); ask($('pvK').value, $('pvD').value, 'pvS'); });
 }
-async function closeAsk() {
-  const rm = $('clRm').checked, t = $('clD').value;
-  if (!await ask('close_account', t, 'clS')) return;
-  if (rm && !await ask('deletion', 'Asked when closing my account. ' + t, 'clS')) { $('clS').textContent = `Your close request was sent, but the request to remove things didn’t. Please write to ${HELP}.`; return; }
-  $('clS').textContent = rm ? 'Sent: closing your sign-in, and a separate request to remove things. A person will reply by email.' : 'Sent. A person will reply by email. You can follow it under Invitations and requests.';
+let RM_SENT = false;   // 06 L-cl-c: a retry after "sign in again" must not send the removal request twice
+async function closeNow() {
+  const rm = $('clRm').checked, t = $('clD').value, btn = $('clGo'); btn.disabled = true;
+  // already sent before signing in again? (the retry path reloads the page; 06 L-cl-c)
+  if (rm && !RM_SENT && REQS.some(r => r.kind === 'deletion' && !/done|refused/.test(r.status))) RM_SENT = true;
+  if (rm && !RM_SENT) RM_SENT = await ask('deletion', 'Asked when closing my account. ' + t, 'clS');
+  if (rm && !RM_SENT) { btn.disabled = false; $('clS').textContent = `The request to remove things didn’t send, so nothing was closed. Please try again or write to ${HELP}.`; return; }
+  $('clS').textContent = 'Closing…';
+  const { data, error } = await sb.rpc('account_close_self');
+  if (error) { btn.disabled = false; const m = error.message || '';
+    if (/sign in again/i.test(m)) { $('clS').innerHTML = `For your safety, please sign in again first, then come back here. <button type="button" class="q" id="clRe">Sign in again</button>`; $('clRe').addEventListener('click', async () => { await sb.auth.signOut({ scope: 'local' }); location.assign('/sign-in/?next=' + encodeURIComponent('/account/#close')); }); $('clRe').focus(); return; }
+    if (/only keeper of/i.test(m)) { const fams = m.replace(/^.*only keeper of\s*/i, '').replace(/:.*$/, '').split(/,\s*/).filter(Boolean).map(askName);   // 06 L-cl-d: names, not codes
+      $('clS').textContent = `You’re the only keeper of ${fams.join(' and ') || 'a family'}. Ask another keeper to take it on first, or write to ${HELP}.`; return; }
+    $('clS').textContent = `That didn’t work, so nothing was closed. Please try again or write to ${HELP}.`; return; }
+  const when = longDate(data.erase_after);
+  CLOSING = null; M().innerHTML = `<div class="head"><h1 tabindex="-1">Your account is closed</h1></div><section class="box"><p>You’re signed out everywhere and out of every family’s Wheel.</p><p>Changed your mind? Sign in before <b>${esc(when)}</b> and press <b>Keep my account</b>. Your place in each family comes back. After that your sign-in is erased for good.</p>${rm ? '<p class="mut">Your request to remove what you added is with a person, who will check with you exactly what it covers.</p>' : ''}<div class="row"><a class="btn q" href="/">Go to the home page</a></div></section>`;
+  M().querySelector('h1').focus();
+  leaving = true; window.__ffGuardDone?.();   // the closed message stays on screen; nothing private is left on it
+  try { await sb.auth.signOut({ scope: 'local' }); } catch {}
 }
 document.addEventListener('click', async e => {
   const b = e.target.closest('button[data-req-retry]'); if (!b) return; b.disabled = true;
@@ -245,11 +270,13 @@ function download() {
   $('dl').addEventListener('click', download_); $('askAll').addEventListener('click', () => ask('access', 'Full copy of my account information', 'daS'));
 }
 function closeAcct() {
-  view('Close account', `<section class="box"><p>Closing your account signs you out everywhere and removes your sign-in. It doesn’t remove what you added to a family’s Wheel: that stays with the family unless you also ask for it to come out. Paying or not paying never closes an account on its own.</p>
-   <p class="mut">Want a copy first? <a href="#download">Download my information</a></p>
-   <form id="clF" novalidate><label for="clD">Anything we should know? (optional)</label><textarea id="clD" maxlength="2000"></textarea><label class="chk"><input type="checkbox" id="clOk"> I want to close my account</label><label class="chk"><input type="checkbox" id="clRm"> Also ask to remove what I added and what you hold about me</label><div class="row"><button type="submit">Ask to close my account</button></div></form>
-   <p class="mut">A person checks it’s really you, then closes it and emails you. Nothing is closed or removed by accident. Removing is a separate request: the person checks with you exactly what it covers first.</p><p id="clS" class="mut" role="status"></p></section>`);
-  $('clF').addEventListener('submit', e => { e.preventDefault(); if (!$('clOk').checked) { $('clS').textContent = 'Please tick the box first.'; $('clOk').focus(); return; } closeAsk(); });
+  if (CLOSING) { view('Close account', `<p class="mut">Your account is already closing. Press Keep my account above to stop it.</p>`); return; }
+  view('Close account', `<section class="box"><p>Closing your account signs you out everywhere and takes you out of every family’s Wheel straight away.</p>
+   <p><b>You have 30 days to change your mind.</b> Sign in and press Keep my account, and your place in each family comes back. After 30 days your sign-in is erased for good.</p>
+   <p class="mut">What you added stays with the family unless you also ask for it to come out. Paying or not paying never closes an account on its own. Want a copy first? <a href="#download">Download my information</a></p>
+   <form id="clF" novalidate><label for="clD">Anything we should know? (optional, sent with a removal request)</label><textarea id="clD" maxlength="2000"></textarea><label class="chk"><input type="checkbox" id="clOk"> I want to close my account</label><label class="chk"><input type="checkbox" id="clRm"> Also ask to remove what I added and what you hold about me</label><div class="row"><button type="submit" id="clGo">Close my account</button></div></form>
+   <p class="mut">If you look after a family as its only keeper, ask another keeper to take it on first.</p><p id="clS" class="mut" role="status"></p></section>`);
+  $('clF').addEventListener('submit', e => { e.preventDefault(); if (!$('clOk').checked) { $('clS').textContent = 'Please tick the box first.'; $('clOk').focus(); return; } closeNow(); });
 }
 function prefsView() {
   const p = curPrefs();
@@ -474,6 +501,8 @@ window.addEventListener('hashchange', e => {
 // Local review candidate. Preserve in-progress controls across a valid return.
 function watchAccess(sb, identity, check, invalidate, resume) {
   let generation = 0, stopped = false, checking = false;
+  // An intentional sign-out that leaves only a non-private message on screen (account closed, D3) stops this guard.
+  window.__ffGuardDone = () => { stopped = true; clearTimeout(renewal); clearTimeout(expiry); screen?.remove(); screen = null; };
   const body = document.body;
   const display=body.style.getPropertyValue('display'), priority=body.style.getPropertyPriority('display');
   function reveal(){
