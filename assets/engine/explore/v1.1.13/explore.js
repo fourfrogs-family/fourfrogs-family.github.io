@@ -1,5 +1,6 @@
 /* v1.1.13 (21 Dec 2026) = v1.1.12 + a ?branch=/?branches= link sets the choice before the page's first render (FQC-043/051: paired counts
-   were stale on arrival). Everything else is v1.1.12. */
+   were stale on arrival). A saved newspaper article link (?paper=) widens like a photo link: for this page, saying so, with one button back (06 F-ka-a).
+   Everything else is v1.1.12. */
 /* v1.1.12 (19 Dec 2026) = v1.1.11 + side-view families (window.FF_SIDE.native, see driveBranches): a family can be a page tab plus some of its lines.
 v1.1.8 (Halley 19 Dec 2026): Change opens ONE picker (Everyone, Surprise me, families with their lines as tickboxes, one
    person folded last); the row is just the dots, the names and Change. Card controls sit at the row's right end.
@@ -496,7 +497,7 @@ v1.1.8 (Halley 19 Dec 2026): Change opens ONE picker (Everyone, Surprise me, fam
   var Q = new URLSearchParams(location.search);
   var linkBranch = Q.get('branch') || Q.get('branches');
   var linkPerson = Q.get('person') || Q.get('p') || '';
-  var linkItem = Q.get('photo') || Q.get('img') || Q.get('book') || Q.get('story') || Q.get('id') || (page.indexOf('mysteries') === 0 && location.hash.length > 1 ? location.hash : '');
+  var linkItem = Q.get('photo') || Q.get('img') || Q.get('book') || Q.get('story') || Q.get('id') || Q.get('paper') || (page.indexOf('mysteries') === 0 && location.hash.length > 1 ? location.hash : '');
   // v1.1.13 (FQC-043/051, 21 Dec 2026): a ?branch= / ?branches= link is the choice from the very first render, so the
   // page's first counts, lists and line filters already follow it (they used to show the saved choice until the page settled).
   // An item link that also names its branches (a mystery's #question with ?branch=) keeps that scope instead of widening to everyone.
@@ -513,7 +514,7 @@ v1.1.8 (Halley 19 Dec 2026): Change opens ONE picker (Everyone, Surprise me, fam
     var pb = personBranch(linkPerson);
     if (S.p ? !keep([linkPerson], pb) : (!pb || !keep([linkPerson], pb))) { savedLabel = label(); temp = true; tempWhat = 'person'; }
   } else if (narrowed && linkItem && !LINK_S) {
-    savedLabel = label(); temp = true; tempWhat = page.indexOf('mysteries') === 0 ? 'mystery' : Q.get('photo') || Q.get('img') ? 'photo' : 'item';
+    savedLabel = label(); temp = true; tempWhat = page.indexOf('mysteries') === 0 ? 'mystery' : Q.get('photo') || Q.get('img') ? 'photo' : Q.get('paper') ? 'article' : 'item';   // v1.1.13: a saved newspaper article (?paper=) too (06 F-ka-a)
   }
   var SAVED = S;
   if (temp) S = blank();
