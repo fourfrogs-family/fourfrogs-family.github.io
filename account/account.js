@@ -226,14 +226,17 @@ function privacy() {
    <section class="box"><h2>Ask us</h2><form id="pvF" novalidate><label for="pvK">What would you like?</label><select id="pvK"><option value="correction">Correct something about me</option><option value="withdraw_consent">Withdraw a permission I gave</option><option value="deletion">Remove information about me</option><option value="other">Something else about my privacy</option></select><label for="pvD">Details (optional)</label><textarea id="pvD" maxlength="2000"></textarea><div class="row"><button type="submit">Send to a person</button></div></form><p id="pvS" class="mut" role="status"></p></section></div>`);
   $('pvF').addEventListener('submit', e => { e.preventDefault(); ask($('pvK').value, $('pvD').value, 'pvS'); });
 }
+let RM_SENT = false;   // 06 L-cl-c: a retry after "sign in again" must not send the removal request twice
 async function closeNow() {
   const rm = $('clRm').checked, t = $('clD').value, btn = $('clGo'); btn.disabled = true;
-  if (rm && !await ask('deletion', 'Asked when closing my account. ' + t, 'clS')) { btn.disabled = false; $('clS').textContent = `The request to remove things didn’t send, so nothing was closed. Please try again or write to ${HELP}.`; return; }
+  if (rm && !RM_SENT) RM_SENT = await ask('deletion', 'Asked when closing my account. ' + t, 'clS');
+  if (rm && !RM_SENT) { btn.disabled = false; $('clS').textContent = `The request to remove things didn’t send, so nothing was closed. Please try again or write to ${HELP}.`; return; }
   $('clS').textContent = 'Closing…';
   const { data, error } = await sb.rpc('account_close_self');
   if (error) { btn.disabled = false; const m = error.message || '';
     if (/sign in again/i.test(m)) { $('clS').innerHTML = `For your safety, please sign in again first, then come back here. <button type="button" class="q" id="clRe">Sign in again</button>`; $('clRe').addEventListener('click', async () => { await sb.auth.signOut({ scope: 'local' }); location.assign('/sign-in/?next=' + encodeURIComponent('/account/#close')); }); $('clRe').focus(); return; }
-    if (/only keeper of/i.test(m)) { $('clS').textContent = `You’re the only keeper of ${m.replace(/^.*only keeper of\s*/i, '').replace(/:.*$/, '')}. Ask another keeper to take it on first, or write to ${HELP}.`; return; }
+    if (/only keeper of/i.test(m)) { const fams = m.replace(/^.*only keeper of\s*/i, '').replace(/:.*$/, '').split(/,\s*/).filter(Boolean).map(askName);   // 06 L-cl-d: names, not codes
+      $('clS').textContent = `You’re the only keeper of ${fams.join(' and ') || 'a family'}. Ask another keeper to take it on first, or write to ${HELP}.`; return; }
     $('clS').textContent = `That didn’t work, so nothing was closed. Please try again or write to ${HELP}.`; return; }
   const when = longDate(data.erase_after);
   CLOSING = null; M().innerHTML = `<div class="head"><h1 tabindex="-1">Your account is closed</h1></div><section class="box"><p>You’re signed out everywhere and out of every family’s Wheel.</p><p>Changed your mind? Sign in before <b>${esc(when)}</b> and press <b>Keep my account</b>. Your place in each family comes back. After that your sign-in is erased for good.</p>${rm ? '<p class="mut">Your request to remove what you added is with a person, who will check with you exactly what it covers.</p>' : ''}<div class="row"><a class="btn q" href="/">Go to the home page</a></div></section>`;
