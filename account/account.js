@@ -229,6 +229,8 @@ function privacy() {
 let RM_SENT = false;   // 06 L-cl-c: a retry after "sign in again" must not send the removal request twice
 async function closeNow() {
   const rm = $('clRm').checked, t = $('clD').value, btn = $('clGo'); btn.disabled = true;
+  // already sent before signing in again? (the retry path reloads the page; 06 L-cl-c)
+  if (rm && !RM_SENT && REQS.some(r => r.kind === 'deletion' && !/done|refused/.test(r.status))) RM_SENT = true;
   if (rm && !RM_SENT) RM_SENT = await ask('deletion', 'Asked when closing my account. ' + t, 'clS');
   if (rm && !RM_SENT) { btn.disabled = false; $('clS').textContent = `The request to remove things didn’t send, so nothing was closed. Please try again or write to ${HELP}.`; return; }
   $('clS').textContent = 'Closing…';
