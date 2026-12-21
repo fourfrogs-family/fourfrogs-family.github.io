@@ -162,7 +162,7 @@ function start() {
      ${ACC.adult_attested_at ? '' : '<label class="chk"><input type="checkbox" id="fcAdult"> I’m 18 or older</label>'}<div class="row"><button type="submit">Open my family’s Wheel</button></div></form><p class="mut">Use the invitation code your keeper gave you.</p><p id="fcS" class="mut" role="status"></p></section>
    <section class="box"><h2>Ask to join a family’s Wheel</h2>${hint() ? `<p>The keeper of ${esc(askName(hint()))}’s Wheel decides who joins.</p><div class="row"><a class="btn q" href="#ask/${hint()}">Ask to join ${esc(askName(hint()).replace(/^the /, 'the '))}</a></div>` : `<p>Open your family’s Wheel from the link or card they gave you, then choose <b>Ask to join this Wheel</b> in the account menu. Or tell us whose family it is and we’ll pass it on.</p><div class="row"><a class="btn q" href="mailto:${HELP}?subject=${encodeURIComponent('Please let me join a family Wheel')}&body=${encodeURIComponent('Family name or keeper:\nHow I am related:\n')}">Ask us to pass it on</a></div>`}</section>
    <section class="box"><h2>Start your own family’s Wheel</h2><p>See the ways to begin, including the free Family &amp; Friends preview.</p><div class="row"><a class="btn q" href="/pricing/">Start a Wheel</a></div></section>
-   ${INV.length || REQS.length || ASKS.length || REQERR ? `<section class="box"><h2>Waiting</h2>${pendingList()}</section>` : ''}</div>`);
+   ${INV.length || REQS.length || ASKS.length || REQERR ? `<section class="box"><h2 id="rqH" tabindex="-1">Waiting</h2>${pendingList()}</section>` : ''}</div>`);
   $('codeF').addEventListener('submit', useCode);
 }
 async function useCode(e) {
@@ -198,7 +198,7 @@ function invitations() {
   view('Invitations and requests', `<div class="grid">
    <section class="box"><h2>Invitations</h2>${INV.length ? `<ul class="lst">${INV.map(a => `<li class="it2"><b>${esc(a.name)}</b> <span class="mut">${a.fromAsk ? 'The keeper approved your request. ' : ''}Your role will be ${esc(ROLE[a.role] || a.role)}.</span><div class="row"><button type="button" data-acc="${esc(a.id)}">Accept</button></div></li>`).join('')}</ul>` : '<p class="mut">None waiting.</p>'}
      <p><a href="#start">Have a code? Type it here</a></p><p id="invS" class="mut" role="status"></p></section>
-   <section class="box"><h2>Your requests</h2>${REQS.length || ASKS.length || DECL.length || REQERR ? pendingList().replace(/<li class="it2"><b>Invitation[\s\S]*?<\/li>/g, '') : '<p class="mut">None.</p>'}</section></div>`);
+   <section class="box"><h2 id="rqH" tabindex="-1">Your requests</h2>${REQS.length || ASKS.length || DECL.length || REQERR ? pendingList().replace(/<li class="it2"><b>Invitation[\s\S]*?<\/li>/g, '') : '<p class="mut">None.</p>'}</section></div>`);
 }
 document.addEventListener('click', async e => {
   const b = e.target.closest('button[data-acc]'); if (!b) return; b.disabled = true;
@@ -225,6 +225,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('button[data-req-retry]'); if (!b) return; b.disabled = true;
   await load(); rail(); render(); const n = document.querySelector('button[data-req-retry]');
   if (n) { n.focus(); const s = document.getElementById('rqS'); if (s) s.textContent = 'Still couldn’t check. Please try again in a moment.'; }
+  else { const h = document.getElementById('rqH'); if (h) h.focus(); }   // 06 L-cu-c: it worked, so focus goes to the list
 });
 async function ask(kind, details, out) {
   $(out).textContent = 'Sending…';
