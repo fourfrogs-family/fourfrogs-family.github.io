@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "family.fourfrogs.app",
+      "sha256_cert_fingerprints": [
+        "3C:52:65:B5:3F:7C:16:D5:C6:55:29:9F:47:B1:B8:A1:5C:8C:A3:8B:52:5D:5A:3D:38:06:61:19:2E:C1:BE:74"
+      ]
+    }
+  }
+]

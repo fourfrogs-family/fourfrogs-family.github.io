@@ -1,0 +1,5 @@
+/* App launcher: same look as /account/ and /add/; big, plain targets (readable for every generation). */
+body.app main { max-width: 34rem; }
+.app .fams { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 10px; }
+.app .fams .btn.fam { display: block; min-height: 52px; padding: 14px 16px; font-size: 1.125rem; text-align: left; }
+.app .fams .btn.fam[aria-current="true"]::after { content: "  (last opened)"; font-weight: 400; }
