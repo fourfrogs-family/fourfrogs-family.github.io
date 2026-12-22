@@ -397,13 +397,22 @@
       var queued = 0, soon = function () { if (!queued) { queued = 1; requestAnimationFrame(function () { queued = 0; sit(); }); } };
       window.addEventListener('load', sit); window.addEventListener('resize', soon); window.addEventListener('scroll', soon, { passive: true });
       setTimeout(sit, 0);
-      // Content above the bar can grow after load (maps, Bigger text) without the window changing size, so watch it.
-      setTimeout(function () {
-        var bar = document.getElementById('ffcf-bar');
-        if (!bar || !window.ResizeObserver) return;
-        var ro = new ResizeObserver(soon);
-        [].forEach.call(bar.parentNode.children, function (el) { if (el !== wrap && !/^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(el.tagName)) ro.observe(el); });
-      }, 0);
+      // Content above the bar can grow after load (maps, Bigger text) without the window changing size, so watch it. On a slow
+      // connection the bar itself, or whole blocks of the page, arrive after this runs: watch those too, or the button stays
+      // where the bar used to be, on the map's year slider (seen in the Android app, 21 Dec).
+      if (window.ResizeObserver && window.MutationObserver) {
+        var ro = new ResizeObserver(soon), home = null;
+        var watch = function () {
+          var bar = document.getElementById('ffcf-bar');
+          if (!bar) return;
+          if (home !== bar.parentNode) { home = bar.parentNode; if (home !== document.body) mo.observe(home, { childList: true }); }
+          [].forEach.call(home.children, function (el) { if (el !== wrap && !/^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(el.tagName)) ro.observe(el); });
+          soon();
+        };
+        var mo = new MutationObserver(watch);
+        mo.observe(document.body, { childList: true });
+        setTimeout(watch, 0); window.addEventListener('load', watch);
+      }
     }
     // Dock into the shared header's end on wide screens; float again below 900 px. Keyboard focus stays on the button.
     var wide = window.matchMedia ? window.matchMedia('(min-width: 900px)') : null;
