@@ -370,3 +370,10 @@
   function start() { addCSS(); topBar(); if (fullScreen) sheet(); else { scrolling(); if (archive) stickyMenu(); } }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+/* Founder QC 21 Dec 2026, item 10 (P1): links to other sites open in a new tab, with a visible cue. The rule lives in its own
+   file, ff-newtab-1.0.0.js; the footer loads it, so every page with the footer has it (no page tags to keep in step). */
+(function () {
+  if (window.FFNewTab || document.getElementById('ff-newtab-js')) return;
+  var s = document.createElement('script'); s.id = 'ff-newtab-js'; s.src = '/assets/engine/ff-newtab-1.0.0.js';
+  (document.head || document.documentElement).appendChild(s);
+})();
