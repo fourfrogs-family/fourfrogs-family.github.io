@@ -1,4 +1,4 @@
-/* v1.1.15 (22 Dec 2026) = v1.1.14 + a ?branch= link that names the same families as the saved choice keeps the saved line or person
+/* v1.1.16 (22 Dec 2026) = v1.1.15 (phone pass, brand 187: nav-shell.js) + a ?branch= link that names the same families as the saved choice keeps the saved line or person
    (a reload after picking a line no longer dropped the line; v1.1.13 regression found by Founder QC item 7 tests). */
 /* v1.1.14 (21 Dec 2026) = v1.1.13 + the family picker always shows its title, Close (X) and Done; only the list between them scrolls, and the
    panel is measured to end inside the window at every size and with Bigger text (Halley: "done can't hide down there"). nav-shell.js is unchanged. */
@@ -527,7 +527,7 @@ v1.1.8 (Halley 19 Dec 2026): Change opens ONE picker (Everyone, Surprise me, fam
     if (lk.length === 1) { LINK_S = blank(); LINK_S.b = lk[0]; }
     else if (lk.length > 1 && lk.length < ALL.length) { LINK_S = blank(); LINK_S.cmp = lk; }
     else if (lk.length && lk.length >= ALL.length) LINK_S = blank();
-    // v1.1.15: the link names the same families as the saved choice (a page's own address after a line was picked, then a reload):
+    // v1.1.16: the link names the same families as the saved choice (a page's own address after a line was picked, then a reload):
     // the saved choice is the finer one, so its line or person stays.
     if (LINK_S && !temp && (function () { var had = branches(), want = LINK_S.cmp ? LINK_S.cmp : LINK_S.b ? [LINK_S.b] : []; return (S.l || S.p || (S.cmp && S.cmp.some(function (k) { return LINE[k]; }))) && had.length === want.length && want.every(function (k) { return had.indexOf(k) >= 0; }); })()) LINK_S = null;
     if (LINK_S) S = LINK_S;

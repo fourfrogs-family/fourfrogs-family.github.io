@@ -9,8 +9,9 @@
    The archive's own title comes from window.FF_SHELL_SITE = { title: '...' }.
 
    v1.1.0 = v1.0.1 + a second phone layout to compare, NOT a replacement (Council evening review 13 Dec, NAV-07).
-   v1.1.15 = the same code as v1.1.14 (the keep-line change is in explore.js only).
    v1.1.13 = the same code as v1.1.12 (the link-first change is in explore.js only).
+   v1.1.15 (21 Dec 2026, phone pass) = v1.1.13's code + the whole family name in the phone header and a left-aligned More menu.
+   v1.1.16 (22 Dec 2026) = the same nav-shell code as v1.1.15 (the keep-the-line-on-reload change is in explore.js only).
    v1.1.12 = the same code as v1.1.11 (the side-view family change is in explore.js only).
    v1.1.11 = v1.1.10 byte-for-byte, under a new path so browsers holding the broken pre-hotfix v1.1.10 (cached up to 4 h) fetch fresh (19 Dec).
    v1.1.10 = v1.1.9 + (Halley 19 Dec 2026: "how do we stop the pages from jumping each time i load a new page?"): the page's
@@ -148,7 +149,7 @@
     + '.ffs-mpan li.ffs-mx{display:none}.ffs-mpan li.ffs-mx.on{display:block}.ffs-mpan li.ffs-mx.last{border-bottom:1px solid #efe8dc;margin-bottom:4px;padding-bottom:4px}.ffs-mpan li.ffs-tx{border-bottom:1px solid #efe8dc;margin-bottom:4px;padding-bottom:4px}.ffs-nav a.ffs-off{display:none}'
     + '@media (max-width:899px){'
     + ' .ffs-nav{display:none}.ffs-row{padding:4px 12px}.ffs-ctx{padding:2px 12px 4px}'
-    + ' .ffs-brand small{display:none}.ffs-brand b{overflow:hidden;text-overflow:ellipsis}.ffs-brand{flex:1 1 auto}'
+    + ' .ffs-brand small{display:none}.ffs-brand b,#ffs.ffs-nosub .ffs-brand b{font-size:15px;line-height:1.05;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}.ffs-brand{flex:1 1 auto}'   // v1.1.15: the whole family name shows on a phone, on up to three short lines, in the same row height
     + ' #ffs .ff-textsize{padding:0 10px!important;font-size:0!important;gap:0!important}#ffs .ff-textsize .aa{font-size:16px!important}'
     + ' #ffs .ffx:not(:has(.ffx-tmp)){flex-wrap:nowrap}#ffs .ffx-chg{flex:none}#ffs .ffx-now{overflow:hidden}#ffs .ffx-view{flex:none;max-width:62%;overflow:hidden;text-overflow:ellipsis}#ffs .ffx-view:not(:empty)::after{margin-left:8px} #ffs .ffx{flex-wrap:wrap;row-gap:0}#ffs .ffx-eyebrow{display:none}#ffs .ffx-now{flex:0 1 auto;min-width:0;max-width:100%}#ffs .ffx-now .t{min-width:0}'
     + ' #ffs .ffx-tmp{order:9;flex:1 0 100%;font-size:14px;padding-bottom:4px}#ffs .ffx-back{white-space:nowrap;margin-left:auto}'
@@ -158,7 +159,7 @@
     + ' .ffs-tabs a,.ffs-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;border:0;background:none;text-decoration:none;font:600 13px Inter,system-ui,sans-serif;color:var(--ink);cursor:pointer}'
     + ' .ffs-tabs > [aria-current="page"],.ffs-tabs .ffs-more-b[data-contains-current]{background:#f3ede3;box-shadow:inset 0 3px 0 var(--ink)}'
     + ' html.ffs-has-tabs body{padding-bottom:var(--ffs-tabh,64px)!important}html.ffs-has-tabs{--ffx-bottom:var(--ffs-tabh,64px)}'
-    + ' .ffs-tabs .ffs-mpan{position:fixed;left:8px;right:8px;bottom:calc(var(--ffs-tabh,64px) + 8px);top:auto;width:auto}'
+    + ' .ffs-tabs .ffs-mpan a,.ffs-tabs .ffs-mpan button{align-items:flex-start;text-align:left}.ffs-tabs .ffs-mpan{position:fixed;left:8px;right:8px;bottom:calc(var(--ffs-tabh,64px) + 8px);top:auto;width:auto}'
     + '}'
     + '@media (max-width:899px){'
     + ' html.ffs-top .ffs-row{flex-wrap:wrap;row-gap:0}html.ffs-top .ffs-brand{flex:1 1 0}html.ffs-top .ffs-more-b .lb{display:none}html.ffs-top .ffs-more-b .gm{display:inline}'
