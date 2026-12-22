@@ -24,6 +24,10 @@ function audit() {
   document.querySelectorAll('a[href]').forEach((a) => {
     let u; try { u = new URL(a.getAttribute('href'), location.href); } catch (e) { return; }
     if (!/^https?:$/.test(u.protocol) || u.host === location.host || a.hasAttribute('data-ff-same-tab') || a.hasAttribute('download')) return;
+    if (/(^|\.)(stripe\.com|paypal\.com|paypal\.me)$/i.test(u.hostname)) {   // checkout and payment links stay in the same tab
+      if (a.getAttribute('target') === '_blank') bad.push(u.host + u.pathname.slice(0, 40) + ' [checkout opens a new tab] "' + (a.textContent || '').trim().slice(0, 40) + '"');
+      return;
+    }
     const rel = (a.getAttribute('rel') || '').split(/\s+/);
     const cue = a.querySelector('.ff-nt-sr') || /new (tab|window)/i.test((a.getAttribute('aria-label') || '') + ' ' + a.textContent);
     const why = [];
@@ -38,13 +42,13 @@ function audit() {
   const b = await chromium.launch(); let fails = 0;
   if (SELF) {
     const p = await b.newPage();
-    await p.route('https://ff.test/**', (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><html><head></head><body><a id=x href="https://example.org/a">Out</a><a id=i href="/in">In</a><a id=m href="mailto:a@b.c">Mail</a><a id=s data-ff-same-tab href="https://pay.example/">Pay</a><a id=l aria-label="Logo" href="https://example.org/"><img alt=""></a></body></html>' }));
+    await p.route('https://ff.test/**', (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><html><head></head><body><a id=x href="https://example.org/a">Out</a><a id=i href="/in">In</a><a id=m href="mailto:a@b.c">Mail</a><a id=s data-ff-same-tab href="https://pay.example/">Pay</a><a id=l aria-label="Logo" href="https://example.org/"><img alt=""></a><a id=p href="https://buy.stripe.com/x">Chip in</a><svg><image id=g href="/i.png"/></svg></body></html>' }));
     await p.goto('https://ff.test/');
     await p.addScriptTag({ content: fs.readFileSync(path.join(ROOT, 'assets/engine/ff-newtab-1.0.0.js'), 'utf8') });
-    await p.evaluate(() => { const a = document.createElement('a'); a.id = 'late'; a.href = 'https://example.org/late'; a.textContent = 'Late'; document.body.appendChild(a); });
+    await p.evaluate(() => { const a = document.createElement('a'); a.id = 'late'; a.href = 'https://example.org/late'; a.textContent = 'Late'; document.body.appendChild(a); document.getElementById('g').setAttribute('href', 'https://example.org/i.png'); });
     await p.waitForTimeout(100);
-    const r = await p.evaluate(() => ['x', 'i', 'm', 's', 'l', 'late'].map((id) => { const a = document.getElementById(id); return id + ':' + (a.target || '-') + ':' + (a.rel || '-') + ':' + (a.querySelector('.ff-nt-sr') ? 'sr' : '') + (a.querySelector('.ff-nt-i') ? 'i' : '') + ':' + (a.getAttribute('aria-label') || ''); }));
-    const want = ['x:_blank:noopener noreferrer:sri:', 'i:-:-::', 'm:-:-::', 's:-:-::', 'l:_blank:noopener noreferrer::Logo (opens in a new tab)', 'late:_blank:noopener noreferrer:sri:'];
+    const r = await p.evaluate(() => ['x', 'i', 'm', 's', 'l', 'late', 'p', 'g'].map((id) => { const a = document.getElementById(id); return id + ':' + (a.target || '-') + ':' + (a.rel || '-') + ':' + (a.querySelector('.ff-nt-sr') ? 'sr' : '') + (a.querySelector('.ff-nt-i') ? 'i' : '') + ':' + (a.getAttribute('aria-label') || ''); }));
+    const want = ['x:_blank:noopener noreferrer:sri:', 'i:-:-::', 'm:-:-::', 's:-:-::', 'l:_blank:noopener noreferrer::Logo (opens in a new tab)', 'late:_blank:noopener noreferrer:sri:', 'p:-:-::', 'g:-:-::'];
     r.forEach((x, i) => { const ok = x === want[i]; if (!ok) fails++; console.log((ok ? 'ok   ' : 'FAIL ') + x + (ok ? '' : '  want ' + want[i])); });
     await b.close(); process.exit(fails ? 1 : 0);
   }
