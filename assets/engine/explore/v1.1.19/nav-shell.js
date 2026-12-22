@@ -281,13 +281,14 @@
     function fitName() {   // v1.1.19: phones only; the link's label always says the full name
       if (!nameB) return;
       var set = function (t, z) { if (nameB.textContent !== t) nameB.textContent = t; nameB.style.fontSize = z || ''; };
-      set(NAME);
+      nameB.style.letterSpacing = ''; set(NAME);
       if (innerWidth > 760 || !nameB.getClientRects().length) return;
       var cut = function () { return nameB.scrollHeight > nameB.clientHeight + 2 || nameB.scrollWidth > nameB.clientWidth + 1; };
       var small = document.documentElement.classList.contains('ff-big') ? '13px' : '';   // Bigger text shows 13 px as 16
       if (cut()) set(NAMES);
       if (cut() && small) set(NAMES, small);
       for (var n = SURN.length - 1; n > 0 && cut(); n--) set(SURN.slice(0, n).join(', ') + ' & more', small);
+      if (cut()) nameB.style.letterSpacing = '-.035em';   // the narrowest phones, one long surname
     }
     function fit() {
       fitName();
@@ -320,6 +321,7 @@
     fit(); if (window.ResizeObserver) { var fitRO = new ResizeObserver(fit); fitRO.observe(el); if (nameB) fitRO.observe(nameB); }   // v1.1.9: also when the page's own styles squeeze the name (06 F-cl-b)
     addEventListener('resize', fit);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fit);   // v1.1.19: Safari says "ready" before the name's typeface has arrived
     var row = el.querySelector('.ffs-row'), ctxEl = el.querySelector('.ffs-ctx'), H = document.documentElement;
     var modalT = 0;
     function modalCheck() {
