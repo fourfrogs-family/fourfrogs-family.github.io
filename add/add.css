@@ -91,3 +91,7 @@ body.add form.box label:not(.chk){margin-top:10px}
 .sentw .sts li { margin: 4px 0; }
 .sentw .q2 { font-weight: 600; }
 .ask { border-color: #b8c636; }
+
+/* 23 Dec 2026: back to the family page this visit came from */
+body.add .head{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px}
+body.add .backfam{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
