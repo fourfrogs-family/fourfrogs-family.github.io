@@ -104,11 +104,31 @@ function show(id) { for (const s of ['gate', 'out', 'held', 'form', 'before', 's
 // adding needs it (contribute_role). Ask once, then look again. Otherwise point to Ask to join for the family card
 // this visit came from (a hint only, never access; no family list, RC03), or to the link their family shared.
 const ASK_NAMES = { GH: 'the Georgeson–Hiam family', HLA: 'the Harris–Ledford family' };
+// A share link shows part of an archive under those families' names ("The Rosenow family"). branch-share.js keeps the
+// choice in this tab, so this page goes by the same name (Halley 23 Dec 2026). Words only: it never decides who receives anything.
+const HOMES = { GH: '/georgeson-hiam/', HLA: '/harris-ledford-archive/' };
+const SHARE_NAMES = { GH: { georgeson: 'Georgeson', rosenow: 'Rosenow', hiam: 'Hiam', berg: 'Berg' }, HLA: { harris: 'Harris', lunsford: 'Lunsford', ledford: 'Ledford', gibson: 'Gibson' } };
+function shareName(code) {
+  const all = SHARE_NAMES[code]; if (!all) return '';
+  let keys = []; try { keys = (sessionStorage.getItem('ff-share:' + HOMES[code]) || '').split(',').filter(k => Object.hasOwn(all, k)); } catch {}
+  if (!keys.length || keys.length >= Object.keys(all).length) return '';
+  const n = keys.map(k => all[k]);
+  return (n.length > 1 ? n.slice(0, -1).join(', ') + ' & ' + n[n.length - 1] : n[0]) + ' family';
+}
+const famOf = code => shareName(code) ? 'the ' + shareName(code) : ASK_NAMES[code];
+// Back to the archive page this visit came from, when that is certain
+function backLink() {
+  const { codes, sure } = guestCodes(), code = codes[0]; if (!sure || !ASK_NAMES[code]) return;
+  let to = HOMES[code];
+  try { const r = new URL(document.referrer); if (r.origin === location.origin && r.pathname.startsWith(to)) to = r.pathname + r.search; } catch {}
+  const mk = cls => { const a = document.createElement('a'); a.className = cls; a.href = to; a.textContent = `Back to ${famOf(code)}`; return a; };
+  $('h1').after(mk('backfam')); $('again').after(mk('btn q'));
+}
 function askHint() {
-  // G3 site review 20 Dec (FQC-025/053): a hint only counts when this visit came by exactly one real family card.
+  // G3 site review 20 Dec (FQC-025/053): a hint only counts when this visit came by exactly one real family card or share link.
   // Two family cards in one tab = not sure (the person chooses).
   const seen = new Set();
-  try { for (const k of Object.keys(sessionStorage)) { const m = k.match(/^ff-entry:\/([a-z0-9-]+)\/$/);
+  try { for (const k of Object.keys(sessionStorage)) { const m = k.match(/^ff-(?:entry|share):\/([a-z0-9-]+)\/$/);
     const c = m && { 'georgeson-hiam': 'GH', 'harris-ledford-archive': 'HLA' }[m[1]]; if (c) seen.add(c); } } catch {}
   return seen.size === 1 ? [...seen][0] : '';
 }
@@ -459,7 +479,8 @@ $('again').addEventListener('click', async () => { if (D.profile) { location.rep
 const ST = { awaiting_review: 'Waiting for a keeper to look at it.', needs_clarification: 'A keeper has a question for you.', accepted: 'A keeper accepted it. It isn’t in the archive yet.',
   deferred: 'A keeper will come back to it later.', declined: 'A keeper looked at it and didn’t add it.' };
 // an archive's name may already end in "archive" ("Georgeson–Hiam family archive"): never say it twice (06 L-gl-a)
-const arcLabel = n => { n = String(n || 'family').trim(); return /\barchive$/i.test(n) ? n : n + ' archive'; };
+const shownName = n => { const a = TARGETS.find(x => x.name === n); return a && shareName(a.code) || n; };
+const arcLabel = n => { n = String(shownName(n) || 'family').trim(); return /\barchive$/i.test(n) ? n : n + ' archive'; };
 const stText = it => it.applied_at ? 'Added to the archive.' : (ST[it.status] || 'Arrived safely. Waiting for a keeper to look at it.');
 async function sentList() {
   const box = $('sent'); box.textContent = 'Looking…';
@@ -481,7 +502,7 @@ $('sent').addEventListener('click', async e => {
 const arcName = id => (TARGETS.find(x => x.id === id) || {}).name || (id === D.archive_id && D.archive_name) || 'family';
 function arcs() {
   const sel = $('arc');
-  if (TARGETS.length > 1) { sel.hidden = false; sel.innerHTML = TARGETS.map(a => `<option value="${esc(a.id)}"${a.id === D.archive_id ? ' selected' : ''}>${esc(a.name)}</option>`).join(''); }
+  if (TARGETS.length > 1) { sel.hidden = false; sel.innerHTML = TARGETS.map(a => `<option value="${esc(a.id)}"${a.id === D.archive_id ? ' selected' : ''}>${esc(shownName(a.name))}</option>`).join(''); }
   // once sending has started, the batch belongs to that archive: no switching
   sel.disabled = !!D.batch_id;
   const a = TARGETS.find(x => x.id === D.archive_id); if (a) D.archive_name = a.name;
@@ -525,7 +546,7 @@ function profileForm(ctx) {
   const prompt = document.querySelector('label[for=fMem]');
   prompt.textContent = ctx.parent ? 'What do you know about their ' + ctx.parent + '? How did you find out?' : fix ? 'What should change, and how do you know?' : 'What do you remember?';
   const note = document.createElement('p');
-  note.textContent = 'For profile ' + ctx.pid + ' · ' + TARGETS.find(a => a.id === D.archive_id).name + '. A keeper will review this. Photos are optional.';
+  note.textContent = 'For profile ' + ctx.pid + ' · ' + shownName(TARGETS.find(a => a.id === D.archive_id).name) + '. A keeper will review this. Photos are optional.';
   $('h1').after(note);
   $('more').open = true;
   $('more').prepend(prompt,$('fMem'));
@@ -562,13 +583,13 @@ async function guestBoot() {
   // a returning guest carries on with the family they chose before, but only when this visit points at it too
   if (sure) { const g = guestGet(codes[0]); if (g) { GUEST = g; owner = 'guest:' + codes[0] + ':' + g.key.slice(4, 16); return true; } }
   const out = $('out'), h2 = out.querySelector('h2'), p = out.querySelector('p'), row = out.querySelector('.row'), mut = out.querySelector('p.mut');
-  const famName = c => ASK_NAMES[c] ? ASK_NAMES[c].replace(/^the /, 'The ') : c;
-  h2.textContent = sure && ASK_NAMES[codes[0]] ? `Add something for ${ASK_NAMES[codes[0]]}` : 'Add something, no account needed';
+  const famName = c => ASK_NAMES[c] ? famOf(c).replace(/^the /, 'The ') : c;
+  h2.textContent = sure && ASK_NAMES[codes[0]] ? `Add something for ${famOf(codes[0])}` : 'Add something, no account needed';
   p.textContent = 'Share a photo, a document or a memory with the family keeper. You’ll get a reference number when it arrives.';
   mut.hidden = true; row.hidden = false;
   row.innerHTML = (!sure ? '<fieldset class="gfam"><legend>Which family is this for?</legend>' + codes.map(c => `<label class="chk"><input type="radio" name="gfam" value="${esc(c)}"> ${esc(famName(c))}</label>`).join('') + '</fieldset>' : '') +
     '<label for="gName">Your name</label><input id="gName" autocomplete="name" maxlength="120" required aria-describedby="gNameH"><p id="gNameH" class="mut">So the keeper knows who sent it.</p>' +
-    '<label for="gRel">How are you related? <span class="mut">(optional)</span></label><input id="gRel" maxlength="80" autocomplete="off" placeholder="Peggy’s niece">' +
+    '<label for="gRel">How are you related? <span class="mut">(optional)</span></label><input id="gRel" maxlength="80" autocomplete="off" placeholder="For example, a cousin">' +
     '<label class="chk"><input type="checkbox" id="gMine"> These are mine to share, or I have permission</label>' +
     '<label class="chk"><input type="checkbox" id="gAdult"> I’m 18 or older</label>' +
     '<button type="button" id="gGo">Continue</button><a class="btn q" href="/sign-in/?next=' + encodeURIComponent(returnPath) + '">I have an account: sign in</a><p id="gS" class="mut" role="status"></p>';
@@ -603,6 +624,7 @@ async function guestBoot() {
 }
 // ---------- start ----------
 (async () => {
+  backLink();
   const w = await FFF.where();
   sb = FFF.sb;
   if (w === 'signin') { if (!await guestBoot()) return; }
