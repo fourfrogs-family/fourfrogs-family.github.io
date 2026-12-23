@@ -293,6 +293,7 @@
       if (cut() && small) set(NAMES, small);
       for (var n = SURN.length - 1; n > 0 && cut(); n--) set(SURN.slice(0, n).join(', ') + ' & more', small);
       if (cut()) nameB.style.letterSpacing = '-.035em';   // the narrowest phones, one long surname
+      if (cut() && small) nameB.style.fontSize = '11px';   // v1.1.20: Bigger text on a 320 px phone, one long surname (shows as about 14 px)
     }
     function fit() {
       fitName();
