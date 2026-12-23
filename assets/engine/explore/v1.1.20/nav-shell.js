@@ -285,6 +285,7 @@
     function fitName() {   // v1.1.19: phones only; the link's label always says the full name
       if (!nameB) return;
       var set = function (t, z) { if (nameB.textContent !== t) nameB.textContent = t; nameB.style.fontSize = z || ''; };
+      var logo = el.querySelector('.ffs-brand img'); if (logo) { logo.style.width = logo.style.height = ''; logo.parentNode.style.gap = ''; }
       nameB.style.letterSpacing = ''; set(NAME);
       if (innerWidth > 760 || !nameB.getClientRects().length) return;
       var cut = function () { return nameB.scrollHeight > nameB.clientHeight + 2 || nameB.scrollWidth > nameB.clientWidth + 1; };
@@ -293,7 +294,8 @@
       if (cut() && small) set(NAMES, small);
       for (var n = SURN.length - 1; n > 0 && cut(); n--) set(SURN.slice(0, n).join(', ') + ' & more', small);
       if (cut()) nameB.style.letterSpacing = '-.035em';   // the narrowest phones, one long surname
-      if (cut() && small) nameB.style.fontSize = '11px';   // v1.1.20: Bigger text on a 320 px phone, one long surname (shows as about 14 px)
+      // v1.1.20: Bigger text on a 320 px phone, one long surname: the logo gives up a little room, the letters stay the same size
+      if (cut() && logo) { logo.style.width = logo.style.height = '26px'; logo.parentNode.style.gap = '4px'; }
     }
     function fit() {
       fitName();
