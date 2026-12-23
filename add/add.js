@@ -130,6 +130,8 @@ function askHint() {
   const seen = new Set();
   try { for (const k of Object.keys(sessionStorage)) { const m = k.match(/^ff-(?:entry|share):\/([a-z0-9-]+)\/$/);
     const c = m && { 'georgeson-hiam': 'GH', 'harris-ledford-archive': 'HLA' }[m[1]]; if (c) seen.add(c); } } catch {}
+  // A share link alone isn't enough once this browser has opened another family's archive: ask (06 L-sl-b, 23 Dec)
+  try { if (![...seen].some(c => sessionStorage.getItem('ff-entry:' + HOMES[c])) && Object.keys(localStorage).some(k => Object.keys(HOMES).some(c => !seen.has(c) && k.includes(HOMES[c])))) return ''; } catch {}
   return seen.size === 1 ? [...seen][0] : '';
 }
 async function nothingYet() {
