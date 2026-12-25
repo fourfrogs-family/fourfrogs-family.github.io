@@ -155,7 +155,7 @@ async function nothingYet() {
     return;
   }
   h2.textContent = 'Nothing to add to yet';
-  const code = askHint();
+  const g = guestCodes(), code = g.sure && ASK_NAMES[g.codes[0]] ? g.codes[0] : '';
   if (code) {
     p.textContent = `This account can’t add to ${ASK_NAMES[code]}’s archive yet. Ask its keeper, and once they say yes you can add here.`;
     row.hidden = false; row.innerHTML = '';
@@ -539,8 +539,12 @@ function profileIntent(search) {
   return { code, pid, kind };
 }
 const intent = profileIntent(location.search);
-const returnPath = '/add/' + (intent ? '?' + new URLSearchParams({archive:intent.code,person:intent.pid,kind:intent.kind,...(intent.parent ? {parent:intent.parent} : {})}) : '');
-if (intent) $('out').querySelector('a').href = '/sign-in/?next=' + encodeURIComponent(returnPath);
+// Signing in comes back to the same family this visit pointed at, card or not (25 Dec)
+function returnTo() {
+  if (intent) return '/add/?' + new URLSearchParams({archive:intent.code,person:intent.pid,kind:intent.kind,...(intent.parent ? {parent:intent.parent} : {})});
+  const g = guestCodes(); return '/add/' + (g.sure ? '?archive=' + g.codes[0] : '');
+}
+if (intent) $('out').querySelector('a').href = '/sign-in/?next=' + encodeURIComponent(returnTo());
 function profileForm(ctx) {
   const fix = ctx.kind === 'fix';
   $('h1').textContent = ctx.parent ? 'Who was their ' + ctx.parent + '?' : fix ? 'Suggest a correction' : 'Share a memory or photo';
@@ -573,15 +577,32 @@ function guestCodes() {
   const hint = sawPractice ? '' : askHint(); if (hint) return { codes: [hint], sure: true };
   return { codes: GUEST_FAMILIES, sure: false };
 }
-async function guestBoot() {
-  const { codes, sure, practice } = guestCodes();
-  if (practice) {  // stop before any personal question; send them to the example's own practice form
+function practiceStop(practice) {  // stop before any personal question; send them to the example's own practice form
     const out = $('out'); out.querySelector('h2').textContent = 'This is the example family';
     out.querySelector('p').textContent = 'The Mustermann–Vandersample family is made up, so nothing is sent from it. You can try adding something on its practice page.';
     const row = out.querySelector('.row'); row.hidden = false; row.innerHTML = '';
     const a = document.createElement('a'); a.className = 'btn'; a.href = PRACTICE[practice]; a.textContent = 'Try the practice page'; row.append(a);
     out.querySelector('p.mut').hidden = true; show('out'); return false;
-  }
+}
+// Signed in: a visit that points at one family never opens another family's form by itself (Pair B, 25 Dec 2026).
+// code = the family pointed at that this account can't add to; empty = nothing pointed at one, and there are several.
+// The other families are links that name themselves, so changing family is always the person's own choice.
+function chooseFamily(code) {
+  const out = $('out'), h2 = out.querySelector('h2'), p = out.querySelector('p'), row = out.querySelector('.row'), mut = out.querySelector('p.mut');
+  mut.hidden = true; row.hidden = false; row.innerHTML = '';
+  const fam = code && (ASK_NAMES[code] ? famOf(code) : 'that family');
+  const btn = (href, text, cls) => { const a = document.createElement('a'); a.className = cls; a.href = href; a.textContent = text; row.append(a); };
+  if (code) {
+    h2.textContent = `You can’t add to ${fam}’s archive yet`;
+    p.textContent = 'Nothing has been sent. Ask its keeper for access. Once they say yes, you can add here.';
+    if (ASK_NAMES[code]) btn('/account/?from=' + encodeURIComponent(returnTo()) + '#ask/' + code, `Ask to join ${ASK_NAMES[code]}’s Wheel`, 'btn');
+  } else { h2.textContent = 'Which family is this for?'; p.textContent = 'Choose where your photos and memories should go.'; }
+  TARGETS.forEach(a => btn('/add/?archive=' + encodeURIComponent(a.code), code ? `Add to the ${arcLabel(a.name)} instead` : `The ${arcLabel(a.name)}`, code ? 'btn q' : 'btn'));
+  h2.tabIndex = -1; show('out'); h2.focus({ preventScroll: true });
+}
+async function guestBoot() {
+  const { codes, sure, practice } = guestCodes();
+  if (practice) return practiceStop(practice);
   // a returning guest carries on with the family they chose before, but only when this visit points at it too
   if (sure) { const g = guestGet(codes[0]); if (g) { GUEST = g; owner = 'guest:' + codes[0] + ':' + g.key.slice(4, 16); return true; } }
   const out = $('out'), h2 = out.querySelector('h2'), p = out.querySelector('p'), row = out.querySelector('.row'), mut = out.querySelector('p.mut');
@@ -594,7 +615,7 @@ async function guestBoot() {
     '<label for="gRel">How are you related? <span class="mut">(optional)</span></label><input id="gRel" maxlength="80" autocomplete="off" placeholder="For example, a cousin">' +
     '<label class="chk"><input type="checkbox" id="gMine"> These are mine to share, or I have permission</label>' +
     '<label class="chk"><input type="checkbox" id="gAdult"> I’m 18 or older</label>' +
-    '<button type="button" id="gGo">Continue</button><a class="btn q" href="/sign-in/?next=' + encodeURIComponent(returnPath) + '">I have an account: sign in</a><p id="gS" class="mut" role="status"></p>';
+    '<button type="button" id="gGo">Continue</button><a class="btn q" href="/sign-in/?next=' + encodeURIComponent(returnTo()) + '">I have an account: sign in</a><p id="gS" class="mut" role="status"></p>';
   show('out');
   return new Promise(resolve => {
     $('gGo').addEventListener('click', async () => {
@@ -631,7 +652,7 @@ async function guestBoot() {
   sb = FFF.sb;
   if (w === 'signin') { if (!await guestBoot()) return; }
   else {
-  if (w === 'newpw' || w === 'mfa') { location.replace('/sign-in/?next=' + encodeURIComponent(returnPath)); return; }
+  if (w === 'newpw' || w === 'mfa') { location.replace('/sign-in/?next=' + encodeURIComponent(returnTo())); return; }
   const verified = await sb.auth.getUser();
   owner = verified.data?.user?.id;
   if (!owner || verified.error) { $('gate').textContent = 'Please sign in again before adding anything.'; return; }
@@ -655,31 +676,40 @@ async function guestBoot() {
   // the draft's archive is no longer open to this account: keep the draft here, say so (never move it silently)
   if (D && D.owner === owner && D.status !== 'sent' && !TARGETS.some(a=>a.id===D.archive_id) && allItems().length) { held(); return; }
   if (!TARGETS.length) { await nothingYet(); return; }
+  // the family this visit points at (card link, the page it came from, or the family card it arrived by)
+  const from = GUEST ? { codes: [], sure: false } : guestCodes(), want = from.sure ? from.codes[0] : from.practice && TARGETS.some(a => a.code === 'MV') ? 'MV' : '';
+  const wanted = want && TARGETS.find(a => a.code === want), sending = !!D && D.status === 'sending', kept = !!D && D.status === 'editing' && allItems().length > 0;
+  if (!sending && from.practice && !want) { practiceStop(from.practice); return; }
+  if (!sending && want && !wanted) { chooseFamily(want); return; }
+  if (!sending && !want && !kept && TARGETS.length > 1 && !GUEST) { chooseFamily(''); return; }
   if (D && (D.owner !== owner || !TARGETS.some(a=>a.id===D.archive_id))) {
     $('gate').textContent = 'This draft is unavailable. Please check your family access before continuing.'; return;
   }
   if (intent) {
     const dest = TARGETS.find(a => a.code === intent.code);
-    if (!dest || (D && D.status !== 'sent' && (D.status === 'sending' || allItems().length) &&
+    if (!dest) { chooseFamily(intent.code); return; }
+    if ((D && D.status !== 'sent' && (D.status === 'sending' || allItems().length) &&
       (D.archive_id !== dest.id || D.profile?.pid !== intent.pid || D.profile?.kind !== intent.kind || D.profile?.parent !== intent.parent))) {
-      $('gate').textContent = !dest ? 'This account cannot add to that archive. Ask its keeper for access.' :
-        'Your previous contribution is still here. Finish it first, then reopen the profile.';
-      const link = document.createElement('a'); link.href = '/add/'; link.textContent = 'Return to Add something';
+      $('gate').textContent = `What you started for the ${arcLabel(arcName(D.archive_id))} is still here. Finish it first, then come back to this card.`;
+      const link = document.createElement('a'), had = TARGETS.find(a => a.id === D.archive_id); link.href = '/add/' + (had ? '?archive=' + encodeURIComponent(had.code) : ''); link.textContent = 'Open what you started';
       $('gate').append(' ',link); return;
     }
     if (!D || D.status === 'sent' || (D.status === 'editing' && !allItems().length)) {
       D = newDraft(); D.archive_id = dest.id; D.cur.kind = 'memory'; D.profile = intent;
     }
   }
-  if (!D || D.status === 'sent') D = newDraft();
+  if (!D || D.status === 'sent' || (!intent && D.profile && wanted && !sending && !kept)) D = newDraft();
+  if (wanted && !sending && !kept && !D.batch_id && D.archive_id !== wanted.id) { D.archive_id = wanted.id; PREFS = {}; }
   if (D.profile && !TARGETS.some(a => a.id === D.archive_id && a.code === D.profile.code)) {
     $('gate').textContent = 'Please sign in with the account that started this draft.'; return;
   }
-  if (!D.archive_id && D.status === 'editing') D.archive_id = TARGETS[0].id;
+  if (!D.archive_id && D.status === 'editing') D.archive_id = TARGETS[0].id;   // only one family to choose from: more than one asks first
   arcs();
   if (D.status === 'sending') { $('prog').textContent = 'Picking up where it stopped…'; run(); return; }
   show('form'); render();
   if (D.profile) profileForm(D.profile);
+  // things kept from before belong to another family than the one this visit came from: ask, never move them
+  if (wanted && kept && !D.profile && !D.batch_id && D.archive_id !== wanted.id) { const s = $('arc'); s.value = wanted.id; s.dispatchEvent(new Event('change')); }
   if (allItems().length) say(`Your ${plural(allItems().length, 'thing')} from before ${allItems().length === 1 ? 'is' : 'are'} still here.`);
   if (!(await FFQ.persistent())) say('This browser won’t keep pictures if the page closes. Send before you leave.', true);
 })().catch(e => { if (e?.code !== 'not_signed_in') throw e; });  // a changed session or key reloads the page (06 L-gs-a)
