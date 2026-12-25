@@ -1,4 +1,5 @@
 /* v1.1.22 (25 Dec 2026) = v1.1.21 + Surprise me opens ONE find from the chosen family, line or person on Discoveries (discoveries.html?surprise=1; the archive page picks it and replaces the address, so Back returns here). On a branch-share page it keeps the v1.1.21 behaviour. Founder QC FQC-045.
+   Also: Find a person matches every typed word, in any order, against the name and the names a person goes by ("aka"), accents folded.
    v1.1.21 (25 Dec 2026) = v1.1.20 + Surprise me stays inside the chosen family, line or person, and closes the picker (Founder QC, handbook issue 16). nav-shell.js unchanged. */
 /* v1.1.19 (22 Dec 2026) = the same code as v1.1.18 (the phone family-name change is in nav-shell.js only). */
 /* v1.1.18 (22 Dec 2026) = v1.1.16 + a family line also holds its relatives (the line's "kin" in family-lines-data.js). (v1.1.17 is the phone pass set 3.)
@@ -401,7 +402,8 @@ v1.1.8 (Halley 19 Dec 2026): Change opens ONE picker (Everyone, Surprise me, fam
       if (me) h += '<p><strong>' + esc(me.n) + '</strong>' + (me.y ? ' (' + esc(me.y) + ')' : '') + ' <button type="button" class="ffx-link" data-act="other">Choose someone else</button></p>';
       else {
         h += '<label class="ffx-sr" for="ffx-find">Find a person by name</label><input id="ffx-find" class="ffx-find" type="search" autocomplete="off" placeholder="Type a name" value="' + esc(findText) + '">';
-        var q = findText.trim().toLowerCase(), list = q ? PEOPLE.filter(function (p) { return p.n.toLowerCase().indexOf(q) >= 0; }).slice(0, 8) : [];
+        // v1.1.22: every typed word, in any order, against the name and any name the person goes by (FF_PEOPLE "aka"); the list shows n
+        var q = fold(findText).trim(), words = q ? q.split(/\s+/) : [], list = q ? PEOPLE.filter(function (p) { var hay = fold(p.n + ' ' + [].concat(p.aka || []).join(' ')); return words.every(function (w) { return hay.indexOf(w) >= 0; }); }).slice(0, 8) : [];
         h += '<ul class="ffx-res" aria-label="People found">' + list.map(function (p) { return '<li><button type="button" data-pid="' + esc(p.id) + '"><span>' + esc(p.n) + '</span><span class="y">' + esc(p.y || '') + '</span></button></li>'; }).join('') + '</ul>';
         if (q && !list.length) h += '<p role="status">No one by that name is in this archive yet.</p>';
       }
@@ -441,6 +443,7 @@ v1.1.8 (Halley 19 Dec 2026): Change opens ONE picker (Everyone, Surprise me, fam
     return out;
   }
   // v1.1.22 (FQC-045): the chosen family, line or person stays as it is; Discoveries opens one find inside it
+  function fold(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
   function toSurprise() {
     var q0 = new URLSearchParams(location.search), q = new URLSearchParams();
     ['share', 'branch'].forEach(function (k) { if (q0.get(k)) q.set(k, q0.get(k)); });
