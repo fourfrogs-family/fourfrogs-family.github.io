@@ -61,7 +61,7 @@
     '.fffb button:focus-visible{outline:3px solid #cad942;outline-offset:3px}' +
     /* phones: a round button with no words, tucked into the corner so it clears the page's own buttons */
     '@media (max-width:599px){.fffb{right:8px;bottom:8px}.fffb .fffb-open{width:48px;min-height:48px;padding:0;justify-content:center}' +
-      '.fffb .fffb-word,.fffb .fffb-min{display:none}.fffb.full .fffb-open{width:40px;min-height:40px}}' +
+      '.fffb .fffb-word,.fffb .fffb-min{display:none}.fffb.full .fffb-open{width:44px;min-height:44px}}' +
     /* screens 900 px and wider with the shared header (engine explore): the button lives in the top bar beside Add and Account,
        so it never covers a page's own controls (Council FQC-013: it sat on the album's Calendar tab) */
     '.fffb.dock{position:static;z-index:auto;font-size:15px}' +
