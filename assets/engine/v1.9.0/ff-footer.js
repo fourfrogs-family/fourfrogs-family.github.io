@@ -75,7 +75,7 @@
     : [['Join the waitlist', 'https://fourfrogs.family/your-family/#waitlist'], ['Prices', 'https://fourfrogs.family/pricing/'], ['Help & Contact', 'https://fourfrogs.family/contact/'], ['Privacy notice', 'https://fourfrogs.family/privacy/']];
   // A real family's archive (not the fictional example): relatives it was shared with are pointed to the family and
   // friends waitlist instead of the general one (founder, 13 Dec 2026: "point her to a special family waitlist").
-  if (archive && !/^\/mustermann-vandersample(\/|$)/.test(location.pathname)) COMPANY[0] = ['Want one for your family?', 'https://fourfrogs.family/family-and-friends/'];
+  if (archive && !/^\/mustermann-vandersample(\/|$)/.test(location.pathname)) COMPANY[0] = ['Get one for your family', 'https://fourfrogs.family/family-and-friends/'];
 
   var FROG = '<svg class="ffcf-frog" viewBox="0 0 64 64" aria-hidden="true" focusable="false">' +
     '<ellipse cx="32" cy="40" rx="24" ry="17" fill="#cad942"/><circle cx="19" cy="22" r="9" fill="#cad942"/>' +
