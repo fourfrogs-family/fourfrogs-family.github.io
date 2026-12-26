@@ -101,3 +101,7 @@ body.add .backfam{display:inline-flex;align-items:center;min-height:44px;font-we
 #sent > .lst { margin: 0; padding: 0; list-style: none; }
 #sent > .lst > .it2:first-child { border-top: 0; }
 .done li { padding-left: 12px; padding-right: 12px; }
+/* A date (26 Dec 2026): the family's Add a date form, in place under the tiles */
+.pick[hidden],.bar[hidden],.datepane[hidden]{display:none}
+.datepane{margin:4px 0 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.datepane iframe{display:block;width:100%;min-height:320px;border:0;background:transparent}
