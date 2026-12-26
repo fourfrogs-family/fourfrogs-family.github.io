@@ -176,12 +176,13 @@ function tiles() {
   // also folds once this thing has pictures, so on a phone the pictures and their marks stay in view (C5 FIX 2)
   // and on the narrowest screens (320 px with Bigger text), so Take photos is on the first screen (C5 LOW 3)
   const narrow = innerWidth / (document.documentElement.classList.contains('ff-big') ? 1.25 : 1) < 300;
-  const fold = (D.profile || D.items.length > 0 && D.cur.kind || D.cur.files.length > 0 || narrow) && !kindOpen, k = KINDS.find(x => x[0] === D.cur.kind);
+  const fold = (D.profile || D.items.length > 0 && D.cur.kind || D.cur.files.length > 0 || narrow) && !kindOpen && D.cur.kind !== 'date', k = KINDS.concat([DATE_KIND]).find(x => x[0] === D.cur.kind);
   $('kindNow').hidden = !fold; $('kindsF').hidden = fold;
-  $('kindNowT').innerHTML = k ? `<span aria-hidden="true">${k[2]}</span> <b>${esc(k[1])}</b>` : '<span class="mut">What is it? (you can skip this)</span>';
+  $('kindNowT').innerHTML = k ? `<span aria-hidden="true">${k[2]}</span> <b>${esc(k[1])}</b>` : '<span class="mut">What kind of thing (you can skip this)</span>';
   $('kindChange').textContent = k ? 'Change' : 'Choose';
-  $('kinds').innerHTML = KINDS.map(([k, label, pic]) => `<button type="button" class="tile" data-kind="${k}" aria-pressed="${D.cur.kind === k}"><span aria-hidden="true">${pic}</span>${esc(label)}</button>`).join('');
+  $('kinds').innerHTML = KINDS.concat(dateUrl() ? [DATE_KIND] : []).map(([k, label, pic]) => `<button type="button" class="tile" data-kind="${k}" aria-pressed="${D.cur.kind === k}"><span aria-hidden="true">${pic}</span>${esc(label)}</button>`).join('');
   const h = HINT[D.cur.kind]; $('kindHint').hidden = !h; $('kindHint').textContent = h || '';
+  datePane();
 }
 $('kindChange').addEventListener('click', () => { kindOpen = true; tiles(); $('kinds').querySelector('[aria-pressed=true]')?.focus(); });
 $('kinds').addEventListener('click', e => {
@@ -191,6 +192,30 @@ $('kinds').addEventListener('click', e => {
   kindOpen = true; tiles(); renumber(); thumbs(); save();
   const nb = $('kinds').querySelector(`[data-kind="${b.dataset.kind}"]`); nb && nb.focus();
 });
+// ---------- A date (Halley 26 Dec 2026: "can a date be added to this page? then we can just get rid of 'add a date'") ----------
+// The family's own Add a date form opens in place, under the tiles. It sends by itself, so the picture buttons, the
+// "Tell us about it" fields and Next thing / Send step aside while it shows. Only where the family has that page.
+const DATE_KIND = ['date', 'A date', '📅'];
+const DATE_HOMES = { GH: '/georgeson-hiam/', HLA: '/harris-ledford-archive/' };
+function dateUrl() {
+  const own = document.body.dataset.addDate; if (own) return own;   // a family archive's own add.html says where its form is
+  const a = D && TARGETS.find(x => x.id === D.archive_id), home = a && DATE_HOMES[a.code];
+  return home ? home + 'add-date.html?embed=1' : '';
+}
+function datePane() {
+  const on = !!D && D.cur.kind === 'date' && !!dateUrl();
+  let pane = $('datePane');
+  if (!pane && on) {
+    pane = document.createElement('div'); pane.id = 'datePane'; pane.className = 'datepane';
+    const f = document.createElement('iframe'); f.id = 'dateFrame'; f.title = 'Add a date'; f.loading = 'eager';
+    f.addEventListener('load', () => { try { const d = f.contentDocument, fit = () => { f.style.height = Math.max(320, d.documentElement.scrollHeight) + 'px'; };
+      fit(); new ResizeObserver(fit).observe(d.body); } catch {} });
+    pane.append(f); $('kindHint').after(pane);
+  }
+  if (pane) { pane.hidden = !on; const f = $('dateFrame'); if (on && f.dataset.src !== dateUrl()) { f.dataset.src = dateUrl(); f.src = dateUrl(); } }
+  for (const id of ['drop', 'thumbs', 'more', 'bar']) { const el = $(id); if (el) el.hidden = on; }
+  const pick = document.querySelector('#item .pick'); if (pick) pick.hidden = on;
+}
 function defRole(kind, i) {
   if (kind === 'document') return 'page';
   if (kind === 'collection') return i === 0 ? 'whole_collection' : 'related';
@@ -343,8 +368,8 @@ $('back').addEventListener('click', () => { show('form'); $('send').focus(); });
 $('go').addEventListener('click', async () => {
   const living = document.querySelector('input[name=living]:checked')?.value, children = document.querySelector('input[name=children]:checked')?.value;
   const err = (t, el) => { $('bErr').textContent = t; $('bErr').hidden = false; (el || $('bErr')).focus(); };
-  if (!living) return err('Please answer: does any of it show someone who is still living? “Not sure” is fine.', document.querySelector('input[name=living]'));
-  if (!children) return err('Please answer: does any of it show a child? “Not sure” is fine.', document.querySelector('input[name=children]'));
+  if (!living) return err('Please say whether any of it shows someone who is still living. “Not sure” is fine.', document.querySelector('input[name=living]'));
+  if (!children) return err('Please say whether any of it shows a child. “Not sure” is fine.', document.querySelector('input[name=children]'));
   const forOther = $('forOther').checked, forName = $('forName').value.trim();
   if (forOther && !forName) return err('Please type the name of the person you’re adding this for.', $('forName'));
   if (forOther && !$('forOk').checked) return err('Please tick that they asked you to do it for them.', $('forOk'));
@@ -504,11 +529,11 @@ $('sent').addEventListener('click', async e => {
 const arcName = id => (TARGETS.find(x => x.id === id) || {}).name || (id === D.archive_id && D.archive_name) || 'family';
 function arcs() {
   const sel = $('arc');
-  if (TARGETS.length > 1) { sel.hidden = false; sel.innerHTML = TARGETS.map(a => `<option value="${esc(a.id)}"${a.id === D.archive_id ? ' selected' : ''}>${esc(shownName(a.name))}</option>`).join(''); }
+  if (TARGETS.length > 1 && !document.body.dataset.archive) { /* a family's own add.html adds to that family only */ sel.hidden = false; sel.innerHTML = TARGETS.map(a => `<option value="${esc(a.id)}"${a.id === D.archive_id ? ' selected' : ''}>${esc(shownName(a.name))}</option>`).join(''); }
   // once sending has started, the batch belongs to that archive: no switching
   sel.disabled = !!D.batch_id;
   const a = TARGETS.find(x => x.id === D.archive_id); if (a) D.archive_name = a.name;
-  $('to').textContent = a && TARGETS.length === 1 ? `for the ${arcLabel(a.name)}` : '';
+  $('to').textContent = a && (TARGETS.length === 1 || document.body.dataset.archive) ? `for the ${arcLabel(a.name)}` : '';
   // who gets it and how it is looked at, said where the person decides to send
   $('bTo').textContent = `This goes to the keepers of the ${arcLabel(arcName(D.archive_id))}. They look at everything first: nothing is shown to anyone else, and nothing in the archive changes, until a keeper adds it.`;
 }
@@ -541,10 +566,13 @@ function profileIntent(search) {
 const intent = profileIntent(location.search);
 // Signing in comes back to the same family this visit pointed at, card or not (25 Dec)
 function returnTo() {
+  if (document.body.dataset.archive && !intent) return location.pathname + location.search;   // stay on the family's own page
   if (intent) return '/add/?' + new URLSearchParams({archive:intent.code,person:intent.pid,kind:intent.kind,...(intent.parent ? {parent:intent.parent} : {})});
   const g = guestCodes(); return '/add/' + (g.sure ? '?archive=' + g.codes[0] : '');
 }
-if (intent) $('out').querySelector('a').href = '/sign-in/?next=' + encodeURIComponent(returnTo());
+if (intent || document.body.dataset.archive) $('out').querySelector('a').href = '/sign-in/?next=' + encodeURIComponent(returnTo());
+// On a family archive's own add.html, the way out after sending goes back into that archive, not to the company pages
+if (document.body.dataset.archive) { const a = $('receipt').querySelector('a.btn[href="/account/"]'); if (a) { a.href = 'index.html'; a.textContent = 'Back to the family home'; } }
 function profileForm(ctx) {
   const fix = ctx.kind === 'fix';
   $('h1').textContent = ctx.parent ? 'Who was their ' + ctx.parent + '?' : fix ? 'Suggest a correction' : 'Share a memory or photo';
@@ -566,6 +594,10 @@ const CODE_OF = { 'georgeson-hiam': 'GH', 'harris-ledford-archive': 'HLA' };
 const GUEST_FAMILIES = ['GH', 'HLA'];
 const PRACTICE = { 'mustermann-vandersample': '/mustermann-vandersample/share.html' };
 function guestCodes() {
+  // a family archive's own add.html (26 Dec 2026) says which family it is: that settles it
+  const home = document.body.dataset.archive;
+  if (home && CODE_OF[home]) return { codes: [CODE_OF[home]], sure: true };
+  if (home && PRACTICE[home]) return { codes: [], sure: false, practice: home };
   const q = new URLSearchParams(location.search), asked = (q.get('archive') || q.get('a') || '').toUpperCase();
   if (/^[A-Z]{2,6}$/.test(asked)) return { codes: [asked], sure: true };
   try { const r = new URL(document.referrer); const m = r.origin === location.origin && r.pathname.match(/^\/([a-z0-9-]+)\//); const c = m && CODE_OF[m[1]]; if (c) return { codes: [c], sure: true };
@@ -582,6 +614,7 @@ function practiceStop(practice) {  // stop before any personal question; send th
     out.querySelector('p').textContent = 'The Mustermann–Vandersample family is made up, so nothing is sent from it. You can try adding something on its practice page.';
     const row = out.querySelector('.row'); row.hidden = false; row.innerHTML = '';
     const a = document.createElement('a'); a.className = 'btn'; a.href = PRACTICE[practice]; a.textContent = 'Try the practice page'; row.append(a);
+    if (document.body.dataset.addDate) { const b = document.createElement('a'); b.className = 'btn q'; b.href = document.body.dataset.addDate.replace(/[?&]embed=1/, ''); b.textContent = 'Try adding a date'; row.append(b); }   // the example family's own practice Add a date
     out.querySelector('p.mut').hidden = true; show('out'); return false;
 }
 // Signed in: a visit that points at one family never opens another family's form by itself (Pair B, 25 Dec 2026).
@@ -706,6 +739,7 @@ async function guestBoot() {
   if (!D.archive_id && D.status === 'editing') D.archive_id = TARGETS[0].id;   // only one family to choose from: more than one asks first
   arcs();
   if (D.status === 'sending') { $('prog').textContent = 'Picking up where it stopped…'; run(); return; }
+  if (new URLSearchParams(location.search).get('what') === 'date' && dateUrl() && !D.profile && !D.cur.files.length) { D.cur.kind = 'date'; kindOpen = true; }   // old Add a date links
   show('form'); render();
   if (D.profile) profileForm(D.profile);
   // things kept from before belong to another family than the one this visit came from: ask, never move them
