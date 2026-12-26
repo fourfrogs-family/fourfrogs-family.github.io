@@ -242,4 +242,7 @@
 .ff-add-in .pick[hidden],.ff-add-in .bar[hidden],.ff-add-in .datepane[hidden]{display:none}
 .ff-add-in .datepane{margin:4px 0 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
 .ff-add-in .datepane iframe{display:block;width:100%;min-height:320px;border:0;background:transparent}
+.ff-add-in .about-pic{display:flex;gap:12px;align-items:center;margin:0 0 14px}
+.ff-add-in .about-pic img{width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid #e4dccf;flex:none}
+.ff-add-in .about-pic p{margin:0}
 .ff-add-in{color-scheme:light;color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif}
