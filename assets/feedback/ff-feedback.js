@@ -236,10 +236,10 @@
   function form() {
     var d = details();
     return '<div class="fffd-bd">' +
-      '<p>Something broken or confusing? Tell us. We read every note.</p>' +
+      '<p>' + esc(ctx && ctx.intro || 'Something broken or confusing? Tell us. We read every note.') + '</p>' +
       '<form novalidate>' +
-        '<label for="fffd-note">What happened?</label>' +
-        '<span class="fffd-hint" id="fffd-note-h">For example: a button did nothing, or the words are too small.</span>' +
+        '<label for="fffd-note">' + esc(ctx && ctx.label || 'What happened?') + '</label>' +
+        '<span class="fffd-hint" id="fffd-note-h">' + esc(ctx && ctx.hint || 'For example: a button did nothing, or the words are too small.') + '</span>' +
         '<textarea id="fffd-note" name="note" required maxlength="4000" aria-describedby="fffd-note-h"></textarea>' +
         '<div class="fffd-pics" role="group" aria-labelledby="fffd-pic-l" aria-describedby="fffd-pic-h">' +
           '<span class="fffd-lab" id="fffd-pic-l">Pictures <span>(optional)</span></span>' +
@@ -255,7 +255,7 @@
         '<input id="fffd-contact" name="contact" maxlength="200" autocomplete="email">' +
         '<div class="fffd-trap" aria-hidden="true"><label for="fffd-web">Leave this empty</label><input id="fffd-web" name="website" tabindex="-1" autocomplete="off"></div>' +
         '<details><summary>What else we send</summary>' +
-          '<dl><dt>Page</dt><dd>' + esc(d.page) + '</dd><dt>Screen</dt><dd>' + esc(d.screen) + '</dd>' +
+          '<dl>' + (ctx && ctx.about ? '<dt>About</dt><dd>' + esc(ctx.about) + '</dd>' : '') + '<dt>Page</dt><dd>' + esc(d.page) + '</dd><dt>Screen</dt><dd>' + esc(d.screen) + '</dd>' +
           '<dt>Settings</dt><dd>' + esc(d.settings) + '</dd><dt>Browser</dt><dd>' + esc(d.browser) + '</dd></dl>' +
           'That\'s all. No tracking.</details>' +
         '<div class="fffd-err" role="alert" hidden></div>' +
@@ -271,13 +271,16 @@
   // Making the button smaller only means something where it shows its words (wider screens, scrolling pages).
   function toggleable() { return !fullScreen && window.innerWidth >= 600; }
 
+  // A picture viewer's red flag (26 Dec) opens this same card about one picture: FFFeedback.open({ heading, about, ... })
+  var ctx = null;
+  window.FFFeedback = { open: function (o) { if (dlg) return; ctx = o || null; open(); } };
   function open() {
     if (dlg) return;
     probe();
     dlg = document.createElement('dialog');
     dlg.className = 'fffd';
     dlg.setAttribute('aria-labelledby', 'fffd-h');
-    dlg.innerHTML = '<div class="fffd-hd"><h2 id="fffd-h">Tell us what\'s not right</h2>' +
+    dlg.innerHTML = '<div class="fffd-hd"><h2 id="fffd-h">' + esc(ctx && ctx.heading || 'Tell us what\'s not right') + '</h2>' +
       '<button type="button" class="fffd-x" aria-label="Close">Close</button></div>' + form();
     document.body.appendChild(dlg);
     showMode();
@@ -289,14 +292,14 @@
     drawPics();
     dlg.addEventListener('close', function () {
       dlg.remove(); dlg = null; pics = []; gen++;
-      var b = wrap && wrap.querySelector('.fffb-open'); if (b) b.focus();
+      var b = ctx && ctx.back || wrap && wrap.querySelector('.fffb-open'); ctx = null; if (b) b.focus();
     });
     dlg.addEventListener('click', function (e) {
       var t = e.target;
       if (t.closest('.fffd-cancel')) dlg.close();
       else if (t.hasAttribute('data-sm')) { setSmall(true); dlg.close(); }
       else if (t.hasAttribute('data-big')) { setSmall(false); dlg.close(); }
-      else if (t.closest('.fffd-again')) { var p = dlg; pics = []; p.close(); open(); }
+      else if (t.closest('.fffd-again')) { var p = dlg, keep = ctx; pics = []; p.close(); ctx = keep; open(); }
       else if (t.hasAttribute('data-rm')) {
         pics.splice(+t.getAttribute('data-rm'), 1);
         drawPics('Picture removed. ' + pics.length + (pics.length === 1 ? ' picture' : ' pictures') + ' left.');
@@ -330,6 +333,7 @@
       return;
     }
     f.note.removeAttribute('aria-invalid');
+    if (ctx && ctx.about) note = '[' + ctx.about + '] ' + note;   // a flag from a picture viewer says which picture
     var d = details();
     if (!ready) { location.href = mailHref(note, name, contact, d); return; }
     var go = f.querySelector('.fffd-go');
