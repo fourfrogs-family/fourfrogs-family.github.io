@@ -263,7 +263,7 @@
         '<div class="fffd-row"><button type="submit" class="fffd-go">Send</button>' +
           '<button type="button" class="fffd-alt fffd-cancel">Close</button></div>' +
       '</form>' +
-      (!toggleable() ? '' : small ? '<button type="button" class="fffd-small" data-big>Make the button bigger</button>'
+      (!toggleable() || ctx ? '' : small ? '<button type="button" class="fffd-small" data-big>Make the button bigger</button>'
              : '<button type="button" class="fffd-small" data-sm>Make the button smaller</button>') +
       '</div>';
   }
@@ -290,6 +290,8 @@
     dlg.querySelector('.fffd-pick').addEventListener('click', function () { fileIn.value = ''; fileIn.click(); });
     fileIn.addEventListener('change', function () { addFiles(fileIn.files); });
     drawPics();
+    // Escape closes only this card: a picture viewer underneath stays open, and focus goes back to its flag (06 L-v2-d)
+    dlg.addEventListener('keydown', function (e) { if (e.key === 'Escape') e.stopPropagation(); });
     dlg.addEventListener('close', function () {
       dlg.remove(); dlg = null; pics = []; gen++;
       var b = ctx && ctx.back || wrap && wrap.querySelector('.fffb-open'); ctx = null; if (b) b.focus();
