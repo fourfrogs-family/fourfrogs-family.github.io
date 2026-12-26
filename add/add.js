@@ -466,8 +466,8 @@ function held() {
 async function finish() {
   const arts = D.items.map(it => {
     const fs = it.files.filter(f => f.state === 'stored');
-    return { client_artifact_id: it.cid, kind: it.kind || (fs.length ? 'other' : 'memory'), title: D.profile ? ((D.profile.parent ? 'Possible ' + D.profile.parent + ' of ' + D.profile.pid : (D.profile.kind === 'fix' ? 'Correction' : 'Memory') + ' · ' + D.profile.pid) + (it.title.trim() ? ' · ' + it.title.trim() : '')).slice(0,200) : it.title.trim() || undefined, date_text: it.date_text.trim() || undefined, place_text: it.place_text.trim() || undefined,
-      people_text: ((D.profile ? D.profile.pid + ' ' : '') + it.people_text.trim() + (it.people_unsure ? (it.people_text.trim() ? '; ' : '') + 'some people not known' : '')) || undefined, memory_text: it.memory_text.trim() || undefined, difference_note: it.difference_note.trim() || undefined, files: fs.map(f => f.fid) };
+    return { client_artifact_id: it.cid, kind: it.kind || (fs.length ? 'other' : 'memory'), title: D.profile ? ((D.profile.photo ? 'About a picture · ' + D.profile.photo : D.profile.parent ? 'Possible ' + D.profile.parent + ' of ' + D.profile.pid : (D.profile.kind === 'fix' ? 'Correction' : 'Memory') + ' · ' + D.profile.pid) + (it.title.trim() ? ' · ' + it.title.trim() : '')).slice(0,200) : it.title.trim() || undefined, date_text: it.date_text.trim() || undefined, place_text: it.place_text.trim() || undefined,
+      people_text: ((D.profile && D.profile.pid ? D.profile.pid + ' ' : '') + it.people_text.trim() + (it.people_unsure ? (it.people_text.trim() ? '; ' : '') + 'some people not known' : '')) || undefined, memory_text: it.memory_text.trim() || undefined, difference_note: it.difference_note.trim() || undefined, files: fs.map(f => f.fid) };
   }).filter(a => a.files.length || a.memory_text || (!D.profile && a.title));
   if (D.profile && !arts.length) {
     sending = false; keepAwake(false);
@@ -499,7 +499,7 @@ function receipt(r) {
   $('recCode').textContent = `Receipt ${r.receipt_code}${r.sent_at ? ', ' + new Date(r.sent_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''}. Nothing is shown to anyone else until your keeper has looked at it.`;
   focusH('recH');
 }
-$('again').addEventListener('click', async () => { if (D.profile) { location.replace('/add/'); return; } D = newDraft(); await save(); show('form'); render(); focusH('itemH'); });
+$('again').addEventListener('click', async () => { if (D.profile) { location.replace(document.body.dataset.archive ? 'add.html' : '/add/'); return; } D = newDraft(); await save(); show('form'); render(); focusH('itemH'); });
 
 // ---------- what you've sent: the server's own receipts, read again (never from this device's memory) ----------
 // accepted is a keeper's decision only; "added to the archive" is said only when the server says it was applied
@@ -557,7 +557,9 @@ $('arcNo').addEventListener('click', () => { $('arcAsk').hidden = true; arcWant 
 // Profile links carry only an archive code, an opaque profile id and intent.
 function profileIntent(search) {
   const q = new URLSearchParams(search);
-  const code = q.get('archive'), pid = q.get('person'), kind = q.get('kind');
+  const code = q.get('archive'), pid = q.get('person'), kind = q.get('kind'), photo = q.get('photo');
+  // a picture in the viewer (26 Dec): "Share some information about this photo" carries only the picture's opaque file id
+  if (['GH','HLA'].includes(code) && kind === 'photo' && /^img-[a-z0-9]{6,16}\.(jpg|jpeg|png|webp)$/.test(photo || '')) return { code, photo, kind };
   if (!['GH','HLA'].includes(code) || !/^P[0-9]{3,6}$/.test(pid) || !['memory','fix'].includes(kind)) return null;
   const parent = q.get('parent');
   if (kind === 'fix' && (parent === 'father' || parent === 'mother')) return { code, pid, kind, parent };
@@ -566,7 +568,7 @@ function profileIntent(search) {
 const intent = profileIntent(location.search);
 // Signing in comes back to the same family this visit pointed at, card or not (25 Dec)
 function returnTo() {
-  if (document.body.dataset.archive && !intent) return location.pathname + location.search;   // stay on the family's own page
+  if (document.body.dataset.archive) return location.pathname + location.search;   // stay on the family's own page, card link or not
   if (intent) return '/add/?' + new URLSearchParams({archive:intent.code,person:intent.pid,kind:intent.kind,...(intent.parent ? {parent:intent.parent} : {})});
   const g = guestCodes(); return '/add/' + (g.sure ? '?archive=' + g.codes[0] : '');
 }
@@ -575,12 +577,28 @@ if (intent || document.body.dataset.archive) $('out').querySelector('a').href = 
 if (document.body.dataset.archive) { const a = $('receipt').querySelector('a.btn[href="/account/"]'); if (a) { a.href = 'index.html'; a.textContent = 'Back to the family home'; } }
 function profileForm(ctx) {
   const fix = ctx.kind === 'fix';
+  if (ctx.photo) { photoForm(ctx); return; }
   $('h1').textContent = ctx.parent ? 'Who was their ' + ctx.parent + '?' : fix ? 'Suggest a correction' : 'Share a memory or photo';
   document.title = $('h1').textContent + ' · Four Frogs Family';
   const prompt = document.querySelector('label[for=fMem]');
   prompt.textContent = ctx.parent ? 'What do you know about their ' + ctx.parent + '? How did you find out?' : fix ? 'What should change, and how do you know?' : 'What do you remember?';
   const note = document.createElement('p');
   note.textContent = 'For profile ' + ctx.pid + ' · ' + shownName(TARGETS.find(a => a.id === D.archive_id).name) + '. A keeper will review this. Photos are optional.';
+  $('h1').after(note);
+  $('more').open = true;
+  $('more').prepend(prompt,$('fMem'));
+  $('kindsF').before($('more'));
+  $('arc').disabled = true;
+}
+// "Share some information about this photo" from a picture viewer (26 Dec): the picture shows at the top of the form
+function photoForm(ctx) {
+  $('h1').textContent = 'Share some information about this photo';
+  document.title = $('h1').textContent + ' · Four Frogs Family';
+  const prompt = document.querySelector('label[for=fMem]');
+  prompt.textContent = 'What do you know about it? Who is in it, where and when it was taken, what was happening.';
+  const note = document.createElement('div'); note.className = 'about-pic';
+  if (document.body.dataset.archive) { const im = document.createElement('img'); im.src = 'images/' + ctx.photo; im.alt = ''; im.onerror = () => { im.src = ctx.photo; im.onerror = () => im.remove(); }; note.append(im); }
+  const p = document.createElement('p'); p.textContent = 'A keeper will read this before anything changes. You can add photos or papers too.'; note.append(p);
   $('h1').after(note);
   $('more').open = true;
   $('more').prepend(prompt,$('fMem'));
@@ -722,7 +740,7 @@ async function guestBoot() {
     const dest = TARGETS.find(a => a.code === intent.code);
     if (!dest) { chooseFamily(intent.code); return; }
     if ((D && D.status !== 'sent' && (D.status === 'sending' || allItems().length) &&
-      (D.archive_id !== dest.id || D.profile?.pid !== intent.pid || D.profile?.kind !== intent.kind || D.profile?.parent !== intent.parent))) {
+      (D.archive_id !== dest.id || D.profile?.pid !== intent.pid || D.profile?.kind !== intent.kind || D.profile?.parent !== intent.parent || D.profile?.photo !== intent.photo))) {
       $('gate').textContent = `What you started for the ${arcLabel(arcName(D.archive_id))} is still here. Finish it first, then come back to this card.`;
       const link = document.createElement('a'), had = TARGETS.find(a => a.id === D.archive_id); link.href = '/add/' + (had ? '?archive=' + encodeURIComponent(had.code) : ''); link.textContent = 'Open what you started';
       $('gate').append(' ',link); return;

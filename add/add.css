@@ -105,3 +105,6 @@ body.add .backfam{display:inline-flex;align-items:center;min-height:44px;font-we
 .pick[hidden],.bar[hidden],.datepane[hidden]{display:none}
 .datepane{margin:4px 0 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
 .datepane iframe{display:block;width:100%;min-height:320px;border:0;background:transparent}
+
+/* 26 Dec: the picture a note is about, above the form */
+.about-pic{display:flex;gap:12px;align-items:center;margin:0 0 14px}.about-pic img{width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid #e4dccf;flex:none}.about-pic p{margin:0}
