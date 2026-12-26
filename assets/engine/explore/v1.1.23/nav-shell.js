@@ -167,6 +167,7 @@
     + ' .ffs-tabs{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:1250;background:#fff;border-top:1px solid #d8cfc0;padding:0 0 env(safe-area-inset-bottom)}'
     + ' .ffs-tabs a,.ffs-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;border:0;background:none;text-decoration:none;font:600 15px Inter,system-ui,sans-serif;color:var(--ink);cursor:pointer}'
     + ' .ffs-tabs > [aria-current="page"],.ffs-tabs .ffs-more-b[data-contains-current]{background:#f3ede3;box-shadow:inset 0 3px 0 var(--ink)}'
+    + ' @media (max-width:360px){html.ff-big .ffs-tabs{zoom:.8}}'   /* Bigger text on the narrowest phones: the five tab labels keep their gaps (06 L-tf-a, 26 Dec) */
     + ' html.ffs-has-tabs body{padding-bottom:var(--ffs-tabh,64px)!important}html.ffs-has-tabs{--ffx-bottom:var(--ffs-tabh,64px)}'
     + ' .ffs-tabs .ffs-mpan a,.ffs-tabs .ffs-mpan button{align-items:flex-start;text-align:left}.ffs-tabs .ffs-mpan{position:fixed;left:8px;right:8px;bottom:calc(var(--ffs-tabh,64px) + 8px);top:auto;width:auto}'
     + '}'
