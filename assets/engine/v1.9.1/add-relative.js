@@ -145,7 +145,7 @@
         : '<p class="lede">' + esc(KEEPER || "The archive's keeper") + ' checks it first. Nothing shows on the site until ' + "it's added" + '.</p>')
       + '<p class="msg" id="ffar-notready" hidden></p>'
       + '<form id="ffar-f" novalidate>'
-      + '<fieldset id="ffar-q-rel"><legend>Who are you adding?</legend>' + radios('rel', RELS, rel) + '<span class="err" id="ffar-rel-err" hidden></span>'
+      + '<fieldset id="ffar-q-rel"><legend>Who you are adding</legend>' + radios('rel', RELS, rel) + '<span class="err" id="ffar-rel-err" hidden></span>'
       + '<div class="f" id="ffar-otherrel-w" hidden><label for="ffar-otherrel">How are they related to ' + fn + '?</label><input type="text" id="ffar-otherrel" maxlength="120" placeholder="Aunt, cousin, great-grandchild" value="' + esc(pre.otherRel || '') + '" /></div>'
       + '<div class="f" id="ffar-via-kid-w" hidden><span class="qh" id="ffar-via-kid-h">Which of ' + fn + "'s children is their parent?</span>" + radios('viakid', kidItems, pre.via ? '__other' : '')
       + '<div class="f" id="ffar-viatext-w" hidden><label for="ffar-viatext">Their parent\'s name</label><input type="text" id="ffar-viatext" maxlength="120" value="' + esc(pre.via || '') + '" /></div></div>'
@@ -160,9 +160,9 @@
       + '<div class="f"><label for="ffar-name">Their name</label><span class="hint" id="ffar-name-hint">As much as you know. A first name is fine.</span><input type="text" id="ffar-name" maxlength="120" autocomplete="off" aria-describedby="ffar-name-hint ffar-name-err" /><span class="err" id="ffar-name-err" hidden></span></div>'
       + '<div class="row2"><div class="f"><label for="ffar-other">Other names <span class="opt">(if any)</span></label><input type="text" id="ffar-other" maxlength="120" placeholder="Maiden name, nickname" autocomplete="off" /></div>'
       + '<div class="f"><label for="ffar-born">Born <span class="opt">(year is fine)</span></label><input type="text" id="ffar-born" maxlength="40" placeholder="About 1962" autocomplete="off" /></div></div>'
-      + '<div class="f"><span class="qh">Are they still living?</span>' + radios('living', ['Yes', 'No', 'Not sure'], 'Not sure') + '</div>'
+      + '<div class="f"><span class="qh">Still living</span>' + radios('living', ['Yes', 'No', 'Not sure'], 'Not sure') + '</div>'
       + '<div class="f" id="ffar-died-w" hidden><label for="ffar-died">Died <span class="opt">(year is fine)</span></label><input type="text" id="ffar-died" maxlength="40" autocomplete="off" /></div>'
-      + '<div class="f" id="ffar-u18-w"><span class="qh">Under 18 today?</span>' + radios('u18', ['Yes', 'No', 'Not sure'], 'Not sure') + '</div>'
+      + '<div class="f" id="ffar-u18-w"><span class="qh">Under 18 today</span>' + radios('u18', ['Yes', 'No', 'Not sure'], 'Not sure') + '</div>'
       + '<p class="note" id="ffar-privnote"></p>'
       + '</fieldset>'
       + '<fieldset><legend>How do you know? <span class="opt">(if you like)</span></legend>' + radios('how', ['They\'re my family', 'A record shows it', 'Family told me', 'Not sure'], '')

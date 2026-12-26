@@ -35,14 +35,16 @@ publish_once() {
   [ -s "$RUNNER_TEMP/applied.txt" ] || return 0
   cat "$RUNNER_TEMP/applied.txt"
   python3 -I tools/faq/build_faq.py || return 1
+  python3 -I tools/about/build_about.py || return 1
+  python3 -I -c "t=open('about/index.html',encoding='utf-8').read(); assert t.count('class=\"ph\"')==1 and t.count('<script')==3 and t.rstrip().endswith('</html>') and 'ff-footer.js' in t, 'about page'" || return 1
   # The layout comes from the generator's template; text can't change it. Sanity checks on the result:
   python3 -I -c "import json,re,sys; t=open('faq/index.html',encoding='utf-8').read(); m=re.search(r'<script type=\"application/json\" id=\"faq-index\">(.*?)</script>', t, re.S); assert m and '<' not in m.group(1), 'search index'; json.loads(m.group(1)); assert t.rstrip().endswith('</html>') and 'ff-footer.js' in t, 'page end'" || return 1
   for f in faq/q/*/index.html; do [ "$(grep -o 'class="ph q"' "$f" | wc -l)" = 1 ] || { echo "::error::$f lost its question row"; return 1; }; done
-  # Only the bank and the Help pages may change. Anything else stops the run.
-  other=$(git status --porcelain | awk '{print $2}' | grep -v -E '^(tools/faq/bank\.json|faq/)' || true)
+  # Only the bank, the Help pages and the About page may change. Anything else stops the run.
+  other=$(git status --porcelain | awk '{print $2}' | grep -v -E '^(tools/faq/bank\.json|faq/|about/(index\.html|text\.json)$)' || true)
   [ -z "$other" ] || { echo "::error::Unexpected changes: $other"; return 1; }
-  git add tools/faq/bank.json faq
-  { echo "Help answers: founder edits from admin"; echo; sed 's/^/- /' "$RUNNER_TEMP/applied.txt"; } > "$RUNNER_TEMP/msg"
+  git add tools/faq/bank.json faq about/index.html about/text.json
+  { echo "Site copy: founder edits from admin"; echo; sed 's/^/- /' "$RUNNER_TEMP/applied.txt"; } > "$RUNNER_TEMP/msg"
   git commit -q -F "$RUNNER_TEMP/msg" || return 1
   git push -q origin HEAD:main || { echo "::warning::Push refused (main moved); trying again next round."; return 2; }
   gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" --silent || echo "::warning::Pages build request refused; the push itself normally starts one."
