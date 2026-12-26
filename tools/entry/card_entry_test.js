@@ -45,7 +45,7 @@ async function wheelState(page) {
   await page.goto('https://fourfrogs.family/hiam-berg');
   await page.waitForFunction(() => document.querySelector('#fan-svg path'), null, { timeout: 20000 }); await page.waitForTimeout(1200);
   let fan = await page.evaluate(() => ({ path: decodeURIComponent(location.pathname + location.search), t: document.querySelector('#fan-svg').textContent }));
-  rec('R0 /hiam-berg opens the Hiam + Berg side view', fan.path === '/georgeson-hiam/wheel.html?share=hiam,berg' && /Thomas Duane Hiam/.test(fan.t) && /Margaret Ann Berg/.test(fan.t) && !/Donald Dean Georgeson/.test(fan.t), fan.path);
+  rec('R0 /hiam-berg opens the Hiam + Berg side view', fan.path === '/georgeson-hiam/wheel.html?share=hiam,berg' && /Thomas\s*Hiam/.test(fan.t) && /Peggy\s*Berg/.test(fan.t) && !/Donald Dean\s*Georgeson/.test(fan.t), fan.path);
   await page.screenshot({ path: (process.env.OUT || '/tmp/ce/') + 'shots/hiam-berg-1280.png' });
   // R0p the postcard QR on a phone opens the side view on its full depth (not the 4-ring phone default)
   { const c2 = await ctxFor(browser, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); const p2 = await c2.newPage();
@@ -56,7 +56,17 @@ async function wheelState(page) {
   await page.goto('https://fourfrogs.family/georgeson-rosenow');
   await page.waitForFunction(() => document.querySelector('#fan-svg path'), null, { timeout: 20000 }); await page.waitForTimeout(1200);
   fan = await page.evaluate(() => ({ path: decodeURIComponent(location.pathname + location.search), t: document.querySelector('#fan-svg').textContent }));
-  rec('R1 /georgeson-rosenow opens the Georgeson + Rosenow side view', fan.path === '/georgeson-hiam/wheel.html?share=georgeson,rosenow' && /Donald Dean Georgeson/.test(fan.t) && !/Thomas Duane Hiam/.test(fan.t), fan.path);
+  rec('R1 /georgeson-rosenow opens the Georgeson + Rosenow side view', fan.path === '/georgeson-hiam/wheel.html?share=georgeson,rosenow' && /Donald Dean\s*Georgeson/.test(fan.t) && !/Thomas\s*Hiam/.test(fan.t), fan.path);
+  // R1b, R1c the two sides of Clint's archive (Halley, 25 Dec 2026), on a computer and a phone
+  for (const [id, route, share, yes, no] of [['R1b', 'harris-lunsford', 'harris,lunsford', /Lunsford/, /Ledford|Gibson/], ['R1c', 'ledford-gibson', 'ledford,gibson', /Gibson/, /Lunsford|Harris/]]) {
+    for (const [w, h] of [[1280, 860], [390, 844]]) {
+      const c3 = await ctxFor(browser, { viewport: { width: w, height: h } }), p3 = await c3.newPage();
+      await p3.goto('https://fourfrogs.family/' + route); await wheelState(p3);
+      const v = await p3.evaluate(() => ({ path: decodeURIComponent(location.pathname + location.search), t: document.querySelector('#fan-svg').textContent, rings: shownGen(), title: document.title }));
+      rec(id + ' /' + route + ' at ' + w + ' px opens that side only', v.path === '/harris-ledford-archive/wheel.html?share=' + share && yes.test(v.t) && !no.test(v.t) && v.rings >= 5, v.title + ', rings=' + v.rings);
+      await c3.close();
+    }
+  }
   await page.evaluate(() => { try { sessionStorage.clear(); } catch (e) {} });
   // R2/R3 a family address on the main Wheel: Show all four, then back (/hiam = Hiam alone)
   await page.goto('https://fourfrogs.family/hiam'); let s = await wheelState(page);
