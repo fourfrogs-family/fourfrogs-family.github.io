@@ -85,7 +85,7 @@
 .ff-add-in .cand a,.ff-add-in .saved a{display:inline-block;min-height:24px;line-height:24px}
 .ff-add-in button.zoom{all:unset;display:block;cursor:zoom-in;border-radius:6px;position:relative}
 .ff-add-in button.zoom:focus-visible{outline:3px solid var(--pond);outline-offset:2px}
-.ff-add-in button.zoom::after{content:'⤢ Enlarge';position:absolute;right:6px;bottom:6px;background:rgba(42,26,44,.85);color:#fff;font-size:14px;font-weight:600;padding:2px 8px;border-radius:99px}
+.ff-add-in button.zoom::after{content:'⤢ Enlarge';position:absolute;right:6px;bottom:6px;background:rgba(42,26,44,.85);color:#fff;font-size:15px;font-weight:600;padding:2px 8px;border-radius:99px}
 .ff-add-in button.zoom img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:var(--line);display:block}
 .ff-add-in dialog#zoomDlg{width:min(96vw,1100px);max-height:94vh;border:0;border-radius:12px;padding:12px;background:var(--card);color:var(--ink)}
 .ff-add-in dialog#zoomDlg::backdrop{background:rgba(20,12,22,.75)}
@@ -100,7 +100,7 @@
 .ff-add-in .pfr .frame{display:grid;place-items:center;height:150px;border-radius:6px;background:#efe6d2;border:1px solid var(--line);overflow:hidden;position:relative}
 .ff-add-in .pfr .frame img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}
 .ff-add-in .pfr .frame .doc{font-size:26px;color:#4a4250;font-weight:700}
-.ff-add-in .pfr .frame .fn{position:absolute;left:4px;right:4px;bottom:4px;font-size:13px;color:#4a4250;text-align:center;overflow-wrap:anywhere}
+.ff-add-in .pfr .frame .fn{position:absolute;left:4px;right:4px;bottom:4px;font-size:15px;color:#4a4250;text-align:center;overflow-wrap:anywhere}
 .ff-add-in .pfr .cap{font-size:15px;font-weight:600}
 .ff-add-in .pfr select,.ff-add-in .pfr button{width:100%}
 .ff-add-in .said{margin:0}
@@ -177,7 +177,7 @@
 .ff-add-in .frame{display:grid;place-items:center;height:128px;border-radius:6px;background:#efe6d2;border:1px solid var(--line);overflow:hidden;position:relative}
 .ff-add-in .frame img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}
 .ff-add-in .frame .doc{font-size:26px;color:#4a4250;font-weight:700}
-.ff-add-in .frame .fn{position:absolute;left:4px;right:4px;bottom:4px;font-size:13px;color:#4a4250;overflow-wrap:anywhere;text-align:center}
+.ff-add-in .frame .fn{position:absolute;left:4px;right:4px;bottom:4px;font-size:15px;color:#4a4250;overflow-wrap:anywhere;text-align:center}
 .ff-add-in .th select{width:100%;min-height:44px}
 .ff-add-in .th .rm{min-height:44px;justify-self:start}
 .ff-add-in .more{border-top:1.5px solid var(--line);padding-top:4px}
@@ -190,9 +190,9 @@
 .ff-add-in .done{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .ff-add-in .done li{display:flex;align-items:center;gap:4px;padding:2px 8px;border-bottom:1px solid var(--line)}
 .ff-add-in .done li:last-child{border-bottom:0}
-.ff-add-in .done .n{width:28px;height:28px;border-radius:50%;background:var(--rib);display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.ff-add-in .done .n{width:28px;height:28px;border-radius:50%;background:var(--rib);display:grid;place-items:center;font-weight:700;font-size:15px;flex:none}
 .ff-add-in .done .w{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ff-add-in .done .w .mut{font-size:14px}
+.ff-add-in .done .w .mut{font-size:15px}
 .ff-add-in .kindNow{gap:8px}
 .ff-add-in .kindNow span[aria-hidden]{font-size:20px}
 .ff-add-in .item>h2{display:flex;flex-wrap:wrap;gap:0 6px;align-items:baseline}

@@ -48,7 +48,7 @@
 
   /* ---------- look: scoped to .ffar so the card never restyles the page under it ---------- */
   var CSS = ''
-    + '.ffar-open{display:inline-flex;align-items:center;margin:6px 6px 0 0;border:1px dashed #B9B1A2;background:transparent;border-radius:999px;padding:5px 12px;font:600 11px Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;white-space:nowrap}'
+    + '.ffar-open{display:inline-flex;align-items:center;margin:6px 6px 0 0;border:1px dashed #B9B1A2;background:transparent;border-radius:999px;padding:5px 12px;font:600 15px Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;white-space:nowrap}'
     + '.ffar-open:hover{border-color:#2a1a2c}.ffar-open:focus-visible{outline:3px solid #351f38;outline-offset:2px}'
     + 'dialog.ffar{box-sizing:border-box;width:min(600px,100%);max-width:100%;max-height:100%;margin:auto;padding:0;border:0;border-radius:14px;background:#f8f5ee;color:#2a1a2c;font:400 16px/1.5 Inter,system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.3)}'
     + 'dialog.ffar::backdrop{background:rgba(42,26,44,.45)}'

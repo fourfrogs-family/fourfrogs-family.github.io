@@ -18,7 +18,7 @@ button.sm{min-height:44px;padding:0 10px;font-size:15px}
 .wheel .sl path{stroke:var(--bg);stroke-width:2}
 .wheel .sl path.g0{fill:#d9cbe0}.wheel .sl path.g1{fill:#e8def0}.wheel .sl path.g2{fill:#f3ecf6}
 .wheel .sl.priv path{stroke-dasharray:6 4;stroke:var(--lav)}
-.wheel .sl text{fill:#2a1a2c;font:600 14px Inter,system-ui,sans-serif;pointer-events:none}
+.wheel .sl text{fill:#2a1a2c;font:600 15px Inter,system-ui,sans-serif;pointer-events:none}
 .wheel .sl.centre circle{fill:var(--plum)}.wheel .sl.centre text{fill:#f8f5ee;font-size:15px}
 .wheel .sl.on path{fill:var(--lime)}.wheel .sl.centre.on circle{fill:#4a2f4e;stroke:var(--lime);stroke-width:4}
 .wheel .sl:focus-visible path,.wheel .sl:focus-visible circle{stroke:var(--pond);stroke-width:5}

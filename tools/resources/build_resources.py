@@ -75,7 +75,7 @@ css = """
 .card .do{margin:0}
 .card .first p+p{margin-top:6px}
 .card .first{margin:2px 0 0;font-size:15px;background:var(--ff-cream,#f1e7cf);border-left:4px solid var(--ff-orange-text,#a9480f);border-radius:4px;padding:6px 10px}
-.card .ad{align-self:start;margin:0;font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border:2px solid var(--ink);border-radius:4px;padding:2px 6px}
+.card .ad{align-self:start;margin:0;font-size:15px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border:2px solid var(--ink);border-radius:4px;padding:2px 6px}
 .card .go{margin:4px 0 0;display:flex;flex-wrap:wrap;gap:6px 10px}
 .card .go a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px;border-radius:14px;line-height:1.3;background:var(--ff-rust,#a8412b);color:#fff;font-weight:600;text-decoration:none;font-size:16px}
 .card .go a:hover{text-decoration:underline;color:#fff}
@@ -94,7 +94,7 @@ css = """
 .more{margin:22px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:15px;color:var(--soft)}
 .more a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--deep)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media (max-width:520px){.card dl{grid-template-columns:1fr}.card dt{margin-top:4px}.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5em,1fr));gap:6px}.keys button{width:100%;padding:4px 8px;font-size:14px;text-align:left}}
+@media (max-width:520px){.card dl{grid-template-columns:1fr}.card dt{margin-top:4px}.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5em,1fr));gap:6px}.keys button{width:100%;padding:4px 8px;font-size:15px;text-align:left}}
 @media print{.top,.tools,.more{display:none}.card{break-inside:avoid}.card details>*{display:block}.card .go a{background:none;color:var(--ink);padding:0}.card .go a::after{content:" (" attr(href) ")";font-weight:400;word-break:break-all}}
 """
 

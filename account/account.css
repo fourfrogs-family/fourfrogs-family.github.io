@@ -116,7 +116,7 @@ input[type=password],input[type=text]{width:100%;max-width:360px}
 .cand a,.saved a{display:inline-block;min-height:24px;line-height:24px}
 button.zoom{all:unset;display:block;cursor:zoom-in;border-radius:6px;position:relative}
 button.zoom:focus-visible{outline:3px solid var(--pond);outline-offset:2px}
-button.zoom::after{content:'⤢ Enlarge';position:absolute;right:6px;bottom:6px;background:rgba(42,26,44,.85);color:#fff;font-size:14px;font-weight:600;padding:2px 8px;border-radius:99px}
+button.zoom::after{content:'⤢ Enlarge';position:absolute;right:6px;bottom:6px;background:rgba(42,26,44,.85);color:#fff;font-size:15px;font-weight:600;padding:2px 8px;border-radius:99px}
 button.zoom img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:var(--line);display:block}
 dialog#zoomDlg{width:min(96vw,1100px);max-height:94vh;border:0;border-radius:12px;padding:12px;background:var(--card);color:var(--ink)}
 dialog#zoomDlg::backdrop{background:rgba(20,12,22,.75)}
@@ -130,7 +130,7 @@ dialog#zoomDlg::backdrop{background:rgba(20,12,22,.75)}
 .pfr li{display:grid;gap:4px;align-content:start}
 .pfr .frame{display:grid;place-items:center;height:150px;border-radius:6px;background:#efe6d2;border:1px solid var(--line);overflow:hidden;position:relative}
 .pfr .frame img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}
-.pfr .frame .doc{font-size:26px;color:#4a4250;font-weight:700}.pfr .frame .fn{position:absolute;left:4px;right:4px;bottom:4px;font-size:13px;color:#4a4250;text-align:center;overflow-wrap:anywhere}
+.pfr .frame .doc{font-size:26px;color:#4a4250;font-weight:700}.pfr .frame .fn{position:absolute;left:4px;right:4px;bottom:4px;font-size:15px;color:#4a4250;text-align:center;overflow-wrap:anywhere}
 .pfr .cap{font-size:15px;font-weight:600}
 .pfr select,.pfr button{width:100%}
 .said{margin:0}.said dd{overflow-wrap:anywhere;white-space:pre-line}
