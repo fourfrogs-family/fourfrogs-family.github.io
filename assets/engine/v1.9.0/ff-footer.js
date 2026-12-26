@@ -8,6 +8,8 @@
    Contact is its own page (/contact/), linked under Company, not a footer column (founder, 7 Dec 2026, 2:03 pm). Label "Help & Contact" (founder, 11 Dec 2026).
    Scrolling pages: the footer replaces an existing footer band (footer.band / .ff-band) or goes at the end of the page.
    Full-screen pages (wheel*, storymap*): a 52 px "Site info" bar under the app opens the footer in a bottom sheet (§5a).
+   "Hi, I'm Halley. I built this." under the brand name links to /about/ on every page, and the full-screen bar reads
+   "Built by Halley · Site info" (founder, 25 Dec 2026: relatives at two demos asked whose site this is).
    No copyright row until CAF confirms the legal entity (§8a); no planned link until its page is live (§3).
    Settings (founder pick, 11 Dec 2026, 2:58 pm: "Working settings, every page"): a Settings button in the footer links
    opens one panel on every page and archive: text size, less motion, and language (English for now). Choices are kept
@@ -94,6 +96,7 @@
     '.ffcf-brand a{display:inline-flex;align-items:center;gap:12px;min-height:44px;color:var(--c);text-decoration:none;' +
       'font:700 19px/1.2 "Grandstander",Georgia,serif;word-spacing:.22em}' +
     '.ffcf-frog{width:40px;height:40px;flex:none}' +
+    '.ffcf-brand a.ffcf-who{display:flex;width:max-content;max-width:100%;font:600 17px/1.3 Inter,system-ui,sans-serif;word-spacing:normal;text-decoration:underline;text-underline-offset:4px}' +
     '.ffcf-brand p{margin:4px 0 0;font-size:15px;line-height:1.55;color:var(--c)}' +
     '.ffcf nav ul{display:grid;grid-template-columns:repeat(2,max-content);column-gap:48px}' +
     '.ffcf ul{list-style:none;margin:0;padding:0}' +
@@ -180,6 +183,7 @@
   function footerHTML(idp) {
     return '<div class="ffcf-in">' +
       '<div class="ffcf-brand"><a href="https://fourfrogs.family/">' + FROG + '<span>Four Frogs Family</span></a>' +   // not "Made by": the tagline below already says Made (founder, 7 Dec 2026, 2:02 pm)
+      '<a class="ffcf-who" href="https://fourfrogs.family/about/">Hi, I’m Halley. I built this.</a>' +
       '<p>Made with every generation in mind.</p></div>' +
       '<nav aria-label="Site links">' + links(EXPLORE.concat(COMPANY)).replace('</ul>', SETBTN + '</ul>') + '</nav>' +   // one group, no Explore/Company headings (founder, 8 Dec 2026: "they can all hang out together")
       '</div>';
@@ -198,7 +202,7 @@
     var bar = document.createElement('button');
     bar.type = 'button'; bar.className = 'ffcf-bar'; bar.id = 'ffcf-bar';
     bar.setAttribute('aria-expanded', 'false'); bar.setAttribute('aria-controls', 'ffcf-sheet');
-    bar.textContent = 'Four Frogs Family · Site info';
+    bar.textContent = 'Built by Halley · Site info';
     document.body.appendChild(bar);
     var dim, box;
     function close() {
