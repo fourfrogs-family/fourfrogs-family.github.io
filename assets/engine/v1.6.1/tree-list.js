@@ -8,7 +8,7 @@
   var css = '' +
     '.tl-skip{position:fixed;left:8px;top:8px;z-index:60;padding:8px 12px;border-radius:8px;background:#351f38;color:#f1e7cf;font:600 15px/1.2 Inter,system-ui,sans-serif;transform:translateY(-200%)}' +
     '.tl-skip:focus{transform:none;outline:3px solid #cad942;outline-offset:2px}' +
-    '.tl-toggle{position:absolute;top:12px;left:12px;z-index:15;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid #2a1a2c;border-radius:999px;background:#fff;color:#2a1a2c;font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer}' +
+    '.tl-toggle{position:absolute;top:12px;left:12px;z-index:15;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid #2a1a2c;border-radius:999px;background:#fff;color:#2a1a2c;font:600 15px/1 Inter,system-ui,sans-serif;cursor:pointer}' +
     '.tl-toggle:hover,.tl-toggle:focus-visible{background:#2a1a2c;color:#fff;outline:none}' +
     '#tree-list{position:absolute;inset:0;z-index:14;overflow:auto;background:#f8f5ee;padding:64px 20px 32px}' +
     '#tree-list[hidden]{display:none}' +

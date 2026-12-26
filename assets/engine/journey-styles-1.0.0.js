@@ -52,7 +52,7 @@
     '.jmap #jsty-map{position:absolute;left:0;top:0;width:100%;z-index:0;pointer-events:none;background:transparent}',
     '.jmap #jsty-map .leaflet-control-container{display:none}',
     '.jmap .j-mapbox:not(.jsty-tiles) #jsty-map{visibility:hidden}',
-    '.jmap .jsty-attr{font:400 11px/1.3 Inter,system-ui,sans-serif;color:#5b5160;margin-left:auto;align-self:center}',
+    '.jmap .jsty-attr{font:400 15px/1.3 Inter,system-ui,sans-serif;color:#5b5160;margin-left:auto;align-self:center}',
     '.jmap .jsty-attr[hidden]{display:none}',
     '.jmap .j-ctl .jsty-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}',
     '@media (max-width:860px){.jmap .j-ctl{flex-wrap:wrap;row-gap:6px;border-radius:28px;width:fit-content}}',   // the extra button must never push the phone rail off screen (06 F-js-a: 320 + Bigger text)

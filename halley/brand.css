@@ -69,8 +69,8 @@ summary:focus-visible, [tabindex]:focus-visible, [role="button"]:focus-visible {
 
 /* Bigger text (Dec 2026, the owner's calls; brief-bigger-text-button-3dec). Whole page 25% bigger, remembered in this browser. */
 html.ff-big { zoom: 1.25; }
-.ff-textsize { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 140px; height: 38px; padding: 0 12px; border: 1px solid #DDD6C8; border-radius: 999px; background: #fff; color: #1E2421; font: 600 14px/1 Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; flex: none; touch-action: manipulation; }
-.ff-textsize .aa { font: 700 13px/1 Georgia, serif; letter-spacing: -.5px; } .ff-textsize .aa span { font-size: 18px; }
+.ff-textsize { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 140px; height: 38px; padding: 0 12px; border: 1px solid #DDD6C8; border-radius: 999px; background: #fff; color: #1E2421; font: 600 15px/1 Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; flex: none; touch-action: manipulation; }
+.ff-textsize .aa { font: 700 15px/1 Georgia, serif; letter-spacing: -.5px; } .ff-textsize .aa span { font-size: 18px; }
 .ff-textsize:hover { border-color: var(--ff-purple); }
 .ff-textsize[aria-pressed="true"] { background: var(--ff-purple); color: #fff; border-color: var(--ff-purple); }
 @media (min-width: 900px) {
@@ -83,12 +83,12 @@ html.ff-big { zoom: 1.25; }
   /* three rows on every page: Home and Bigger text; the section switch; the branch pills */
   .ff-textsize { order: -3 !important; margin-left: auto !important; height: 44px; }
   html nav.site-nav { order: -2 !important; flex: 0 0 100% !important; max-width: none !important; height: 46px !important; }
-  html nav.site-nav > .site-tab { font-size: 14px !important; }   /* 'html' so it outranks older phone squeezes (an older 400 px rule) */
+  html nav.site-nav > .site-tab { font-size: 15px !important; }   /* 'html' so it outranks older phone squeezes (an older 400 px rule) */
   html :is(header > div > div:has(> nav.site-nav), .sitebar) { flex-wrap: wrap !important; }
   header > div > div:has(> nav.site-nav) { row-gap: 12px !important; }   /* the Wheel's and Home's rows let the switch drop */
   .sitebar { height: auto !important; padding-top: 9px !important; padding-bottom: 9px !important; row-gap: 12px !important; }
   html :is(#pills, #branch-pills, [aria-label="Grandparent Branches"], .fam-phone) { flex-wrap: wrap !important; row-gap: 6px !important; column-gap: 5px !important; }
-  html :is(#pills .pill, #branch-pills > button, .branch-tab, #all-branches-tab, .fam-phone a) { flex: 1 1 auto !important; font-size: 13px !important; padding-left: 7px !important; padding-right: 7px !important; gap: 4px !important; margin: 0 !important; max-width: calc(50% - 3px); }
+  html :is(#pills .pill, #branch-pills > button, .branch-tab, #all-branches-tab, .fam-phone a) { flex: 1 1 auto !important; font-size: 15px !important; padding-left: 7px !important; padding-right: 7px !important; gap: 4px !important; margin: 0 !important; max-width: calc(50% - 3px); }
 }
 /* Bigger text: the header keeps its normal on-screen size at every width (so nothing in it moves or wraps); only the page below grows */
 html.ff-big body > header, html.ff-big .sitebar, html.ff-big .fam-phone { zoom: .8; }
@@ -122,7 +122,7 @@ html.ff-big body.h-screen { height: 80vh !important; height: 80dvh !important; }
   #wh-reset, #chart-hint, #day-title, #ov-info, label[for="gen-select"], #wh-bar .whb-box > span,
   #lens-btn > span, .dseg .site-tab, .wn-log h3, .wn-tally span, .ev .k,
   [style*=" 9px Inter"], [style*=" 9px/"], [style*="font-size:9px"], [style*="font-size: 9px"], [style*=" 10px Inter"], [style*=" 10px/"], [style*="font-size:10px"], [style*="font-size: 10px"], [style*=" 10.5px Inter"], [style*=" 10.5px/"], [style*="font-size:10.5px"], [style*="font-size: 10.5px"], [style*=" 11px Inter"], [style*=" 11px/"], [style*="font-size:11px"], [style*="font-size: 11px"], [style*=" 11.2px Inter"], [style*=" 11.2px/"], [style*="font-size:11.2px"], [style*="font-size: 11.2px"], [style*=" 11.5px Inter"], [style*=" 11.5px/"], [style*="font-size:11.5px"], [style*="font-size: 11.5px"], [style*=" 12px Inter"], [style*=" 12px/"], [style*="font-size:12px"], [style*="font-size: 12px"], [style*=" 12.5px Inter"], [style*=" 12.5px/"], [style*="font-size:12.5px"], [style*="font-size: 12.5px"]):not(header *, .sitebar *, nav.site-nav *, .fam *, .fam-phone *, .ff-band *, .ff-sr-only) {
-  font-size: 13px !important;
+  font-size: 15px !important;
 }
 
 /* a11y B4 (owner, 3 Dec 2026): small buttons reach the 44 px rule. StoryMap play bar and map, Wheel zoom and dock. */
@@ -134,7 +134,7 @@ html.ff-big body.h-screen { height: 80vh !important; height: 80dvh !important; }
 input[type="range"].time-slider { height: 44px !important; background: linear-gradient(#E2DDD3, #E2DDD3) center / 100% 10px no-repeat !important; }   /* 44 px to grab, 10 px track drawn */
 input[type="range"].time-slider::-webkit-slider-thumb { width: 30px !important; height: 30px !important; }
 input[type="range"].time-slider::-moz-range-thumb { width: 30px !important; height: 30px !important; }
-#zoom-in, #zoom-out { width: auto !important; min-width: 44px; height: 44px !important; padding: 0 12px !important; gap: 6px; font: 600 14px Inter, system-ui, sans-serif !important; }
+#zoom-in, #zoom-out { width: auto !important; min-width: 44px; height: 44px !important; padding: 0 12px !important; gap: 6px; font: 600 15px Inter, system-ui, sans-serif !important; }
 #zoom-reset { display: none !important; }
 :has(> #zoom-in) { bottom: 72px !important; }
 #geom-210, #geom-360, #wh-reset { min-height: 44px !important; }
@@ -167,7 +167,7 @@ input[type="range"].time-slider::-moz-range-thumb { width: 30px !important; heig
 :is(#pills .pill, #branch-pills > button, #legend-items > button, .branch-tab)[aria-pressed="true"] :is(.dot, span[style*="border-radius:999px"], span[style*="border-radius: 999px"]) {
   box-shadow: 0 0 0 1.5px #fff; }
 /* the line under the pills naming what is on (brand.js) */
-.ff-showing { flex: 0 0 100%; display: block; margin: 4px 0 0; font: 500 13px/18px Inter, system-ui, sans-serif; color: #3D4541; white-space: normal; }
+.ff-showing { flex: 0 0 100%; display: block; margin: 4px 0 0; font: 500 15px/18px Inter, system-ui, sans-serif; color: #3D4541; white-space: normal; }
 .ff-showing b { font-weight: 600; color: #1E2421; }
 /* every two-way switch and colour key: the same purple "on"; nothing unselected fades */
 .seg-btn.active, [data-ov-mode][aria-pressed="true"], .speed-btn[aria-pressed="true"], .tl-layout-btn.bg-ink,

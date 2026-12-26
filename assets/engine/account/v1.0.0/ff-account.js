@@ -89,9 +89,9 @@ window.FFAccount = (() => {
 html body .ff-acct-menu.ffa{padding:6px;width:280px}
 html body .ff-acct-menu.ffa ul{list-style:none;margin:0;padding:0}
 html body .ff-acct-menu.ffa .ffa-who{text-align:left;display:flex;align-items:center;gap:10px;margin:0 0 4px;padding:8px 10px 10px;border-bottom:1px solid #e4dccf}
-html body .ff-acct-menu.ffa .ffa-av{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#351F38;color:#fff;font:700 14px/1 Inter,system-ui,sans-serif}
+html body .ff-acct-menu.ffa .ffa-av{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#351F38;color:#fff;font:700 15px/1 Inter,system-ui,sans-serif}
 html body .ff-acct-menu.ffa .ffa-who b{display:block;font:700 15px/1.25 Inter,system-ui,sans-serif;color:#2a1a2c;overflow-wrap:anywhere}
-html body .ff-acct-menu.ffa .ffa-role{display:block;font:500 13px/1.3 Inter,system-ui,sans-serif;color:#5b4a5d}
+html body .ff-acct-menu.ffa .ffa-role{display:block;font:500 15px/1.3 Inter,system-ui,sans-serif;color:#5b4a5d}
 html body .ff-acct-menu.ffa :is(.ffa-go,.ffa-do){text-align:left;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:0 10px;border:0;border-radius:8px;background:none;color:#2a1a2c;font:600 15px/1.2 Inter,system-ui,sans-serif;text-align:left;text-decoration:none;cursor:pointer;box-sizing:border-box}
 html body .ff-acct-menu.ffa :is(.ffa-go,.ffa-do):hover{background:#f3efe6}
 html body .ff-acct-menu.ffa :is(.ffa-go,.ffa-do):focus-visible{outline:3px solid #2d6cdf;outline-offset:-3px}
@@ -99,12 +99,12 @@ html body .ff-acct-menu.ffa .ffa-go::after{content:"";flex:none;width:7px;height
 html body .ff-acct-menu.ffa .ffa-do[aria-expanded]::after{content:"";flex:none;width:7px;height:7px;margin-right:3px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);opacity:.55}
 html body .ff-acct-menu.ffa .ffa-do[aria-expanded="true"]::after{transform:rotate(225deg);margin-top:5px}
 html body .ff-acct-menu.ffa .ffa-wheels{margin:0 0 2px 10px;padding-left:8px;border-left:2px solid #e4dccf}
-html body .ff-acct-menu.ffa .ffa-wheels a{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;min-height:44px;padding:4px 10px;border-radius:8px;color:#2a1a2c;text-decoration:none;font:600 14px/1.25 Inter,system-ui,sans-serif}
+html body .ff-acct-menu.ffa .ffa-wheels a{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;min-height:44px;padding:4px 10px;border-radius:8px;color:#2a1a2c;text-decoration:none;font:600 15px/1.25 Inter,system-ui,sans-serif}
 html body .ff-acct-menu.ffa .ffa-wheels a:hover{background:#f3efe6}
-html body .ff-acct-menu.ffa .ffa-wheels a span{font-weight:500;font-size:13px;color:#5b4a5d}
+html body .ff-acct-menu.ffa .ffa-wheels a span{font-weight:500;font-size:15px;color:#5b4a5d}
 html body .ff-acct-menu.ffa .ffa-wheels a[aria-current]{background:#f3efe6}
 html body .ff-acct-menu.ffa .ffa-sep{height:1px;background:#e4dccf;margin:4px 6px}
-html body .ff-acct .ffa-ini{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#d4e157;color:#2a1a2c;font:700 12px/1 Inter,system-ui,sans-serif;flex:none}
+html body .ff-acct .ffa-ini{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#d4e157;color:#2a1a2c;font:700 15px/1 Inter,system-ui,sans-serif;flex:none}
 html body .ff-acct[aria-expanded="true"] .ffa-ini{background:#fff}
 .ffa-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}`;
   function style() { if (document.getElementById('ffa-css')) return; const s = document.createElement('style'); s.id = 'ffa-css'; s.textContent = CSS; document.head.appendChild(s); }

@@ -29,10 +29,10 @@
   css.textContent = [
     // Explore: suggestion buttons sit quietly with "Know something about…", never in the way of the person
     '.ffwe-quiet{display:flex;flex-wrap:wrap;gap:0 14px;margin:4px 0 0}',
-    '.ffwe-quiet .ffar-open,.ffwe-quiet .share-open-btn{all:unset;cursor:pointer;display:inline-flex!important;align-items:center;min-height:44px;font:500 13px/1.3 Inter,system-ui,sans-serif!important;color:#4a4250!important;text-decoration:underline!important;text-underline-offset:3px}',
+    '.ffwe-quiet .ffar-open,.ffwe-quiet .share-open-btn{all:unset;cursor:pointer;display:inline-flex!important;align-items:center;min-height:44px;font:500 15px/1.3 Inter,system-ui,sans-serif!important;color:#4a4250!important;text-decoration:underline!important;text-underline-offset:3px}',
     '.ffwe-quiet .ffar-open:focus-visible,.ffwe-quiet .share-open-btn:focus-visible{outline:3px solid #2a1a2c;outline-offset:2px;border-radius:4px}',
     // the one control
-    '#ffwe-btn{font:600 13px/1 Inter,system-ui,sans-serif;min-height:34px;padding:0 14px;border-radius:999px;border:1px solid #e4dccf;background:#fff;color:#2a1a2c;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}',
+    '#ffwe-btn{font:600 15px/1 Inter,system-ui,sans-serif;min-height:34px;padding:0 14px;border-radius:999px;border:1px solid #e4dccf;background:#fff;color:#2a1a2c;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}',
     '#ffwe-btn:hover{border-color:#2a1a2c}#ffwe-btn:focus-visible{outline:3px solid #2a1a2c;outline-offset:2px}',
     '#ffwe-btn svg{width:14px;height:14px}',
     '#ffwe-btn.ffwe-tight{padding:0;width:44px;min-height:44px;justify-content:center}#ffwe-btn.ffwe-tight span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}#ffwe-btn.ffwe-tight svg{width:18px;height:18px}',   /* 06 F-b2-b: when the row is full, the pen alone (its name stays for screen readers and as a tooltip) */
@@ -45,14 +45,14 @@
     // Edit mode: unmistakable, not bulky: a coloured edge round the Wheel and a small tag
     'body.ffwe-on #chart-container{box-shadow:inset 0 0 0 3px #b4532a;border-radius:6px}',
     '#ffwe-tag{display:none}',
-    'body.ffwe-on #ffwe-tag{display:block;position:absolute;left:10px;top:10px;z-index:5;font:600 12px/1 Inter,system-ui,sans-serif;background:#b4532a;color:#fff;border-radius:999px;padding:7px 11px;pointer-events:none}',
+    'body.ffwe-on #ffwe-tag{display:block;position:absolute;left:10px;top:10px;z-index:5;font:600 15px/1 Inter,system-ui,sans-serif;background:#b4532a;color:#fff;border-radius:999px;padding:7px 11px;pointer-events:none}',
     // the panel
-    '.ffwe{font:400 14px/1.45 Inter,system-ui,sans-serif;color:#2a1a2c;padding-bottom:84px}',
+    '.ffwe{font:400 15px/1.45 Inter,system-ui,sans-serif;color:#2a1a2c;padding-bottom:84px}',
     '.ffwe h2{margin:0 52px 2px 0;font:600 21px/1.2 "Playfair Display",Georgia,serif;outline:none}',
-    '.ffwe .sub{margin:0 0 10px;color:#5d5361;font-size:13px}',
+    '.ffwe .sub{margin:0 0 10px;color:#5d5361;font-size:15px}',
     '.ffwe fieldset{border:0;margin:0 0 6px;padding:0;min-width:0}',
-    '.ffwe legend,.ffwe .lbl{font:600 11px/1.2 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#6a5f6d;margin:12px 0 4px;padding:0}',
-    '.ffwe label{display:block;font-size:13px;color:#4a4250;margin:6px 0 2px}',
+    '.ffwe legend,.ffwe .lbl{font:600 15px/1.2 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#6a5f6d;margin:12px 0 4px;padding:0}',
+    '.ffwe label{display:block;font-size:15px;color:#4a4250;margin:6px 0 2px}',
     '.ffwe input[type=text],.ffwe select,.ffwe textarea{box-sizing:border-box;width:100%;min-height:44px;border:1px solid #d9d0c2;border-radius:8px;padding:8px 10px;font:400 15px/1.3 Inter,system-ui,sans-serif;color:#2a1a2c;background:#fff}',
     '.ffwe textarea{min-height:64px;resize:vertical}',
     '.ffwe .two{display:grid;grid-template-columns:2fr 3fr;gap:8px}',
@@ -63,7 +63,7 @@
     '.ffwe .pills label{margin:0;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid #d9d0c2;border-radius:999px;background:#fff;cursor:pointer}',
     '.ffwe .pills input{margin:0}',
     '.ffwe .pills label:has(input:checked){border-color:#351F38;background:#f3edf4}',
-    '.ffwe button{font:600 14px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #d9d0c2;background:#fff;color:#2a1a2c;cursor:pointer}',
+    '.ffwe button{font:600 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #d9d0c2;background:#fff;color:#2a1a2c;cursor:pointer}',
     '.ffwe button.go{background:#351F38;border-color:#351F38;color:#fff}',
     '.ffwe button.link{border:0;background:none;padding:0 4px;text-decoration:underline;text-underline-offset:3px;font-weight:500}',
     '.ffwe button[disabled]{opacity:.55;cursor:default}',
@@ -76,9 +76,9 @@
     '.ffwe .box{border:1px solid #e4dccf;border-radius:12px;padding:10px 12px;margin:8px 0;background:#fffdf8}',
     '.ffwe .ok{color:#1f5e3a;font-weight:600;margin:0 0 8px;outline:none}',
     '.ffwe .err{color:#8a1c1c;font-weight:600;margin:6px 0}',
-    '.ffwe .mut{color:#5d5361;font-size:13px}',
+    '.ffwe .mut{color:#5d5361;font-size:15px}',
     '.ffwe .bar{position:sticky;bottom:0;margin:12px -16px -18px;padding:10px 16px;background:#fbf8f2;border-top:1px solid #e4dccf;display:flex;flex-wrap:wrap;gap:8px;align-items:center;z-index:2}',
-    '.ffwe .bar .st{flex:1 1 100%;font-size:13px;color:#4a4250;min-height:1em}',
+    '.ffwe .bar .st{flex:1 1 100%;font-size:15px;color:#4a4250;min-height:1em}',
     '.ffwe .match{margin:6px 0}',
     '.ffwe .match label{display:flex;gap:8px;align-items:center;min-height:44px}',
     '@media (prefers-reduced-motion:reduce){.ffwe *{transition:none!important}}'
