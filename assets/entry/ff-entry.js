@@ -1,5 +1,5 @@
 /* Card entry routes (Christmas postcards, C1 brief 15 Dec 2026; family addresses 19 Dec): /hiam-berg and /georgeson-rosenow
-   (postcard QR codes), /clint, and one address per family (/hiam /berg /georgeson /rosenow /harris /ledford /gibson /lunsford).
+   (postcard QR codes), /harris-lunsford and /ledford-gibson (25 Dec), /clint, and one address per family (/hiam /berg /georgeson /rosenow /harris /ledford /gibson /lunsford).
    A printed address is a LOCATOR, never a key (RC03). It opens the same public Wheel anyone can already open, with a
    starting view picked for that card. It grants nothing, stores no identity and sends nothing anywhere.
    - Destinations are fixed here, inside this site only (no third-party redirect, no scan tracker).
@@ -15,6 +15,9 @@
     // the two families, centred on that generation, four grandparent colours), not the main Wheel with slices lit.
     'hiam-berg':         { a: 'georgeson-hiam', all: ['georgeson', 'rosenow', 'hiam', 'berg'], focus: ['hiam', 'berg'], label: 'Hiam & Berg', page: 'wheel.html?share=hiam,berg' },
     'georgeson-rosenow': { a: 'georgeson-hiam', all: ['georgeson', 'rosenow', 'hiam', 'berg'], focus: ['georgeson', 'rosenow'], label: 'Georgeson & Rosenow', page: 'wheel.html?share=georgeson,rosenow' },
+    // Halley, 25 Dec 2026: "i should have a harris-lunsford and a ledford-gibson". The two sides of Clint's archive.
+    'harris-lunsford':   { a: 'harris-ledford-archive', all: ['harris', 'lunsford', 'ledford', 'gibson'], focus: ['harris', 'lunsford'], label: 'Harris & Lunsford', page: 'wheel.html?share=harris,lunsford' },
+    'ledford-gibson':    { a: 'harris-ledford-archive', all: ['harris', 'lunsford', 'ledford', 'gibson'], focus: ['ledford', 'gibson'], label: 'Ledford & Gibson', page: 'wheel.html?share=ledford,gibson' },
     hiam:      { a: 'georgeson-hiam', all: ['georgeson', 'rosenow', 'hiam', 'berg'], focus: ['hiam'], label: 'Hiam' },
     georgeson: { a: 'georgeson-hiam', all: ['georgeson', 'rosenow', 'hiam', 'berg'], focus: ['georgeson'], label: 'Georgeson' },
     clint:     { a: 'harris-ledford-archive', all: ['harris', 'lunsford', 'ledford', 'gibson'], focus: [], label: '' },
