@@ -178,7 +178,7 @@ function tiles() {
   const narrow = innerWidth / (document.documentElement.classList.contains('ff-big') ? 1.25 : 1) < 300;
   const fold = (D.profile || D.items.length > 0 && D.cur.kind || D.cur.files.length > 0 || narrow) && !kindOpen && D.cur.kind !== 'date', k = KINDS.concat([DATE_KIND]).find(x => x[0] === D.cur.kind);
   $('kindNow').hidden = !fold; $('kindsF').hidden = fold;
-  $('kindNowT').innerHTML = k ? `<span aria-hidden="true">${k[2]}</span> <b>${esc(k[1])}</b>` : '<span class="mut">What is it? (you can skip this)</span>';
+  $('kindNowT').innerHTML = k ? `<span aria-hidden="true">${k[2]}</span> <b>${esc(k[1])}</b>` : '<span class="mut">What kind of thing (you can skip this)</span>';
   $('kindChange').textContent = k ? 'Change' : 'Choose';
   $('kinds').innerHTML = KINDS.concat(dateUrl() ? [DATE_KIND] : []).map(([k, label, pic]) => `<button type="button" class="tile" data-kind="${k}" aria-pressed="${D.cur.kind === k}"><span aria-hidden="true">${pic}</span>${esc(label)}</button>`).join('');
   const h = HINT[D.cur.kind]; $('kindHint').hidden = !h; $('kindHint').textContent = h || '';
@@ -368,8 +368,8 @@ $('back').addEventListener('click', () => { show('form'); $('send').focus(); });
 $('go').addEventListener('click', async () => {
   const living = document.querySelector('input[name=living]:checked')?.value, children = document.querySelector('input[name=children]:checked')?.value;
   const err = (t, el) => { $('bErr').textContent = t; $('bErr').hidden = false; (el || $('bErr')).focus(); };
-  if (!living) return err('Please answer: does any of it show someone who is still living? “Not sure” is fine.', document.querySelector('input[name=living]'));
-  if (!children) return err('Please answer: does any of it show a child? “Not sure” is fine.', document.querySelector('input[name=children]'));
+  if (!living) return err('Please say whether any of it shows someone who is still living. “Not sure” is fine.', document.querySelector('input[name=living]'));
+  if (!children) return err('Please say whether any of it shows a child. “Not sure” is fine.', document.querySelector('input[name=children]'));
   const forOther = $('forOther').checked, forName = $('forName').value.trim();
   if (forOther && !forName) return err('Please type the name of the person you’re adding this for.', $('forName'));
   if (forOther && !$('forOk').checked) return err('Please tick that they asked you to do it for them.', $('forOk'));
