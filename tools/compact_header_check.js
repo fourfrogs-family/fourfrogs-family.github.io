@@ -41,11 +41,8 @@ const ALLOW = {
 // Audit 14 Dec 2026: pages that still open with the banned pattern. Each one is owed a fix by its owner; the check
 // reports them as OWED and does not fail on them, so it can gate new work now. Remove a line once its page is fixed.
 const OWED = {
-  'account/': 'h1 36 px (account page, Slim/header thread)',
   'admin/': 'h1 22 px (staff page, not public)',
   'how-i-built-this/': 'h1 48 px + lede (Halley’s own story: her call)',
-  'your-family/': 'lede under the waitlist heading',
-  'waitlist/': 'lede under the waitlist heading',
   'silly-gilly/': 'stage page: 116–354 px of stage frame before the first piece (needs a look)',
 };
 
@@ -163,6 +160,8 @@ function pages() {
         const base = fs.readFileSync(path.join(ROOT, 'pricing/index.html'), 'utf8');
         return r.fulfill({ status: 200, contentType: 'text/html', body: MUTATIONS[k](base) });
       }
+      // Family entry pages leave for the archive at once; hold the redirect so the page itself is measured.
+      if (u.pathname === '/assets/entry/ff-entry.js') return r.fulfill({ status: 200, contentType: 'text/javascript', body: '' });
       let f = path.join(ROOT, decodeURIComponent(u.pathname));
       if (f.endsWith('/')) f += 'index.html';
       if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) return r.fulfill({ status: 404, body: '' });

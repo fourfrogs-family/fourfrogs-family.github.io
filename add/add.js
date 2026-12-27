@@ -143,7 +143,7 @@ async function nothingYet() {
     h2.textContent = 'One question first';
     p.textContent = 'Adding to a family archive is for grown-ups. Younger family members add things with a grown-up’s help.';
     row.hidden = false;
-    row.innerHTML = '<label class="chk"><input type="checkbox" id="adultOk"> I’m 18 or older</label><button type="button" id="adultGo">Continue</button><p id="adultS" class="mut" role="status"></p>';
+    row.innerHTML = '<label class="chk"><input type="checkbox" id="adultOk"> I’m 18 or older</label><button type="button" id="adultGo">Start adding</button><p id="adultS" class="mut" role="status"></p>';
     show('out');
     $('adultGo').addEventListener('click', async () => {
       if (!$('adultOk').checked) { $('adultS').textContent = 'Please tick “I’m 18 or older”.'; $('adultOk').focus(); return; }
@@ -657,6 +657,7 @@ async function guestBoot() {
   // a returning guest carries on with the family they chose before, but only when this visit points at it too
   if (sure) { const g = guestGet(codes[0]); if (g) { GUEST = g; owner = 'guest:' + codes[0] + ':' + g.key.slice(4, 16); return true; } }
   const out = $('out'), h2 = out.querySelector('h2'), p = out.querySelector('p'), row = out.querySelector('.row'), mut = out.querySelector('p.mut');
+  row.classList.add('gform');
   const famName = c => ASK_NAMES[c] ? famOf(c).replace(/^the /, 'The ') : c;
   h2.textContent = sure && ASK_NAMES[codes[0]] ? `Add something for ${famOf(codes[0])}` : 'Add something, no account needed';
   p.textContent = 'Share a photo, a document or a memory with the family keeper. You’ll get a reference number when it arrives.';
@@ -666,7 +667,7 @@ async function guestBoot() {
     '<label for="gRel">How are you related? <span class="mut">(optional)</span></label><input id="gRel" maxlength="80" autocomplete="off" placeholder="For example, a cousin">' +
     '<label class="chk"><input type="checkbox" id="gMine"> These are mine to share, or I have permission</label>' +
     '<label class="chk"><input type="checkbox" id="gAdult"> I’m 18 or older</label>' +
-    '<button type="button" id="gGo">Continue</button><a class="btn q" href="/sign-in/?next=' + encodeURIComponent(returnTo()) + '">I have an account: sign in</a><p id="gS" class="mut" role="status"></p>';
+    '<button type="button" id="gGo">Start adding</button><a class="btn q" href="/sign-in/?next=' + encodeURIComponent(returnTo()) + '">I have an account: sign in</a><p id="gS" class="mut" role="status"></p>';
   show('out');
   return new Promise(resolve => {
     $('gGo').addEventListener('click', async () => {
