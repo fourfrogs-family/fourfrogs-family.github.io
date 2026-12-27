@@ -271,12 +271,12 @@ const OFFERW = { chip_in: 'Chip in', founding_family: 'Founding family Wheel', g
 const money = (c, cur) => { try { return new Intl.NumberFormat([], { style: 'currency', currency: (cur || 'usd').toUpperCase() }).format((Number(c) || 0) / 100); } catch { return ((Number(c) || 0) / 100).toFixed(2); } };
 const dday = d => new Date(d + 'T12:00:00').toLocaleDateString([], { month: 'long', day: 'numeric', year: 'numeric' });
 function payWhat(p) {
-  if (p.status === 'refunded') return 'Refunded.';
+  if (p.status === 'refunded' || (p.refunded_cents || 0) >= p.amount_cents) return 'Refunded.';
   if (p.status === 'disputed') return 'Your bank is looking at this payment. We’ll follow what they decide.';
   const fam = p.family ? esc(p.family) + '’s Wheel' : 'the family’s Wheel';
   if (p.offer === 'support') return 'Thank you. This supports Four Frogs Family. It doesn’t buy anything.';
-  if (p.offer === 'chip_in') return p.credited ? `Added ${esc(p.credited.days)} days to ${fam}. It is paid through ${esc(dday(p.credited.new_end))}.` : p.step === 'resolve' ? 'We couldn’t tell which family this was for. We’ll write to you.' : `We’re adding this to ${fam}.`;
-  if (p.offer === 'founding_family') return p.credited ? `Your Wheel is ready, with ${esc(p.years)} year${p.years === 1 ? '' : 's'}. It is paid through ${esc(dday(p.credited.new_end))}.` : p.step === 'build' ? 'You used your code. We’re building your Wheel.' : p.code_sent ? `We emailed your code (ending ${esc(p.code_last4)}). <a href="/gift/">Use your code</a>.` : 'We’ll email your code within 2 business days.';
+  if (p.offer === 'chip_in') return p.credited ? `Added ${esc(p.credited.days)} days to ${fam}.` + (p.credited.new_end ? ` It is paid through ${esc(dday(p.credited.new_end))}.` : '') : p.step === 'resolve' ? 'We couldn’t tell which family this was for. We’ll write to you.' : `We’re adding this to ${fam}.`;
+  if (p.offer === 'founding_family') return p.credited ? `Your Wheel is ready, with ${esc(p.years)} year${p.years === 1 ? '' : 's'}.` + (p.credited.new_end ? ` It is paid through ${esc(dday(p.credited.new_end))}.` : '') : p.step === 'build' ? 'You used your code. We’re building your Wheel.' : p.code_sent ? `We emailed your code (ending ${esc(p.code_last4)}). <a href="/gift/">Use your code</a>.` : 'We’ll email your code within 2 business days.';
   if (p.offer === 'gift_card') return p.code_sent ? `We emailed the code (ending ${esc(p.code_last4)}). ${esc(money(p.balance_cents, p.currency))} left to spend.` : 'We’ll email the code within 2 business days.';
   return '';
 }
