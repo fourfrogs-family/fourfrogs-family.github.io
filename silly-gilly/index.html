@@ -107,7 +107,7 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 .band h2{margin:0;font-family:'Playfair Display',serif;font-size:20px;color:#351f38}
 .band p{margin:0}
 .fam{display:flex;gap:24px;align-items:flex-start}
-#wheelWrap{flex:none;width:560px;max-width:100%}
+#wheelWrap{flex:none;width:560px;max-width:100%;overflow-x:clip}   /* the wheel is only scaled to look smaller, so Firefox counted its full 560 px as scrollable */
 #wheel{position:relative;width:560px;height:560px;transform-origin:0 0}
 .who{position:absolute;min-height:44px;border:0;border-radius:22px;padding:2px 8px;font:600 15px/1.15 Inter,sans-serif;cursor:pointer;animation:ffwig 6.5s ease-in-out infinite;transition:left .5s ease,top .5s ease}
 .who:hover,.who:focus-visible{animation-play-state:paused}
