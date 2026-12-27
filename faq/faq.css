@@ -11,7 +11,7 @@ body.faq{margin:0;background:#F8F5EE;color:#2A1A2C;font:400 17px/1.6 Inter,syste
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 24px;background:#351F38;color:#F1E7CF}
 .top .mark{white-space:nowrap;color:#F1E7CF;text-decoration:none;font:700 22px/1.2 "Playfair Display",Georgia,serif;min-height:44px;display:inline-flex;align-items:center}
 .top-r{display:flex;align-items:center;gap:8px}
-.top-r .lt-btn,.top-r .home{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid rgba(241,231,207,.6);border-radius:10px;background:transparent;color:#F1E7CF;font:600 15px/1 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.top-r .lt-btn,.top-r .home{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:0 14px;border:1px solid rgba(241,231,207,.6);border-radius:10px;background:transparent;color:#F1E7CF;font:600 15px/1 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}
 .top-r .lt-btn[aria-pressed=true]{background:#CAD942;color:#2A1A2C;border-color:#CAD942}
 .sub{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 24px;background:#F1E7CF;border-bottom:1px solid #E4DCCF}
 .sub .search{flex:1;display:flex;align-items:center;gap:10px;min-width:0}

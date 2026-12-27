@@ -5,7 +5,7 @@
 .ff-add-in{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
 .ff-add-in a{color:var(--pond)}
 .ff-add-in h1,.ff-add-in h2,.ff-add-in h3{margin:0}
-.ff-add-in h1{font:700 22px/1.15 "Playfair Display",Georgia,serif}
+.ff-add-in h1{font:700 20px/1.15 "Playfair Display",Georgia,serif}
 .ff-add-in h2{font:700 16px/1.25 Inter,sans-serif}
 .ff-add-in h3{font:700 15px/1.25 Inter,sans-serif;color:var(--mut)}
 .ff-add-in button,.ff-add-in input,.ff-add-in select,.ff-add-in textarea{font:inherit;color:inherit}
@@ -245,4 +245,10 @@
 .ff-add-in .about-pic{display:flex;gap:12px;align-items:center;margin:0 0 14px}
 .ff-add-in .about-pic img{width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid #e4dccf;flex:none}
 .ff-add-in .about-pic p{margin:0}
+.ff-add-in .gform{display:flex;flex-direction:column;align-items:stretch;gap:4px}
+.ff-add-in .gform>input{width:100%;max-width:440px}
+.ff-add-in .gform>label:not(.chk){margin-top:8px}
+.ff-add-in .gform>p{margin:0}
+.ff-add-in .gform>button,.ff-add-in .gform>a.btn{align-self:flex-start;margin-top:8px}
+@media (max-width:420px){.ff-add-in .gform>button,.ff-add-in .gform>a.btn{align-self:stretch}}
 .ff-add-in{color-scheme:light;color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif}

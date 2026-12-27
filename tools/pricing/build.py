@@ -278,7 +278,7 @@ thanks = """<div class="box" role="status" tabindex="-1" id="ok">
  <p>If you&rsquo;ve just paid, Stripe will email you a receipt.</p>
  <p>We&rsquo;ll email you within a few days to talk about what you&rsquo;d like in your archive and how to send it to us. Your membership doesn&rsquo;t start until your archive is ready.</p>
  <p class="note">Questions? Email <a class="link" href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a>.</p>
- <p><a class="link" href="/">Return to the homepage</a></p>
+ <p><a class="link" style="display:inline-flex;align-items:center;min-height:44px" href="/">Return to the homepage</a></p>
 </div>"""
 
 # Founder card 14 Dec 2026, 9:35 am PT: during the family preview this page shows no prices.

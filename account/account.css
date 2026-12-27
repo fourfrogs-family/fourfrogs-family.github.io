@@ -7,7 +7,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
 a{color:var(--pond)}
 h1,h2,h3{margin:0}
-h1{font:700 22px/1.15 "Playfair Display",Georgia,serif}
+h1{font:700 20px/1.15 "Playfair Display",Georgia,serif}
+h1[tabindex="-1"]:focus{outline:none}
 h2{font:700 16px/1.25 Inter,sans-serif}
 h3{font:700 15px/1.25 Inter,sans-serif;color:var(--mut)}
 button,input,select,textarea{font:inherit;color:inherit}
