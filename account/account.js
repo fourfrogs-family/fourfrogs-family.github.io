@@ -377,6 +377,42 @@ document.addEventListener('click', async e => {
   { const nx = document.querySelector('button[data-jr]'); (nx || st) && (nx || st).focus(); }
 });
 // keeper home for one Wheel: every keeper task in one place (directive §7). Members and role changes: Wheel Edit thread.
+// Successor keeper (0051): who the keeper wants to look after this family if they can't. Naming someone gives them
+// nothing now: no role, no access, no notice. Keepership still moves only when they accept an invitation.
+let SUCCK = {}, succMsg = '', succFoc = null;
+async function loadSuccK(a) {
+  SUCCK[a.id] = 'loading';
+  const route = location.hash, { data, error } = await sb.rpc('keeper_successor_get', { p_archive: a.id });
+  SUCCK[a.id] = error || !data ? 'err' : data;
+  if (location.hash === route && ARC?.id === a.id) { render(); if (succFoc) { $(succFoc)?.focus(); succFoc = null; } }
+}
+function succSection(a) {
+  const h = '<h2 id="succ-title" tabindex="-1">If you can’t look after this family</h2>';
+  if (!keeperQueuesAvailable()) return `<section class="box">${h}<p class="mut">To name a successor keeper, sign in with 2-step first. <a href="#security">Sign-in and security</a></p></section>`;
+  const d = SUCCK[a.id];
+  if (d === undefined) { loadSuccK(a); return `<section class="box">${h}<p class="mut">Checking…</p></section>`; }
+  if (d === 'loading') return `<section class="box">${h}<p class="mut">Checking…</p></section>`;
+  if (d === 'err') return `<section class="box">${h}<p class="mut">We couldn’t check this.</p><button type="button" class="q" id="succRetry">Try again</button></section>`;
+  const opts = d.can_name || [];
+  const now = d.successor ? `<p>Your successor keeper: <b>${esc(d.successor.name)}</b>, named ${esc(fmt(d.successor.named_at))}.</p>`
+    : d.stale ? '<p>The person you named is no longer an adult member of this family. Please name someone else.</p>' : '<p>No one named yet.</p>';
+  const pick = opts.length ? `<label for="succSel">Successor keeper</label><select id="succSel"><option value="">Choose someone…</option>${opts.map(o => `<option value="${esc(o.user)}"${d.successor && d.successor.user === o.user ? ' selected' : ''}>${esc(o.name)}</option>`).join('')}</select>
+     <div class="row"><button type="button" id="succSave">Save</button>${d.successor ? '<button type="button" class="q" id="succClear">Remove</button>' : ''}</div>`
+    : '<p class="mut">Only an adult who is already a member of this family can be named. Invite them first, from Invitations and family who can add.</p>';
+  return `<section class="box">${h}<p class="mut">Choose who we should talk to first if you die or we can’t reach you. Naming them gives them nothing now, and we don’t tell them. If it’s ever needed, we check what happened first, and they become keeper only by accepting an invitation.</p>${now}${pick}<p id="succS" role="status">${esc(succMsg)}</p></section>`;
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('#succSave,#succClear,#succRetry'); if (!b || !ARC?.keeper) return;
+  const a = ARC;
+  if (b.id === 'succRetry') { delete SUCCK[a.id]; succMsg = ''; succFoc = 'succ-title'; render(); $('succ-title')?.focus(); return; }
+  const user = b.id === 'succClear' ? null : $('succSel').value;
+  if (b.id === 'succSave' && !user) { $('succS').textContent = 'Choose someone first.'; $('succSel').focus(); return; }
+  b.disabled = true; $('succS').textContent = 'Saving…';
+  const { error } = await sb.rpc('keeper_successor_set', { p_archive: a.id, p_user: user });
+  if (error) { b.disabled = false; $('succS').textContent = /adult member/.test(error.message || '') ? 'Choose an adult member of this family.' : 'That didn’t save. Please try again.'; return; }
+  succMsg = user ? 'Saved.' : 'Removed. No one is named now.'; delete SUCCK[a.id]; await loadSuccK(a);
+  const t = $('succSel') || $('succ-title'); t?.focus(); succMsg = '';
+});
 function manage(a) {
   view(`Manage ${a.name}`, `<div class="grid">
    <section class="box"><h2 id="queue-join-title" tabindex="-1">Asking to join</h2>${!keeperQueuesAvailable() ? `<p class="mut">To see who is asking and let them in, sign in with 2-step first. <a href="#security">Sign-in and security</a></p>` : JOINQ[a.id] === null ? '<p class="mut">We couldn’t check who is asking to join.</p><button type="button" class="q" data-queue-retry="join">Try again</button>' : (JOINQ[a.id] || []).length ? `<ul class="lst">${JOINQ[a.id].map(r => `<li class="it2"><b>${esc(r.name || r.email)}</b> <span class="mut">${esc([r.relation, r.email, fmt(r.created_at)].filter(Boolean).join(' · '))}</span>${r.note ? `<p>${esc(r.note)}</p>` : ''}<div class="row"><button type="button" data-jr="${esc(r.id)}" data-do="approve">Let them join</button><button type="button" class="q" data-jr="${esc(r.id)}" data-do="decline">Decline</button></div></li>`).join('')}</ul><p class="mut">Joining lets them explore and suggest as a family member. Which person they are in the family, and editing, are separate choices.</p>` : '<p class="mut">Nobody is waiting.</p>'}<p id="jrS" class="mut" role="status" tabindex="-1"></p></section>
@@ -384,6 +420,7 @@ function manage(a) {
     ${NEWF[a.id] === null ? '<p class="mut">We couldn’t check for new contributions.</p><button type="button" class="q" data-queue-retry="pond">Try again</button>' : ''}<ul class="lst"><li><a class="it" href="#a/${esc(a.code)}/pond"><b>New from family</b><span class="mut">${NEWF[a.id] ? NEWF[a.id] + ' new · ' : ''}Pictures, stories and corrections</span></a></li>
      <li><a class="it" href="#a/${esc(a.code)}/reviews"><b>Reviews and approvals</b><span class="mut">${waiting(a) ? waiting(a) + ' waiting' : 'Nothing waiting'}</span></a></li></ul></section>
    <section class="box"><h2>People</h2><ul class="lst"><li><a class="it" href="#a/${esc(a.code)}/family"><b>Invitations and family who can add</b><span class="mut">Invite someone, stop an invite, make a new sign-in link</span></a></li></ul><p class="mut">You are the ${esc((ROLE[a.role] || a.role).toLowerCase())} of this Wheel.</p></section>
+   ${succSection(a)}
    <section class="box"><h2>Sponsorship</h2><p class="mut">Sponsoring or supporting this Wheel never changes who can see or edit it.</p><p><a href="/pricing/">Ways to support</a></p></section></div>`);
 }
 function archHome(a) {
