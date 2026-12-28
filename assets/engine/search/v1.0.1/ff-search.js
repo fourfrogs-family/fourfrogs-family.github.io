@@ -138,6 +138,8 @@
     + 'html.ffq-on #wh-bar .relative:has(#search-input),html.ffq-on body .plbar #pl-sbox,html.ffq-on .plbar:has(#all-places[style*=none]){display:none!important}'
     + 'html.ffq-on body:not(#ffq-a):not(#ffq-b):not(#ffq-c) #tl-search-box,html.ffq-on body:not(#ffq-a):not(#ffq-b):not(#ffq-c) #tl-bar .tlb-lines{display:none!important}'
     + '.ffq-out .ffq-here{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin-top:6px;padding:5px 10px;border-radius:10px;background:#f6f1e8;text-align:left;font-weight:600}.ffq-out .ffq-here:hover{background:#ece5d9}'
+    + '.ffq-only{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;padding:4px 24px;border-bottom:1px solid #d8cfc0;background:#f6f1e8;color:#2a1a2c;font:600 15px/1.3 Inter,system-ui,sans-serif}.ffq-only span{overflow-wrap:anywhere}'
+    + '.ffq-only button{min-height:44px;padding:0 14px;border:1px solid #bfb4a3;border-radius:999px;background:#fff;color:#2a1a2c;cursor:pointer;font:600 15px Inter,system-ui,sans-serif}@media (max-width:700px){.ffq-only{padding:4px 14px}}@media print{.ffq-only{display:none}}'
     + '.ffq-go.on{position:relative}.ffq-go.on::after{content:"";position:absolute;top:8px;right:6px;width:10px;height:10px;border-radius:50%;background:#2a1a2c;border:2px solid #fff}'
     + '@media print{.ffq{display:none!important}}';
   var GLASS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.4-4.4"/></svg>', CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
@@ -153,14 +155,21 @@
   }
   function row(h, q) { var x = h.r.x, s = [x.y, x.s].filter(Boolean).join(' \u00b7 '); return '<li><a href="' + esc(x.u) + '"' + (h.r.k === 'place' ? ' data-place="' + esc(x.i) + '"' : '') + '><b>' + mark(x.n, q) + '</b>' + (s ? '<small>' + esc(s) + '</small>' : '') + '</a></li>'; }
   /* a page that can show only what matches a word (the Timeline): this search drives it, so the page needs no box of its own */
-  var HERE = [['#tl-search-input', '#view-timeline', 'the Timeline']];
+  var HERE = [['#tl-search-input', '#view-timeline', 'the Timeline', '#tl-bar']];   // the page's own box, its view, its name, and the bar the notice goes under
   function here() {
-    for (var i = 0; i < HERE.length; i++) { var f = document.querySelector(HERE[i][0]), v = document.querySelector(HERE[i][1]); if (f && v && v.getClientRects().length) return { f: f, name: HERE[i][2] }; }
+    for (var i = 0; i < HERE.length; i++) { var f = document.querySelector(HERE[i][0]), v = document.querySelector(HERE[i][1]); if (f && v && v.getClientRects().length) return { f: f, name: HERE[i][2], bar: document.querySelector(HERE[i][3]) || v.firstElementChild }; }
     return null;
   }
-  function only(q) { var h = here(); if (!h || h.f.value === q) return; h.f.value = q; h.f.dispatchEvent(new Event('input', { bubbles: true })); told(); }
+  function only(q) { var h = here(); if (!h || h.f.value === q) { told(); return; } h.f.value = q; h.f.dispatchEvent(new Event('input', { bubbles: true })); told(); }
   function told() {   // the magnifier says when the page is showing only some of itself
-    var h = here(), q = h && h.f.value.trim(); if (!go) return;
+    var h = here(), q = h && h.f.value.trim(), n = document.querySelector('.ffq-only'); if (!go) return;
+    // said on the page itself, with the way back beside it (06 L-ts-a, L-ts-b)
+    if (!q) { if (n) n.remove(); }
+    else {
+      if (!n) { n = document.createElement('div'); n.className = 'ffq-only'; n.innerHTML = '<span></span><button type="button">Show everything</button>'; n.querySelector('button').addEventListener('click', function () { inp.value = ''; last = ''; box.classList.remove('has'); only(''); }); }
+      if (h.bar && n.previousElementSibling !== h.bar) h.bar.insertAdjacentElement('afterend', n);
+      var sp = n.querySelector('span'), tx = h.name.charAt(0).toUpperCase() + h.name.slice(1) + ' shows only \u201c' + q + '\u201d'; if (sp.textContent !== tx) sp.textContent = tx;
+    }
     go.classList.toggle('on', !!q); go.setAttribute('aria-label', 'Search this archive' + (q ? '. ' + h.name.charAt(0).toUpperCase() + h.name.slice(1) + ' shows only \u201c' + q + '\u201d' : ''));
   }
   function paint() {
