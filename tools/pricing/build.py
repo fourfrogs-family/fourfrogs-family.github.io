@@ -199,7 +199,8 @@ pricing = pricing.replace('<section class="qs"', support + '\n<section class="qs
 # - The blanket "Made a mistake? ... we'll refund it." line is gone. Refund terms are proposed, not adopted:
 #   add REFUND_TERMS[...] only once Halley adopts them. Any payment made under the old line still gets it honoured.
 # - Seller lines are Counsel's exact copy. Chip in names Stripe as seller (Managed Payments) and carries no rate
-#   until Halley adopts one ("Decide what a Chip in buys" thread). "Payment", never "gift", for Chip in.
+#   until Halley adopts one ("Decide what a Chip in buys" thread). "Payment", never "gift", for Chip in. Its text is
+#   Counsel §5 word for word minus "Checkout shows how much time your payment adds" (no rate yet; 06 L-cs-a).
 # - No "never expires" promise for Wheel codes; the gift card balance keeps "does not expire, no fees".
 PAUSED = {'chip', 'support', 'gift_wheel', 'gift_card'}   # Counsel's recommendation; Halley decides (card 28 Dec)
 REFUND_TERMS = {}   # e.g. {'support': '<p class="note">...</p>'} once adopted
@@ -215,7 +216,7 @@ def cta(key, label, seller):
         return PAUSE_NOTE
     return f'<a class="btn" href="{html.escape(CHECKOUT[key])}">{label}</a>\n  {seller}{REFUND_TERMS.get(key, "")}'
 if CHECKOUT['chip']:
-    chip = f"""<p>Pay toward coverage for this family&rsquo;s Wheel. It&rsquo;s a one-time payment for archive coverage. It doesn&rsquo;t renew or give anyone access to the archive.</p>
+    chip = f"""<p>Pay toward coverage for this family&rsquo;s Wheel. This is a one-time payment for archive coverage. It does not renew or grant archive access.</p>
   <p class="note">It is not a charitable donation and is not deductible as a charitable contribution.</p>
   {cta('chip', 'Chip in', SELLER_CHIP)}"""
 else:
