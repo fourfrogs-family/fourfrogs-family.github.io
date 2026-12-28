@@ -9,7 +9,7 @@ body.faq{margin:0;background:#F8F5EE;color:#2A1A2C;font:400 17px/1.6 Inter,syste
 .skip{position:absolute;left:12px;top:-60px;z-index:50;padding:10px 14px;background:#CAD942;color:#2A1A2C;font-weight:700;border-radius:8px}
 .skip:focus{top:12px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 24px;background:#351F38;color:#F1E7CF}
-.top .mark{white-space:nowrap;color:#F1E7CF;text-decoration:none;font:700 22px/1.2 "Playfair Display",Georgia,serif;min-height:44px;display:inline-flex;align-items:center}
+.top .mark{white-space:nowrap;color:#F1E7CF;text-decoration:none;font:700 22px/1.2 "Fraunces","Playfair Display",Georgia,serif;min-height:44px;display:inline-flex;align-items:center}
 .top-r{display:flex;align-items:center;gap:8px}
 .top-r .lt-btn,.top-r .home{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:0 14px;border:1px solid rgba(241,231,207,.6);border-radius:10px;background:transparent;color:#F1E7CF;font:600 15px/1 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}
 .top-r .lt-btn[aria-pressed=true]{background:#CAD942;color:#2A1A2C;border-color:#CAD942}
@@ -23,23 +23,25 @@ body.faq{margin:0;background:#F8F5EE;color:#2A1A2C;font:400 17px/1.6 Inter,syste
 .back,.print{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid #351F38;border-radius:10px;background:#fff;color:#351F38;font:600 15px/1 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}
 .print{margin-left:auto}
 .wrap{max-width:1040px;margin:0 auto;padding:16px 24px 8px}
-.faq h1{margin:0;font:700 clamp(30px,4.4vw,42px)/1.15 "Playfair Display",Georgia,serif;color:#351F38}
-.faq h2{margin:28px 0 12px;font:700 22px/1.25 "Playfair Display",Georgia,serif;color:#351F38}
+.faq h1{margin:0;font:700 clamp(30px,4.4vw,42px)/1.15 "Fraunces","Playfair Display",Georgia,serif;color:#351F38}
+.faq h2{margin:36px 0 10px;font:700 22px/1.25 "Fraunces","Playfair Display",Georgia,serif;color:#351F38}
 .ask-note{margin:12px 0 0;max-width:40em}
 /* Compact page row (founder correction 14 Dec 2026): page h1s are a slim row; only an answer's own question stays large. */
 .faq h1.ph{display:flex;align-items:center;min-height:44px;margin:0;padding:0 0 6px;border-bottom:1px solid #E4DCCF;font:600 17px/1.3 Inter,system-ui,sans-serif}
+.faq :is(h1.ph+section>h2,#browse>section:first-child>h2){margin-top:18px}
 .faq h1.ph+.cards.two,.faq h1.ph+form,.faq h1.ph+p{margin-top:12px}
-.cards{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.cards{list-style:none;margin:0;padding:0;display:grid;gap:0 32px}
 .cards.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .cards.two{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:20px}
 .cards.one{grid-template-columns:1fr}
-.card{position:relative;display:block;height:100%;padding:14px 40px 14px 16px;background:#fff;border:1px solid #E4DCCF;border-radius:14px;color:#2A1A2C;text-decoration:none}
-.card::after{content:"";position:absolute;right:18px;top:50%;width:9px;height:9px;border-right:2px solid #351F38;border-top:2px solid #351F38;transform:translateY(-50%) rotate(45deg)}
-.card:hover{border-color:#351F38}
+/* questions are a list with hairlines, not cards (Design Bible 04 §10) */
+.card{position:relative;display:block;height:100%;padding:12px 28px 14px 0;border-top:1px solid #8a6a8d;color:#2A1A2C;text-decoration:none}
+.card::after{content:"";position:absolute;right:6px;top:24px;width:9px;height:9px;border-right:2px solid #351F38;border-top:2px solid #351F38;transform:translateY(-50%) rotate(45deg)}
+.card:hover h2,.card:hover h3{text-decoration:underline;text-underline-offset:3px}
 .card h2,.card h3{margin:0 0 4px;font:600 17px/1.35 Inter,system-ui,sans-serif;color:#351F38}
 .card span{display:block;font-size:15px;line-height:1.5;color:#3d2d3f}
 .pills{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
-.help{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:32px 0 0;padding:16px 20px;background:#F1E7CF;border-radius:14px}
+.help{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin:36px 0 0;padding:16px 0 0;border-top:1px solid #8a6a8d}
 .help h2{margin:0;font:600 17px/1.4 Inter,system-ui,sans-serif;color:#2A1A2C}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border:0;border-radius:999px;background:#CAD942;color:#2A1A2C;font:700 16px/1 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}
 .faq .btn{color:#2A1A2C}
@@ -52,14 +54,14 @@ body.faq{margin:0;background:#F8F5EE;color:#2A1A2C;font:400 17px/1.6 Inter,syste
 .teach{padding-top:14px;border-top:1px solid #E4DCCF;margin-top:22px!important;font-size:15px}
 .related{max-width:680px}
 .related .cards.two{margin-top:0}
-.ask{max-width:640px;margin:0 auto;padding:24px;background:#fff;border:1px solid #E4DCCF;border-radius:16px}
+.ask{max-width:640px}
 .askf p{margin:16px 0 0}
 .askf label{display:block;margin-bottom:4px;font-weight:600;font-size:15px}
 .askf input,.askf select,.askf textarea{width:100%;min-height:44px;padding:8px 12px;border:1px solid #8a7a8c;border-radius:10px;background:#fff;color:#2A1A2C;font:400 16px/1.4 Inter,system-ui,sans-serif}
-.reassure{margin-top:18px;padding:12px 16px;background:#F1E7CF;border-radius:12px}
+.reassure{margin-top:18px}
 .reassure p{margin:0!important;font-size:15px}
 .addr{font-size:15px}
-.bigger{margin:28px 0 0;padding:0 0 20px;font:italic 600 17px/1.4 "Playfair Display",Georgia,serif;color:#351F38}
+.bigger{margin:28px 0 0;padding:0 0 20px;font:italic 600 17px/1.4 "Fraunces","Playfair Display",Georgia,serif;color:#351F38}
 html.lt .wrap{zoom:1.15}
 @media (max-width:860px){.cards.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){

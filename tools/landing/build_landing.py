@@ -118,15 +118,15 @@ CSS = r'''
   .c-link { position: relative; display: grid; grid-template-rows: auto auto auto 1fr; height: 100%; padding: 12px 16px 14px; border-radius: var(--ff-radius); border: 2px solid var(--ff-hair); background: var(--ff-cream); color: var(--ff-ink); text-decoration: none; text-align: center; min-height: 44px; touch-action: manipulation; transition: transform .15s ease, box-shadow .15s ease; }
   .c-link { border: 0; border-top: 12px solid var(--cap, var(--ff-orange)); box-shadow: 0 0 0 2px var(--ff-hair), 0 6px 0 #d9c9a6; }
   .c-link:hover { transform: translateY(-2px); box-shadow: 0 0 0 2px var(--ff-hair), 0 8px 0 #d9c9a6, 0 10px 22px rgba(53,31,56,.14); }
-  .c-ico svg { width: 116px; height: 86px; display: block; margin: 0 auto; }
+  .c-ico svg { width: 116px; height: 86px; display: block; margin: 0 0 0 -8px; }
   .c-label { display: block; margin: 4px 0 0; font: 600 .9375rem/1.3 var(--ff-font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--ff-muted); }
   .c-title { display: block; margin: 2px 0 0; font: 800 var(--ff-fs-card)/1.15 var(--ff-font-display); font-variation-settings: "SOFT" 100; color: var(--ff-plum); }
   .c-text { display: block; margin: 6px 0 0; font-size: 1.05rem; line-height: 1.45; color: var(--ff-muted); }
-  .c-go { align-self: end; justify-self: center; display: inline-grid; place-items: center; width: 44px; height: 44px; margin: 10px 0 0; border-radius: 50%; background: var(--ff-plum); color: #fff; font: 600 1.3rem/1 var(--ff-font-body); box-shadow: inset 0 3px 0 rgba(255,255,255,.28), inset 0 -4px 0 rgba(0,0,0,.25); }
+  .c-go { align-self: end; justify-self: start; display: inline-grid; place-items: center; width: 44px; height: 44px; margin: 10px 0 0; border-radius: 50%; background: var(--ff-plum); color: #fff; font: 600 1.3rem/1 var(--ff-font-body); box-shadow: inset 0 3px 0 rgba(255,255,255,.28), inset 0 -4px 0 rgba(0,0,0,.25); }
   .c-link:hover .c-title { text-decoration: underline; text-underline-offset: 4px; }
   .c-rust .c-go { background: var(--ff-rust); } .c-olive .c-go { background: var(--ff-olive); }
   .c-mustard .c-go { background: #8a5a1a; } .c-berry .c-go { background: var(--ff-teal-deep); }
-  .c-link { background: #fffaf0; }
+  .c-link { background: #fffaf0; text-align: left; }
   .c-rust .c-link { --cap: var(--ff-orange); } .c-olive .c-link { --cap: var(--ff-avocado); } .c-mustard .c-link { --cap: var(--ff-sunflower); } .c-berry .c-link { --cap: var(--ff-teal); }
   .demo-note { margin: 10px 0 0; text-align: center; font-size: var(--ff-fs-small); color: var(--ff-muted); }
   .more { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin: 4px 0 0; }

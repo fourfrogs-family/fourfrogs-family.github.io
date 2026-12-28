@@ -121,10 +121,10 @@
       return location.origin + base + (k.length && k.length < KNOWN.length ? '?share=' + k.join(',') : '');
     } };
   /* ---- the keeper's link maker: <div data-ffs-picker></div> on the home page (hidden on a share link) ---- */
-  var PCSS = '.ffs-pick{margin:16px 0 0;border:1px solid #e4dccf;border-radius:12px;background:#fff;font:400 15px/1.5 Inter,system-ui,sans-serif;color:#2a1a2c}'
+  var PCSS = '.ffs-pick{margin:16px 0 0;border-top:1px solid #8a6a8d;font:400 15px/1.5 Inter,system-ui,sans-serif;color:#2a1a2c}'
     + '.ffs-pick summary{cursor:pointer;min-height:44px;display:flex;align-items:center;padding:0 16px;font-weight:600}'
     + '.ffs-pick summary:focus-visible,.ffs-pick button:focus-visible,.ffs-pick a:focus-visible,.ffs-pick input:focus-visible{outline:3px solid #2a1a2c;outline-offset:2px}'
-    + '.ffs-pick .in{padding:0 16px 16px}.ffs-pick p{margin:0 0 10px;color:#4a4250}'
+    + '.ffs-pick .in{padding:0 0 16px}.ffs-pick p{margin:0 0 10px;color:#4a4250}'
     + '.ffs-pick fieldset{border:0;margin:0 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:8px}.ffs-pick legend{font-weight:600;margin-bottom:6px;padding:0}'
     + '.ffs-pick label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid #e4dccf;border-radius:999px;cursor:pointer}'
     + '.ffs-pick label input{width:20px;height:20px;margin:0}'

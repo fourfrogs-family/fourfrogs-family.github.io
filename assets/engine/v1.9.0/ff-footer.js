@@ -90,6 +90,11 @@
   var CSS =
     '.ffcf{--p:#351f38;--dp:#4a2f4e;--c:#f1e7cf;--l:#cad942;background:var(--p);color:var(--c);border-top:6px solid var(--dp);' +
       'font:400 17px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;text-align:left;margin:12px 0 0;box-sizing:border-box}' +
+    /* line breaks: headings balance, paragraphs avoid a single last word (Design Bible 04 §10); :where() so any page rule wins */
+    ':where(h1,h2,h3,h4,button){text-wrap:balance}:where(p,li,dd,figcaption){text-wrap:pretty}' +
+    /* company pages: the 70s stripe where the page meets the footer (Design Bible 05 §3.18); the landing page draws its own */
+    'body:not(:has(.stripes)) footer.ffcf-co{border-top:0}body:not(:has(.stripes)) footer.ffcf-co::before{content:"";display:block;height:16px;' +
+      'background:repeating-linear-gradient(-35deg,#c65c44 0 14px,#e8641c 14px 28px,#f2c230 28px 42px,#b7c94a 42px 56px,#7b4a7f 56px 70px)}' +
     'footer.ffcf{padding:0;margin:12px 0 0}.ffcf-sheet footer.ffcf{margin:0}' +
     '.ffcf *,.ffcf *::before,.ffcf *::after{box-sizing:border-box}' +
     '.ffcf-in{max-width:1440px;margin:0 auto;padding:24px 48px 20px;display:grid;grid-template-columns:4fr 6fr;gap:32px;align-items:start}' +
@@ -192,7 +197,7 @@
     var s = document.createElement('style'); s.id = 'ffcf-css'; s.textContent = CSS; document.head.appendChild(s);
   }
   function scrolling() {
-    var f = document.createElement('footer'); f.className = 'ffcf'; f.innerHTML = footerHTML('ffcf');
+    var f = document.createElement('footer'); f.className = archive ? 'ffcf' : 'ffcf ffcf-co'; f.innerHTML = footerHTML('ffcf');
     var old = document.querySelector('footer.band, .ff-band');
     if (old) old.parentNode.replaceChild(f, old); else document.body.appendChild(f);
     // A page's own closing note stays as page content above the footer; it is no longer a second footer landmark.

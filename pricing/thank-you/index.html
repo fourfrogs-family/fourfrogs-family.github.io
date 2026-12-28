@@ -63,12 +63,12 @@ html{scroll-padding-top:68px}
 .ph{display:flex;align-items:center;min-height:44px;margin:0 0 12px;border-bottom:1px solid var(--line)}
 h1{margin:0;font:600 17px/1.3 Inter,system-ui,sans-serif;color:var(--purple)}
 h2{margin:0 0 8px;font-size:var(--t-lead);line-height:1.3;color:var(--purple)}
-.plans{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(20em,100%),1fr));margin:0 0 24px}
-.plan{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:12px;align-content:start}
-.plan.main{border:2px solid var(--purple)}
+.plans{display:grid;gap:36px;grid-template-columns:repeat(auto-fit,minmax(min(20em,100%),1fr));margin:0 0 24px}
+.plan{border-top:2px solid var(--lav);padding:12px 0 0;display:grid;gap:8px;align-content:start}
+.plan.main{border-top:6px solid var(--purple)}
 .plan p{margin:0}
 .eq .pb{display:grid;gap:12px;align-content:start}
-@supports (grid-template-rows:subgrid){.eq{row-gap:0}.eq>.plan{grid-row:span 4;grid-template-rows:subgrid;row-gap:12px;margin-bottom:16px}.eq .btn{align-self:start}}
+@supports (grid-template-rows:subgrid){.eq{row-gap:0}.eq>.plan{grid-row:span 4;grid-template-rows:subgrid;row-gap:8px;margin-bottom:36px}.eq .btn{align-self:start}}
 .plan :is(h2,h3){margin:0;font-size:var(--t-lead);line-height:1.3;color:var(--purple)}
 .price{display:grid;gap:4px;margin:0;padding:0;list-style:none}
 .price li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
@@ -76,7 +76,7 @@ h2{margin:0 0 8px;font-size:var(--t-lead);line-height:1.3;color:var(--purple)}
 .per{color:var(--muted)}
 .plan ul.inc{margin:0;padding-left:20px;display:grid;gap:4px}
 .note{font-size:var(--t-small);line-height:1.45;color:var(--muted)}
-.test{margin:0 0 16px;padding:8px 12px;border-left:4px solid var(--purple);background:var(--ribbon);border-radius:0 10px 10px 0;font-weight:600}
+.test{margin:0 0 16px;padding-left:12px;border-left:4px solid var(--purple);font-weight:600}
 .btn{text-decoration:none}
 .link{color:var(--purple);font-weight:600;text-underline-offset:3px}
 .qs{max-width:44em}
