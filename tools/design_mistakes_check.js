@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Design mistakes check (Halley, 27 Dec 2026). Design Bible 04 §10 "Fourteen mistakes we don't make".
+/* Design mistakes check (Halley, 27 Dec 2026). Design Bible 04 §10 "Design mistakes we don't make".
 
    Opens every served page of the company site and the three archives from local checkouts (no live site, no network),
    on a computer (1280x900) and a phone (390x844), and measures what a machine can measure:
