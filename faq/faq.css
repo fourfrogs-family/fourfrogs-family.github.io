@@ -73,6 +73,7 @@ html.lt .wrap{zoom:1.15}
   .cards.three,.cards.two{grid-template-columns:1fr}
   .ask{padding:18px}
 }
+@media (max-width:340px){.top{gap:8px}.top .mark{font-size:17px}.top-r{gap:6px}}
 @media print{
   .top,.sub,.skip,.related,.teach,.help,.bigger,.ffcf,.ffcf-bar{display:none!important}
   body.faq{background:#fff;font-size:12pt}
