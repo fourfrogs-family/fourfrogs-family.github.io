@@ -143,7 +143,7 @@
     + 'html.ffq-on body:not(#ffq-a):not(#ffq-b):not(#ffq-c) #pd-page .pd-line > .pd-qw,html.ffq-on body:not(#ffq-a):not(#ffq-b):not(#ffq-c) .tools:has(#wf-q),html.ffq-on body:not(#ffq-a):not(#ffq-b):not(#ffq-c) .ar-narrow .ar-f:has(#rc-person){display:none!important}'
     + '@media (min-width:601px){html.ffq-on body:not(#ffq-a) #pd-page .pd-line.pd-line{grid-template-columns:44px minmax(0,1fr) auto 44px}html.ffq-on body:not(#ffq-a) #pd-page .pd-line > .pd-sel.pd-sel{grid-column:3}html.ffq-on body:not(#ffq-a) #pd-page .pd-line > #pd-next#pd-next{grid-column:4}}'
     + '.ffq-here small{font-weight:400;font-size:15px;color:#5c5262}#pd-page .ffq-only,#view-records .ffq-only,main > .ffq-only{margin:0 0 12px;padding:4px 12px;border:1px solid #d8cfc0;border-radius:12px}#pd-page .ffq-only{grid-column:1/-1;letter-spacing:0;text-transform:none}'
-    + '.ffq-out .ffq-here{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin-top:6px;padding:5px 10px;border-radius:10px;background:#f6f1e8;text-align:left;font-weight:600}.ffq-out .ffq-here:hover{background:#ece5d9}'
+    + '.ffq-out .ffq-here{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin-top:6px;padding:5px 10px;border-radius:10px;background:#f6f1e8;text-align:left;font-weight:600}.ffq-out .ffq-here:hover{background:#ece5d9}.ffq-plus{flex:none;width:20px;text-align:center;font-size:20px;line-height:1}'
     + '.ffq-only{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;padding:4px 24px;border-bottom:1px solid #d8cfc0;background:#f6f1e8;color:#2a1a2c;font:600 15px/1.3 Inter,system-ui,sans-serif}.ffq-only span{overflow-wrap:anywhere}'
     + '.ffq-only button{min-height:44px;padding:0 14px;border:1px solid #bfb4a3;border-radius:999px;background:#fff;color:#2a1a2c;cursor:pointer;font:600 15px Inter,system-ui,sans-serif}@media (max-width:700px){.ffq-only{padding:4px 14px}}@media print{.ffq-only{display:none}}'
     + '.ffq-go.on{position:relative}.ffq-go.on::after{content:"";position:absolute;top:8px;right:6px;width:10px;height:10px;border-radius:50%;background:#2a1a2c;border:2px solid #fff}'
@@ -183,10 +183,10 @@
   // the people the page's own chooser offers for these letters (only those it has something for), read without leaving it open
   function offers(h, q) {
     var was = h.f.value; typed(h, q);
-    var l = [].slice.call(h.l.querySelectorAll('[role=option][data-i]:not(.ar-zero)')).map(function (li) { var s = li.querySelector('small'), c = li.firstElementChild.cloneNode(true); [].forEach.call(c.querySelectorAll('small,.sronly'), function (e) { e.remove(); }); return { i: li.getAttribute('data-i'), n: c.textContent.trim(), y: s ? s.textContent.trim() : '' }; });
+    var l = [].slice.call(h.l.querySelectorAll('[role=option][data-i]')).map(function (li) { var s = li.querySelector('small'), c = li.firstElementChild.cloneNode(true); [].forEach.call(c.querySelectorAll('small,.sronly'), function (e) { e.remove(); }); return { i: li.getAttribute('data-i'), n: c.textContent.trim(), y: s ? s.textContent.trim() : '', z: !!li.querySelector('[data-add]') }; });
     h.f.value = was; h.l.hidden = true; h.f.setAttribute('aria-expanded', 'false'); return l;
   }
-  function choose(h, q, i) { typed(h, q); var li = h.l.querySelector('[role=option][data-i="' + i + '"]'); if (li) li.click(); h.l.hidden = true; }
+  function choose(h, q, i) { typed(h, q); var li = h.l.querySelector('[role=option][data-i="' + i + '"]'), add = li && li.querySelector('[data-add]'); if (add) add.click(); else if (li) li.click(); h.l.hidden = true; }   // someone with nothing yet: the page's own + (add a record)
   var applied = '';
   function only(q) {
     var h = here(); if (!h) return;
@@ -217,7 +217,7 @@
     out.hidden = false;
     if (!LIST) { out.innerHTML = '<p>' + (failed ? 'Search didn\u2019t load. Check the connection and type again.' : 'Looking\u2026') + '</p>'; if (!failed) load(paint); else failed = false; return; }
     var r = find(q), h = '', pg = here();
-    if (pg && pg.l) offers(pg, q).slice(0, 4).forEach(function (o) { h += '<button type="button" class="ffq-here" data-i="' + esc(o.i) + '">' + GLASS + '<span>Show only ' + esc(pg.say) + ' ' + esc(o.n) + (o.y ? ' <small>' + esc(o.y) + '</small>' : '') + '</span></button>'; });
+    if (pg && pg.l) { var of = offers(pg, q); of.filter(function (o) { return !o.z; }).slice(0, 4).concat(of.filter(function (o) { return o.z; }).slice(0, 2)).forEach(function (o) { h += '<button type="button" class="ffq-here' + (o.z ? ' ffq-add' : '') + '" data-i="' + esc(o.i) + '">' + (o.z ? '<span class="ffq-plus" aria-hidden="true">+</span>' : GLASS) + '<span>' + (o.z ? 'Add a record for' : 'Show only ' + esc(pg.say)) + ' ' + esc(o.n) + (o.y ? ' <small>' + esc(o.y) + '</small>' : '') + '</span></button>'; }); }
     else if (pg) h += '<button type="button" class="ffq-here">' + GLASS + '<span>Show only \u201c' + esc(q) + '\u201d ' + pg.say + '</span></button>';
     if (r.loose) h += '<p>Nothing is spelled that way. These are close.</p>';
     KINDS.forEach(function (k) {
@@ -257,7 +257,7 @@
       var l = links(), i = l.indexOf(document.activeElement);
       if (ev.key === 'ArrowDown' && l.length) { ev.preventDefault(); l[Math.min(l.length - 1, i + 1)].focus(); }
       else if (ev.key === 'ArrowUp' && i >= 0) { ev.preventDefault(); (i ? l[i - 1] : inp).focus(); }
-      else if (ev.key === 'Enter' && ev.target === inp) { ev.preventDefault(); clearTimeout(t); load(function () { paint(); var a = out.querySelector('.ffq-here, a'); if (a && norm(inp.value)) a.click(); }); }
+      else if (ev.key === 'Enter' && ev.target === inp) { ev.preventDefault(); clearTimeout(t); load(function () { paint(); var a = out.querySelector('.ffq-here:not(.ffq-add), a'); if (a && norm(inp.value)) a.click(); }); }
     });
     out.addEventListener('click', function (ev) {
       var hb = ev.target.closest('.ffq-here'); if (hb) { var hh = here(), qq = inp.value.trim(); if (hh && hh.l) { choose(hh, qq, hb.getAttribute('data-i')); applied = now(hh); inp.value = applied || qq; last = inp.value.trim(); told(); } else only(qq); close(true); return; }
