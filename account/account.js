@@ -111,7 +111,7 @@ const choiceText = (sl, p) => { if (!p) return ''; if (p.choice === 'none' || p.
   const c = p.choice === 'keep' ? sl.cands[0] : sl.cands.find(c => c.id === p.choice); return c ? c.title : p.choice; };
 function chip(p) {
   if (!p) return '<span class="s att">Waiting for you</span>';
-  if (p.status === 'picked') return '<span class="s hi">With the team</span>';
+  if (p.status === 'picked') return '<span class="s ok">With the team</span>';
   return '<span class="s ok">Saved</span>';
 }
 

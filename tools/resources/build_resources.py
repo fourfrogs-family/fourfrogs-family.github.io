@@ -66,32 +66,30 @@ css = """
 .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
 .hgst{margin:0;font-size:15px;color:var(--soft);min-height:1.4em;flex:1 1 14em}
 .hgst button{font:inherit;font-weight:600;color:var(--deep);background:none;border:0;padding:0 4px;min-height:44px;text-decoration:underline;cursor:pointer}
-.cards{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(24em,100%),1fr))}
-.card{background:#fffdf7;border:1px solid var(--ff-hair,#e4d6b8);border-top:10px solid var(--k);border-radius:6px 6px 14px 14px;padding:14px 16px 12px;display:flex;flex-direction:column;gap:6px;box-shadow:0 1px 0 rgba(74,42,32,.08)}
+.cards{list-style:none;margin:0;padding:0;display:grid;gap:36px;grid-template-columns:repeat(auto-fill,minmax(min(24em,100%),1fr))}
+.card{border-top:6px solid var(--k);padding:10px 0 0;display:flex;flex-direction:column;gap:4px}
 .card[hidden]{display:none}
-.card .tag{margin:0;font-size:15px;font-weight:600;color:var(--ff-muted,#4a3d4c)}
+.card .tag{margin:0;font-size:15px;color:var(--ff-muted,#4a3d4c)}
 .card h2{margin:0;font:600 19px/1.3 Inter,system-ui,sans-serif;color:var(--purple)}
 .card .by{margin:0;font-size:15px;color:var(--soft)}
 .card .do{margin:0}
 .card .first p+p{margin-top:6px}
-.card .first{margin:2px 0 0;font-size:15px;background:var(--ff-cream,#f1e7cf);border-left:4px solid var(--ff-orange-text,#a9480f);border-radius:4px;padding:6px 10px}
+.card .first{margin:6px 0 0;font-size:15px;border-left:3px solid var(--ff-orange-text,#a9480f);padding:0 0 0 10px}
 .card .ad{align-self:start;margin:0;font-size:15px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border:2px solid var(--ink);border-radius:4px;padding:2px 6px}
 .card .go{margin:4px 0 0;display:flex;flex-wrap:wrap;gap:6px 10px}
-.card .go a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px;border-radius:14px;line-height:1.3;background:var(--ff-rust,#a8412b);color:#fff;font-weight:600;text-decoration:none;font-size:16px}
-.card .go a:hover{text-decoration:underline;color:#fff}
-.card .go a+a{background:#fff;color:var(--ff-rust,#a8412b);border:2px solid var(--ff-rust,#a8412b)}
-.card .go a+a:hover{color:var(--ff-rust,#a8412b)}
+.card .go a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px;border-radius:14px;line-height:1.3;border:1.5px solid var(--ff-rust,#a8412b);color:var(--ff-rust,#a8412b);font-weight:600;text-decoration:none;font-size:16px}
+.card .go a:hover{text-decoration:underline;color:var(--ff-rust,#a8412b)}
 .card .go svg{flex:none}
 .card details{margin-top:auto;border-top:1px dashed var(--ff-hair,#e4d6b8);padding-top:2px}
 .card summary{display:flex;align-items:center;min-height:44px;font-weight:600;color:var(--deep);cursor:pointer;width:max-content;max-width:100%}
 .card summary:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
 .card dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:0 0 6px;font-size:15px}
-.card dt{font-weight:600;color:var(--purple)}
-.card dd{margin:0;color:var(--soft)}
-.card .dn{margin:0 0 8px;font-size:15px;background:var(--ribbon);border-radius:8px;padding:8px 10px}
+.card dt{color:var(--soft)}
+.card dd{margin:0}
+.card .dn{margin:0 0 8px;font-size:15px;color:var(--soft)}
 .none{margin:8px 0 0;padding:12px 14px;background:#fff;border:2px dashed var(--ff-hair,#e4d6b8);border-radius:12px}
 .none[hidden]{display:none}
-.more{margin:22px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:15px;color:var(--soft)}
+.more{text-align:left;margin:22px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:15px;color:var(--soft)}
 .more a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--deep)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media (max-width:520px){.card dl{grid-template-columns:1fr}.card dt{margin-top:4px}.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5em,1fr));gap:6px}.keys button{width:100%;padding:4px 8px;font-size:15px;text-align:left}}

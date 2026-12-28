@@ -25,7 +25,7 @@ a,button{touch-action:manipulation}
 a:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid var(--purple);outline-offset:3px}
 /* Focus ring: purple on light backgrounds (mustard was 2.3:1 on cream, under 3:1; 06 B-20, 11 Dec 2026); mustard stays on purple areas. */
 .top :focus-visible,.band :focus-visible,.middle :focus-visible,.st.dark :focus-visible{outline-color:var(--mustard)}
-h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance;font-family:"Playfair Display",Georgia,serif;font-weight:700}
+h1,h2,h3{font-variation-settings:"SOFT" 100;margin:0;line-height:1.15;text-wrap:balance;font-family:"Fraunces","Playfair Display",Georgia,serif;font-weight:700}
 .top{background:var(--purple);position:sticky;top:0;z-index:50}
 html{scroll-padding-top:72px}
 @media (max-height:500px){.top{position:static}html{scroll-padding-top:0!important}}
@@ -33,7 +33,7 @@ html{scroll-padding-top:72px}
 .brand{color:#f4eee2;text-decoration:none;font:700 18px "Grandstander",system-ui,sans-serif;word-spacing:.22em;display:flex;align-items:center;gap:8px;min-height:44px}
 .wrap{max-width:720px;margin:0 auto;padding:28px max(4vw,18px) 32px}
 h1{font-size:20px;margin-bottom:12px}
-.letter{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 22px 18px;box-shadow:0 2px 14px rgba(53,31,56,.08)}
+.letter{padding:12px 0 18px}
 .letter p{margin:0 0 16px}
 .letter .hi{font-size:26px;line-height:1.25;margin-bottom:14px}
 .letter .sign{margin:20px 0 0;padding-top:14px;border-top:1px solid var(--line);font-style:italic;color:var(--soft)}
@@ -45,10 +45,10 @@ h1{font-size:20px;margin-bottom:12px}
 .addr{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;font-size:17px;margin-top:4px}
 .addr span{font-weight:600;overflow-wrap:anywhere}
 .copy{min-height:46px;padding:8px 16px;border-radius:999px;border:2px solid var(--purple);background:#fff;color:var(--purple);font:600 17px Inter,system-ui,sans-serif;cursor:pointer}
-.small{margin:6px 0 0;font-size:15px;color:var(--soft);text-align:center}
+.small{margin:6px 0 0;font-size:15px;color:var(--soft)}
 /* Testimonial box: an email to ribbit@ with her words in it. Nothing is sent or stored by the page. Same route and consent line as the homepage button (release 18). */
 .say{display:grid;gap:10px;margin-top:24px}
-.say label{font:700 26px/1.2 "Playfair Display",Georgia,serif}
+.say label{font:700 26px/1.2 "Fraunces","Playfair Display",Georgia,serif}
 .say textarea{width:100%;min-height:150px;padding:14px 16px;border:2px solid var(--soft);border-radius:14px;background:#fff;color:var(--ink);font:400 20px/1.5 Inter,system-ui,sans-serif;resize:vertical}
 .say .small{margin:0}
 /* Reviews: only drawn when approved reviews exist. No empty cards, no placeholders. */
@@ -56,7 +56,7 @@ h1{font-size:20px;margin-bottom:12px}
 #reviews h2{font-size:30px;margin-bottom:6px}
 .gen{margin-top:22px}
 .gen h3{font-size:22px;margin-bottom:10px}
-.review{background:#fff;border:1px solid var(--line);border-left:6px solid var(--c,#688243);border-radius:14px;padding:16px 18px;margin:0 0 12px}
+.review{border-top:4px solid var(--c,#688243);padding:10px 0 0;margin:0 0 32px}
 .review blockquote{margin:0;font-size:20px}
 .review figcaption{margin-top:8px;font-size:16px;color:var(--soft);font-weight:600}
 .review .note{display:block;font-weight:400;font-size:15px;margin-top:2px}
