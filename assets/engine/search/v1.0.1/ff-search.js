@@ -166,7 +166,7 @@
     // said on the page itself, with the way back beside it (06 L-ts-a, L-ts-b)
     if (!q) { if (n) n.remove(); }
     else {
-      if (!n) { n = document.createElement('div'); n.className = 'ffq-only'; n.innerHTML = '<span></span><button type="button">Show everything</button>'; n.querySelector('button').addEventListener('click', function () { inp.value = ''; last = ''; box.classList.remove('has'); only(''); }); }
+      if (!n) { n = document.createElement('div'); n.className = 'ffq-only'; n.innerHTML = '<span></span><button type="button">Show everything</button>'; n.querySelector('button').addEventListener('click', function () { inp.value = ''; last = ''; box.classList.remove('has'); only(''); if (phone()) go.focus({ preventScroll: true }); else { skip = true; inp.focus({ preventScroll: true }); } }); /* focus has somewhere to land (06 L-ts-c) */ }
       if (h.bar && n.previousElementSibling !== h.bar) h.bar.insertAdjacentElement('afterend', n);
       var sp = n.querySelector('span'), tx = h.name.charAt(0).toUpperCase() + h.name.slice(1) + ' shows only \u201c' + q + '\u201d'; if (sp.textContent !== tx) sp.textContent = tx;
     }
