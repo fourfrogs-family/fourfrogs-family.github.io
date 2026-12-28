@@ -18,6 +18,15 @@ main{max-width:1248px;margin:0 auto;padding:8px 24px 16px;display:flex;flex-dire
 h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15;color:#351f38}
 .sub{margin:0;font-size:15px;color:#4a2f4e}
 #stageWrap{position:relative;width:100%;overflow:hidden;border-radius:12px}
+/* SET-SIZE-27DEC: on a phone or tablet the set keeps a size a finger can use and slides sideways, with an arrow at each side */
+#stageBox{position:relative}
+#stageWrap.slides{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}#stageWrap.slides::-webkit-scrollbar{display:none}
+.setgo{display:none;position:absolute;bottom:8px;width:44px;height:44px;border-radius:50%;border:2px solid #351f38;background:#f8f5ee;color:#351f38;font:600 24px/1 Inter,sans-serif;padding:0 0 3px;cursor:pointer;z-index:6}
+@media (max-height:600px){.setgo{bottom:auto;top:8px}}   /* a short screen: the arrows sit where they show, above every piece */
+.setgo.l{left:8px}.setgo.r{right:8px}.setgo[aria-disabled="true"]{opacity:.45;cursor:default}
+.setgo:focus-visible{outline:3px solid #cad942;outline-offset:2px}
+#stageBox.slides .setgo{display:block}
+.piece::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,49px);height:max(100%,49px);transform:translate(-50%,-50%)}
 .piece{position:absolute;background:transparent;border:0;padding:0;cursor:pointer;border-radius:6px;animation:ffwig 6s ease-in-out infinite;transform-origin:50% 100%}
 .piece svg,.deco svg{display:block;width:100%;height:100%}
 .deco{position:absolute;pointer-events:none}
@@ -99,7 +108,7 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 .band h2{margin:0;font-family:'Playfair Display',serif;font-size:20px;color:#351f38}
 .band p{margin:0}
 .fam{display:flex;gap:24px;align-items:flex-start}
-#wheelWrap{flex:none;width:560px;max-width:100%}
+#wheelWrap{flex:none;width:560px;max-width:100%;overflow-x:clip}   /* the wheel is only scaled to look smaller, so Firefox counted its full 560 px as scrollable */
 #wheel{position:relative;width:560px;height:560px;transform-origin:0 0}
 .who{position:absolute;min-height:44px;border:0;border-radius:22px;padding:2px 8px;font:600 15px/1.15 Inter,sans-serif;cursor:pointer;animation:ffwig 6.5s ease-in-out infinite;transition:left .5s ease,top .5s ease}
 .who:hover,.who:focus-visible{animation-play-state:paused}
@@ -109,9 +118,9 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 .dossier h2{margin:0;font-family:'Playfair Display',serif;font-size:24px;color:#351f38}
 .facts{display:grid;grid-template-columns:130px minmax(0,1fr);gap:6px 12px;background:#f8f5ee;border-radius:10px;padding:12px 14px}
 .facts .k{font-size:15px;font-weight:600;color:#4a2f4e}
-.unk{background:none;border:0;padding:6px 0;min-height:32px;font:inherit;color:#351f38;text-decoration:underline;text-decoration-color:#cad942;text-decoration-thickness:3px;text-underline-offset:4px;cursor:pointer}
+.unk{background:none;border:0;padding:10px 0;margin:-6px 0;min-height:44px;font:inherit;color:#351f38;text-decoration:underline;text-decoration-color:#cad942;text-decoration-thickness:3px;text-underline-offset:4px;cursor:pointer}
 .unk:focus-visible{outline:3px solid #351f38;outline-offset:3px}
-.chipq{min-height:32px;padding:0 10px;border-radius:16px;border:0;background:#f5e27a;color:#2a1a2c;font:600 15px Inter,sans-serif;cursor:pointer;margin-left:6px}
+.chipq{min-height:44px;padding:0 10px;border-radius:16px;border:0;background:#f5e27a;color:#2a1a2c;font:600 15px Inter,sans-serif;cursor:pointer;margin-left:6px}
 .deck{border:2px solid #351f38;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;box-shadow:6px 6px 0 #e6dcc2}
 .deck p{margin:0}
 .deck.flash{animation:ffflash 1s ease}
@@ -155,7 +164,7 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 .snap.ph-dig{background:#fff;padding:0;transform:none;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 .photo.ph-70s svg{border-radius:10px}
 .photo svg.arch{height:auto}
-.lnk{background:none;border:0;padding:0;font:inherit;color:#351f38;text-decoration:underline;text-decoration-color:#cad942;text-decoration-thickness:3px;cursor:pointer;min-height:24px}
+.lnk{background:none;border:0;padding:0;font:inherit;color:#351f38;text-decoration:underline;text-decoration-color:#cad942;text-decoration-thickness:3px;cursor:pointer;min-height:24px;position:relative}.lnk::after{content:"";position:absolute;left:-4px;right:-4px;top:-6px;bottom:-6px}
 #wheel [data-p].onf{filter:brightness(1.22) saturate(1.1)}
 #wheel [data-p].on{filter:brightness(1.22) saturate(1.1);stroke:#f8f5ee;stroke-dasharray:none;stroke-width:4}
 #wheel path[data-p]:hover,#wheel circle[data-p]:hover{filter:brightness(1.12)}
@@ -181,7 +190,7 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 <main>
 <h1 class="ff-sr-only">Silly Gilly — An Improvised Holiday Family Dinner, Largo at the Coronet, December 5, 2026</h1>
 
-<div id="stageWrap" role="region" aria-label="The set, seen from the audience. Each wiggling object is a button.">
+<div id="stageBox"><div id="stageWrap" role="region" aria-label="The set, seen from the audience. Each wiggling object is a button.">
 <div id="stage" style="position:relative;width:1200px;height:640px;border-radius:12px;overflow:hidden;transform-origin:0 0">
 <svg viewBox="0 0 1200 640" width="1200" height="640" aria-hidden="true" style="position:absolute;left:0;top:0">
 <rect width="1200" height="640" fill="#2b2629"></rect>
@@ -310,6 +319,7 @@ h1{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.15
 </div>
 
 </div>
+<button type="button" class="setgo l" id="setL" aria-label="Slide the set left">‹</button><button type="button" class="setgo r" id="setR" aria-label="Slide the set right">›</button></div>
 
 <div class="card" id="objCard" aria-live="polite" hidden></div>
 
@@ -360,10 +370,18 @@ var O = {
             spoon: ['', '', 'You had to be there.', '', '', ''],
       snow: ['', '', 'It got everywhere.']
     };
-var stage=document.getElementById('stage'), wrap=document.getElementById('stageWrap');
-function fit(){var pn=wrap.parentNode, pc=getComputedStyle(pn), w=Math.min(pn.clientWidth-parseFloat(pc.paddingLeft)-parseFloat(pc.paddingRight),(window.innerHeight-16)*1200/640), s=Math.min(1,w/1200); wrap.style.width=Math.round(1200*s)+'px'; wrap.style.margin='0 auto'; stage.style.transform='scale('+s+')'; wrap.style.height=Math.round(640*s)+'px';
+var stage=document.getElementById('stage'), wrap=document.getElementById('stageWrap'), box=document.getElementById('stageBox');
+function fit(){var pn=box.parentNode, pc=getComputedStyle(pn), w=Math.min(pn.clientWidth-parseFloat(pc.paddingLeft)-parseFloat(pc.paddingRight),(window.innerHeight-16)*1200/640), s=Math.min(1,w/1200), full=pn.clientWidth-parseFloat(pc.paddingLeft)-parseFloat(pc.paddingRight), sl=s<.8; if(sl) s=.9;
+  wrap.classList.toggle('slides',sl); box.classList.toggle('slides',sl); if(!sl) wrap.scrollLeft=0;
+  box.style.width=wrap.style.width=(sl?full:Math.round(1200*s))+'px'; box.style.margin='0 auto'; stage.style.transform='scale('+s+')'; wrap.style.height=Math.round(640*s)+'px';
   var wh=document.getElementById('wheel'), ww=document.getElementById('wheelWrap'), s2=Math.min(1,ww.clientWidth/560); wh.style.transform='scale('+s2+')'; ww.style.height=Math.round(560*s2)+'px';}
-window.addEventListener('resize',fit);
+window.addEventListener('resize',function(){fit();setEnds();});
+/* the arrows beside the set (phones and tablets) */
+var setL=document.getElementById('setL'), setR=document.getElementById('setR');
+function setEnds(){var x=wrap.scrollLeft, m=wrap.scrollWidth-wrap.clientWidth; setL.setAttribute('aria-disabled',x<4?'true':'false'); setR.setAttribute('aria-disabled',x>m-4?'true':'false');}
+function setGo(d){wrap.scrollBy({left:d*wrap.clientWidth*.75,behavior:window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
+setL.onclick=function(){setGo(-1);}; setR.onclick=function(){setGo(1);};
+wrap.addEventListener('scroll',setEnds,{passive:true});
 var cur=null, card=document.getElementById('objCard');
 function showObj(k){
   var btns=stage.querySelectorAll('[data-k]');
@@ -683,7 +701,7 @@ var wall=document.getElementById('wallPic'), wi=4;
 function wallShow(){var ph=GROUP[wi%GROUP.length]; wall.setAttribute('class','ph-'+ph.st); wall.innerHTML=photoSVG(ph).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,''); if(!reduce){wall.classList.remove('in'); void wall.getBoundingClientRect(); wall.classList.add('in');}}
 wallShow(); if(!reduce) setInterval(function(){wi++; wallShow();},3500);
 
-draw(); fit();
+draw(); fit(); setEnds();
 })();
 </script>
 <script src="/ff-buttons.js" data-endpoint="https://script.google.com/macros/s/AKfycbwFD29exRQ9k-Oqk-W1jYpea9bSLcPtEfwSwzsEL4YVQOd0YQrM9ILty4FtaCMsmJcw/exec"></script>

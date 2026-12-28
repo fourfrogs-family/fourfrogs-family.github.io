@@ -11,6 +11,9 @@ are; only the canvas's template plumbing is swapped for plain HTML and a small s
 
 Release gate (Marketing Frog, founder 6 Dec): the founder sends this first to Gil and a few people for ideas and copy
 fixes. The page is noindex, not in the sitemap, and nothing on the site links to it until the founder says so.
+
+The page has been edited by hand since, and the footer lookup below no longer matches, so this file is a record of the
+first build. Edit silly-gilly/index.html itself (27 Dec 2026: SET-SIZE-27DEC, a bigger set that slides on phones).
 """
 import re, sys, html
 
