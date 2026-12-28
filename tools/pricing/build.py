@@ -193,42 +193,58 @@ pricing = pricing.replace('<section class="qs"', support + '\n<section class="qs
 
 # 15 Dec 2026: Chip in and Support open with live links. The row keeps "Free preview": looking at a Wheel stays free.
 # Wording proposed to Counsel/Finance (handbook inbox/to-chatgpt/2026-12-15-from-cto-to-counsel-finance-chip-in-support-wording.md).
-PAY_NOTE = '<p class="note">You choose the amount on Stripe&rsquo;s secure page. Made a mistake? Email <a class="link" href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a> and we&rsquo;ll refund it.</p>'
+# Counsel reply 27 Dec 2026 (handbook inbox/to-claude/2026-12-27-from-counsel-to-cto-pricing-checkout-clearance-reply.md):
+# - PAUSED options keep their card (information only) but show Counsel's interim line instead of a pay button.
+#   Pausing the site button does NOT switch off the Stripe link; that is a separate step in Stripe.
+# - The blanket "Made a mistake? ... we'll refund it." line is gone. Refund terms are proposed, not adopted:
+#   add REFUND_TERMS[...] only once Halley adopts them. Any payment made under the old line still gets it honoured.
+# - Seller lines are Counsel's exact copy. Chip in names Stripe as seller (Managed Payments) and carries no rate
+#   until Halley adopts one ("Decide what a Chip in buys" thread). "Payment", never "gift", for Chip in.
+# - No "never expires" promise for Wheel codes; the gift card balance keeps "does not expire, no fees".
+PAUSED = {'chip', 'support', 'gift_wheel', 'gift_card'}   # Counsel's recommendation; Halley decides (card 28 Dec)
+REFUND_TERMS = {}   # e.g. {'support': '<p class="note">...</p>'} once adopted
+PAUSE_NOTE = ('<p class="note">Online payments for this option are paused. For help with an existing payment or gift '
+              'code, email <a class="link" href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a>.</p>')
+SELLER = '<p class="note">Halley Day LLC operates Four Frogs Family and is the seller for this offer. Stripe processes the payment.</p>'
+SELLER_SUP = '<p class="note">Halley Day LLC operates Four Frogs Family and receives this payment. Stripe processes the payment.</p>'
+SELLER_CHIP = ('<p class="note">Stripe is the seller for this payment. Halley Day LLC, operating Four Frogs Family, provides the '
+               'Wheel coverage. For payment help, use the support link in your Stripe receipt.</p>')
+def cta(key, label, seller):
+    """The button + small print of a card: Counsel's interim line while paused, otherwise the button and seller line."""
+    if key in PAUSED or not CHECKOUT[key]:
+        return PAUSE_NOTE
+    return f'<a class="btn" href="{html.escape(CHECKOUT[key])}">{label}</a>\n  {seller}{REFUND_TERMS.get(key, "")}'
 if CHECKOUT['chip']:
-    chip = f"""<p>Contribute whatever you can toward this family&rsquo;s archive coverage. Every gift adds time, with no automatic renewal.</p>
-  <p class="note">Chipping in doesn&rsquo;t give anyone access to the archive or change who can see it.</p>
-  <a class="btn" href="{html.escape(CHECKOUT['chip'])}">Chip in</a>
-  {PAY_NOTE}"""
+    chip = f"""<p>Pay toward coverage for this family&rsquo;s Wheel. It&rsquo;s a one-time payment for archive coverage. It doesn&rsquo;t renew or give anyone access to the archive.</p>
+  <p class="note">It is not a charitable donation and is not deductible as a charitable contribution.</p>
+  {cta('chip', 'Chip in', SELLER_CHIP)}"""
 else:
-    chip = """<p>Soon, relatives will be able to contribute whatever they can toward the same family&rsquo;s archive coverage. Every gift will add time, with no automatic renewal.</p>
+    chip = """<p>Soon, relatives will be able to pay toward the same family&rsquo;s archive coverage, with no automatic renewal.</p>
   <p class="note"><em>Coming after the family preview.</em></p>"""
 if CHECKOUT['support']:
-    sup = f"""<p>We&rsquo;re building Four Frogs Family so more families can discover, share and preserve their stories. Support us with any amount you choose.</p>
-  <p class="note">This is a gift to a small for-profit company, not a charitable donation, so it isn&rsquo;t tax-deductible. It doesn&rsquo;t buy anything or open any archive.</p>
-  <a class="btn" href="{html.escape(CHECKOUT['support'])}">Support Four Frogs</a>
-  {PAY_NOTE}"""
+    sup = f"""<p>Make a voluntary payment to support Four Frogs Family, a for-profit business.</p>
+  <p class="note">This payment gives you no goods, services or archive access. It is not a charitable donation and is not deductible as a charitable contribution.</p>
+  {cta('support', 'Support Four Frogs', SELLER_SUP)}"""
 else:
     sup = """<p>We&rsquo;re building Four Frogs Family so more families can discover, share and preserve their stories. Voluntary support will be available later, in any amount you choose.</p>
   <p class="note"><em>Coming soon.</em></p>"""
 left = max(GIFT_WHEELS_CAP - GIFT_WHEELS_SOLD, 0)
 if CHECKOUT['gift_wheel'] and left:
-    count = (f'<p class="note"><strong>{left} of {GIFT_WHEELS_CAP} left.</strong></p>' if left < 25 else '')
-    gw = f"""<p>Founding member price for the first {GIFT_WHEELS_CAP} families. We build a Family Wheel for your family, or as a gift for someone you choose.</p>
+    count = (f'<p class="note"><strong>{left} of {GIFT_WHEELS_CAP} left.</strong></p>' if left < 25 and 'gift_wheel' not in PAUSED else '')
+    gw = f"""<p>For the first {GIFT_WHEELS_CAP} founding family Wheels. We build a Family Wheel for your family, or as a gift for someone you choose.</p>
   <ul class="inc">
-   <li>$99: the Wheel and 1 year of service</li>
-   <li>$149: 3 years of service</li>
-   <li>$199: 5 years of service</li>
+   <li>$99 includes the Wheel build and one year of service.</li>
+   <li>$149 includes the build and three years of service in total.</li>
+   <li>$199 includes the build and five years of service in total.</li>
   </ul>
   {count}
-  <p class="note">We email you a code to use yourself or pass on. It never expires. It starts one Wheel and doesn&rsquo;t open any other archive.</p>
-  <a class="btn" href="{html.escape(CHECKOUT['gift_wheel'])}">Become a founding family</a>
-  {PAY_NOTE.replace('You choose the amount on Stripe&rsquo;s secure page.', 'On Stripe&rsquo;s secure page, add 2 or 4 more years if you like. No automatic renewal.')}"""
+  <p class="note">We email you a code to use yourself or pass on. It starts one build request and doesn&rsquo;t give access to any archive. No automatic renewal.</p>
+  {cta('gift_wheel', 'Become a founding family', SELLER)}"""
 else:
     gw = f"""<p>All {GIFT_WHEELS_CAP} founding family places are taken. Thank you!</p>"""
-gc = (f"""<p>Give any amount to spend later on anything from Four Frogs Family. It&rsquo;s a nice way to support us now and keep a little something for later.</p>
-  <p class="note">We email you a gift card code. It never expires and has no fees. A gift card doesn&rsquo;t open any archive.</p>
-  <a class="btn" href="{html.escape(CHECKOUT['gift_card'])}">Buy a gift card</a>
-  {PAY_NOTE}""" if CHECKOUT['gift_card'] else '')
+gc = (f"""<p>Choose the amount shown at checkout. This card can be used for eligible Four Frogs Family purchases.</p>
+  <p class="note">The balance does not expire and there are no fees. Cash redemption is available where required by law. For your balance or cash redemption, email <a class="link" href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a>. A gift card gives no archive access.</p>
+  {cta('gift_card', 'Buy a gift card', SELLER)}""" if CHECKOUT['gift_card'] else '')
 gifts = (f""" <section class="plan" aria-labelledby="h-gw">
   <h2 id="h-gw">Become a founding family</h2>
   {gw}
@@ -249,7 +265,7 @@ preview = f"""<div class="ph"><h1>Family &amp; Friends &mdash; Free preview</h1>
 {gifts}
  <section class="plan" aria-labelledby="h-side">
   <h2 id="h-side">Not ready yet?</h2>
-  <p>Not ready to be a founding member? Sign up for our waitlist and we&rsquo;ll let you know when Wheels open for everyone.</p>
+  <p>Not ready to be a founding family? Sign up for our waitlist and we&rsquo;ll let you know when Wheels open for everyone.</p>
   <a class="btn" href="/your-family/#waitlist">Join the waitlist</a>
  </section>
  <section class="plan" aria-labelledby="h-sup">
@@ -263,8 +279,11 @@ preview = f"""<div class="ph"><h1>Family &amp; Friends &mdash; Free preview</h1>
 def _card(m):
     head, inner = m.group(1), m.group(2)
     i = inner.find('<a class="btn"')
-    if i < 0:
-        return m.group(0)
+    if i < 0:   # a paused card: its interim line takes the button's row, so the cards still line up
+        i = inner.find(PAUSE_NOTE)
+        if i < 0:
+            return m.group(0)
+        return f'{head}\n  <div class="pb">{inner[:i].strip()}</div>\n  {PAUSE_NOTE}\n  <p class="note" aria-hidden="true"></p>\n </section>'
     body, rest = inner[:i].strip(), inner[i:].strip()
     j = rest.find('</a>') + 4
     btn, note = rest[:j], rest[j:].strip() or '<p class="note" aria-hidden="true"></p>'
@@ -317,7 +336,8 @@ gift = """<section class="box" aria-labelledby="g-h">
   <label for="gc-code">Gift code</label>
   <input id="gc-code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required aria-describedby="gc-notice gc-msg" />
   <button class="btn" type="submit">Email us my code</button>
-  <p class="notice" id="gc-notice">This opens an email to <a href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a> with your code. For a Wheel, tell us whose family it&rsquo;s for. A code never expires. It starts your own Wheel or adds credit; it doesn&rsquo;t open anyone else&rsquo;s archive.</p>
+  <p class="notice" id="gc-notice">This opens an email to <a href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a> with your code. For a Wheel, tell us whose family it&rsquo;s for.</p>
+  <p class="notice">Use a Wheel code to request a build, or use a gift card code for Four Frogs Family credit. Your gift card balance does not expire and has no fees. Paying or using a code doesn&rsquo;t give anyone access to an archive. Four Frogs Family is operated by Halley Day LLC. We issue Four Frogs Family gift cards.</p>
   <p class="wl-msg" id="gc-msg" role="status" aria-live="polite"></p>
  </form>
 </section>"""
