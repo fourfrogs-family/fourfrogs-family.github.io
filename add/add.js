@@ -195,7 +195,7 @@ $('kinds').addEventListener('click', e => {
 // ---------- A date (Halley 26 Dec 2026: "can a date be added to this page? then we can just get rid of 'add a date'") ----------
 // The family's own Add a date form opens in place, under the tiles. It sends by itself, so the picture buttons, the
 // "Tell us about it" fields and Next thing / Send step aside while it shows. Only where the family has that page.
-const DATE_KIND = ['date', 'A date', '📅'];
+const DATE_KIND = ['date', 'An event', '📅'];
 const DATE_HOMES = { GH: '/georgeson-hiam/', HLA: '/harris-ledford-archive/' };
 function dateUrl() {
   const own = document.body.dataset.addDate; if (own) return own;   // a family archive's own add.html says where its form is
@@ -207,7 +207,7 @@ function datePane() {
   let pane = $('datePane');
   if (!pane && on) {
     pane = document.createElement('div'); pane.id = 'datePane'; pane.className = 'datepane';
-    const f = document.createElement('iframe'); f.id = 'dateFrame'; f.title = 'Add a date'; f.loading = 'eager';
+    const f = document.createElement('iframe'); f.id = 'dateFrame'; f.title = 'Add an event'; f.loading = 'eager';
     f.addEventListener('load', () => { try { const d = f.contentDocument, fit = () => { f.style.height = Math.max(320, d.documentElement.scrollHeight) + 'px'; };
       fit(); new ResizeObserver(fit).observe(d.body); } catch {} });
     pane.append(f); $('kindHint').after(pane);
