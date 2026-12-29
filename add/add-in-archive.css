@@ -90,6 +90,8 @@
 .ff-add-in .kvl{display:grid;grid-template-columns:fit-content(40%) minmax(0,1fr);gap:4px 24px;margin:0}
 .ff-add-in .kvl dt{color:var(--mut)}
 .ff-add-in .kvl dd{margin:0}
+.ff-add-in .kvl.said{grid-template-columns:6.5em minmax(0,1fr);column-gap:12px}
+.ff-add-in .kvl.said dt{overflow-wrap:anywhere}
 .ff-add-in #qr{background:#fff;border-radius:8px}
 .ff-add-in [hidden]{display:none!important}
 .ff-add-in .gate{padding:16px}

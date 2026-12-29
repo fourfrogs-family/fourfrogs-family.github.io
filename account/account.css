@@ -125,6 +125,8 @@ label{display:block;font-weight:600;margin:8px 0 4px}
 input[type=password],input[type=text]{width:100%;max-width:360px}
 .kvl{display:grid;grid-template-columns:fit-content(40%) minmax(0,1fr);gap:4px 24px;margin:0}
 .kvl dt{color:var(--mut)}.kvl dd{margin:0}
+/* Frog Pond pieces: one label width on every card, so the details line up down the page */
+.kvl.said{grid-template-columns:6.5em minmax(0,1fr);column-gap:12px}.kvl.said dt{overflow-wrap:anywhere}
 #qr{background:#fff;border-radius:8px}
 [hidden]{display:none!important}
 .gate{padding:16px}
