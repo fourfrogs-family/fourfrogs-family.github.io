@@ -11,6 +11,7 @@
      T  centred text   a centred paragraph of three or more lines
      L  line breaks    a heading or button whose last line is one short word
      H  heading gap    a heading as close to what is above it as to what it names
+     P  padding        a button less than 8 px under the field above it (Halley, 28 Dec 2026: they were touching)
    It can't judge focal point or point of view. Those two need eyes: use --shots.
 
    Findings are listed, never "scored". G, R, T and pill-in-pill must be zero (exit 1); the rest are for a person to read.
@@ -51,7 +52,7 @@ function pages() {
     for (const v of ['stories', 'timeline', 'papers', 'numbers', 'records', 'album']) L.push({ site: k, url: `/${REPO[k]}/discoveries.html?view=${v}` });
     L.push({ site: k, url: `/${REPO[k]}/storymap.html?view=places` });
   }
-  if (ONLY.includes('account')) for (const h of ['', '#archives', '#you', '#add', '#requests', '#payments', '#notifications', '#preferences', '#privacy', '#help']) L.push({ site: 'account', url: '/account/' + h });
+  if (ONLY.includes('account')) for (const h of ['', '#profile', '#security', '#prefs', '#notify', '#wheels', '#invitations', '#privacy', '#support', '#download', '#close', '#start', '#ask/MV', '#a/ZZA/manage', '#a/ZZA/pond', '#a/ZZA/reviews', '#a/ZZA/family']) L.push({ site: 'account', url: '/account/' + h });
   if (ONLY.includes('admin')) for (const [fx, hs] of [
     ['customers', ['home', 'decisions', 'deliverables', 'held', 'updates', 'ask', 'accounts', 'accounts/a0000000-0000-4000-8000-000000000002', 'requests', 'waitlist', 'content', 'health', 'platform', 'team', 'staff', 'audit', 'account']],
     ['archives', ['archives', 'archives/GH']], ['money', ['money']], ['cases', ['cases']]]) for (const h of hs) L.push({ site: 'admin', url: '/admin/#' + h, fixtures: fx });
@@ -118,6 +119,9 @@ function measure() {
   for (const h of all.filter(e => e.matches('h2,h3,h4') && !shell(e))) { const r = h.getBoundingClientRect(); if (r.height < 12) continue;
     const sib = (e, d) => { let x = e; while (x && x !== document.body) { let s = x[d]; while (s && !(vis(s) && s.getBoundingClientRect().height > 4 && !['absolute', 'fixed'].includes(getComputedStyle(s).position))) s = s[d]; if (s) return s; if (ds.has(x.parentElement)) return null; x = x.parentElement; } };
     const a = sib(h, 'previousElementSibling'), b = sib(h, 'nextElementSibling'); if (!a || !b) continue; const up = r.top - a.getBoundingClientRect().bottom, dn = b.getBoundingClientRect().top - r.bottom; if (up < -1 || dn < -1) continue; if (up <= dn + 1 && dn > 2) add('H', h, `${Math.round(up)} above, ${Math.round(dn)} below`); }
+  // a button that touches the field above it
+  const fields = all.filter(e => e.matches('input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea') && !shell(e));
+  for (const e of all.filter(e => e.matches('button,a.btn,input[type=submit]') && !shell(e) && !e.closest('[class^=fffb]'))) { const q = e.getBoundingClientRect(); for (const f of fields) { const r = f.getBoundingClientRect(), g = q.top - r.bottom; if (f !== e && r.right > q.left && r.left < q.right && g > -3 && g < 8) { add('P', e, Math.round(g) + ' px under ' + name(f)); break; } } }
   return { F, boxes: boxes.length, filled: firstView, W, R: R2, sideways: document.documentElement.scrollWidth > innerWidth + 1 };
 }
 
@@ -144,7 +148,7 @@ async function prep(ctx, pg) {
     if (ctx) await ctx.close(); } }));
   await b.close(); srv.close();
   fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify(out));
-  const NAMES = { G: 'Gradients', C: 'Boxes', R: 'Corners', B: 'Filled buttons together', W: 'Weights', T: 'Centred paragraphs', L: 'Short last lines', H: 'Heading gaps' }; let bad = 0;
+  const NAMES = { G: 'Gradients', C: 'Boxes', R: 'Corners', B: 'Filled buttons together', W: 'Weights', T: 'Centred paragraphs', L: 'Short last lines', H: 'Heading gaps', P: 'Buttons touching a field' }; let bad = 0;
   for (const [k, n] of Object.entries(NAMES)) { const by = {}; for (const o of out) for (const f of o.F.filter(f => f.k === k)) { const key = f.el + '  ' + f.d.replace(/\d+% last line/, 'short last line'); (by[key] = by[key] || { n: new Set(), t: f.t }).n.add(o.site + o.url); }
     const pgs = new Set(out.filter(o => o.F.some(f => f.k === k)).map(o => o.site + o.url)); console.log(`\n${n}: ${pgs.size} of ${list.length} pages`); if ('GRT'.includes(k)) bad += pgs.size;
     Object.entries(by).sort((a, b) => b[1].n.size - a[1].n.size).slice(0, +opt('top', 25)).forEach(([e, v]) => console.log(`  ${String(v.n.size).padStart(4)}  ${e}  "${v.t}"  e.g. ${[...v.n][0]}`)); }
