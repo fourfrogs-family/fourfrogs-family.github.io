@@ -4,8 +4,8 @@
 
    Signed out:  Sign in · Create an account · Preferences
    Signed in:   name + initials, the person's role in THIS archive (only what the database says; nothing when it says nothing),
-                My account · My Wheels (every Wheel this account may open, the current one marked) · Manage this Wheel (keepers
-                and co-keepers of this archive only) · Preferences · Sign out
+                My account · My Wheels (every Wheel this account may open, the current one marked) · Manage this Wheel and Share part of
+                this Wheel (keepers and co-keepers of this archive only) · Preferences · Sign out
    Rules kept: nothing labelled Coming; no tester or sandbox links; the person comes back to the same page after Sign in,
    My account and Sign out; roles fail closed (an error, an old session or a missing answer shows the signed-out menu or no
    role, never more). A visitor who is not signed in makes no network call: this file only talks to the database when this
@@ -137,7 +137,7 @@ html body .ff-acct[aria-expanded="true"] .ffa-ini{background:#fff}
       (me.wheels.length ? '<li><button type="button" class="ffa-do" data-ffa="wheels" aria-expanded="false" aria-controls="ffa-wheels">My Wheels</button>' +
         `<ul class="ffa-wheels" id="ffa-wheels" hidden>${wl}</ul></li>` : go('/account/?from=' + encodeURIComponent(back()) + '#start', 'Find your family')) +
       (code && !mine && me.asked.indexOf(code) < 0 && !me.wheels.some(w => w.status === 'invited' && !w.code) ? go('/account/?from=' + encodeURIComponent(back()) + '#ask/' + code, 'Ask to join this Wheel') : '') +
-      (mine && mine.keeper ? go('/account/?from=' + encodeURIComponent(back()) + '#a/' + mine.code + '/manage', 'Manage this Wheel') : '') +
+      (mine && mine.keeper ? go('/account/?from=' + encodeURIComponent(back()) + '#a/' + mine.code + '/manage', 'Manage this Wheel') + go(PATHS[mine.code].replace('wheel.html', 'share-branches.html?share=off'), 'Share part of this Wheel') : '') +
       '<li><button type="button" class="ffa-do" data-ffa="prefs" aria-haspopup="dialog">Preferences</button></li></ul>' +
       '<div class="ffa-sep" role="presentation"></div><ul><li><button type="button" class="ffa-do" data-ffa="out">Sign out</button></li></ul>';
   }

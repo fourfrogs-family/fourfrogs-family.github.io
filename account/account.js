@@ -418,7 +418,7 @@ function manage(a) {
    <section class="box"><h2 id="queue-pond-title" tabindex="-1">From family</h2>
     ${NEWF[a.id] === null ? '<p class="mut">We couldn’t check for new contributions.</p><button type="button" class="q" data-queue-retry="pond">Try again</button>' : ''}<ul class="lst"><li><a class="it" href="#a/${esc(a.code)}/pond"><b>New from family</b><span class="mut">${NEWF[a.id] ? NEWF[a.id] + ' new · ' : ''}Pictures, stories and corrections</span></a></li>
      <li><a class="it" href="#a/${esc(a.code)}/reviews"><b>Reviews and approvals</b><span class="mut">${waiting(a) ? waiting(a) + ' waiting' : 'Nothing waiting'}</span></a></li></ul></section>
-   <section class="box"><h2>People</h2><ul class="lst"><li><a class="it" href="#a/${esc(a.code)}/family"><b>Invitations and family who can add</b><span class="mut">Invite someone, stop an invite, make a new sign-in link</span></a></li></ul><p class="mut">You are the ${esc((ROLE[a.role] || a.role).toLowerCase())} of this Wheel.</p></section>
+   <section class="box"><h2>People</h2><ul class="lst"><li><a class="it" href="#a/${esc(a.code)}/family"><b>Invitations and family who can add</b><span class="mut">Invite someone, stop an invite, make a new sign-in link</span></a></li>${SITE[a.code] ? `<li><a class="it" href="${SITE[a.code]}share-branches.html?share=off"><b>Share part of this Wheel</b><span class="mut">A link to one half or one quarter</span></a></li>` : ''}</ul><p class="mut">You are the ${esc((ROLE[a.role] || a.role).toLowerCase())} of this Wheel.</p></section>
    ${succSection(a)}
    <section class="box"><h2>Sponsorship</h2><p class="mut">Sponsoring or supporting this Wheel never changes who can see or edit it.</p><p><a href="/pricing/">Ways to support</a></p></section></div>`);
 }

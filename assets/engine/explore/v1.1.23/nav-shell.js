@@ -300,6 +300,12 @@
       // v1.1.20: Bigger text on a 320 px phone, one long surname: the logo gives up a little room, the letters stay the same size
       if (cut() && logo) { logo.style.width = logo.style.height = '26px'; logo.parentNode.style.gap = '4px'; }
     }
+    // 29 Dec 2026: "The Hiam family" is under 140 px at its full size, which counted as squeezed and folded the whole menu
+    // into More. The name's own one-line width is the limit when it is shorter than that.
+    function ownWidth() {
+      var c = nameB.style.cssText; nameB.style.cssText = c + ';position:absolute;width:max-content;max-width:none;white-space:nowrap';
+      var w = nameB.getBoundingClientRect().width; nameB.style.cssText = c; return w;
+    }
     function fit() {
       fitName();
       if (!nav.offsetParent) return;
@@ -309,7 +315,7 @@
       var row = el.querySelector('.ffs-row'), off = [];
       // v1.1.9: six main words can squeeze the family's name to nothing before the row overflows (06 F-cl-b, 1280 + Bigger text),
       // so a name narrower than 140 px also counts as full and the next word folds into More
-      function over() { return MODE === 'top' && innerWidth < 900 ? nav.scrollWidth > nav.clientWidth + 1 : row.scrollWidth > row.clientWidth + 1 || (nameB && nameB.getClientRects().length && nameB.getBoundingClientRect().width < 140); }
+      function over() { return MODE === 'top' && innerWidth < 900 ? nav.scrollWidth > nav.clientWidth + 1 : row.scrollWidth > row.clientWidth + 1 || (nameB && nameB.getClientRects().length && nameB.getBoundingClientRect().width < Math.min(140, ownWidth() - 1)); }
       for (var i = 0; i < DROP.length && over(); i++) { links[DROP[i]].classList.add('ffs-off'); off.push(DROP[i]); }
       var sub = el.querySelector('.ffs-brand small');
       var whole = function (e) { return !e || !e.getClientRects().length || e.scrollWidth <= e.clientWidth + 1; };

@@ -120,41 +120,72 @@
       var k = clean((list || []).join(','));
       return location.origin + base + (k.length && k.length < KNOWN.length ? '?share=' + k.join(',') : '');
     } };
-  /* ---- the keeper's link maker: <div data-ffs-picker></div> on the home page (hidden on a share link) ---- */
-  var PCSS = '.ffs-pick{margin:16px 0 0;border-top:1px solid #8a6a8d;font:400 15px/1.5 Inter,system-ui,sans-serif;color:#2a1a2c}'
-    + '.ffs-pick summary{cursor:pointer;min-height:44px;display:flex;align-items:center;padding:0 16px;font-weight:600}'
-    + '.ffs-pick summary:focus-visible,.ffs-pick button:focus-visible,.ffs-pick a:focus-visible,.ffs-pick input:focus-visible{outline:3px solid #2a1a2c;outline-offset:2px}'
-    + '.ffs-pick .in{padding:0 0 16px}.ffs-pick p{margin:0 0 10px;color:#4a4250}'
-    + '.ffs-pick fieldset{border:0;margin:0 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:8px}.ffs-pick legend{font-weight:600;margin-bottom:6px;padding:0}'
-    + '.ffs-pick label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid #e4dccf;border-radius:999px;cursor:pointer}'
-    + '.ffs-pick label input{width:20px;height:20px;margin:0}'
-    + '.ffs-pick .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ffs-pick .row input{flex:1 1 16rem;min-width:0;min-height:44px;padding:0 10px;border:1px solid #e4dccf;border-radius:8px;font:inherit;color:inherit;background:#f8f5ee}'
-    + '.ffs-pick button,.ffs-pick .open{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #2a1a2c;background:#2a1a2c;color:#fff;font:600 15px Inter,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}'
-    + '.ffs-pick .open{background:#fff;color:#2a1a2c}.ffs-pick [disabled]{opacity:.5;cursor:not-allowed}.ffs-pick .say{min-height:1.5em;margin:8px 0 0;font-size:15px}';
+  /* ---- the keeper's link maker: <div data-ffs-picker></div> on share-branches.html ----
+     29 Dec 2026 (Halley: "as a wheel keeper, i should be able to divvy up my wheel into 1/4 and 1/2 slices"): one choice,
+     a half (one parent's side) or a quarter (one grandparent's family), with the slice shown on a small Wheel and one link
+     that opens straight on it. "Another mix" keeps the old any-families choice. Families go in Wheel order: the first two
+     are one side, the last two the other. */
+  // sides that already have a short address (assets/entry/ff-entry.js); it opens the very same view
+  var SHORT = { '/georgeson-hiam/': { 'georgeson,rosenow': '/georgeson-rosenow/', 'hiam,berg': '/hiam-berg/' },
+    '/harris-ledford-archive/': { 'harris,lunsford': '/harris-lunsford/', 'ledford,gibson': '/ledford-gibson/' } };
+  var PCSS = '.ffs-pick{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-start;font:400 15px/1.5 Inter,system-ui,sans-serif;color:#2a1a2c}'
+    + '.ffs-pick .opts{flex:1 1 300px;min-width:0}.ffs-pick svg{flex:0 1 340px;width:340px;max-width:100%;height:auto;margin:0 auto}'
+    + '.ffs-pick svg path{fill:#ebe5d9;stroke:#f8f5ee;stroke-width:2}.ffs-pick svg text{font:600 15px Inter,system-ui,sans-serif;fill:#4a4250;text-anchor:middle}@media(max-width:380px){.ffs-pick svg text{display:none}}'
+    + '.ffs-pick fieldset{border:0;margin:0 0 16px;padding:0;min-width:0}.ffs-pick legend{font-weight:600;padding:0;margin:0 0 4px}'
+    + '.ffs-pick label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.ffs-pick label input{flex:none;width:20px;height:20px;margin:0;accent-color:#351f38}'
+    + '.ffs-pick .mix{display:flex;flex-wrap:wrap;column-gap:20px;padding-left:30px}.ffs-pick [hidden]{display:none!important}'
+    + '.ffs-pick .out{flex:1 1 100%;border-top:1px solid #e4dccf;padding-top:16px}.ffs-pick .out>label{display:block;min-height:0;font-weight:600;margin:0 0 6px;cursor:default}'
+    + '.ffs-pick .row{display:flex;flex-wrap:wrap;gap:8px}.ffs-pick .row input{flex:1 1 18rem;min-width:0;min-height:44px;padding:0 10px;border:1px solid #8a7f8c;border-radius:8px;font:inherit;color:inherit;background:#fff;box-sizing:border-box}'
+    + '.ffs-pick button,.ffs-pick .open{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #351f38;background:#351f38;color:#fff;font:600 15px Inter,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none;box-sizing:border-box}'
+    + '.ffs-pick .open{background:none;color:#351f38}.ffs-pick [disabled]{opacity:.5;cursor:not-allowed}.ffs-pick p{margin:8px 0 0}.ffs-pick .say{min-height:1.5em}.ffs-pick .mut{color:#4a4250}'
+    + '.ffs-pick :is(input,button,a):focus-visible{outline:3px solid #2a1a2c;outline-offset:2px}';
   function picker() {
-    var box = document.querySelector('[data-ffs-picker]'); if (!box || on || KNOWN.length < 2) return;
+    var box = document.querySelector('[data-ffs-picker]'); if (!box || KNOWN.length < 2) return;
+    // on a share link this page would hide the other families, so it asks for the whole Wheel first
+    if (on) { box.innerHTML = '<p><a href="?share=off" style="display:inline-flex;align-items:center;min-height:44px">Start from the whole Wheel</a></p>'; return; }
     var st = document.createElement('style'); st.textContent = PCSS; document.head.appendChild(st);
-    var h = '<details class="ffs-pick"><summary>Share just some branches</summary><div class="in">'
-      + '<p>Pick the branches a cousin cares about. The link opens the whole archive with only those branches in it.</p>'
-      + '<fieldset><legend>Branches to share</legend>';
-    KNOWN.forEach(function (k) { h += '<label><input type="checkbox" value="' + k + '"> ' + NAME[k].replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</label>'; });
-    h += '</fieldset><div class="row"><label class="ffs-sr" for="ffs-link" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);min-height:0;padding:0;border:0">Link to share</label>'
-      + '<input id="ffs-link" type="text" readonly value=""><button type="button" id="ffs-copy" disabled>Copy link</button><a class="open" id="ffs-open" href="#" target="_blank" rel="noopener" hidden>Try it</a></div>'
-      + '<p class="say" id="ffs-say" role="status" aria-live="polite">Pick at least one branch, and not all of them.</p>'
-      + '<p>Anyone with the link can open it. It leaves the other branches out of sight, but it is not a lock: the whole archive is still at its usual address.</p></div></details>';
-    box.innerHTML = h;
-    var inp = box.querySelector('#ffs-link'), cp = box.querySelector('#ffs-copy'), op = box.querySelector('#ffs-open'), say = box.querySelector('#ffs-say');
+    var esc = function (t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+    var four = KNOWN.length === 4, halves = four ? [KNOWN.slice(0, 2), KNOWN.slice(2)] : [];
+    var radio = function (v, t) { return '<label><input type="radio" name="ffs-part" value="' + v + '"> <span>' + t + '</span></label>'; };
+    // the small Wheel: one 210 degree fan, a slice per family in Wheel order; a picture of the choice, so screen readers skip it
+    var pie = '', n = KNOWN.length, pt = function (r, d) { var a = d * Math.PI / 180; return (170 + r * Math.cos(a)).toFixed(1) + ' ' + (166 + r * Math.sin(a)).toFixed(1); };
+    KNOWN.forEach(function (k, i) {
+      var a = -195 + i * 210 / n, z = a + 210 / n, m = pt(Math.abs((a + z) / 2 + 90) < 45 ? 126 : 112, (a + z) / 2).split(' ');
+      pie += '<g data-k="' + k + '"><path d="M' + pt(44, a) + 'L' + pt(166, a) + 'A166 166 0 0 1 ' + pt(166, z) + 'L' + pt(44, z) + 'A44 44 0 0 0 ' + pt(44, a) + 'Z"/><text x="' + m[0] + '" y="' + (+m[1] + 5) + '">' + esc(NAME[k]) + '</text></g>';
+    });
+    box.innerHTML = '<div class="ffs-pick"><div class="opts">'
+      + (four ? '<fieldset><legend>Half of the Wheel</legend>' + halves.map(function (h) { return radio(h.join(','), esc(names(h))); }).join('') + '</fieldset>' : '')
+      + '<fieldset><legend>' + (four ? 'A quarter of the Wheel' : 'One family') + '</legend>' + KNOWN.map(function (k) { return radio(k, esc(NAME[k])); }).join('') + '</fieldset>'
+      + (n > 2 ? '<fieldset style="margin:0"><legend class="ffa-sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Your own mix</legend>' + radio('mix', 'Another mix')
+        + '<div class="mix" id="ffs-mix" hidden>' + KNOWN.map(function (k) { return '<label><input type="checkbox" value="' + k + '"> <span>' + esc(NAME[k]) + '</span></label>'; }).join('') + '</div></fieldset>' : '')
+      + '</div><svg viewBox="0 0 340 212" aria-hidden="true" focusable="false">' + pie + '</svg>'
+      + '<div class="out"><label for="ffs-link">Link to share</label><div class="row"><input id="ffs-link" type="text" readonly><button type="button" id="ffs-copy">Copy link</button><a class="open" id="ffs-open" target="_blank" rel="noopener">See what they’ll see</a></div>'
+      + '<p class="say" id="ffs-say" role="status"></p>'
+      + '<p class="mut">Anyone with this link can open it. It isn’t a lock: the whole Wheel is still at its usual address.</p></div></div>';
+    var $ = function (s) { return box.querySelector(s); }, inp = $('#ffs-link'), cp = $('#ffs-copy'), op = $('#ffs-open'), say = $('#ffs-say'), mix = $('#ffs-mix');
     function upd() {
-      var pick = [].slice.call(box.querySelectorAll('fieldset input:checked')).map(function (x) { return x.value; });
-      var ok = pick.length > 0 && pick.length < KNOWN.length;
-      inp.value = ok ? window.FFShare.link(pick) : ''; cp.disabled = !ok; op.hidden = !ok; if (ok) op.href = inp.value;
-      say.textContent = ok ? 'Showing the ' + names(pick) + (pick.length > 1 ? ' branches.' : ' branch.') : 'Pick at least one branch, and not all of them.';
+      var r = $('input[type=radio]:checked'), isMix = r.value === 'mix';
+      if (mix) mix.hidden = !isMix;
+      var pick = isMix ? [].slice.call(mix.querySelectorAll('input:checked')).map(function (x) { return x.value; }) : r.value.split(',');
+      var ok = pick.length > 0 && pick.length < KNOWN.length, s = ok && SHORT[base] && SHORT[base][pick.join(',')];
+      inp.value = !ok ? '' : location.origin + (s || base + 'wheel.html?share=' + pick.join(','));
+      cp.disabled = !ok; op.hidden = !ok; if (ok) op.href = inp.value;
+      say.textContent = ok ? '' : pick.length ? 'That’s the whole Wheel. Leave at least one family out.' : 'Choose at least one family.';
+      box.querySelectorAll('svg g').forEach(function (g) {
+        var k = g.getAttribute('data-k'), lit = pick.indexOf(k) >= 0;
+        g.setAttribute('class', lit ? 'on' : ''); g.firstChild.style.fill = lit ? 'var(--' + k + ',#351f38)' : '';
+        // white or dark words, whichever reads better on this family's colour
+        var c = (getComputedStyle(g.firstChild).fill.match(/\d+/g) || []).slice(0, 3).map(function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
+        g.lastChild.style.fill = !lit ? '' : .2126 * c[0] + .7152 * c[1] + .0722 * c[2] > .2 ? '#2a1a2c' : '#fff';
+      });
     }
+    $('input[type=radio]').checked = true; upd();
     box.addEventListener('change', upd);
     cp.addEventListener('click', function () {
       function done() { say.textContent = 'Link copied. Paste it into a message or email.'; }
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(inp.value).then(done, function () { inp.select(); say.textContent = 'Select the link and copy it.'; });
-      else { inp.select(); try { document.execCommand('copy'); done(); } catch (e) { say.textContent = 'Select the link and copy it.'; } }
+      function byHand() { inp.focus(); inp.select(); say.textContent = 'Select the link and copy it.'; }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(inp.value).then(done, byHand);
+      else { inp.select(); try { if (document.execCommand('copy')) done(); else byHand(); } catch (e) { byHand(); } }
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', picker); else picker();
