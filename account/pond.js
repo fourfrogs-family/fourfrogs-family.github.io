@@ -24,8 +24,8 @@ window.FFPond = (() => {
   const STATUS = { awaiting_review: ['att', 'New'], accepted: ['ok', 'Accepted'], needs_clarification: ['hi', 'Question asked'], deferred: ['unk', 'Later'], declined: ['off', 'Declined (kept)'] };
   const REL = { same_file: 'The same file', separate_copy: 'A separate copy of the same thing', version_of: 'Another version of it', annotated_copy: 'A copy with changes written on it', supports_same_story: 'Goes with the same story', pictures_person: 'Shows this person', unidentified_person: 'Someone in it isn’t known', conflicting_information: 'Disagrees with what we have (Family Mystery)', question: 'An open question' };
   const ACT = { start: 'Started sending', submit: 'Sent', submitted: 'Sent', accept: 'Accepted', needs_clarification: 'Question asked', defer: 'Saved for later', decline: 'Declined (kept)', reopen: 'Undone', edit: 'Keeper wording changed', set_file: 'Picture moved', new_item: 'Piece pointed out', link: 'Connected', decide_link: 'Match decided', mark_seen: 'Opened by keeper', view: 'Original viewed' };
-  const SK = { mystery_answer: 'An answer to a Family Mystery', add_date: 'A date to add', add_relative: 'A relative to add', photo_tag: 'Someone tagged in a photo', memory: 'A memory',
-    date: 'A date to add', relative: 'A relative to add', tag: 'Someone tagged in a photo', correction: 'A correction' };
+  const SK = { mystery_answer: 'An answer to a Family Mystery', add_date: 'An event to add', add_relative: 'A relative to add', photo_tag: 'Someone tagged in a photo', memory: 'A memory',
+    date: 'An event to add', relative: 'A relative to add', tag: 'Someone tagged in a photo', correction: 'A correction' };
   // what a suggestion says, in plain words (the sender's own words; never shown to anyone else)
   const SL = { question: 'Question', note: 'What they wrote', what: 'What looks wrong', how: 'How they know', who: 'They are', name: 'Name they gave', contact: 'How to reach them',
     date: 'Date', place: 'Place', person: 'Person', relation: 'Relation' };
