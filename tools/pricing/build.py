@@ -70,7 +70,11 @@ h2{margin:0 0 8px;font-size:var(--t-lead);line-height:1.3;color:var(--purple)}
 .plan{border-top:2px solid var(--lav);padding:12px 0 0;display:grid;gap:8px;align-content:start}
 .plan.main{border-top:6px solid var(--purple)}
 .plan p{margin:0}
-.eq .pb{display:grid;gap:12px;align-content:start}
+.eq .pb{display:grid;gap:8px;align-content:start}
+.pause-all{margin:0 0 24px}
+.paused{margin:0;min-height:44px;display:flex;align-items:center;font-size:var(--t-small);color:var(--muted);font-weight:600}
+.eq>.plan.wide{grid-column:1/-1;grid-row:auto;grid-template-rows:none}
+@media (min-width:44em){.eq .wide ul.inc{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 36px;padding-left:20px}}
 @supports (grid-template-rows:subgrid){.eq{row-gap:0}.eq>.plan{grid-row:span 4;grid-template-rows:subgrid;row-gap:8px;margin-bottom:36px}.eq .btn{align-self:start}}
 .plan :is(h2,h3){margin:0;font-size:var(--t-lead);line-height:1.3;color:var(--purple)}
 .price{display:grid;gap:4px;margin:0;padding:0;list-style:none}
@@ -204,8 +208,11 @@ pricing = pricing.replace('<section class="qs"', support + '\n<section class="qs
 # - No "never expires" promise for Wheel codes; the gift card balance keeps "does not expire, no fees".
 PAUSED = {'chip', 'support', 'gift_wheel', 'gift_card'}   # Counsel's recommendation; Halley decides (card 28 Dec)
 REFUND_TERMS = {}   # e.g. {'support': '<p class="note">...</p>'} once adopted
-PAUSE_NOTE = ('<p class="note">Online payments for this option are paused. For help with an existing payment or gift '
-              'code, email <a class="link" href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a>.</p>')
+# 30 Dec reformat (Halley "this page needs reformatting"): Counsel's interim line is said ONCE, under the header row,
+# and each paused section keeps a short "Online payments paused." in its button's place, so nothing jumps when it reopens.
+PAUSE_NOTE = '<p class="paused">Online payments paused.</p>'
+PAUSE_ALL = ('<p class="note pause-all">Online payments for these options are paused. For help with an existing payment or gift '
+             'code, email <a class="link" href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a>.</p>')
 SELLER = '<p class="note">Halley Day LLC operates Four Frogs Family and is the seller for this offer. Stripe processes the payment.</p>'
 SELLER_SUP = '<p class="note">Halley Day LLC operates Four Frogs Family and receives this payment. Stripe processes the payment.</p>'
 SELLER_CHIP = ('<p class="note">Stripe is the seller for this payment. Halley Day LLC, operating Four Frogs Family, provides the '
@@ -246,18 +253,19 @@ else:
 gc = (f"""<p>Choose the amount shown at checkout. This card can be used for eligible Four Frogs Family purchases.</p>
   <p class="note">The balance does not expire and there are no fees. Cash redemption is available where required by law. For your balance or cash redemption, email <a class="link" href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a>. A gift card gives no archive access.</p>
   {cta('gift_card', 'Buy a gift card', SELLER)}""" if CHECKOUT['gift_card'] else '')
-gifts = (f""" <section class="plan" aria-labelledby="h-gw">
-  <h2 id="h-gw">Become a founding family</h2>
-  {gw}
- </section>
-""" if CHECKOUT['gift_wheel'] else '') + (f""" <section class="plan" aria-labelledby="h-gc">
+gifts = (f""" <section class="plan" aria-labelledby="h-gc">
   <h2 id="h-gc">Gift card</h2>
   {gc}
  </section>
-""" if gc else '')
+""" if gc else '') + (f""" <section class="plan wide" aria-labelledby="h-gw">
+  <h2 id="h-gw">Become a founding family</h2>
+  {gw}
+ </section>
+""" if CHECKOUT['gift_wheel'] else '')
 # Founder correction, 14 Dec 2026 (10:10 am PT): one compact row, then the three choices straight away. No big
 # heading, lede or "Want to help?". Support has no suggested amount: visitors choose their own, nothing preselected.
 preview = f"""<div class="ph"><h1>Family &amp; Friends &mdash; Free preview</h1></div>
+{PAUSE_ALL if any(k in PAUSED for k in ('chip', 'support', 'gift_wheel', 'gift_card')) else ''}
 <div class="plans eq">
  <section class="plan" aria-labelledby="h-chip">
   <h2 id="h-chip">Chip in for this Wheel</h2>
