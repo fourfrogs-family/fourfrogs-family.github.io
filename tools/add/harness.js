@@ -101,9 +101,9 @@ function Mock() {
       archive: Object.values(ARCS).map(a => ({ id: a.id, code: a.code, name: a.name, archive_id: a.id })),
       archive_membership: me && me.as === 'keeper' ? [{ archive_id: ARCS[me.arc || 'ZZA'].id, role: 'owner', status: 'active', user_id: me.id }] : [],
       contribution_batch: S.batches.map(b => ({ id: b.id, archive_id: b.archive_id, contributor_name: name(b), on_behalf_name: b.on_behalf_of && b.on_behalf_of.name || null, on_behalf_how: b.on_behalf_of && b.on_behalf_of.how || null, privacy_living: (b.privacy || {}).living || 'not_sure', privacy_children: (b.privacy || {}).children || 'not_sure', status: b.status, receipt_code: b.receipt_code, submitted_at: b.sent_at, created_at: b.created_at, keeper_seen_at: b.keeper_seen_at || null })),
-      contribution_artifact: S.arts.map(a => ({ ...a, parent_artifact_id: a.parent_artifact_id || null, editorial: a.editorial || null })),
-      contribution_file: S.files.map(f => ({ id: f.id, batch_id: f.batch_id, archive_id: f.archive_id, artifact_id: f.artifact_id !== undefined ? f.artifact_id : (S.arts.find(a => a.batch_id === f.batch_id && a.files.includes(f.cfid)) || {}).id || null, part_role: f.part_role, page_no: f.page_no, mime: f.mime, original_name: f.original_name, status: f.status, repeat_of: f.repeat_of || null, sha256: f.sha256 })),
-      contribution_link: S.links.map(l => { const art = fid => { const f = S.files.find(z => z.id === fid); return f ? (S.arts.find(a => a.batch_id === f.batch_id && a.files.includes(f.cfid)) || {}).id : null; }; return { id: l.id, archive_id: l.archive_id, from_artifact_id: l.from_artifact || art(l.from_file), to_artifact_id: l.to_artifact || art(l.to_file), relation: l.relation, state: l.state, suggested_by: l.suggested_by, note: l.note || null }; }), contribution_event: S.events.map(v => ({ batch_id: v.batch_id, action: v.what, at: v.at, actor_kind: v.kind || 'keeper', detail: v.detail || null, archive_id: (S.batches.find(b => b.id === v.batch_id) || {}).archive_id })),
+      contribution_artifact: S.arts.map(a => ({ ...a, parent_artifact_id: a.parent_artifact_id || null, editorial: a.editorial || null, reviewed_at: a.reviewed_at || null })),
+      contribution_file: S.files.map(f => ({ id: f.id, batch_id: f.batch_id, archive_id: f.archive_id, artifact_id: f.artifact_id !== undefined ? f.artifact_id : (S.arts.find(a => a.batch_id === f.batch_id && a.files.includes(f.cfid)) || {}).id || null, part_role: f.part_role, page_no: f.page_no, mime: f.mime, original_name: f.original_name, status: f.status, repeat_of: f.repeat_of || null, sha256: f.sha256, bytes: f.bytes })),
+      contribution_link: S.links.map(l => { const art = fid => { const f = S.files.find(z => z.id === fid); return f ? (S.arts.find(a => a.batch_id === f.batch_id && a.files.includes(f.cfid)) || {}).id : null; }; return { id: l.id, archive_id: l.archive_id, from_artifact_id: l.from_artifact || art(l.from_file), to_artifact_id: l.to_artifact || art(l.to_file), relation: l.relation, state: l.state, suggested_by: l.suggested_by, note: l.note || null }; }), contribution_event: S.events.map((v, i) => ({ id: String(i + 1).padStart(9, '0'), batch_id: v.batch_id, action: v.what, at: v.at, actor_kind: v.kind || 'keeper', detail: v.detail || null, archive_id: (S.batches.find(b => b.id === v.batch_id) || {}).archive_id })),
       archive_invitation: S.invites, archive_contributor: S.contributors || [], keeper_pick: [], keeper_note: [], desk_office: [],
     };
     for (const k of Object.keys(T)) if (k.startsWith('contribution') || k === 'archive_invitation' || k === 'archive_contributor') T[k] = T[k].filter(r => r.archive_id === arc);
@@ -114,8 +114,9 @@ function Mock() {
     for (const [k, v] of q) {
       if (['select', 'order', 'limit', 'offset'].includes(k)) continue;
       const [op, ...rest] = v.split('.'), val = rest.join('.');
-      rows = rows.filter(r => { const x = r[k]; if (op === 'eq') return String(x) === val; if (op === 'neq') return String(x) !== val; if (op === 'is') return val === 'null' ? x == null : true; if (op === 'in') return val.replace(/^\(|\)$/g, '').split(',').map(s => s.replace(/"/g, '')).includes(String(x)); return true; });
+      rows = rows.filter(r => { const x = r[k]; if (op === 'eq') return String(x) === val; if (op === 'neq') return String(x) !== val; if (op === 'gt') return String(x) > val; if (op === 'is') return val === 'null' ? x == null : true; if (op === 'in') return val.replace(/^\(|\)$/g, '').split(',').map(s => s.replace(/"/g, '')).includes(String(x)); return true; });
     }
+    const by = new Map(q).get('order'); if (by) { const k = by.split('.')[0], s = /\.desc/.test(by) ? -1 : 1; rows.sort((x, y) => s * (String(x[k]) < String(y[k]) ? -1 : String(x[k]) > String(y[k]) ? 1 : 0)); }
     return rows;
   }
   function rpc(me, fn, a) {
@@ -124,7 +125,7 @@ function Mock() {
     const art = id => S.arts.find(x => x.id === id && x.archive_id === ARCS[me.arc || 'ZZA'].id);
     if (!me || me.as !== 'keeper' || me.aal !== 'aal2') return [403, { message: 'not found' }];
     if (fn === 'pond_mark_seen') { const b = S.batches.find(x => x.id === a.p_batch); if (b) b.keeper_seen_at = new Date().toISOString(); return [200, null]; }
-    if (fn === 'pond_review') { const x = art(a.p_artifact); if (!x) return [404, { message: 'not found' }]; x.status = { accept: 'accepted', needs_clarification: 'needs_clarification', defer: 'deferred', decline: 'declined', reopen: 'awaiting_review' }[a.p_action]; ev(x.batch_id, a.p_action, { message: a.p_message }); return [200, null]; }
+    if (fn === 'pond_review') { const x = art(a.p_artifact); if (!x) return [404, { message: 'not found' }]; x.status = { accept: 'accepted', needs_clarification: 'needs_clarification', defer: 'deferred', decline: 'declined', reopen: 'awaiting_review' }[a.p_action]; x.reviewed_at = new Date().toISOString(); ev(x.batch_id, a.p_action, { message: a.p_message }); return [200, null]; }
     if (fn === 'pond_edit') { const x = art(a.p_artifact); x.editorial = { ...(x.editorial || {}), ...a.p_editorial }; ev(x.batch_id, 'edit', a.p_editorial); return [200, null]; }
     if (fn === 'pond_new_item') { const p = art(a.p_parent); const k = { id: crypto.randomUUID(), batch_id: p.batch_id, archive_id: p.archive_id, cid: crypto.randomUUID(), kind: a.p_kind, title: a.p_title, status: 'awaiting_review', parent_artifact_id: p.id, files: [] }; S.arts.push(k); ev(p.batch_id, 'new_item', { title: a.p_title }); return [200, k.id]; }
     if (fn === 'pond_link') { const x = art(a.p_from); S.links.push({ id: crypto.randomUUID(), archive_id: x.archive_id, from_artifact: x.id, to_artifact: a.p_to_artifact, relation: a.p_relation, state: 'confirmed', suggested_by: 'keeper', note: a.p_note }); ev(x.batch_id, 'link', { relation: a.p_relation }); return [200, null]; }
@@ -163,7 +164,9 @@ async function open(browser, opt) {
       if (u.pathname.startsWith('/rest/v1/rpc/')) { const [s, o] = mock.rpc(whoAmI(), u.pathname.slice(13), JSON.parse(r.request().postData() || '{}')); return json(s, o); }
       if (u.pathname.startsWith('/rest/v1/')) { const rows = mock.rest(whoAmI(), u.pathname.slice(9), [...u.searchParams]);
         if (m === 'HEAD') return r.fulfill({ status: 200, headers: { 'content-range': `0-0/${rows.length}`, 'access-control-allow-origin': '*', 'access-control-expose-headers': 'content-range' } });
-        return r.fulfill({ status: 200, body: JSON.stringify(rows), headers: { 'content-type': 'application/json', 'content-range': `0-${rows.length}/${rows.length}`, 'access-control-allow-origin': '*' } }); }
+        // like the real service: never more than maxRows at once, and the reply doesn't say it was cut short
+        const some = rows.slice(0, Math.min(Number(u.searchParams.get('limit')) || Infinity, opt.maxRows || 1000));
+        return r.fulfill({ status: 200, body: JSON.stringify(some), headers: { 'content-type': 'application/json', 'content-range': `0-${some.length}/${rows.length}`, 'access-control-allow-origin': '*', 'access-control-expose-headers': 'content-range' } }); }
       if (u.pathname.startsWith('/functions/v1/contribute') && JSON.parse(r.request().postData() || '{}').op === 'view') {
         const me2 = whoAmI(), b = JSON.parse(r.request().postData()); const f = mock.S.files.find(x => x.id === b.file_id);
         if (!me2 || me2.as !== 'keeper' || !f || f.archive_id !== ARCS[me2.arc || 'ZZA'].id) return json(403, { error: 'not_allowed' });

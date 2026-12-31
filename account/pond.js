@@ -17,7 +17,8 @@ window.FFPond = (() => {
     };
   }
   let opened=null;
-  function invalidate(){ sequence++; WHO={}; opened=null; }
+  function invalidate(){ sequence++; WHO={}; opened=null; STEP=null; }
+  let STEP=null; // one item at a time: which sending, which item, what was decided last, words typed but not saved
   const detail=()=>opened?.valid()?opened.data:null;
   const KIND = { photograph: ['📷', 'Photograph'], document: ['📄', 'Document'], recipe: ['📝', 'Recipe'], treasure: ['🏺', 'Family treasure'], memory: ['💬', 'Memory'], collection: ['🧺', 'Collection'], other: ['✳️', 'Something else'] };
   const ROLE = { front: 'Front', back: 'Back', angle: 'Another side', page: 'Page', related: 'Goes with it', whole_collection: 'Everything together', other: 'Other' };
@@ -90,23 +91,50 @@ window.FFPond = (() => {
   const priv = (b, k) => b['privacy_' + k] || 'not_sure';
   const sent = b => b.submitted_at || b.created_at;
 
-  async function load(a, valid) {
+  // The database answers with a limited number of rows at a time and doesn't say when it stopped short. So read in
+  // steps, by id, until everything it counted has arrived. Anything less is an error, never a shorter list.
+  async function every(query, valid) {
+    const rows = [];
+    let total = null, last = null;
+    for (;;) {
+      let q = query(X.sb).order('id').limit(1000);
+      if (last !== null) q = q.gt('id', last);
+      const { data, error, count } = await q;
+      if (!valid()) return { data: [], error: null };
+      if (error || !Array.isArray(data)) return { data: [], error: error || Error('Incomplete') };
+      if (total === null) { if (!Number.isInteger(count)) return { data: [], error: Error('Incomplete') }; total = count; }
+      rows.push(...data);
+      if (rows.length >= total) return { data: rows, error: null };
+      if (!data.length) return { data: [], error: Error('Incomplete') };
+      last = data[data.length - 1].id;
+    }
+  }
+  async function everyIn(table, ids, valid) {
+    const parts = [];
+    for (let i = 0; i < ids.length; i += 100) parts.push(await every(sb => sb.from(table).select('*', { count: 'exact' }).in('batch_id', ids.slice(i, i + 100)), valid));
+    return { data: parts.flatMap(p => p.data), error: (parts.find(p => p.error) || {}).error || null };
+  }
+  const byTime = (x, y) => String(x.created_at || '').localeCompare(String(y.created_at || '')) || String(x.id).localeCompare(String(y.id));
+
+  async function load(a, valid, only) {
     if (!valid()) return null;
-    const sb = X.sb;
-    const { data: batches, error } = await sb.from('contribution_batch').select('*').eq('archive_id', a.id).neq('status', 'draft').order('created_at', { ascending: false }).limit(200);
+    const { data: batches, error } = await every(sb => sb.from('contribution_batch').select('*', { count: 'exact' }).eq('archive_id', a.id).neq('status', 'draft'), valid);
     if (!valid()) return null;
-    const ids = (batches || []).map(b => b.id);
-    const q = (t, sel) => ids.length ? sb.from(t).select(sel || '*').in('batch_id', ids) : Promise.resolve({ data: [] });
-    const [arts, files, events, links, who] = await Promise.all([q('contribution_artifact'), q('contribution_file'), q('contribution_event'),
-      sb.from('contribution_link').select('*').eq('archive_id', a.id), sb.from('archive_contributor').select('user_id, display_name').eq('archive_id', a.id)]);
+    batches.sort((x, y) => byTime(y, x));
+    const ids = batches.map(b => b.id);
+    const [arts, files, events, links, who] = await Promise.all([everyIn('contribution_artifact', ids, valid), everyIn('contribution_file', ids, valid),
+      everyIn('contribution_event', ids.filter(id => id === only), valid),
+      every(sb => sb.from('contribution_link').select('*', { count: 'exact' }).eq('archive_id', a.id), valid),
+      every(sb => sb.from('archive_contributor').select('id, user_id, display_name', { count: 'exact' }).eq('archive_id', a.id), valid)]);
     if (!valid()) return null;
+    arts.data.sort(byTime);   // the order they were sent in, whatever has been decided since
     WHO = {};
     (who.data || []).forEach(c => { if (c.user_id && c.display_name) WHO[c.user_id] = c.display_name; });
     (batches || []).forEach(b => { const g = (arts.data || []).find(x => x.batch_id === b.id && x.suggestion && x.suggestion.name); if (g) b._said = String(g.suggestion.name).slice(0, 80); });
-    return { at: Date.now(), error: error || arts.error || files.error || links.error, batches: batches || [], arts: arts.data || [], files: files.data || [], events: events.data || [], links: links.data || [] };
+    return { at: Date.now(), error: error || arts.error || files.error || events.error || links.error || who.error, batches: batches || [], arts: arts.data || [], files: files.data || [], events: events.data || [], links: links.data || [] };
 
   }
-  // The queue is limited to recent batches. Follow only this batch's existing
+  // Follow only this batch's existing
   // relationships and repeat pointers, with the signed-in keeper's own read access.
   async function linkedRows(archive, table, column, values) {
     const ids = [...new Set(values.filter(Boolean))], rows = [];
@@ -259,7 +287,7 @@ window.FFPond = (() => {
   const showable = f => /^image\/(jpeg|png|webp|gif)$/.test(f.mime || '');
   const chip = s => { const v = STATUS[s] || ['unk', s || 'New']; return `<span class="s ${v[0]}">${e(v[1])}</span>`; };
   const need2 = () => `<section class="box"><p>To see what the family sent, sign in with 2-step. <a href="#profile">Turn on 2-step sign-in</a>, then sign out and in again.</p></section>`;
-  const failed = d => d.error ? `<p class="err" role="alert">Couldn’t load what the family sent. Reload the page to try again.</p>` : '';
+  const failed = d => d.error ? `<p class="err" role="alert">Couldn’t load everything the family sent. It’s all still stored. Reload the page to try again.</p>` : '';
 
   // ---------- list: one line per batch (one update per batch, never one per file) ----------
   async function list(a) {
@@ -269,27 +297,31 @@ window.FFPond = (() => {
     const d = await load(a,valid); if (!d || !valid()) return;
     const row = b => {
       const as = d.arts.filter(x => x.batch_id === b.id), fs = d.files.filter(f => f.batch_id === b.id && f.status === 'stored');
-      const open = as.filter(x => x.status === 'awaiting_review' || x.status === 'needs_clarification').length;
+      const n = s => as.filter(x => x.status === s).length, open = n('awaiting_review'), later = n('deferred'), asked = n('needs_clarification');
       const rows = as.flatMap(x => comparisons(a,d,x.id));
       const sug = new Set(rows.filter(r => r.hits.length).map(r => r.key)).size;
       const isNew = !b.keeper_seen_at;
       return `<li><a class="it" href="#a/${e(a.code)}/pond/${e(b.id)}"><b>${isNew ? '<span class="dot" aria-hidden="true"></span>' : ''}${e(nameOf(b))}${guestTag(b)}${behalf(b) ? ` <span class="mut">for ${e(behalf(b))}</span>` : ''}</b>
         <span class="mut">${e(X.fmt(sent(b)))} · ${pl(as.length, 'thing')}, ${pl(fs.length, 'picture')}${sug ? ` · ${pl(sug, 'pair with matching files', 'pairs with matching files')}` : ''}${priv(b, 'living') !== 'no' || priv(b, 'children') !== 'no' ? ' · private' : ''}</span>
-        ${isNew ? '<span class="s att">New</span>' : open ? `<span class="s hi">${open} to look at</span>` : '<span class="s ok">Looked at</span>'}</a></li>`;
+        ${isNew ? '<span class="s att">New</span>' : open ? `<span class="s hi">${open} left</span>` : later ? `<span class="s unk">${later} for later</span>` : asked ? `<span class="s att">${pl(asked, 'question')} open</span>` : '<span class="s ok">All decided</span>'}</a></li>`;
     };
-    X.view('New from family', `${failed(d)}<section class="box">${d.batches.length ? `<ul class="lst pondl">${d.batches.map(row).join('')}</ul>` : '<p class="mut">Nothing yet. When someone in the family adds something, it appears here.</p>'}</section>
+    X.view('New from family', `${failed(d)}${d.error ? '' : `<section class="box">${d.batches.length ? `<ul class="lst pondl">${d.batches.map(row).join('')}</ul>` : '<p class="mut">Nothing yet. When someone in the family adds something, it appears here.</p>'}</section>`}
       <p class="mut">Nothing here is shown to anyone until you add it to the archive.</p>
       <p class="back"><a href="#a/${e(a.code)}/family">Family who can add →</a></p>`);
   }
 
   // ---------- one batch ----------
-  async function batch(a, id) {
+  // quiet: the page is already open and only needs what changed. It stays on screen until the new copy is ready, and
+  // words typed but not saved are carried over. Answers false if the new copy couldn't be loaded.
+  async function batch(a, id, quiet) {
     if (!X.aal2()) { X.view('New from family', need2()); return; }
     if(!a?.keeper||X.arc()?.id!==a.id||decodeURIComponent(location.hash)!=='#a/'+a.code+'/pond/'+id)return;
     const valid = begin(a,'pond/'+id);
     if(!valid())return;
-    X.view('New from family','<p role="status">Loading…</p>');
-    const recent = await load(a,valid); if (!recent || !valid()) return; const b = recent.batches.find(x => x.id === id);
+    if (!quiet) X.view('New from family','<p role="status">Loading…</p>');
+    const recent = await load(a,valid,id);
+    if (quiet && recent?.error && valid()) { if (opened) opened = { data: opened.data, valid }; return false; }
+    if (!recent || !valid()) return; const b = recent.batches.find(x => x.id === id);
     if (!b) { X.view('Not found', '<section class="box"><p>That isn’t here. It may belong to another archive.</p></section>', [`a/${a.code}/pond`, 'New from family']); return; }
     if (recent.error) { X.view('New from family', failed(recent)); return; }
     if (X.arc()?.id !== a.id || !X.aal2()) return;
@@ -297,34 +329,130 @@ window.FFPond = (() => {
     if (X.arc()?.id !== a.id || !X.aal2() || decodeURIComponent(location.hash) !== `#a/${a.code}/pond/${id}`) return;
     opened={data:d,valid};
     if (!b.keeper_seen_at) { X.sb.rpc('pond_mark_seen', { p_batch: b.id }).then(() => { b.keeper_seen_at = new Date().toISOString(); X.rerender && X.rerender(true); }); }
-    const arts = d.arts.filter(x => x.batch_id === b.id && !x.parent_artifact_id), kids = p => d.arts.filter(x => x.parent_artifact_id === p.id);
-    const evs = d.events.filter(x => x.batch_id === b.id).sort((x, y) => String(x.at).localeCompare(String(y.at)));
-    const loose = d.files.filter(f => f.batch_id === b.id && !f.artifact_id && f.status === 'stored');
-    X.view(`From ${nameOf(b)}`, `<p class="mut">${b.from_guest ? 'Sent without an account: the name is what they typed. · ' : ''}${e(X.fmt(sent(b)))}${b.receipt_code ? ' · receipt ' + e(b.receipt_code) : ''}${behalf(b) ? ` · added for <b>${e(behalf(b))}</b>${b.on_behalf_how ? ' (' + e(b.on_behalf_how.replace('_', ' ')) + ')' : ''}` : ''}</p>
-      <p class="privl"><span class="s ${priv(b, 'living') === 'no' ? 'ok' : 'unk'}">Living people: ${e(YN[priv(b, 'living')] || 'Not sure')}</span> <span class="s ${priv(b, 'children') === 'no' ? 'ok' : 'unk'}">Children: ${e(YN[priv(b, 'children')] || 'Not sure')}</span></p>
+    if (!quiet || STEP?.batch !== id) STEP = { batch: id, at: null, group: 'awaiting_review', last: null, held: { wheels: [], pieces: [], open: [], vals: [] }, from: 0 };
+    await show(quiet?.saved);
+    return true;
+  }
+  // The sending's things in the order they were sent, each piece straight after what it belongs to.
+  const inOrder = (d, id) => d.arts.filter(x => x.batch_id === id && !x.parent_artifact_id).flatMap(x => [x, ...d.arts.filter(k => k.batch_id === id && k.parent_artifact_id === x.id)]);
+  const nameIt = (d, x) => ed(x, 'title') || filesOf(d, x)[0]?.original_name || (KIND[ed(x, 'kind')] || KIND.other)[1];
+  const stateOf = x => STATUS[x.status] ? x.status : 'awaiting_review';
+  const SAID = { accepted: 'accepted. Nobody else can see it yet.', deferred: 'saved for later.', declined: 'declined. The files are kept.', needs_clarification: 'has your question saved. Nothing was sent.' };
+
+  // ---------- one thing at a time ----------
+  // It opens at the first thing nobody has decided on, so stopping after 12 means starting at 13. Deciding swaps in the
+  // next one; the four buttons, the line above them and Undo keep their place.
+  async function show(saved, focusSel) {
+    const a = curArc(), d = detail(); if (!a || !d || !STEP) return;
+    const b = d.batches.find(x => x.id === STEP.batch), items = inOrder(d, STEP.batch); if (!b) return;
+    keepTyped(saved);
+    if (!STEP.at) STEP.at = (items.find(x => stateOf(x) === 'awaiting_review') || {}).id || 'all';
+    const x = items.find(y => y.id === STEP.at), i = items.indexOf(x), left = items.filter(y => stateOf(y) === 'awaiting_review').length;
+    const from = `<p class="mut who1">${e(X.fmt(sent(b)))}${b.from_guest ? ' · no account, so the name is what they typed' : ''}${behalf(b) ? ` · added for <b>${e(behalf(b))}</b>` : ''} · Living people: ${e(YN[priv(b, 'living')] || 'Not sure')} · Children: ${e(YN[priv(b, 'children')] || 'Not sure')}</p>`;
+    const back = [`a/${a.code}/pond`, 'New from family'];
+    if (!x) { STEP.at = 'all'; X.view(`From ${nameOf(b)}`, from + everything(a, b, d, items, left), back); paint(document, d.files); if (focusSel) document.querySelector(focusSel)?.focus(); return; }
+    const last = stateOf(x) !== 'awaiting_review' ? x : STEP.last && items.find(y => y.id === STEP.last), st = last && stateOf(last);
+    const arts = items.filter(y => !y.parent_artifact_id), parent = items.find(y => y.id === x.parent_artifact_id);
+    const D = [['accept', 'Accept', 'accepted'], ['ask', 'Ask a question', 'needs_clarification'], ['defer', 'Later', 'deferred'], ['decline', 'Decline', 'declined']];
+    X.view(`From ${nameOf(b)}`, `<div class="step" id="step">
+      <div class="stepbar"><button type="button" class="q" data-go="${e(items[i - 1]?.id || '')}"${i ? '' : ' disabled'} aria-label="Previous">‹</button><button type="button" class="q" data-go="${e(items[i + 1]?.id || '')}"${i < items.length - 1 ? '' : ' disabled'} aria-label="Next">›</button>
+        <b>${left ? left + ' left' : 'None left'}</b><span class="sp"></span><button type="button" class="t" data-go="all">See all ${items.length}</button></div>
       ${d.comparisonError ? '<p role="alert">Couldn’t check for related copies. Reload before connecting items.</p>' : ''}
-      <div id="psay" role="status" class="mut"></div>
-      ${arts.map((x, i) => artCard(a, d, b, x, i, arts) + kids(x).map((k, j) => artCard(a, d, b, k, j, arts, x)).join('')).join('')}
-      ${loose.length ? `<section class="box"><h2>Pictures not in a thing yet</h2>${frames(d, loose, arts)}</section>` : ''}
-      <details class="box hist"><summary>History (${evs.length})</summary><ul class="lst">${evs.map(v => `<li class="ev"><b>${e(ACT[v.action] || v.action)}</b> <span class="mut">${e(X.fmt(v.at))}${v.actor_kind === 'contributor' ? ' · ' + e(nameOf(b)) : v.actor_kind ? ' · keeper' : ''}${v.detail?.message ? ' · “' + e(v.detail.message) + '”' : ''}</span></li>`).join('')}</ul><p class="mut">What the family sent is kept exactly as sent. Changes you make are listed here and kept beside it.</p></details>`, [`a/${a.code}/pond`, 'New from family']);
-    document.querySelectorAll('.compare-more').forEach(el => {
-      el.addEventListener('toggle', () => { if (el.open) paint(el,d.files); });
-    });
-    paint(document,d.files);
+      ${artCard(a, d, b, x, i, arts, parent, from)}
+      <div class="decide" role="group" aria-label="Decide">
+        <div class="said1"><p id="psay" role="status">${st && SAID[st] ? `${last === x ? 'This is ' + e(STATUS[st][1].toLowerCase()) + '.' : e(nameIt(d, last)) + ' ' + SAID[st]}` : ''}</p>${st && SAID[st] ? `<button type="button" class="t" data-act="reopen" data-art="${e(last.id)}">Undo</button>` : ''}</div>
+        <div class="four">${D.map(([k, l, s]) => k === 'ask' ? `<button type="button" class="q" data-ask="${e(x.id)}" aria-pressed="${stateOf(x) === s}">${l}</button>` : `<button type="button"${k === 'accept' ? '' : ' class="q"'} data-act="${k}" data-art="${e(x.id)}" aria-pressed="${stateOf(x) === s}">${l}</button>`).join('')}</div>
+      </div></div>`, back);
+    fitStep(); await putTyped(STEP.held);
+    document.querySelectorAll('.compare-more').forEach(el => el.addEventListener('toggle', () => { if (el.open) paint(el, d.files); }));
+    if (focusSel) document.querySelector(focusSel)?.focus({ preventScroll: true });
+    paint(document, d.files);
+  }
+  const fitStep = () => { const s = document.getElementById('step'); if (s) s.style.minHeight = Math.max(0, innerHeight - s.getBoundingClientRect().top - scrollY) + 'px'; };
+  addEventListener('resize', fitStep);
+  function everything(a, b, d, items, left) {
+    const G = [['awaiting_review', 'Not decided yet'], ['deferred', 'For later'], ['needs_clarification', 'Question asked'], ['accepted', 'Accepted'], ['declined', 'Declined']];
+    const loose = d.files.filter(f => f.batch_id === b.id && !f.artifact_id && f.status === 'stored');
+    const evs = d.events.filter(x => x.batch_id === b.id).sort((x, y) => String(x.at).localeCompare(String(y.at)));
+    return `<div id="psay" role="status" class="mut">${left ? '' : 'Everything here has been decided or set aside.'}</div>
+      ${G.map(([s, l]) => [l, items.filter(x => stateOf(x) === s), s]).filter(g => g[1].length).map(([l, xs, s]) => `<section class="box"><h2>${l} <span class="mut">${xs.length}</span><span class="sp"></span>${s === 'awaiting_review' || s === 'deferred' ? `<button type="button"${s === 'deferred' ? ' class="q"' : ''} data-go="${e(xs[0].id)}">${s === 'deferred' ? 'Go through these' : 'Carry on'}</button>` : ''}</h2>
+        <ol class="names pondl">${xs.map(x => `<li value="${items.indexOf(x) + 1}"><button type="button" class="t" data-go="${e(x.id)}">${e(nameIt(d, x))}</button>${ed(x, 'date_text') ? ` <span class="mut">${e(ed(x, 'date_text'))}</span>` : ''}</li>`).join('')}</ol></section>`).join('')}
+      ${loose.length ? `<section class="box"><h2>Pictures not in a thing yet</h2>${frames(d, loose, items)}</section>` : ''}
+      <details class="box hist"><summary>History (${evs.length})</summary><ul class="lst">${evs.map(v => `<li class="ev"><b>${e(ACT[v.action] || v.action)}</b> <span class="mut">${e(X.fmt(v.at))}${v.actor_kind === 'contributor' ? ' · ' + e(nameOf(b)) : v.actor_kind ? ' · keeper' : ''}${v.detail?.message ? ' · “' + e(v.detail.message) + '”' : ''}</span></li>`).join('')}</ul><p class="mut">What the family sent is kept exactly as sent. Changes you make are listed here and kept beside it.</p></details>`;
+  }
+  // Words typed for a thing stay with it while you look at others, until they're saved.
+  function keepTyped(saved) {
+    const on = document.querySelector('.part')?.id.slice(4), t = takeTyped(saved), H = STEP.held; if (!on) return;
+    const other = v => !(v.id || v).includes(on);
+    for (const k of Object.keys(H)) H[k] = H[k].filter(other).concat(t[k]);
+  }
+  async function decide(id, action, message, pressed) {
+    if (!STEP || STEP.busy) return;
+    STEP.busy = true;
+    try {
+      const bx = document.getElementById('ed-' + id);
+      if (action !== 'reopen' && bx && [...bx.querySelectorAll('[data-f]')].some(i => i.value.trim() !== i.dataset.base.trim()) && !await saveWords(id)) return;
+      if (!await review(id, action, message, artOf(id) || pressed)) return;
+      const now = await fresh(id), x = artOf(id);
+      if (!now || !x) { await again(); return; }
+      Object.assign(x, now);
+      const items = inOrder(detail(), STEP.batch), i = items.indexOf(x), saved = message ? 'ask-' + id : null;
+      if (action === 'reopen') { STEP.at = id; STEP.last = null; STEP.group = 'awaiting_review'; }
+      else if (action === 'accept' && x.suggestion_kind === 'add_relative') STEP.last = null;   // stays: “Add to Wheel” is the next step here
+      else { const next = g => [...items.slice(i + 1), ...items.slice(0, i)].find(y => stateOf(y) === g); STEP.last = id; STEP.at = (next(STEP.group) || next('awaiting_review') || {}).id || 'all'; }
+      const said = action === 'reopen' ? 'Undone.' : '';
+      STEP.from = Date.now() + 500;
+      await show(saved, STEP.at === 'all' ? '[data-go]' : action === 'reopen' ? '.decide [data-act=accept]' : message ? '.decide [data-ask]' : `.decide [data-act="${action}"]`);
+      if (said) sayP(said);
+      scrollTo(0, 0);
+      X.rerender && X.rerender(true);
+    } finally { if (STEP) STEP.busy = false; }
+  }
+  // Words typed in any open box, and which boxes were open. `saved` is the box whose words were just stored.
+  const BOXES = '.edbox,.askbox,.conbox,.piecebox,.wheelbox';
+  function takeTyped(saved) {
+    const wheels = [...document.querySelectorAll('.wheelbox:not([hidden])')].filter(b => b.querySelector('fieldset')).map(b => b.id);
+    const pieces = [...document.querySelectorAll('.piecebox input')].filter(i => i.value && i.id !== saved).map(i => i.id);
+    const open = [...document.querySelectorAll(BOXES)].filter(b => b.id && b.id !== saved && !b.hidden && !b.matches('.wheelbox')).map(b => b.id);
+    const vals = [...document.querySelectorAll('.part input[id],.part textarea[id],.part select[id]')]
+      .filter(i => !i.dataset.mv && !(saved && (i.id === saved || i.closest('#' + CSS.escape(saved)))))
+      .filter(i => i.type === 'checkbox' ? i.checked !== i.defaultChecked : i.tagName === 'SELECT' ? i.selectedIndex > 0 : i.value !== i.defaultValue)
+      .map(i => ({ id: i.id, value: i.type === 'checkbox' ? i.checked : i.value, base: i.dataset.base }));
+    return { wheels, pieces, open, vals };
+  }
+  async function putTyped(t) {
+    for (const id of t.wheels) await wheelBox(id.slice(3));
+    t.pieces.forEach(id => pieceBox(id.slice(3)));
+    t.open.forEach(id => { const b = document.getElementById(id); if (b) b.hidden = false; });
+    t.vals.forEach(v => { const i = document.getElementById(v.id); if (!i) return;
+      if (i.type === 'checkbox') i.checked = v.value; else i.value = v.value;
+      if (v.base !== undefined) i.dataset.base = v.base; const more = i.closest('details'); if (more) more.open = true; });
+  }
+  function pieceBox(id) {
+    const bx = document.getElementById('art-' + id); if (!bx) return;
+    if (!bx.querySelector('.piecebox')) bx.querySelector('.more1').insertAdjacentHTML('afterend', `<div class="piecebox"><label for="pc-${e(id)}">What is the piece?</label><input type="text" id="pc-${e(id)}" maxlength="200" placeholder="Spoon from Niagara"><div class="row"><button type="button" data-piecesend="${e(id)}">Add the piece</button></div><p class="mut">The photo of everything stays as it is.</p></div>`);
   }
   function frames(d, fs, arts, art) {
     return `<ul class="pfr">${fs.map(f => `<li>
       <span class="frame" data-view="${e(f.id)}">${showable(f) ? '' : `<span class="doc" aria-hidden="true">${f.mime === 'application/pdf' ? 'PDF' : '🖼️'}</span>`}<span class="fn">${showable(f) ? '' : e((f.original_name || '').slice(0, 28))}</span></span>
       <span class="cap">${e(roleTxt(f))}${f.repeat_of ? ' · <span class="s unk">sent twice</span>' : ''}</span>
       <button type="button" class="q sm" data-dl="${e(f.id)}">Open original</button>
-      <label class="sr" for="mv-${e(f.id)}">Where this picture belongs</label>
+      ${mover(f, arts, art)}</li>`).join('')}</ul>`;
+  }
+  // One thing on its own: its sides large, side by side where there is room, one at a time where there isn't.
+  function looks(fs) {
+    return `<div class="look n${Math.min(fs.length, 3)}">${fs.length > 1 ? `<div class="row sides" role="group" aria-label="Sides">${fs.map((f, i) => `<button type="button" class="q" data-side="${e(f.id)}" aria-pressed="${!i}">${e(roleTxt(f))}</button>`).join('')}</div>` : ''}
+      <ul class="pfr big">${fs.map((f, i) => `<li data-of="${e(f.id)}"${i ? '' : ' class="on"'}>${showable(f) ? `<button type="button" class="frame" data-view="${e(f.id)}" data-big="${e(f.id)}" aria-label="Enlarge ${e(roleTxt(f))}"></button>`
+        : `<span class="frame"><span class="doc">${f.mime === 'application/pdf' ? 'PDF' : 'No preview'}</span><button type="button" class="q" data-dl="${e(f.id)}">Open original</button></span>`}<span class="cap">${fs.length > 1 ? e(roleTxt(f)) + ' · ' : ''}<span class="mut">${e(f.original_name || '')}</span>${f.repeat_of ? ' · <span class="s unk">sent twice</span>' : ''}</span></li>`).join('')}</ul></div>`;
+  }
+  const mover = (f, arts, art) => `<label class="sr" for="mv-${e(f.id)}">Where this picture belongs</label>
       <select id="mv-${e(f.id)}" data-mv="${e(f.id)}"><option value="">Move or mark…</option>
         ${Object.entries(ROLE).map(([k, l]) => `<option value="role:${k}">Mark as ${e(l)}</option>`).join('')}
-        ${arts.filter(x => !art || x.id !== art.id).map((x, i) => `<option value="art:${e(x.id)}">Move to ${e(ed(x, 'title') || (KIND[x.kind] || KIND.other)[1] + ' ' + (i + 1))}</option>`).join('')}
-        <option value="own">Make it its own thing</option></select></li>`).join('')}</ul>`;
-  }
-  function artCard(a, d, b, x, i, arts, parent) {
+        ${arts.filter(x => !art || x.id !== art.id).map((x, i) => `<option value="art:${e(x.id)}">Move to ${e(ed(x, 'title') || (detail() && filesOf(detail(), x)[0]?.original_name) || (KIND[x.kind] || KIND.other)[1] + ' ' + (i + 1))}</option>`).join('')}
+        <option value="own">Make it its own thing</option></select>`;
+  function artCard(a, d, b, x, i, arts, parent, from) {
     const k = KIND[ed(x, 'kind')] || KIND.other, fs = filesOf(d, x);
+    const heed = priv(b, 'living') !== 'no' || priv(b, 'children') !== 'no';   // said yes or not sure: shown first, not last
     const mine = l => l.from_artifact_id === x.id || l.to_artifact_id === x.id;
     const conf = d.links.filter(l => mine(l) && l.state === 'confirmed');
     const other = l => { const oa = d.arts.find(y => y.id === otherArt(l)), ob = oa && d.batches.find(y => y.id === oa.batch_id);
@@ -334,35 +462,30 @@ window.FFPond = (() => {
     const weak = rows.filter(r => !r.hits.length);
     const renderMatch = r => compareCard(x,r,other({from_artifact_id:x.id,to_artifact_id:r.other}));
     const T = [['title', 'Called'], ['date_text', 'When'], ['place_text', 'Where'], ['people_text', 'Who'], ['memory_text', 'Memory'], ['difference_note', 'How it’s different']];
-    const decided = x.status && x.status !== 'awaiting_review';
-    return `<section class="box part${parent ? ' kid' : ''}" id="art-${e(x.id)}" aria-labelledby="ah-${e(x.id)}">
-      <h2 id="ah-${e(x.id)}"><span aria-hidden="true">${k[0]}</span> ${parent ? 'Piece: ' : ''}${e(ed(x, 'title') || k[1])} <span class="sp"></span>${chip(x.status)}</h2>
-      ${fs.length ? frames(d, fs, arts, x) : ''}
-      <dl class="kvl said">${T.filter(([f]) => x[f] || (x.editorial && x.editorial[f])).map(([f, l]) => `<dt>${l}</dt><dd>${x.editorial && x.editorial[f] != null && x.editorial[f] !== x[f] ? `${e(x.editorial[f])} <span class="mut">(your wording; sent as “${e(x[f] || '')}”)</span>` : e(x[f])}</dd>`).join('') || '<dt>Words</dt><dd class="mut">None sent. That’s fine.</dd>'}</dl>
+        return `<section class="box part${parent ? ' kid' : ''}" id="art-${e(x.id)}" aria-labelledby="ah-${e(x.id)}">
+      <h2 id="ah-${e(x.id)}"><span aria-hidden="true">${k[0]}</span> <span class="nm">${parent ? 'Piece of ' + e(ed(parent, 'title') || 'a collection') + ': ' : ''}${e(ed(x, 'title') || k[1])}</span></h2>
+      ${fs.length ? looks(fs) : ''}
+      <div class="words">${heed ? from : ''}<dl class="kvl said">${T.filter(([f]) => x[f] || (x.editorial && x.editorial[f])).map(([f, l]) => `<dt>${l}</dt><dd>${x.editorial && x.editorial[f] != null && x.editorial[f] !== x[f] ? `${e(x.editorial[f])} <span class="mut">${x[f] ? `(your wording; sent as “${e(x[f])}”)` : '(added by you)'}</span>` : e(x[f])}</dd>`).join('') || '<dt class="none1">No words came with it.</dt>'}</dl>
       ${x.suggestion_kind === 'add_relative' && x.suggestion && (Array.isArray(x.suggestion.people) || Array.isArray(x.suggestion.changes)) ? `<div class="sugg"><p><b>${e(SK.add_relative)}</b></p>${relChain(x)}</div>`
         : x.suggestion_kind ? `<div class="sugg"><p><b>${e(SK[x.suggestion_kind] || 'A suggestion')}</b></p><dl class="kvl">${sugRows(x.suggestion || {})}</dl><p class="mut">Accepting it doesn’t change the archive by itself. Add it the usual way when you’re happy with it.</p></div>` : ''}
       <button type="button" class="pen" data-edit="${e(x.id)}" aria-label="Edit your wording for this thing">✎ <span>Edit</span></button>
-      <div class="edbox" id="ed-${e(x.id)}" hidden>${T.map(([f, l]) => `<label for="e-${f}-${e(x.id)}">${l}</label>${f === 'memory_text' ? `<textarea id="e-${f}-${e(x.id)}" data-f="${f}">${e(ed(x, f) || '')}</textarea>` : `<input type="text" id="e-${f}-${e(x.id)}" data-f="${f}" value="${e(ed(x, f) || '')}">`}`).join('')}
+      <div class="edbox" id="ed-${e(x.id)}" hidden>${T.map(([f, l]) => `<label for="e-${f}-${e(x.id)}">${l}</label>${f === 'memory_text' ? `<textarea id="e-${f}-${e(x.id)}" data-f="${f}" data-base="${e(ed(x, f) || '')}">${e(ed(x, f) || '')}</textarea>` : `<input type="text" id="e-${f}-${e(x.id)}" data-f="${f}" data-base="${e(ed(x, f) || '')}" value="${e(ed(x, f) || '')}">`}`).join('')}
         <div class="row"><button type="button" data-save="${e(x.id)}">Save wording</button><button type="button" class="q" data-cancel="${e(x.id)}">Cancel</button></div></div>
       ${rows.filter(r => r.hits.length).map(renderMatch).join('')}
       ${weak.length ? `<details class="compare-more"><summary>${pl(weak.length, 'possible connection', 'possible connections')} to check</summary>
         <p>Similar layouts can look alike. Look for different names, ingredients or handwritten notes.</p>
         ${weak.map(renderMatch).join('')}</details>` : ''}
       ${conf.length ? `<p class="mut">Connected: ${conf.map(l => `${e(REL[l.relation] || l.relation)}, ${other(l)}${l.note ? ` (“${e(l.note)}”)` : ''}`).join('; ')}</p>` : ''}
-      <div class="acts row" role="group" aria-label="Decide">
-        <button type="button" data-act="accept" data-art="${e(x.id)}"${x.status === 'accepted' ? ' aria-pressed="true"' : ''}>Accept</button>
-        <button type="button" class="q" data-ask="${e(x.id)}">Ask a question</button>
-        <button type="button" class="q" data-act="defer" data-art="${e(x.id)}">Later</button>
-        <button type="button" class="q" data-act="decline" data-art="${e(x.id)}">Decline</button>
-        <button type="button" class="q" data-con="${e(x.id)}">Connect…</button>
-        ${ed(x, 'kind') === 'collection' && !parent ? `<button type="button" class="q" data-piece="${e(x.id)}">Point out a piece</button>` : ''}
-        ${decided ? `<button type="button" class="t" data-act="reopen" data-art="${e(x.id)}">Undo</button>` : ''}
-      </div>
-      <div class="askbox" id="ask-${e(x.id)}" hidden><label for="aq-${e(x.id)}">Your question for ${e(nameOf(b))}</label><textarea id="aq-${e(x.id)}" maxlength="2000"></textarea><div class="row"><button type="button" data-asksend="${e(x.id)}">Save question</button></div><p class="mut">Saved with this thing. Pass it on to them yourself for now; messages to the family come later.</p></div>
+      ${heed ? '' : from}
+      <details class="more1"><summary>More</summary>
+        ${fs.map(f => `<div class="row"><span class="fl">${e(roleTxt(f))}</span><button type="button" class="q" data-dl="${e(f.id)}">Open original</button>${mover(f, arts, x)}</div>`).join('')}
+        <div class="acts row"><button type="button" class="q" data-con="${e(x.id)}">Connect…</button>
+        ${ed(x, 'kind') === 'collection' && !parent ? `<button type="button" class="q" data-piece="${e(x.id)}">Point out a piece</button>` : ''}</div></details>
+      <div class="askbox" id="ask-${e(x.id)}" hidden><label for="aq-${e(x.id)}">Your question for ${e(nameOf(b))}</label><textarea id="aq-${e(x.id)}" maxlength="2000"></textarea><div class="row"><button type="button" data-asksend="${e(x.id)}">Save question</button></div><p class="mut">Saved with this. Nothing is sent, so pass it on yourself.</p></div>
       <div class="conbox" id="con-${e(x.id)}" hidden><label for="cr-${e(x.id)}">How is it connected?</label><select id="cr-${e(x.id)}">${Object.entries(REL).filter(([r]) => r !== 'same_file').map(([r, l]) => `<option value="${r}">${e(l)}</option>`).join('')}</select>
         <label for="ct-${e(x.id)}">To</label><select id="ct-${e(x.id)}"><option value="">Nothing else (a note or question about this one)</option>${d.arts.filter(y => y.id !== x.id).slice(0, 300).map(y => { const yb = d.batches.find(z => z.id === y.batch_id); return `<option value="${e(y.id)}">${e(ed(y, 'title') || (KIND[y.kind] || KIND.other)[1])}, from ${e(yb ? nameOf(yb) : '')}</option>`; }).join('')}</select>
         <label for="cn-${e(x.id)}">Note</label><input type="text" id="cn-${e(x.id)}" maxlength="1000" placeholder="Grandma always doubled the cinnamon">
-        <div class="row"><button type="button" data-consend="${e(x.id)}">Save connection</button></div></div>
+        <div class="row"><button type="button" data-consend="${e(x.id)}">Save connection</button></div></div></div>
     </section>`;
   }
   async function paint(root, files) {
@@ -375,27 +498,72 @@ window.FFPond = (() => {
       el.innerHTML = ''; el.appendChild(img);
     }
   }
-  const sayP = t => { const s = document.getElementById('psay'); if (s) s.textContent = t; };
+  const sayP = (t, bad) => { const s = document.getElementById('psay'); if (!s) return; s.classList.toggle('clash', !!bad); s.setAttribute('role', bad ? 'alert' : 'status'); s.textContent = t; };
   async function rpc(name, args, ok) {
     const { error } = await X.sb.rpc(name, args);
     if (error) { sayP('That didn’t save. Please try again.'); return false; }
     if (ok) sayP(ok); return true;
   }
   const curArc = () => X.arc();
-  async function again(focusSel) { const a = curArc(); const id = location.hash.split('/').pop(); await batch(a, id); if (focusSel) { const el = document.querySelector(focusSel); el && el.focus(); } }
+  async function again(focusSel, saved) {
+    const a = curArc(), id = location.hash.split('/').pop();
+    if (await batch(a, id, { saved }) === false) { sayP('Saved, but the page couldn’t refresh. Your other words are still here.'); return false; }
+    if (focusSel) { const el = document.querySelector(focusSel); el && el.focus(); }
+    return true;
+  }
+  // Something to put right, in the line beside the buttons.
+  const sayBy = (id, text) => sayP(text, true);
+  // What the database holds for one item right now, so a second keeper never saves over the first without seeing it.
+  async function fresh(id) {
+    const { data, error } = await X.sb.from('contribution_artifact').select('*').eq('id', id).limit(1);
+    return error || !data || !data[0] ? null : data[0];
+  }
+  // One change at a time, in the order they were pressed: a quick second press waits for the first to finish.
+  let turn = Promise.resolve();
+  const inTurn = job => (turn = turn.then(job, job));
+  async function review(id, action, message, pressed) {
+    const seen = artOf(id) || pressed, now = await fresh(id);
+    if (!seen || !now) { sayBy(id, 'That didn’t save. Please try again.'); return false; }
+    if (now.status !== seen.status || String(now.reviewed_at || '') !== String(seen.reviewed_at || '')) {
+      const name = (STATUS[now.status] || STATUS.awaiting_review)[1];
+      if (await again()) sayBy(id, `Another keeper changed this while you had it open. It’s now marked “${name}”. Nothing of yours was saved. Press again if you still want to change it.`);
+      return false;
+    }
+    if (!await rpc('pond_review', message ? { p_artifact: id, p_action: action, p_message: message } : { p_artifact: id, p_action: action })) { sayBy(id, 'That didn’t save. Please try again.'); return false; }
+    return true;
+  }
+  async function saveWords(id) {
+    const bx = document.getElementById('ed-' + id); if (!bx) return;
+    const ed_ = {}, clash = [];
+    const changed = [...bx.querySelectorAll('[data-f]')].filter(i => i.value.trim() !== i.dataset.base.trim());
+    if (!changed.length) { sayBy(id, 'Nothing has changed yet.'); return true; }
+    const now = await fresh(id); if (!now) { sayBy(id, 'That didn’t save. Your words are still here. Please try again.'); return; }
+    changed.forEach(i => { const f = i.dataset.f, theirs = String(ed(now, f) || ''), mine = i.value.trim();
+      if (theirs.trim() !== i.dataset.base.trim() && theirs.trim() !== mine) { clash.push(`${bx.querySelector(`label[for="${CSS.escape(i.id)}"]`).textContent}: “${theirs || 'left empty'}”`); i.dataset.base = theirs; }
+      ed_[f] = mine; });
+    if (clash.length) { sayBy(id, `Another keeper saved this while you were typing. ${clash.join('. ')}. Your words are still in the boxes. Press Save wording again to use yours instead.`); return; }
+    if (!await rpc('pond_edit', { p_artifact: id, p_editorial: ed_ })) { sayBy(id, 'That didn’t save. Your words are still here. Please try again.'); return; }
+    if (await again(`[data-edit="${CSS.escape(id)}"]`, 'ed-' + id)) { sayP('Your wording is saved. What they sent is kept too.'); return true; }
+  }
 
   document.addEventListener('click', async ev => {
     const t = ev.target.closest('button'); if (!t || !X || !document.querySelector('.part, .famp, .pondl')) return;
     const d = t.dataset;
     if (d.dl) { const epoch=X.access?.epoch(); if(!available(epoch))return; t.disabled = true; const u = await viewUrl(d.dl, true); t.disabled = false; if (!available(epoch)||!t.isConnected)return; if (u) { const l = document.createElement('a'); l.href = u; l.rel = 'noopener noreferrer'; l.target = '_blank'; l.click(); } else sayP('Couldn’t open the original. Please try again.'); }
-    else if (d.act) { const A = { accept: 'Accepted. Nothing is shown to anyone yet.', defer: 'Saved for later.', decline: 'Declined. The pictures are kept, not deleted.', reopen: 'Undone.' };
-      if (await rpc('pond_review', { p_artifact: d.art, p_action: d.act }, A[d.act])) await again(`#art-${CSS.escape(d.art)} [data-act="${d.act === 'reopen' ? 'accept' : d.act}"]`), sayP(A[d.act]); }
+    else if (d.go !== undefined && STEP && !STEP.busy) { if (!d.go) return; const to = d.go, was = t.getAttribute('aria-label'), x = artOf(to); STEP.at = to; if (x) STEP.group = stateOf(x) === 'deferred' ? 'deferred' : 'awaiting_review'; STEP.last = null; STEP.from = 0;
+      await show(null, was ? `.stepbar [aria-label="${was}"]:not(:disabled), .stepbar [data-go]` : to === 'all' ? '.box [data-go]' : '.stepbar [data-go]:not(:disabled)'); scrollTo(0, 0); }
+    else if (d.side) { const w = t.closest('.look'); w.querySelectorAll('[data-side]').forEach(s => s.setAttribute('aria-pressed', s === t)); w.querySelectorAll('[data-of]').forEach(l => l.classList.toggle('on', l.dataset.of === d.side)); }
+    else if (d.big) { const im = t.querySelector('img'); if (!im) return; const g = document.getElementById('zoomDlg'), z = document.getElementById('zImg'); z.src = im.src; z.alt = im.alt; z.classList.remove('full'); g.dataset.from = '';
+      document.getElementById('zT').textContent = t.closest('.part').querySelector('h2 .nm').textContent; document.getElementById('zC').innerHTML = '<button type="button" class="q" data-full aria-pressed="false">Actual size</button>'; g.classList.add('pondz'); g.showModal(); document.getElementById('zX').focus(); g.addEventListener('close', () => { g.classList.remove('pondz'); z.classList.remove('full'); z.removeAttribute('src'); t.isConnected && t.focus({ preventScroll: true }); }, { once: true }); }
+    else if (d.full !== undefined) { const on = document.getElementById('zImg').classList.toggle('full'); t.setAttribute('aria-pressed', on); }
+    // A second quick press must never decide the next picture: presses wait for the save, and for half a second after.
+    else if (d.act) { if (!STEP || STEP.busy || Date.now() < STEP.from) return; await inTurn(() => decide(d.art, d.act, null)); }
     else if (d.ask) { const bx = document.getElementById('ask-' + d.ask); bx.hidden = !bx.hidden; if (!bx.hidden) bx.querySelector('textarea').focus(); }
     else if (d.asksend) { const m = (document.getElementById('aq-' + d.asksend).value || '').trim(); if (!m) { sayP('Type your question first.'); return; }
-      if (await rpc('pond_review', { p_artifact: d.asksend, p_action: 'needs_clarification', p_message: m })) { await again(`#art-${CSS.escape(d.asksend)} [data-ask]`); sayP('Question saved.'); } }
+      await inTurn(() => decide(d.asksend, 'needs_clarification', m)); }
     else if (d.con) { const bx = document.getElementById('con-' + d.con); bx.hidden = !bx.hidden; if (!bx.hidden) bx.querySelector('select').focus(); }
     else if (d.consend) { const id = d.consend, rel = document.getElementById('cr-' + id).value, to = document.getElementById('ct-' + id).value || null, note = document.getElementById('cn-' + id).value.trim() || null;
-      if (await rpc('pond_link', { p_from: id, p_relation: rel, p_to_artifact: to, p_note: note })) { await again(`#art-${CSS.escape(id)} [data-con]`); sayP('Connection saved.'); } }
+      if (await rpc('pond_link', { p_from: id, p_relation: rel, p_to_artifact: to, p_note: note })) { if (await again(`#art-${CSS.escape(id)} [data-con]`, 'con-' + id)) sayP('Connection saved.'); } }
     else if (d.lk || d.pair) {
       const id = d.first || d.pair, select = document.getElementById('rel-' + id);
       const reject = d.st === 'rejected', rel = reject ? null : select?.value;
@@ -413,27 +581,24 @@ window.FFPond = (() => {
             }
           }
         }
-        await again(); sayP(reject ? 'Marked not related. Both are kept.' : 'Kept both, connected.');
+        if (await again()) sayP(reject ? 'Marked not related. Both are kept.' : 'Kept both, connected.');
       } finally { buttons.forEach(el => el.disabled = false); }
     }
     else if (d.edit) { const bx = document.getElementById('ed-' + d.edit); bx.hidden = !bx.hidden; if (!bx.hidden) bx.querySelector('input,textarea').focus(); }
     else if (d.cancel) { document.getElementById('ed-' + d.cancel).hidden = true; document.querySelector(`[data-edit="${CSS.escape(d.cancel)}"]`).focus(); }
-    else if (d.save) { const bx = document.getElementById('ed-' + d.save), ed = {}; bx.querySelectorAll('[data-f]').forEach(i => { ed[i.dataset.f] = i.value.trim(); });
-      if (await rpc('pond_edit', { p_artifact: d.save, p_editorial: ed })) { await again(`[data-edit="${CSS.escape(d.save)}"]`); sayP('Your wording is saved. What they sent is kept too.'); } }
-    else if (d.piece) { const id = d.piece, bx = document.getElementById('art-' + id); let f = bx.querySelector('.piecebox');
-      if (!f) { bx.querySelector('.acts').insertAdjacentHTML('afterend', `<div class="piecebox"><label for="pc-${e(id)}">What is the piece?</label><input type="text" id="pc-${e(id)}" maxlength="200" placeholder="Spoon from Niagara"><div class="row"><button type="button" data-piecesend="${e(id)}">Add the piece</button></div><p class="mut">The photo of everything stays as it is.</p></div>`); }
-      document.getElementById('pc-' + id).focus(); }
+    else if (d.save) { t.disabled = true; try { await inTurn(() => saveWords(d.save)); } finally { t.disabled = false; } }
+    else if (d.piece) { pieceBox(d.piece); document.getElementById('pc-' + d.piece)?.focus(); }
     else if (d.wheelopen) { await wheelBox(d.wheelopen); }
     else if (d.wheelapply) { await wheelApply(d.wheelapply, t); }
     else if (d.piecesend) { const id = d.piecesend, v = document.getElementById('pc-' + id).value.trim(); if (!v) { sayP('Type what the piece is.'); return; }
-      if (await rpc('pond_new_item', { p_parent: id, p_kind: 'treasure', p_title: v })) { await again(`#art-${CSS.escape(id)} [data-piece]`); sayP(`Piece added: ${v}.`); } }
+      if (await rpc('pond_new_item', { p_parent: id, p_kind: 'treasure', p_title: v })) { if (await again(`#art-${CSS.escape(id)} [data-piece]`, 'pc-' + id)) sayP(`Piece added: ${v}.`); } }
   });
   document.addEventListener('change', async ev => {
     const s = ev.target.closest('select[data-mv]'); if (!s || !s.value) return;
     const v = s.value, fid = s.dataset.mv; let args = { p_file: fid };
     if (v.startsWith('role:')) args.p_part_role = v.slice(5); else if (v.startsWith('art:')) args.p_artifact = v.slice(4); else args.p_artifact = null;
     if (v.startsWith('role:')) { const f = detail()?.files.find(x => x.id === fid); args.p_artifact = f ? f.artifact_id : null; }
-    if (await rpc('pond_set_file', args)) { await again(`#mv-${CSS.escape(fid)}`); sayP('Picture moved.'); }
+    if (await rpc('pond_set_file', args)) { if (await again(`#mv-${CSS.escape(fid)}`)) sayP('Picture moved.'); }
   });
 
   // ---------- "Add to Wheel": an explicit keeper step after review (keeper slices 0035) ----------

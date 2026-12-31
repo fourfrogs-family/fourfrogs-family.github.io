@@ -36,7 +36,7 @@ publish_once() {
   cat "$RUNNER_TEMP/applied.txt"
   python3 -I tools/faq/build_faq.py || return 1
   python3 -I tools/about/build_about.py || return 1
-  python3 -I -c "t=open('about/index.html',encoding='utf-8').read(); assert t.count('class=\"ph\"')==1 and t.count('<script')==3 and t.rstrip().endswith('</html>') and 'ff-footer.js' in t, 'about page'" || return 1
+  python3 -I -c "import re; t=open('about/index.html',encoding='utf-8').read(); tags=re.findall(r'<script[^>]*>', t, re.I); src=sorted(re.sub(r'\?.*', '', u) for u in re.findall(r'<script[^>]*?src=\"([^\"]*)', t, re.I)); assert t.count('class=\"ph\"')==1 and src==['/assets/engine/v1.9.0/ff-footer.js','/assets/feedback/ff-feedback.js','/assets/site-header/site-header.js'] and len(tags)==len(src)+1 and t.rstrip().endswith('</html>') and 'ff-footer.js' in t, 'about page'" || return 1
   # The layout comes from the generator's template; text can't change it. Sanity checks on the result:
   python3 -I -c "import json,re,sys; t=open('faq/index.html',encoding='utf-8').read(); m=re.search(r'<script type=\"application/json\" id=\"faq-index\">(.*?)</script>', t, re.S); assert m and '<' not in m.group(1), 'search index'; json.loads(m.group(1)); assert t.rstrip().endswith('</html>') and 'ff-footer.js' in t, 'page end'" || return 1
   for f in faq/q/*/index.html; do [ "$(grep -o 'class="ph q"' "$f" | wc -l)" = 1 ] || { echo "::error::$f lost its question row"; return 1; }; done

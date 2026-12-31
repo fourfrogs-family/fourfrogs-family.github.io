@@ -5,7 +5,8 @@
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
-const safeImg = u => /^img\/[\w.\-]+\.jpg$/.test(u || '') ? '/keeper/' + u : '';
+// a choice is a file beside the picker (img/…) or a picture already on one of this site's archives
+const safeImg = u => /^img\/[\w.\-]+\.jpg$/.test(u || '') ? '/keeper/' + u : /^\/(georgeson-hiam|harris-ledford-archive)\/(?!.*\.\.)[\w\-.\/]+\.(jpg|png)$/.test(u || '') ? u : '';
 const fmt = t => { try { return new Date(t).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch { return ''; } };
 // sitemap v1.0 role names (keeper, co-keeper, member, viewer, researcher); contributor = may add, is not a member
 const ROLE = { owner: 'Keeper', editor: 'Co-keeper', contributor: 'Contributor', viewer: 'Viewer', member: 'Family member', researcher: 'Researcher' };
@@ -16,7 +17,7 @@ const HELP = 'ribbit@fourfrogs.family';
 const FROM = (() => { const ok = n => n && n.length < 400 && /^\/(?![\/\\])[\w\-.\/%?=&#~]*$/.test(n) && !/^\/(account|sign-in)\//.test(n);
   const n = new URLSearchParams(location.search).get('from'); if (location.search) history.replaceState(null, '', location.pathname + location.hash);
   try { if (ok(n)) sessionStorage.setItem('ff-acct-from', n); const v = sessionStorage.getItem('ff-acct-from'); return ok(v) ? v : ''; } catch { return ok(n) ? n : ''; } })();
-let INV = [], ACC = {}, REQS = [], ASKS = [], DECL = [], JOINQ = {}, REQERR = false, CLOSING = null;
+let INV = [], SAIDNO = [], CANNO = false, ACC = {}, REQS = [], ASKS = [], DECL = [], JOINQ = {}, REQERR = false, CLOSING = null;
 // public family pages name their own Wheel; a request never learns a family's name from the database (0037)
 const NAMES = { GH: 'the Georgeson–Hiam family', HLA: 'the Harris–Ledford family', MV: 'the example family' };
 const askName = c => NAMES[c] || 'this family';
@@ -83,10 +84,10 @@ async function load() {
   // an invited person may not read the archive's name until they accept (0007 archive_read: active members only)
   INV = (mem || []).filter(x => x.status === 'invited' && !x.ended_at && (!x.expires_at || new Date(x.expires_at) > new Date()))
     .map(m => { const a = (arcs || []).find(x => x.id === m.archive_id); return { id: m.archive_id, code: a ? a.code : '', name: a ? a.name : 'a family Wheel', role: m.role }; });
-  const [acc, rq, tg, jr, cl] = await Promise.all([
+  const [acc, rq, tg, jr, cl, dn] = await Promise.all([
     sb.from('account').select('display_name, preferences, adult_attested_at').eq('user_id', USER.id).maybeSingle(),
     sb.from('privacy_request').select('id, kind, status, created_at, due_at, resolution_note').eq('requester_user', USER.id).order('created_at', { ascending: false }),
-    FFF.fn('contribute', { op: 'targets' }, { timeout: 8000 }), sb.rpc('join_request_mine'), sb.rpc('account_closure_mine')]);
+    FFF.fn('contribute', { op: 'targets' }, { timeout: 8000 }), sb.rpc('join_request_mine'), sb.rpc('account_closure_mine'), sb.rpc('invitation_declined_mine')]);
   ACC = acc.data || {};
   CLOSING = (!cl.error && cl.data && cl.data.erase_after) ? cl.data : null;   // D3: closing, 30 days to keep it
   // a failed read is never shown as "nothing waiting" (Council 20 Dec, critical): say we couldn't check, offer Try again
@@ -96,6 +97,9 @@ async function load() {
   // an approved request is now an invitation: name it from the request (the person can't read the archive yet)
   const yes = (jr.data || []).filter(r => r.status === 'approved'), blank = INV.filter(i => !i.code);
   blank.forEach(i => { const r = yes.find(x => x.archive_id && x.archive_id === i.id) || (yes.length === 1 && blank.length === 1 ? yes[0] : null); if (r) { i.code = r.archive_code; i.name = 'Joining ' + askName(r.archive_code); i.fromAsk = true; } });
+  // invitations they privately said no to are put away; the family isn't told (0057). If this can't be checked, all are shown.
+  CANNO = !dn.error; const no = new Set((dn.data || []).map(x => x.archive_id));
+  SAIDNO = INV.filter(a => no.has(a.id)); INV = INV.filter(a => !no.has(a.id));
   ((tg.ok && tg.data.archives) || []).forEach(t => { const a = (arcs || []).find(x => x.id === t.id) || t;
     if (a.code && !ARCS.some(x => x.code === a.code)) ARCS.push({ id: a.id, code: a.code, name: a.name, role: 'contributor', keeper: false }); });
   ARCS.sort((a, b) => a.name.localeCompare(b.name));
@@ -208,10 +212,20 @@ function pendingList() {
 }
 function invitations() {
   view('Invitations and requests', `<div class="grid">
-   <section class="box"><h2>Invitations</h2>${INV.length ? `${ACC.adult_attested_at ? '' : '<label class="chk"><input type="checkbox" id="invAdult" aria-describedby="invS"> I’m 18 or older</label>'}<ul class="lst">${INV.map(a => `<li class="it2"><b>${esc(a.name)}</b> <span class="mut">${a.fromAsk ? 'The keeper approved your request. ' : ''}Your role will be ${esc(ROLE[a.role] || a.role)}.</span><div class="row"><button type="button" data-acc="${esc(a.id)}">Accept</button></div></li>`).join('')}</ul>` : '<p class="mut">None waiting.</p>'}
-     ${INV.length ? `<p class="mut">You join only if you press Accept. Not sure who it’s from? Check with the family member who told you about it, or write to ${HELP}.</p>` : ''}<p><a href="#start">Have a code? Type it here</a></p><p id="invS" class="mut" role="status"></p></section>
+   <section class="box"><h2>Invitations</h2>${INV.length ? `${ACC.adult_attested_at ? '' : '<label class="chk"><input type="checkbox" id="invAdult" aria-describedby="invS"> I’m 18 or older</label>'}<ul class="lst">${INV.map(a => `<li class="it2"><b>${esc(a.name)}</b> <span class="mut">${a.fromAsk ? 'The keeper approved your request. ' : ''}Your role will be ${esc(ROLE[a.role] || a.role)}.</span><div class="row"><button type="button" data-acc="${esc(a.id)}">Accept</button>${CANNO ? `<button type="button" class="q" data-no="${esc(a.id)}">No thanks</button>` : ''}</div></li>`).join('')}</ul>` : '<p class="mut">None waiting.</p>'}
+     ${INV.length ? `<p class="mut">You join only if you press Accept.${CANNO ? ' If you press No thanks, we don’t tell the family.' : ''} Not sure who it’s from? Check with the family member who told you about it, or write to ${HELP}.</p>` : ''}${SAIDNO.length ? `<details class="hist"><summary>Invitations you said no to</summary><ul class="lst">${SAIDNO.map(a => `<li class="it2"><b>${esc(a.name)}</b><div class="row"><button type="button" class="q" data-unno="${esc(a.id)}">Change my mind</button></div></li>`).join('')}</ul></details>` : ''}<p><a href="#start">Have a code? Type it here</a></p><p id="invS" class="mut" role="status"></p></section>
    <section class="box"><h2 id="rqH" tabindex="-1">Your requests</h2>${REQS.length || ASKS.length || DECL.length || REQERR ? pendingList().replace(/<li class="it2"><b>Invitation[\s\S]*?<\/li>/g, '') : '<p class="mut">None.</p>'}</section></div>`);
 }
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button[data-no], button[data-unno]'); if (!b) return;
+  const id = b.dataset.no || b.dataset.unno, no = !!b.dataset.no; b.disabled = true;
+  const { error } = await sb.rpc(no ? 'invitation_decline' : 'invitation_decline_undo', { p_archive: id });
+  if (error) { b.disabled = false; $('invS').textContent = `That didn’t save, so nothing changed. Try again, or write to ${HELP}.`; return; }
+  if (no) { SAIDNO = SAIDNO.concat(INV.filter(a => a.id === id)); INV = INV.filter(a => a.id !== id); }
+  else { INV = INV.concat(SAIDNO.filter(a => a.id === id)); SAIDNO = SAIDNO.filter(a => a.id !== id); }
+  rail(); render();
+  const st = $('invS'); st.textContent = no ? 'Put away. We don’t tell the family.' : 'The invitation is waiting for you again.'; st.tabIndex = -1; st.focus();
+});
 document.addEventListener('click', async e => {
   const b = e.target.closest('button[data-acc]'); if (!b) return;
   // the 18+ confirmation is only ever saved from a tick the person made themselves, never from pressing Accept
@@ -448,26 +462,38 @@ function reviewList(a) {
    <section class="box"><h2>Your choices (${d.length})</h2>${d.length ? `<ul class="lst">${d.map(row).join('')}</ul>` : '<p class="mut">None yet.</p>'}</section>` : '<section class="box"><p class="mut">Nothing to review right now.</p></section>'}`);
   if (lastList) { const el = document.getElementById(lastList); if (el) el.focus(); lastList = null; }
 }
-function credit(c) { const s = safeUrl(c.source); return `<span class="mut">${c.credit ? esc(c.credit) + ' · ' : ''}${esc(c.licence)}${s ? ` · <a href="${esc(s)}" target="_blank" rel="noopener noreferrer">original source ↗</a>` : ''}</span>`; }
-const safeStory = u => /^\/harris-ledford-archive\/[\w.\-]+\.html(\?[\w=&]*)?$/.test(u || '') ? u : '';
+function credit(c) { const s = safeUrl(c.source); return `<span class="mut">${esc([c.credit, c.licence].filter(Boolean).join(' · '))}${s ? ` · <a href="${esc(s)}" target="_blank" rel="noopener noreferrer">original source ↗</a>` : ''}</span>`; }
+const safeStory = u => /^\/(?:georgeson-hiam|harris-ledford-archive)\/[\w.\-]+\.html(\?[\w=&]*)?$/.test(u || '') ? u : '';
+// Clippings kept in the Georgeson–Hiam private store open through the archive's own 10-minute links, never as files here.
+const CLIPS = 'https://nxxbizvubhudwqahkgbg.supabase.co/functions/v1/gh-clipping-links';
+let clipFor = {};
+async function loadClips(cands) {
+  clipFor = {};
+  const names = [...new Set(cands.map(c => c.clip).filter(n => /^img-[a-z0-9]{10}\.jpg$/.test(n || '')))]; if (!names.length) return;
+  const got = await fetch(CLIPS + '?n=' + names.join(','), { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  names.forEach(n => { const u = got[n];
+    if (typeof u === 'string' && u.startsWith('https://nxxbizvubhudwqahkgbg.supabase.co/')) clipFor[n] = u;
+    document.querySelectorAll(`img[data-clip="${n}"]`).forEach(i => { if (clipFor[n]) i.src = clipFor[n]; else i.closest('button').outerHTML = '<p class="mut">The clipping didn’t load. Reload the page to try again.</p>'; }); });
+}
+const candImg = c => c.clip ? `<img class="whole" data-clip="${esc(c.clip)}" alt="">` : `<img${c.whole ? ' class="whole"' : ''} src="${esc(safeImg(c.img))}" alt="" loading="lazy">`;
 function story(sl) { const st = sl.story; if (!st) return ''; const u = safeStory(st.url);
   return `<section class="box"><h2>What this picture is for</h2><p>The story ${u ? `<a href="${esc(u)}">${esc(st.title)}</a>` : `<b>${esc(st.title)}</b>`}${st.where ? ' on the ' + esc(st.where) : ''}${st.when || st.place ? ` (${esc([st.place, st.when].filter(Boolean).join(', '))})` : ''}.</p>${st.excerpt ? `<p class="mut">${esc(st.excerpt)}</p>` : ''}</section>`; }
-function zoom(a, sl, c) { const d = $('zoomDlg'); $('zImg').src = safeImg(c.full || c.img); $('zImg').alt = c.title; $('zT').textContent = c.title; $('zC').innerHTML = credit(c); d.showModal(); $('zX').focus(); }
+function zoom(a, sl, c) { const d = $('zoomDlg'); $('zImg').src = c.clip ? clipFor[c.clip] || '' : safeImg(c.full || c.img); $('zImg').alt = c.title; $('zT').textContent = c.title; $('zC').innerHTML = credit(c); d.showModal(); $('zX').focus(); }
 function reviewItem(a, slot) {
   const r = reviews(a).find(x => x.sl.id === slot); if (!r) { reviewList(a); return; }
   const { sl, p } = r, pre = sl.kind === 'pre', dis = busy ? ' disabled' : '';
   const picked = id => p && (p.choice === id || (pre && id === 'c1' && p.choice === 'keep'));
   const none = p && (p.choice === 'none' || p.choice === 'drop');
-  const next = reviews(a).find(x => !x.p && x.sl.id !== slot);
+  const all = reviews(a), at = all.indexOf(all.find(x => x.sl.id === slot)), next = [...all.slice(at + 1), ...all.slice(0, at)].find(x => !x.p);
   view(sl.label, `<p class="mut">${esc(sl.context || (pre ? 'We think this picture fits. Choose it, or say none of these and we’ll look again.' : ''))}</p>
    ${p ? `<p class="saved" role="status">${chip(p)} Your choice: <b>${esc(choiceText(sl, p))}</b>, ${esc(fmt(p.created_at))}. ${p.status === 'picked' ? 'The team has it now.' : 'The team checks it next.'} You can change it; your newest choice counts.</p>` : ''}
    ${story(sl)}
-   <div class="cands">${sl.cands.map(c => `<div class="cand${picked(c.id) ? ' on' : ''}">${pre ? '<span class="tag">Our pick</span>' : ''}<button type="button" class="zoom" data-zoom="${esc(c.id)}" aria-label="Enlarge: ${esc(c.title)}"><img src="${esc(safeImg(c.img))}" alt="" loading="lazy"></button><b>${esc(c.title)}</b>${c.note ? `<span class="mut">${esc(c.note)}</span>` : ''}${credit(c)}
+   <div class="cands">${sl.cands.map(c => `<div class="cand${picked(c.id) ? ' on' : ''}">${pre ? '<span class="tag">Our pick</span>' : ''}<button type="button" class="zoom" data-zoom="${esc(c.id)}" aria-label="Enlarge: ${esc(c.title)}">${candImg(c)}</button>${c.tag ? `<span class="tag">${esc(c.tag)}</span>` : ''}<b>${esc(c.title)}</b>${c.note ? `<span class="mut">${esc(c.note)}</span>` : ''}${credit(c)}
      <button type="button" data-a="${esc(a.code)}" data-s="${esc(sl.id)}" data-c="${pre ? 'keep' : esc(c.id)}" aria-pressed="${!!picked(c.id)}"${dis}>${picked(c.id) ? '✓ Chosen' : 'Choose this'}</button></div>`).join('')}</div>
-   <div class="none row"><button type="button" class="q" data-a="${esc(a.code)}" data-s="${esc(sl.id)}" data-c="${pre ? 'drop' : 'none'}" aria-pressed="${!!none}"${dis}>${none ? '✓ None of these' : 'None of these'}</button></div>
+   <div class="none row"><button type="button" class="q" data-a="${esc(a.code)}" data-s="${esc(sl.id)}" data-c="${pre ? 'drop' : 'none'}" aria-pressed="${!!none}"${dis}>${none ? '✓ None of these' : 'None of these'}</button>${next ? `<a class="nextpick" href="#a/${esc(a.code)}/reviews/${esc(next.sl.id)}">Next: ${esc(next.sl.label)} →</a>` : ''}</div>
    <section class="box"><label for="note">Note for the team about this picture (optional)</label><textarea id="note" maxlength="2000"></textarea><div class="row"><button type="button" class="q" id="saveNote" data-a="${esc(a.code)}" data-slot="${esc(sl.id)}">Save note</button><span class="mut" id="noteS" role="status"></span></div><p class="mut">Sent with your choice, or on its own with Save note. Please keep private details about living relatives out of notes.</p></section>
-   <div id="say" role="status"></div>
-   ${next ? `<p><a href="#a/${esc(a.code)}/reviews/${esc(next.sl.id)}">Next waiting: ${esc(next.sl.label)} →</a></p>` : ''}`, [`a/${a.code}/reviews`, 'All reviews']);
+   <div id="say" role="status"></div>`, [`a/${a.code}/reviews`, 'All reviews']);
+  loadClips(sl.cands);
 }
 document.addEventListener('click', e => { if (e.target.closest('#menuBtn')) { $('rail').classList.toggle('open'); rail(); $('menuBtn').focus(); } });
 document.addEventListener('click', e => {
@@ -568,7 +594,7 @@ function render() {
 window.addEventListener('hashchange', e => {
   if (!USER || $('shell').hidden) return;
   const old = decodeURIComponent((e.oldURL.split('#')[1]) || ''); const om = old.match(/^a\/[A-Z0-9]+\/reviews\/([a-z0-9-]+)$/);
-  if (om) lastList = 'r-' + om[1];
+  lastList = om && /\/reviews$/.test(location.hash) ? 'r-' + om[1] : null; // only a return to the list keeps the place; the next story opens at its top
   const back = !!lastList; if (!back) window.scrollTo(0, 0); render(); if (!back) M().focus({ preventScroll: true }); });
 
 (async () => {

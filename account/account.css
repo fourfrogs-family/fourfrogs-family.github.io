@@ -135,6 +135,8 @@ button.zoom{all:unset;display:block;cursor:zoom-in;border-radius:6px;position:re
 button.zoom:focus-visible{outline:3px solid var(--pond);outline-offset:2px}
 button.zoom::after{content:'⤢ Enlarge';position:absolute;right:6px;bottom:6px;background:rgba(42,26,44,.85);color:#fff;font-size:15px;font-weight:600;padding:2px 8px;border-radius:99px}
 button.zoom img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:var(--line);display:block}
+.cand img.whole{object-fit:contain}
+.nextpick{display:inline-flex;align-items:center;min-height:44px}
 dialog#zoomDlg{width:min(96vw,1100px);max-height:94vh;border:0;border-radius:12px;padding:12px;background:var(--card);color:var(--ink)}
 dialog#zoomDlg::backdrop{background:rgba(20,12,22,.75)}
 #zImg{display:block;max-width:100%;max-height:72vh;margin:0 auto;border-radius:6px}
@@ -186,3 +188,22 @@ select{min-height:44px;max-width:100%}
 
 /* Notifications: one row per kind, four choices side by side (wrap on a phone) */
 .ntf fieldset{border-top:1px solid var(--line,rgba(127,127,127,.3));padding:8px 0 2px;margin:0}.ntf legend{float:left;width:100%;padding:0}.ntf legend .mut{display:block;font-weight:400;font-size:.9em}.ntf .seg{clear:both;display:flex;flex-wrap:wrap;gap:0 18px}.ntf .seg label.chk{margin:0}
+
+/* New from family, one thing at a time (31 Dec 2026): the picture large, its words beside it, four buttons that keep their place */
+.who1{margin:0}main:has(.step)>.back{float:right;margin:0}main:has(.step) .head{margin:0;min-height:44px}.step{display:flex;flex-direction:column}
+.stepbar{display:flex;align-items:center;gap:8px;min-height:44px}.stepbar .sp{flex:1}.stepbar [aria-label]{width:44px;padding:0;font-size:22px;line-height:1}
+.step .part{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;border-top:0;padding:4px 0 12px;margin-top:0!important;align-content:start;flex:1}
+.step .part.kid{margin-left:0}.step .part>h2{margin:0}
+.look{display:grid;gap:8px;align-content:start}.sides{margin:0!important}.sides [aria-pressed=true]{background:var(--rib);border-color:var(--pond)}
+.pfr.big{grid-template-columns:minmax(0,1fr);gap:12px}.pfr.big li:not(.on){display:none}
+.pfr.big .frame{width:100%;height:min(56vh,620px);padding:0;gap:8px;align-content:center;background:#efe6d2;border:1px solid var(--line);color:#4a4250;cursor:zoom-in}.pfr.big span.frame{cursor:default}.pfr.big span.frame button{width:auto;color:#351f38;border-color:#8a6a8d}
+.words{display:grid;gap:8px;align-content:start}.none1{grid-column:1/-1}
+.more1>summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}.more1 .row{margin:0 0 8px}.more1 .fl{min-width:4.5em}.more1 select{flex:1 1 150px}.more1 .acts{border-top:0;padding-top:0}
+.decide{position:sticky;bottom:0;z-index:4;background:var(--bg);border-top:1.5px solid var(--lav);padding:4px 0 8px;margin-bottom:-40px}
+.said1{display:flex;align-items:center;gap:8px;min-height:44px}.said1 p{flex:1;margin:0;font-size:15px}.said1 button{flex:none}.said1 .clash{color:light-dark(#8a1c1c,#ffd6d6);font-weight:600}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.four [aria-pressed=true]{background:var(--rib);border-color:var(--pond);color:var(--ink);box-shadow:inset 0 0 0 1px var(--pond)}
+.names{margin:0;padding-left:2.2em;columns:18em}.names li{break-inside:avoid}.names button{text-align:left;overflow-wrap:anywhere}
+html:has(.decide){scroll-padding-bottom:190px}
+dialog.pondz{width:96vw;max-width:none}dialog.pondz .head{position:sticky;top:-12px;background:var(--card);margin:0 0 8px;z-index:1}#zImg.full{max-width:none;max-height:none}
+@media (min-width:901px){.step .part:has(.look){grid-template-columns:minmax(0,1.9fr) minmax(260px,1fr);column-gap:24px}.step .part>h2{grid-column:1/-1}.look.n2 .pfr.big{grid-template-columns:1fr 1fr}.look.n2 .pfr.big li{display:grid}.look.n2 .sides{display:none}.words{max-height:none}}
+@media (max-width:600px){.four{grid-template-columns:1fr 1fr}.pfr.big .frame{height:min(42vh,420px)}}

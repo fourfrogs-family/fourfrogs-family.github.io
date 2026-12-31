@@ -211,8 +211,6 @@ REFUND_TERMS = {}   # e.g. {'support': '<p class="note">...</p>'} once adopted
 # 30 Dec reformat (Halley "this page needs reformatting"): Counsel's interim line is said ONCE, under the header row,
 # and each paused section keeps a short "Online payments paused." in its button's place, so nothing jumps when it reopens.
 PAUSE_NOTE = '<p class="paused">Online payments paused.</p>'
-PAUSE_ALL = ('<p class="note pause-all">Online payments for these options are paused. For help with an existing payment or gift '
-             'code, email <a class="link" href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a>.</p>')
 SELLER = '<p class="note">Halley Day LLC operates Four Frogs Family and is the seller for this offer. Stripe processes the payment.</p>'
 SELLER_SUP = '<p class="note">Halley Day LLC operates Four Frogs Family and receives this payment. Stripe processes the payment.</p>'
 SELLER_CHIP = ('<p class="note">Stripe is the seller for this payment. Halley Day LLC, operating Four Frogs Family, provides the '
@@ -279,42 +277,57 @@ WAIT = """<section class="first" id="waitlist" aria-labelledby="h-wl">
 </section>"""
 WAIT_CSS = """  /* phones: Tell us steps aside while someone is in the waitlist form, so it never covers the field */
   @media (max-width:599px){body:has(#wl:focus-within) .fffb{visibility:hidden}}
-.pause-all .link{padding:12px 0}
-.first{margin:0 0 32px;max-width:44em}
+.first{margin:0 0 28px;max-width:44em;border-top:1px solid var(--line);padding:16px 0 0}
+/* sections on the page, no boxes; one row per length of time */
+.cl{max-width:44em;margin:0 0 28px;border-top:1px solid var(--line);padding:16px 0 0}
+.ph+.cl{border-top:0;padding-top:0}
+.cl p{margin:0 0 12px}
+.terms{margin:0 0 12px;padding:0;list-style:none;border-top:1px solid var(--line)}
+.terms li{display:flex;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--line)}
+.terms b{color:var(--purple)}
+.terms .amt{margin-left:auto;font-size:20px}
+.cl details{border-bottom:1px solid var(--line)}
+.cl summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;color:var(--purple);list-style:none}
+.cl summary::-webkit-details-marker{display:none}
+.cl summary:focus-visible{outline:3px solid var(--purple);outline-offset:2px;border-radius:6px}
+.cl summary::after{content:'+';margin-left:auto;font-size:22px;padding:0 8px}
+.cl details[open] summary::after{content:'\\2212'}
+.cl .help{margin:12px 0 0}
+.cl .link{display:inline-block;padding:10px 0}
 .wl-row{display:flex;flex-wrap:wrap;gap:12px}
 .wl-row input[type=email]{flex:1 1 16em;width:auto}
 @media (max-width:600px){.wl-row .btn{flex:1 1 100%}}
 """
-preview = f"""<div class="ph"><h1>Family &amp; Friends &mdash; Free preview</h1></div>
+# Halley's card, 31 Dec 2026 ("Prices first, then the waitlist"): title Prices, one list by length of time, the pause line,
+# then the waitlist. Chip in, gift card and support keep Counsel's words and fold away at the bottom. What happens when
+# the time runs out is NOT on the page: how long viewing and a free copy stay open isn't decided, and Counsel hasn't seen it.
+assert GIFT_WHEELS_SOLD < GIFT_WHEELS_CAP, 'the founding prices are gone: decide the new ones first'
+assert 'gift_wheel' in PAUSED, 'this list has no pay button yet: it needs one checkout link per length of time first'
+AIM = 'We&rsquo;re aiming to launch in early 2027. We haven&rsquo;t set a date.'
+TERMS = [('1 year', 99), ('3 years', 149), ('5 years', 199)]   # founding offer, first GIFT_WHEELS_CAP families, build included
+HELP = 'mailto:ribbit@fourfrogs.family'
+fold = lambda t, body: f'<details><summary>{t}</summary>\n  {body}\n </details>' if body else ''
+preview = f"""<div class="ph"><h1>Prices</h1></div>
+<section class="cl" aria-labelledby="h-long">
+ <h2 id="h-long">Choose how long</h2>
+ <p>We build a Family Wheel for your family and look after it for the time you choose. Every price includes building it.</p>
+ <ul class="terms">{''.join(f'<li><b>{t}</b><span class="amt">${a}</span></li>' for t, a in TERMS)}</ul>
+ <p>You pay once. It doesn&rsquo;t renew. These are the prices for the first {GIFT_WHEELS_CAP} founding families.</p>
+ <p><strong>Payments are paused.</strong> {AIM}</p>
+</section>
 {WAIT}
-{PAUSE_ALL if any(k in PAUSED for k in ('chip', 'support', 'gift_wheel', 'gift_card')) else ''}
-<div class="plans eq">
- <section class="plan" aria-labelledby="h-chip">
-  <h2 id="h-chip">Chip in for this Wheel</h2>
-  {chip}
- </section>
-{gifts}
- <section class="plan wide" aria-labelledby="h-sup">
-  <h2 id="h-sup">Support Four Frogs</h2>
-  {sup}
- </section>
-</div>"""
-# Founder 19 Dec 2026: every card's green button sits at the same height, with its small print fixed at the bottom of
-# the card, whatever the length of the copy. Each card becomes 4 parts (heading, body, button, small print) laid on
-# shared rows (CSS subgrid); a card with no small print gets an empty slot so the rows still line up.
-def _card(m):
-    head, inner = m.group(1), m.group(2)
-    i = inner.find('<a class="btn"')
-    if i < 0:   # a paused card: its interim line takes the button's row, so the cards still line up
-        i = inner.find(PAUSE_NOTE)
-        if i < 0:
-            return m.group(0)
-        return f'{head}\n  <div class="pb">{inner[:i].strip()}</div>\n  {PAUSE_NOTE}\n  <p class="note" aria-hidden="true"></p>\n </section>'
-    body, rest = inner[:i].strip(), inner[i:].strip()
-    j = rest.find('</a>') + 4
-    btn, note = rest[:j], rest[j:].strip() or '<p class="note" aria-hidden="true"></p>'
-    return f'{head}\n  <div class="pb">{body}</div>\n  {btn}\n  {note}\n </section>'
-preview = re.sub(r'(<section class="plan" aria-labelledby="h-[a-z]+">\s*<h2[^>]*>.*?</h2>)(.*?)</section>', _card, preview, flags=re.S)
+<section class="cl" aria-labelledby="h-code">
+ <h2 id="h-code">For your family, or as a gift</h2>
+ <p>We email you a code. Use it yourself or pass it on. It starts one build request. <a class="link" href="/gift/">Use a gift code</a></p>
+ <p>Paying or using a code doesn&rsquo;t give anyone access to an archive.</p>
+</section>
+<section class="cl" aria-labelledby="h-other">
+ <h2 id="h-other">Other ways to pay</h2>
+ {fold('Chip in for a Wheel', chip)}
+ {fold('Gift card', gc)}
+ {fold('Support Four Frogs', sup)}
+ <p class="help">For help with an existing payment or gift code, email <a class="link" href="{HELP}">ribbit@fourfrogs.family</a>.</p>
+</section>"""
 if FAMILY_PREVIEW:
     pricing = preview
 
@@ -410,8 +423,10 @@ assert STATUS_TEST or not any('/test_' in v for v in CHECKOUT.values()), 'test l
 # Guard (founder correction 14 Dec 2026): no lede, hero or subtitle under a page heading on these pages.
 for rel, text in out.items():
     assert not re.search(r'class="[^"]*\b(lede|sh-lede|hero|subtitle)\b', text), rel + ': lede/hero pattern is not allowed'
+import sys; sys.dont_write_bytecode = True   # no __pycache__: the site copy publish loop stops on any unexpected file
+import sys; sys.path.insert(0, str(ROOT / 'tools')); import site_header
 for rel, text in out.items():
     p = ROOT / rel
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(text)
+    p.write_text(site_header.apply(str(rel), text))   # the shared main-site header
     print('wrote', rel, len(text))

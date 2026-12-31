@@ -1,0 +1,51 @@
+/* The main site's one header (Council navigation review, 31 Dec 2026) and the short footer on sign-in style pages.
+   Markup is written into each page by tools/site_header.py. */
+@font-face{font-family:Grandstander;font-weight:700;font-display:swap;src:url(/grandstander-latin-700-normal.woff2) format("woff2")}
+.ffh,.ffh *,.ffh-foot,.ffh-foot *{box-sizing:border-box}
+.ffh-skip{position:absolute;left:8px;top:-80px;z-index:70;padding:12px 16px;border-radius:0 0 10px 10px;background:#cad942;color:#2a1a2c;font:600 16px/1.2 Inter,system-ui,sans-serif}
+.ffh-skip:focus{top:0}
+:where(html){scroll-padding-top:68px}
+header.ffh{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:2px;width:100%;max-width:none;min-height:56px;margin:0;padding:6px 16px;background:#351f38;color:#f4eee2;font:600 15px/1.2 Inter,system-ui,sans-serif;text-align:left}
+@media (max-height:500px){header.ffh{position:static}}
+.ffh a,.ffh button{display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0 12px;border:0;border-radius:999px;background:none;color:#f4eee2;font:inherit;text-decoration:none;white-space:nowrap;cursor:pointer}
+.ffh a:hover,.ffh button:hover{background:#4a2f4e;color:#fff;text-decoration:none}
+.ffh a:focus-visible,.ffh button:focus-visible,.ffh select:focus-visible{outline:3px solid #cad942;outline-offset:-1px}
+.ffh a[aria-current]{background:#cad942;color:#2a1a2c}
+.ffh button[aria-pressed=true]{background:#cad942;color:#2a1a2c}
+.ffh a.ffh-brand{gap:10px;margin-right:auto;padding:0 8px 0 0;font:700 20px/1 Grandstander,Inter,sans-serif;word-spacing:.12em}
+.ffh a.ffh-brand:hover{background:none}
+.ffh-brand img{width:30px;height:30px;flex:none;border-radius:6px}
+.ffh-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ffh ul{display:flex;gap:2px;margin:0;padding:0;list-style:none}
+.ffh li{margin:0;padding:0}
+.ffh select{min-height:44px;max-width:46vw;padding:0 8px;border:1.5px solid #8a6a8d;border-radius:8px;background:#4a2f4e;color:#f8f5ee;font:inherit}
+.ffh .ffh-in{border:1.5px solid #8a6a8d}
+.ffh button.ffh-menu{display:none}
+.ffh [hidden]{display:none!important}
+@media (max-width:999px){
+ .ffh-js .ffh:not(.ffh-task) nav{display:none;position:absolute;left:0;right:0;top:100%;max-height:calc(100dvh - 60px);overflow:auto;padding:4px 16px 12px;background:#351f38;border-top:1px solid #6b4a6f;box-shadow:0 12px 24px rgba(0,0,0,.3)}
+ .ffh-js .ffh.ffh-open nav{display:block}
+ .ffh-js .ffh .ffh-menu{display:inline-flex}
+ .ffh:not(.ffh-task) ul{display:block}
+ .ffh:not(.ffh-task) li a,.ffh:not(.ffh-task) li button{width:100%;min-height:48px;border-radius:10px;font-size:17px}
+ html:not(.ffh-js) header.ffh{flex-wrap:wrap}
+ html.ff-big .ffh:not(.ffh-task) li a,html.ff-big .ffh:not(.ffh-task) li button{font-size:20px}
+}
+.ffh .ffh-menu::after{content:"";box-sizing:content-box;width:8px;height:8px;margin-left:8px;border-right:2px solid;border-bottom:2px solid;transform:translateY(-2px) rotate(45deg)}
+.ffh .ffh-menu[aria-expanded=true]::after{transform:translateY(2px) rotate(-135deg)}
+@media (max-width:480px){header.ffh{padding:6px 8px;gap:0}.ffh a,.ffh button{padding:0 9px}.ffh a.ffh-brand{gap:7px;font-size:16px;padding:0 4px 0 0;word-spacing:0}.ffh-brand img{width:26px;height:26px}}
+@media (max-width:359px){.ffh a,.ffh button{padding:0 7px}.ffh a.ffh-brand{font-size:15px}}
+@media (max-width:600px){header.ffh-task{flex-wrap:wrap}}
+/* phones: three links or Bigger text on a sign-in style page leave room for the frog, not the name, so it stays one row */
+@media (max-width:480px){.ffh-tight .ffh-brand span,html.ff-big .ffh-task .ffh-brand span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+/* the 404 page centres everything in one column: the header and footer still run edge to edge */
+body.ffh-404{padding:0;justify-content:space-between}body.ffh-404>main{padding:24px}
+/* pages that don't load ff-footer.js: Bigger text grows everything under the header (its size stays, like the other pages) */
+html.ff-big .ffh-z~:not(script):not(style){zoom:1.25}
+/* short footer */
+footer.ffh-foot{position:sticky;top:100vh;display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;width:100%;max-width:none;margin:24px 0 0;padding:12px 16px;border-top:4px solid #4a2f4e;background:#351f38;color:#f4eee2;font:400 15px/1.5 Inter,system-ui,sans-serif;text-align:left}
+.ffh-foot p{margin:0 auto 0 0;padding:6px 0;color:#f4eee2;font-size:15px}
+.ffh-foot a{display:inline-flex;align-items:center;min-height:44px;color:#f4eee2;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.ffh-foot a:focus-visible{outline:3px solid #cad942;outline-offset:2px}
+body:has(>.ffh-foot){min-height:100vh}
+@media print{.ffh,.ffh-skip,.ffh-foot{display:none!important}}
