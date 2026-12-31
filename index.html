@@ -63,7 +63,7 @@
   main { flex: 1 0 auto; width: 100%; max-width: 1240px; margin: 0 auto; padding: 18px 24px 8px; }
   a:focus-visible, button:focus-visible { outline: 3px solid var(--ff-focus); outline-offset: 3px; }
 
-  /* hero: words left, the four frogs on their tree right, inside a 70s sunset */
+  /* hero: words left, a page of the example album on the TV screen right */
   .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 8px 28px; align-items: center; }
   .wm-wrap { text-align: left; }
   .wordmark { margin: 0; font: 700 clamp(1.1rem, 1.8vw, 1.4rem)/1.2 "Grandstander", Georgia, serif; letter-spacing: .02em; display: flex; align-items: center; gap: 10px; }
@@ -82,13 +82,12 @@
   .cta:hover { text-decoration: underline; text-underline-offset: 3px; }
   .wl-note { margin: 8px 0 0; font-size: var(--ff-fs-small); color: var(--ff-muted); }
 
-  /* the frogs live on a 70s TV screen: teal glass, rounded CRT corners, cream plastic bezel, diagonal stripes (Halley's 70s tech inspo, 14 Dec) */
-  .stage { position: relative; aspect-ratio: 640 / 450; width: 100%; max-height: 360px; display: grid; place-items: end center; background: var(--ff-teal); border-radius: 44px / 38px; border: 10px solid var(--ff-cream); box-shadow: 0 0 0 2px var(--ff-hair), inset 0 0 40px rgba(20,60,58,.35), 0 8px 0 #d9c9a6; overflow: hidden; }
-  .stage::after { content: ""; position: absolute; right: -12%; bottom: 10%; width: 55%; height: 16%; background: var(--ff-stripes-diag); transform: rotate(-35deg); transform-origin: right bottom; opacity: .9; }
-  .sun { position: absolute; inset: 10% 6% 0; border-radius: 999px 999px 0 0; background: repeating-radial-gradient(circle at 50% 100%, transparent 0 46%, #e8641c 46% 51%, transparent 51% 54%, #f2c230 54% 59%, transparent 59% 62%, #b7c94a 62% 67%, transparent 67% 70%, #c65c44 70% 75%, transparent 75%); opacity: .8; }
-  .stage .tree { position: relative; width: 100%; height: 100%; display: block; overflow: visible; }
-  a.frog { cursor: pointer; }
-  .frog .ribbon { fill: #f1e7cf; }
+  /* the 70s TV screen: rounded CRT corners, cream plastic bezel (Halley's 70s tech inspo, 14 Dec) */
+  .aim { margin: 8px 0 0; font-size: 17px; line-height: 1.45; }
+  .glimpse { margin: 0; min-width: 0; }
+  .glimpse figcaption { margin: 14px 0 0; font-size: 15px; line-height: 1.45; color: var(--ff-muted); text-align: center; }
+  .stage { position: relative; aspect-ratio: 640 / 450; width: 100%; max-height: 360px; background: #f0e6d0; border-radius: 44px / 38px; border: 10px solid var(--ff-cream); box-shadow: 0 0 0 2px var(--ff-hair), 0 8px 0 #d9c9a6; overflow: hidden; }
+  .stage img { position: absolute; inset: 10px 0; width: 100%; height: calc(100% - 20px); object-fit: contain; display: block; }
 
   /* the ways in */
   .ways { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -119,7 +118,13 @@
   @media (max-width: 760px) {
     main { padding: 12px 16px 6px; }
     .hero { grid-template-columns: 1fr; }
-    .stage { max-height: 170px; max-width: 250px; margin: 10px auto 0; order: 2; }
+    /* phones: words and form, codeword, then the picture. Nothing in the picture takes focus, so tab order still matches. */
+    main { display: flex; flex-direction: column; }
+    main > .hero { display: contents; }
+    main > * { order: 4; }
+    .words { order: 1; } main > .cw { order: 2; }
+    .glimpse { order: 3; margin: 16px 0 0; }
+    .stage { max-width: 300px; max-height: 300px; margin: 0 auto; }
     .ctas { margin-top: 14px; }
     .cta { flex: 1 1 100%; justify-content: center; padding: 0 16px; font-size: 1.08rem; }
   }
@@ -197,7 +202,8 @@
   <div class="words">
     <div class="wm-wrap"><p class="wordmark"><img src="/favicon.svg" alt=""><span class="sr">Four Frogs Family</span><span class="wm" aria-hidden="true"><span class="wm-side wm-four">Four</span> <span class="wm-frog" title="Click to pause or play"><span class="fw on" lang="en">FROGS</span><span class="fw" lang="en">FROG</span><span class="fw" lang="es">RANA</span><span class="fw" lang="cs">ŽÁBA</span><span class="fw" lang="nl">KIKKER</span><span class="fw" lang="fr">GRENOUILLE</span><span class="fw" lang="ja">カエル</span><span class="fw" lang="ta">தவளை</span><span class="fw" lang="tl">PALAKA</span><span class="fw" lang="ar" dir="rtl">ضفدع</span></span><span class="wm-break"></span> <span class="wm-side wm-fam">Family</span></span></p><button type="button" class="wm-pause" hidden>Pause the frog word</button></div>
     <h1 class="hello" id="hello">Come on in.<br><span class="h1-b">We&rsquo;ve got stories.</span></h1>
-    <p class="lede">Every family has stories &mdash; journeys, mysteries and memories &mdash; waiting to be found, shared and passed on.</p>
+    <p class="lede">We build your family a website for your photos, stories and the places you&rsquo;ve called home.</p>
+    <p class="aim">We&rsquo;re aiming to launch in early 2027. We haven&rsquo;t set a date.</p>
     <form class="wl" id="wl" novalidate>
       <label for="wl-email">Join the waitlist with your email address</label>
       <p class="notice" id="wl-notice">For anyone 18 or older. We&rsquo;ll email a confirmation, then occasional updates, invitations to give feedback, and opening news.</p>
@@ -207,66 +213,8 @@
       <div class="wl-trap" aria-hidden="true"><label for="wl-web">Leave this empty</label><input id="wl-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
     </form>
   </div>
-  <div class="stage"><div class="sun" aria-hidden="true"></div>
-<svg class="tree" viewBox="0 -70 640 450" role="img" aria-label="Four frogs hopping from branch to branch of a family tree">
-  <!-- family tree -->
-  <g fill="none" stroke="#8a6a8d" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M320 380 C314 270 326 170 320 104 C318 72 300 56 240 54" stroke-width="16"/>
-    <path d="M320 318 C260 306 200 262 86 262" stroke-width="10"/>
-    <path d="M321 276 C380 264 440 226 554 226" stroke-width="10"/>
-    <path d="M321 214 C272 202 230 162 106 162" stroke-width="9"/>
-    <path d="M320 162 C370 150 420 116 544 116" stroke-width="9"/>
-    <path d="M300 380 Q320 366 340 380" stroke-width="16"/>
-  </g>
-  <!-- leaves -->
-  <g fill="#688243">
-    <path d="M86 262 q-22 -12 -32 4 q20 14 32 -4z"/>
-    <path d="M94 258 q-6 -24 -24 -24 q0 20 24 24z" fill="#cad942"/>
-    <path d="M554 226 q22 -12 32 4 q-20 14 -32 -4z"/>
-    <path d="M546 222 q6 -24 24 -24 q0 20 -24 24z" fill="#cad942"/>
-    <path d="M106 162 q-22 -12 -32 4 q20 14 32 -4z" fill="#cad942"/>
-    <path d="M114 158 q-6 -24 -24 -24 q0 20 24 24z"/>
-    <path d="M544 116 q22 -12 32 4 q-20 14 -32 -4z" fill="#cad942"/>
-    <path d="M536 112 q6 -24 24 -24 q0 20 -24 24z"/>
-    <path d="M240 54 q-22 -12 -32 4 q20 14 32 -4z"/>
-    <path d="M248 50 q-6 -24 -24 -24 q0 20 24 24z" fill="#cad942"/>
-  </g>
-
-  <!-- frogs: each sits with its feet at the group's origin -->
-  <g class="frog" transform="translate(140 258)"><g transform="scale(1.3) translate(-32 -62)">
-    <ellipse cx="32" cy="40" rx="24" ry="17" fill="#688243"/>
-    <circle cx="19" cy="22" r="9" fill="#688243"/><circle cx="45" cy="22" r="9" fill="#688243"/>
-    <circle cx="19" cy="21" r="4" fill="#f1e7cf"/><circle cx="45" cy="21" r="4" fill="#f1e7cf"/>
-    <circle cx="19" cy="21" r="2" fill="#2a1a2c"/><circle cx="45" cy="21" r="2" fill="#2a1a2c"/>
-    <path d="M21 43 Q32 51 43 43" fill="none" stroke="#2a1a2c" stroke-width="2" stroke-linecap="round"/>
-    <ellipse cx="17" cy="58" rx="8" ry="4" fill="#566d36"/><ellipse cx="47" cy="58" rx="8" ry="4" fill="#566d36"/>
-  </g></g>
-  <g class="frog" transform="translate(500 222)"><g transform="scale(1.3) translate(-32 -62)">
-    <ellipse cx="32" cy="40" rx="24" ry="17" fill="#d9982b"/>
-    <circle cx="19" cy="22" r="9" fill="#d9982b"/><circle cx="45" cy="22" r="9" fill="#d9982b"/>
-    <circle cx="19" cy="21" r="4" fill="#f1e7cf"/><circle cx="45" cy="21" r="4" fill="#f1e7cf"/>
-    <circle cx="19" cy="21" r="2" fill="#2a1a2c"/><circle cx="45" cy="21" r="2" fill="#2a1a2c"/>
-    <path d="M21 43 Q32 51 43 43" fill="none" stroke="#2a1a2c" stroke-width="2" stroke-linecap="round"/>
-    <ellipse cx="17" cy="58" rx="8" ry="4" fill="#b97f21"/><ellipse cx="47" cy="58" rx="8" ry="4" fill="#b97f21"/>
-  </g></g>
-  <g class="frog" transform="translate(160 158)"><g transform="scale(1.3) translate(-32 -62)">
-    <ellipse cx="32" cy="40" rx="24" ry="17" fill="#cad942"/>
-    <circle cx="19" cy="22" r="9" fill="#cad942"/><circle cx="45" cy="22" r="9" fill="#cad942"/>
-    <circle cx="19" cy="21" r="4" fill="#f1e7cf"/><circle cx="45" cy="21" r="4" fill="#f1e7cf"/>
-    <circle cx="19" cy="21" r="2" fill="#2a1a2c"/><circle cx="45" cy="21" r="2" fill="#2a1a2c"/>
-    <path d="M21 43 Q32 51 43 43" fill="none" stroke="#2a1a2c" stroke-width="2" stroke-linecap="round"/>
-    <ellipse cx="17" cy="58" rx="8" ry="4" fill="#a9b636"/><ellipse cx="47" cy="58" rx="8" ry="4" fill="#a9b636"/>
-  </g></g>
-  <g class="frog" transform="translate(490 112)"><g transform="scale(1.3) translate(-32 -62)">
-    <ellipse cx="32" cy="40" rx="24" ry="17" fill="#c65c44"/>
-    <circle cx="19" cy="22" r="9" fill="#c65c44"/><circle cx="45" cy="22" r="9" fill="#c65c44"/>
-    <circle cx="19" cy="21" r="4" fill="#f1e7cf"/><circle cx="45" cy="21" r="4" fill="#f1e7cf"/>
-    <circle cx="19" cy="21" r="2" fill="#2a1a2c"/><circle cx="45" cy="21" r="2" fill="#2a1a2c"/>
-    <path d="M21 43 Q32 51 43 43" fill="none" stroke="#2a1a2c" stroke-width="2" stroke-linecap="round"/>
-    <ellipse cx="17" cy="58" rx="8" ry="4" fill="#a64a36"/><ellipse cx="47" cy="58" rx="8" ry="4" fill="#a64a36"/>
-  </g></g>
-</svg>
-  </div>
+  <figure class="glimpse"><div class="stage"><img src="/assets/home/example-album-page.webp" width="870" height="765" alt="Two illustrated frogs dressed for a wedding in the example family album"></div>
+    <figcaption>From the example family&rsquo;s album. Everyone in it is made up.</figcaption></figure>
 </section>
 
 <form class="cw" id="cw-form" autocomplete="off" novalidate>
@@ -277,75 +225,14 @@
 
 <h2 class="sr">Ways in</h2>
 <ul class="ways">
-  <li class="c c-mustard"><a class="c-link" href="/pricing/"><span class="c-ico"><svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><path d="M30 18 H78 L104 45 L78 72 H30 a6 6 0 0 1 -6 -6 V24 a6 6 0 0 1 6 -6Z" fill="#e3a73a" stroke="#8a5a1a" stroke-width="2"/><circle cx="84" cy="45" r="6" fill="#fbf4e4" stroke="#8a5a1a" stroke-width="2"/><path d="M90 45 C100 45 108 36 112 26" fill="none" stroke="#a8412b" stroke-width="3"/><text x="52" y="54" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="800" font-size="26" fill="#2a1a2c">$</text></svg></span><span class="c-label" aria-hidden="true">Prices</span><span class="c-title">See the prices</span><span class="c-text">What it costs to have your family&rsquo;s archive built and kept.</span><span class="c-go" aria-hidden="true">&rarr;</span></a></li>
   <li class="c c-rust"><a class="c-link" href="/mustermann-vandersample/"><span class="c-ico"><svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><rect x="18" y="10" width="70" height="72" rx="6" fill="#a8412b"/><rect x="24" y="16" width="58" height="60" rx="3" fill="none" stroke="#e3a73a" stroke-width="2"/><rect x="30" y="26" width="30" height="10" rx="2" fill="#e3a73a"/><g transform="rotate(8 92 60)"><rect x="66" y="34" width="44" height="40" fill="#fbf4e4" stroke="#c9b48c"/><rect x="71" y="39" width="34" height="26" fill="#8a7a66"/><circle cx="82" cy="49" r="5" fill="#d8ccb6"/><circle cx="95" cy="50" r="5" fill="#d8ccb6"/></g></svg></span><span class="c-label" aria-hidden="true">Demo</span><span class="c-title">Explore an example family</span><span class="c-text">Wander a family&rsquo;s album, map, stories and mysteries. Everyone in it is made up.</span><span class="c-go" aria-hidden="true">&rarr;</span></a></li>
+  <li class="c c-mustard"><a class="c-link" href="/pricing/"><span class="c-ico"><svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><path d="M30 18 H78 L104 45 L78 72 H30 a6 6 0 0 1 -6 -6 V24 a6 6 0 0 1 6 -6Z" fill="#e3a73a" stroke="#8a5a1a" stroke-width="2"/><circle cx="84" cy="45" r="6" fill="#fbf4e4" stroke="#8a5a1a" stroke-width="2"/><path d="M90 45 C100 45 108 36 112 26" fill="none" stroke="#a8412b" stroke-width="3"/><text x="52" y="54" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="800" font-size="26" fill="#2a1a2c">$</text></svg></span><span class="c-label" aria-hidden="true">Prices</span><span class="c-title">See the prices</span><span class="c-text">What it costs to have your family&rsquo;s archive built and kept.</span><span class="c-go" aria-hidden="true">&rarr;</span></a></li>
   <li class="c c-berry"><a class="c-link" href="/resources/"><span class="c-ico"><svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><path d="M60 20 C46 12 28 12 16 16 V78 C28 74 46 74 60 82Z" fill="#fbf4e4" stroke="#8a5a3a" stroke-width="2"/><path d="M60 20 C74 12 92 12 104 16 V78 C92 74 74 74 60 82Z" fill="#fbf4e4" stroke="#8a5a3a" stroke-width="2"/><path d="M24 30 H50 M24 40 H52 M24 50 H48 M70 30 H96 M68 40 H96 M70 50 H92" stroke="#c9b48c" stroke-width="3" stroke-linecap="round"/><rect x="76" y="6" width="10" height="30" fill="#a8412b"/><path d="M76 36 L81 31 L86 36Z" fill="#fbf4e4"/></svg></span><span class="c-label" aria-hidden="true">Free resources</span><span class="c-title">Helpful guides</span><span class="c-text">Free guides for caring for photos and papers, making copies and finding a conservator.</span><span class="c-go" aria-hidden="true">&rarr;</span></a></li>
 </ul>
 <!-- Optional feature slot: stays hidden unless the "Site buttons" sheet turns on a "home-feature" row (for example Silly Gilly). -->
 <p class="more feature" hidden><a data-btn="home-feature" href="/">Feature</a></p>
 </main>
 <div class="stripes" aria-hidden="true"></div>
-<script>
-(function () {
-  // Five perches, four frogs: one branch is always free, and the frog
-  // below it hops up into it. From the top branch a frog leaps back down.
-  var perches = [[140, 258], [500, 222], [160, 158], [490, 112], [268, 50]];
-  var frogs = Array.prototype.slice.call(document.querySelectorAll('.frog'));
-  var at = [0, 1, 2, 3];   // perch index for each frog
-  var free = 4;            // the empty perch
-  var HOP = 750, REST = 850;
-  var held = 0;            // a frog that is a link stays put while it is pointed at or focused
-  Array.prototype.forEach.call(document.querySelectorAll('a.frog'), function (f) {
-    f.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') held++; });
-    f.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && held > 0) held--; });
-    f.addEventListener('focus', function () { held++; });
-    f.addEventListener('blur', function () { if (held > 0) held--; });
-  });
-
-  function place(frog, x, y, sx, sy) {
-    frog.setAttribute('transform',
-      'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + sx.toFixed(3) + ' ' + sy.toFixed(3) + ')');
-  }
-
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-  function hop() {
-    if (held > 0 || document.documentElement.classList.contains('ff-calm')) { setTimeout(hop, 300); return; }   // Less motion (Settings) keeps the frogs still
-    var from = (free + perches.length - 1) % perches.length;
-    var i = at.indexOf(from);
-    var frog = frogs[i], a = perches[from], b = perches[free];
-    var dist = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    var lift = 40 + dist * 0.22;
-    var start = null;
-    frog.parentNode.appendChild(frog); // the hopping frog passes in front
-
-    function frame(now) {
-      if (start === null) start = now;
-      var t = Math.min((now - start) / HOP, 1);
-      var crouch = 0.14;
-      if (t < crouch) {                       // squash before take-off
-        var c = Math.sin(t / crouch * Math.PI);
-        place(frog, a[0], a[1], 1 + 0.12 * c, 1 - 0.18 * c);
-      } else {                                // in the air
-        var u = (t - crouch) / (1 - crouch);
-        var x = a[0] + (b[0] - a[0]) * u;
-        var y = a[1] + (b[1] - a[1]) * u - lift * 4 * u * (1 - u);
-        var s = Math.sin(u * Math.PI);
-        place(frog, x, y, 1 - 0.06 * s, 1 + 0.10 * s);
-      }
-      if (t < 1) { requestAnimationFrame(frame); }
-      else {
-        place(frog, b[0], b[1], 1, 1);
-        at[i] = free; free = from;
-        setTimeout(hop, REST);
-      }
-    }
-    requestAnimationFrame(frame);
-  }
-  setTimeout(hop, 900);
-})();
-</script>
-
 <script>/* Language picker hidden until translations exist (founder, 11 Dec 2026); remove any choice saved earlier. ff-locale.js stays in the repo. */ try { localStorage.removeItem('ff.prefs'); } catch (e) {}</script>
 <script src="/assets/engine/v1.9.0/ff-footer.js" defer></script>
 <script>
