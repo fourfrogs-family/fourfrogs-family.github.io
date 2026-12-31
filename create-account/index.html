@@ -24,10 +24,11 @@
     <section class="box"><h2>Got an invite from your family?</h2><p>Open the link your family’s keeper sent you, straight from their message. It creates your account in one step.</p></section>
     <section class="box"><h2>Got a family word on a card?</h2><p>Type it on the home page to open your family’s Wheel.</p><div class="row"><a class="btn" href="/#cw-word">Type my family word</a></div></section>
     <section class="box"><h2>Ask to join a family’s Wheel</h2><p>Tell us whose family it is. We pass it to that family’s keeper, and they decide.</p><div class="row"><a class="btn" id="askJoin" href="mailto:ribbit@fourfrogs.family">Ask to join</a></div></section>
-    <section class="box"><h2>Look around first</h2><p>Explore a made-up example family, or see how to start your own family’s Wheel.</p><div class="row"><a class="btn" href="/mustermann-vandersample/wheel.html">Explore the example family</a><a class="btn" href="/pricing/">Start a Wheel</a></div></section>
+    <section class="box"><h2>Look around first</h2><p>Explore a made-up example family, or see prices for your own family’s Wheel.</p><div class="row"><a class="btn" href="/mustermann-vandersample/wheel.html">Explore the example family</a><a class="btn" href="/pricing/">View prices</a></div></section>
   </div>
   <!-- Open sign-up (only when the founder switches it on: create-account.js OPEN). An account opens no family by itself. -->
   <form id="f" class="box" novalidate hidden>
+    <p class="mut">Before you start: <a href="/privacy/">Privacy notice</a>. Need help? Email <a href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a>.</p>
     <label for="name">Your name</label><input id="name" type="text" autocomplete="name" maxlength="120">
     <label for="email">Your email</label><input id="email" type="email" autocomplete="username" inputmode="email" maxlength="254">
     <label for="pw">Choose a password</label>
@@ -38,13 +39,17 @@
     <div class="row"><button type="submit" id="go">Create my account</button></div>
     <p class="mut">We email you a link to confirm it’s you. Your account opens no family’s Wheel by itself: a keeper decides who joins.</p>
   </form>
-  <section id="sent" class="box" hidden><h2>Check your email</h2><p>We sent a link to <b id="sentTo"></b>. Open it to finish, then sign in.</p></section>
+  <section id="sent" class="box plain" hidden><h2 id="sentH" tabindex="-1">Check your email</h2>
+    <p>If <b id="sentTo"></b> can be used for a new account, a link is on its way. Look for Four Frogs Family, and check your spam or junk folder too. Open the link, then sign in.</p>
+    <div class="row"><button type="button" id="again">Send it again</button><button type="button" class="q" id="change">Change email</button></div>
+    <p id="againS" class="mut" role="status"></p>
+    <p class="mut">Still nothing? Email <a href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a>.</p></section>
   <p class="mut">Already have an account? <a id="signIn2" href="/sign-in/">Sign in</a></p>
 </main>
 <!-- FF-FOOT --><footer class="ffh-foot"><p><a href="/about/">Hi, I’m Halley. I built this.</a><br>Four Frogs Family is a service of Halley Day L.L.C.</p><a href="/faq/">Help &amp; Contact</a><a href="/privacy/">Privacy notice</a></footer><!-- /FF-FOOT -->
 <noscript><p class="gate">Creating an account needs JavaScript switched on in your browser.</p></noscript>
 <script src="/keeper/vendor/supabase-2.45.4.js"></script>
 <script src="/fff-auth.js"></script>
-<script src="/create-account/create-account.js"></script>
+<script src="/create-account/create-account.js?v=1a1920cc18"></script>
 </body>
 </html>

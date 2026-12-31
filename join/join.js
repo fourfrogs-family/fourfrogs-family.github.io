@@ -71,6 +71,7 @@ async function reset() {
     const label = document.querySelector('label[for=' + id + ']');
     if (label) label.hidden = true;
   }
+  $('what').hidden = true; $('before').hidden = true;
   document.querySelector('label[for=email]').textContent = 'Account email';
   $('email').value = user.email;
   $('email').readOnly = true;
