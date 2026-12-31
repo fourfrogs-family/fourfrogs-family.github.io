@@ -4,7 +4,7 @@
           [--siblings hl=CLONE,mv=CLONE --ref BRANCH]  [--body FILE]
    Each script runs on the change. If it complains, it runs on what is live too, and only the new complaints fail.
    A script that crashes on the change but not on what is live fails loudly.
-   quick  text, links, privacy and version checks (REQUIRED below), then every other tools/*.py that has --check: one that
+   quick  text, links, privacy and version checks (REQUIRED below), then every other tools/ script that has --check: one that
           passes on the live site and fails on the change means an earlier fix was undone (listed for the author, not failed,
           because some old scripts are retired by newer work)
           SAME   a file or a named <style>/<script> block that two archives share stays shared: the other archive's main, or
@@ -60,8 +60,8 @@ function says() {
     if (v.replace(/[^\p{L}]/gu, '').length < 4) fails.push(`SAYS  the pull request needs a line "${w}: …" in plain words, for example "${w}: ${eg}" (or "nothing")`);
 }
 async function older() {   // every other script with --check
-  const known = new Set(REQUIRED.map(r => path.basename(r[0]))), list = fs.readdirSync(path.join(HEAD, 'tools')).filter(f => f.endsWith('.py') && !known.has(f) && fs.existsSync(path.join(BASE, 'tools', f)) && /'--check'|"--check"/.test(fs.readFileSync(path.join(HEAD, 'tools', f), 'utf8'))), undone = [];
-  await Promise.all([0, 1, 2, 3].map(async () => { while (list.length) { const f = list.shift(), c = ['python3', 'tools/' + f, '--check']; const h = await run(c, HEAD, 60000); if (!h.c) continue; const b = await run(c, BASE, 60000); if (!b.c) undone.push(f); } }));
+  const known = new Set(REQUIRED.map(r => path.basename(r[0]))), list = fs.readdirSync(path.join(HEAD, 'tools')).filter(f => /\.(py|js)$/.test(f) && !known.has(f) && fs.existsSync(path.join(BASE, 'tools', f)) && /'--check'|"--check"/.test(fs.readFileSync(path.join(HEAD, 'tools', f), 'utf8'))), undone = [];
+  await Promise.all([0, 1, 2, 3].map(async () => { while (list.length) { const f = list.shift(), c = [f.endsWith('.js') ? 'node' : 'python3', 'tools/' + f, '--check']; const h = await run(c, HEAD, 60000); if (!h.c) continue; const b = await run(c, BASE, 60000); if (!b.c) undone.push(f); } }));
   if (undone.length) notes.push(`LOOK AT THESE: ${undone.sort().join(', ')} ${undone.length > 1 ? 'pass' : 'passes'} on the live version and not on this change. An earlier fix may have been undone. If newer work replaces it on purpose, say so in the pull request`);
 }
 
@@ -69,7 +69,7 @@ async function older() {   // every other script with --check
   const t0 = Date.now(), one = SITE !== 'brand', work = [];
   if (PART === 'quick') {
     if (one) { for (const [f, r, ...a] of REQUIRED) { if (fs.existsSync(path.join(HEAD, f))) work.push([path.basename(f), r, (f.endsWith('.js') ? js : py)(f, ...a)]); else if (fs.existsSync(path.join(BASE, f))) fails.push(`CHECKS  ${f} was removed; it guards a standing rule`); } }
-    else { for (const [f, r, ...a] of [['tools/font_host_check.py', 'FONTS'], ['tools/brand_page_check.py', 'BRAND']]) work.push([path.basename(f), r, py(f, ...a)]); }
+    else { for (const [f, r, ...a] of [['tools/font_host_check.py', 'FONTS'], ['tools/self_explaining_check.py', 'WORDS']]) work.push([path.basename(f), r, py(f, ...a)]); }
     try { if (one) same(); } catch (e) { broken.push('SAME: ' + String(e.message).split('\n')[0]); }
     says();
   } else if (one) for (const [f, r, ...a] of [['nav_position_check.js', 'BUTTONS', '--widths', '1280,390'], ['load_jump_check.js', 'STAGE'], ['nav_controls_check.js', 'BUTTONS']]) work.push([f, r, d => [['node', path.join(BRAND, 'tools', f), '--archives', d, ...a], BRAND]]);

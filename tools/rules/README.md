@@ -19,7 +19,7 @@ archives and the main site, and a pull request that breaks one turns red.
 | **SAYS** The pull request says what moves or looks different, and the rule it touches | 30 Dec | existing_checks.js, standing_rules.js | an empty or untrue line fails |
 | Words, links, versions, places, private things | each script's own header | the scripts in each archive's tools/ | |
 
-Every other `tools/*.py --check` in an archive runs too. If one passes on the live version and not on the change, it is
+Every other `tools/` script with `--check` in an archive runs too. If one passes on the live version and not on the change, it is
 listed as "an earlier fix may have been undone".
 
 **Only a new break turns a pull request red.** A break that is already live is listed. If the change touches that very thing

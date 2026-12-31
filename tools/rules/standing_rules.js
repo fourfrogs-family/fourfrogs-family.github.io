@@ -212,7 +212,10 @@ const nm = k => NAME[k] || k;
   L.push(BASE ? `NEW BREAKS (${fresh.length})` : `BREAKS TODAY (${fresh.length})`); fresh.forEach(f => L.push('  ' + line(f)));
   if (excused.length) { L.push(`EXCEPTIONS WRITTEN IN THE PULL REQUEST (${excused.length}), for 06 to confirm`); excused.forEach(f => L.push('  ' + line(f))); }
   if (BASE) { L.push(`Already on the live site, not held against this change (${old.length})`); if (has('all')) old.forEach(f => L.push('  ' + line(f)));
-    const by = new Map(); diff.forEach(([w, t]) => by.set(t, (by.get(t) || []).concat(w))); L.push(`WHAT MOVES OR LOOKS DIFFERENT (${by.size})`); [...by].slice(0, 40).forEach(([t, w]) => L.push(`  ${t}  [${[...new Set(w)].slice(0, 3).join('; ')}${w.length > 3 ? '; +' + (w.length - 3) : ''}]`)); if (by.size > 40) L.push(`  and ${by.size - 40} more`); }
+    // things that moved by the same amount on the same page are one change
+    const by = new Map(), same = new Map(); diff.forEach(([w, t]) => { const m = t.match(/^(.*?) is (.*)$/); const k = m ? w + '|is ' + m[2] : w + '|' + t; if (!same.has(k)) same.set(k, []); same.get(k).push(m ? m[1] : t); });
+    for (const [k, v] of same) { const i = k.indexOf('|'), w = k.slice(0, i), how = k.slice(i + 1), known = v.filter(x => !/[#.(]/.test(x)); const t = /^is /.test(how) ? (v.length > 3 ? `${(known.length ? known : v).slice(0, 3).join(', ')} and ${v.length - Math.min(3, (known.length || v.length))} more are ${how.slice(3)}` : `${v.join(', ')} ${v.length > 1 ? 'are' : 'is'} ${how.slice(3)}`) : how; by.set(t, (by.get(t) || []).concat(w)); }
+    L.push(`WHAT MOVES OR LOOKS DIFFERENT (${by.size})`); [...by].slice(0, 40).forEach(([t, w]) => L.push(`  ${t}  [${[...new Set(w)].slice(0, 3).join('; ')}${w.length > 3 ? '; +' + (w.length - 3) : ''}]`)); if (by.size > 40) L.push(`  and ${by.size - 40} more`); }
   L.push(`${J.length} views, ${Math.round((Date.now() - t0) / 1000)} s`); console.log(L.join('\n'));
   if (OUT) fs.writeFileSync(OUT, JSON.stringify({ fresh, old, diff, broken }, null, 1));
   process.exit(broken.length ? 2 : fresh.length ? 1 : 0);
