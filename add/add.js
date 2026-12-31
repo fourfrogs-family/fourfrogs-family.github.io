@@ -733,7 +733,9 @@ async function finish() {
   urls.forEach(u => URL.revokeObjectURL(u)); urls.clear();
   if (ended) return;
   if (!left.length) { D.items = []; D.gone = []; D.cur = newItem(''); D.on_behalf_of = null; }
-  receipt(r);
+  // the count at the top is of whole things: a card still missing a side waits here and is not called arrived
+  const halves = new Set(arts.filter(x => old.items.some(it => it.cid === x.client_artifact_id && !whole(it))).map(x => x.client_artifact_id));
+  receipt(r, halves.size, old.items.filter(it => halves.has(it.cid)).reduce((n, it) => n + it.files.filter(f => f.state === 'stored').length, 0));
   if (left.length) $('recSum').textContent += ' What didn’t arrive is still on this device, with the rest of its thing. Press Add more to try again.';
   if (!clean) $('recSum').textContent += ' Your browser could not clear the local copy. Keep this device private.';
 }
@@ -743,10 +745,10 @@ $('without').addEventListener('click', async () => { $('failRow').hidden = true;
     await finish(); } catch (e) { sending = false; if (e.code === 'not_allowed') { D.status = 'sending'; return run(); } $('prog').textContent = 'Couldn’t reach the archive. Check your connection, then try again.'; $('failRow').hidden = false; barOn(); } });
 
 // ---------- receipt ----------
-function receipt(r) {
+function receipt(r, half = 0, halfFiles = 0) {
   show('receipt');
   const miss = r.files_missing || 0;
-  $('recSum').textContent = `${plural(r.items.length, 'thing')} and ${plural(r.files_arrived, 'picture')} arrived safely in the ${arcLabel(r.archive_name)}. The keepers of that archive have them now.${miss ? ` ${plural(miss, 'picture')} didn’t arrive.` : ''}`;
+  $('recSum').textContent = `${[plural(r.items.length - half, 'thing'), r.files_arrived - halfFiles ? plural(r.files_arrived - halfFiles, 'picture') : ''].filter(Boolean).join(' and ')} arrived safely in the ${arcLabel(r.archive_name)}. The keepers of that archive have them now.${miss ? ` ${plural(miss, 'picture')} didn’t arrive.` : ''}`;
   $('recList').innerHTML = r.items.map((it, i) => `<li class="it"><b>${i + 1}. ${esc(it.title || kindName(it.kind))}</b><span class="mut">${it.files_arrived || it.files_missing ? plural(it.files_arrived, 'picture') + ' arrived' : 'Arrived'}${it.files_missing ? `, ${it.files_missing} missing` : ''}</span></li>`).join('');
   $('recCode').textContent = `Receipt ${r.receipt_code}${r.sent_at ? ', ' + new Date(r.sent_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''}. Nothing is shown to anyone else until your keeper has looked at it.`;
   focusH('recH');
