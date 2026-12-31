@@ -356,8 +356,8 @@ GIFT_JS = """<script>
   f.addEventListener('submit', e => {
     e.preventDefault();
     const code = c.value.trim().toUpperCase();
-    if (!/^(WHEEL|GIFT)-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) {
-      m.textContent = 'Please type the code just as it appears, for example WHEEL-AB12-CD34.';
+    if (!/^(WHEEL|GIFT)-[A-Z0-9]{4}(-[A-Z0-9]{4}){3}$/.test(code)) {
+      m.textContent = 'Please type the code just as it appears, for example WHEEL-AB23-CD45-EF67-GH89.';
       m.classList.add('bad'); c.setAttribute('aria-invalid', 'true'); c.focus(); return;
     }
     m.classList.remove('bad'); c.removeAttribute('aria-invalid');
