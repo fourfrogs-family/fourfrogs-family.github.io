@@ -597,7 +597,8 @@ function yn(id, key) {
   $(id).innerHTML = YN.map(([k, l]) => `<label class="pill"><input type="radio" name="${key}" value="${k}"${v === k ? ' checked' : ''}> ${l}</label>`).join('');
 }
 // Someone tells it, a niece types it (Council 31 Dec 2026, Halley "Yes, all four"; no voice recording). Drawn here, not in the
-// page, so each family's own add.html has it too. The answers go to the keeper with the words; nothing is made public by them.
+// page, so each family's own add.html has it too. The answers go to the keeper beside
+// the sender's name, never inside the words (06 F-ts-a). Not answered = not read back, and ask them first.
 const HOW = [['in_person', 'In person'], ['phone', 'By phone'], ['letter', 'In a letter']], SIGN = [['name', 'Use their name'], ['family', 'Say “a family member”'], ['ask', 'Ask them first']];
 const pills = (key, list, v) => list.map(([k, l]) => `<label class="pill"><input type="radio" name="${key}" value="${k}"${v === k ? ' checked' : ''}> ${l}</label>`).join('');
 const words = () => allItems().some(it => it.memory_text.trim());
@@ -607,8 +608,6 @@ function teller() {
   b.innerHTML = `<fieldset class="yn"><legend>They told me</legend><div class="row">${pills('told', HOW)}</div></fieldset>` + (words() ? `<label class="chk"><input type="checkbox" id="forRead"> I read the words back to them, and they agreed</label><fieldset class="yn"><legend>If a keeper adds it to the archive</legend><div class="row">${pills('sign', SIGN)}</div></fieldset>` : '');
 }
 const picked = n => document.querySelector(`input[name=${n}]:checked`)?.value || '';
-// what the keeper reads under the words. No name in it: the keeper sees that beside the sender. Not answered = ask first, never "yes"
-const tellerNote = o => o ? `[${{ in_person: 'Told in person', phone: 'Told by phone', letter: 'From a letter' }[o.how] || 'Passed on for someone'}. Read back to them: ${o.read ? 'yes' : 'not yet'}. Credit: ${{ name: 'use their name', family: 'say “a family member”, not their name' }[o.sign] || 'ask them first'}.]` : '';
 $('send').addEventListener('click', () => {
   if (!allItems().length || undecided()) return;
   if (D.profile && allItems().some(it => !it.memory_text.trim() && !it.files.length)) {
@@ -632,7 +631,7 @@ $('go').addEventListener('click', async () => {
   if (forOther && !$('forOk').checked) return err('Please tick that they asked you to do it for them.', $('forOk'));
   PREFS = {};
   if (hasContent(D.cur)) { putBack(); D.cur = newItem(nextKind()); }
-  D.privacy = { living, children }; D.on_behalf_of = forOther ? { name: forName, how: picked('told') || 'other' } : null; D.teller = forOther && words() ? { how: picked('told'), read: !!$('forRead')?.checked, sign: picked('sign') } : null; D.status = 'sending'; await save();
+  D.privacy = { living, children }; D.on_behalf_of = forOther ? { name: forName, how: picked('told') || 'other', ...(words() ? { read_back: !!$('forRead')?.checked, credit: picked('sign') || 'ask' } : {}) } : null; D.status = 'sending'; await save();
   run();
 });
 
@@ -734,14 +733,13 @@ const whole = it => it.files.every(f => f.state === 'stored' || f.state === 'fai
 const ready = it => whole(it) && (it.files.some(f => f.state === 'stored') || (D.profile ? !!it.memory_text.trim() : !!(it.memory_text.trim() || it.title.trim())));
 // offered only when at least one whole thing can go: never an empty sending, never half a card
 function withoutBtn(net) { const n = D.items.filter(ready).length; $('without').hidden = !n; $('without').textContent = net ? `Send the ${n} that ${n === 1 ? 'is' : 'are'} ready` : 'Send without them'; }
-const told = it => { const m = it.memory_text.trim(); return m && D.teller ? m + '\n\n' + tellerNote(D.teller) : m || undefined; };   // the archive allows 20,000 letters, the box 10,000
 async function finish() {
   const arts = D.items.map(it => {
     const fs = it.files.filter(f => f.state === 'stored');
     // half a card: its words wait with it on this device, and go once, with the whole thing
     if (!whole(it)) return { client_artifact_id: it.cid, kind: it.kind === 'date' ? 'memory' : it.kind || 'other', title: it.title.trim() || undefined, files: fs.map(f => f.fid), half: true };
     return { client_artifact_id: it.cid, kind: it.kind === 'date' ? 'memory' : it.kind || (fs.length ? 'other' : 'memory'), title: D.profile ? ((D.profile.photo ? 'About a picture · ' + D.profile.photo : D.profile.parent ? 'Possible ' + D.profile.parent + ' of ' + D.profile.pid : (D.profile.kind === 'fix' ? 'Correction' : 'Memory') + ' · ' + D.profile.pid) + (it.title.trim() ? ' · ' + it.title.trim() : '')).slice(0,200) : it.title.trim() || undefined, date_text: it.date_text.trim() || undefined, place_text: it.place_text.trim() || undefined,
-      people_text: ((D.profile && D.profile.pid ? D.profile.pid + ' ' : '') + it.people_text.trim() + (it.people_unsure ? (it.people_text.trim() ? '; ' : '') + 'some people not known' : '')) || undefined, memory_text: told(it), difference_note: it.difference_note.trim() || undefined, files: fs.map(f => f.fid) };
+      people_text: ((D.profile && D.profile.pid ? D.profile.pid + ' ' : '') + it.people_text.trim() + (it.people_unsure ? (it.people_text.trim() ? '; ' : '') + 'some people not known' : '')) || undefined, memory_text: it.memory_text.trim() || undefined, difference_note: it.difference_note.trim() || undefined, files: fs.map(f => f.fid) };
   }).filter(a => a.files.length || !a.half && (a.memory_text || (!D.profile && a.title))).map(({ half, ...a }) => a);
   if (D.profile && !arts.length) {
     sending = false; keepAwake(false);
@@ -764,7 +762,7 @@ async function finish() {
   } catch { clean = false; }
   urls.forEach(u => URL.revokeObjectURL(u)); urls.clear();
   if (ended) return;
-  if (!left.length) { D.items = []; D.gone = []; D.cur = newItem(''); D.on_behalf_of = null; D.teller = null; }
+  if (!left.length) { D.items = []; D.gone = []; D.cur = newItem(''); D.on_behalf_of = null; }
   // the count at the top is of whole things: a card still missing a side waits here and is not called arrived
   const halves = new Set(arts.filter(x => old.items.some(it => it.cid === x.client_artifact_id && !whole(it))).map(x => x.client_artifact_id));
   receipt(r, halves.size, old.items.filter(it => halves.has(it.cid)).reduce((n, it) => n + it.files.filter(f => f.state === 'stored').length, 0));

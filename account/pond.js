@@ -88,6 +88,8 @@ window.FFPond = (() => {
   // 0039: sent without an account. The name is what they typed (not checked), so say so wherever the sender shows.
   const guestTag = b => b.from_guest ? ' <span class="mut">(no account)</span>' : '';
   const behalf = b => b.on_behalf_name || null;
+  // what they agreed when someone else typed their words (platform 0060). Empty on older ones: then nothing extra shows
+  const agreed = b => typeof b.on_behalf_read_back !== 'boolean' ? '' : ` · ${{ in_person: 'Told in person', phone: 'Told by phone', letter: 'From a letter' }[b.on_behalf_how] || 'How they told it: not said'} · ${b.on_behalf_read_back ? 'Read back to them, and they agreed' : 'Not read back to them yet'} · ${{ name: 'Use their name', family: 'Say “a family member”, not their name' }[b.on_behalf_credit] || 'Ask them before using their name'}`;
   const priv = (b, k) => b['privacy_' + k] || 'not_sure';
   const sent = b => b.submitted_at || b.created_at;
 
@@ -348,7 +350,7 @@ window.FFPond = (() => {
     keepTyped(saved);
     if (!STEP.at) STEP.at = (items.find(x => stateOf(x) === 'awaiting_review') || {}).id || 'all';
     const x = items.find(y => y.id === STEP.at), i = items.indexOf(x), left = items.filter(y => stateOf(y) === 'awaiting_review').length;
-    const from = `<p class="mut who1">${e(X.fmt(sent(b)))}${b.from_guest ? ' · no account, so the name is what they typed' : ''}${behalf(b) ? ` · added for <b>${e(behalf(b))}</b>` : ''} · Living people: ${e(YN[priv(b, 'living')] || 'Not sure')} · Children: ${e(YN[priv(b, 'children')] || 'Not sure')}</p>`;
+    const from = `<p class="mut who1">${e(X.fmt(sent(b)))}${b.from_guest ? ' · no account, so the name is what they typed' : ''}${behalf(b) ? ` · added for <b>${e(behalf(b))}</b>${agreed(b)}` : ''} · Living people: ${e(YN[priv(b, 'living')] || 'Not sure')} · Children: ${e(YN[priv(b, 'children')] || 'Not sure')}</p>`;
     const back = [`a/${a.code}/pond`, 'New from family'];
     if (!x) { STEP.at = 'all'; X.view(`From ${nameOf(b)}`, from + everything(a, b, d, items, left), back); paint(document, d.files); if (focusSel) document.querySelector(focusSel)?.focus(); return; }
     const last = stateOf(x) !== 'awaiting_review' ? x : STEP.last && items.find(y => y.id === STEP.last), st = last && stateOf(last);
