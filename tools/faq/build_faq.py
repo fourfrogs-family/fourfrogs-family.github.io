@@ -86,7 +86,7 @@ def linkify(text):
     t = t.replace('photo care guide on our resources page', 'photo care guide on our <a href="/resources/#r1">resources page</a>')
     t = t.replace('conservator directories on our resources page', 'conservator directories on our <a href="/resources/#pro">resources page</a>')
     t = t.replace('preservation leaflets on our resources page', 'preservation leaflets on our <a href="/resources/#r5">resources page</a>')
-    t = t.replace('our Family &amp; Friends page', 'our <a href="/pricing/">Family &amp; Friends page</a>')
+    t = t.replace('our Prices page', 'our <a href="/pricing/">Prices page</a>')
     t = t.replace('our fictional example family', '<a href="/mustermann-vandersample/">our fictional example family</a>')
     return t
 
@@ -148,8 +148,11 @@ def back(href, label, printable=False):
         s += '<button type="button" class="print" hidden>Print this guide</button>'
     return s
 
+import sys; sys.dont_write_bytecode = True   # no __pycache__: the site copy publish loop stops on any unexpected file
+import sys as _sys; _sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'tools')); import site_header
 def write(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    if path.endswith('index.html'): text = site_header.apply(os.path.relpath(path, site_header.ROOT), text)   # the shared main-site header
     open(path, 'w', encoding='utf-8').write(text)
 
 def main():
