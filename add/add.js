@@ -707,7 +707,10 @@ async function run() {
     await finish();
   } catch (e) {
     sending = false; keepAwake(false);
-    if (e.code === 'country_needed' || e.code === 'country_held') { await save(); location.reload(); return; }   // the page asks, then this carries on
+    if (e.code === 'country_needed' || e.code === 'country_held') {   // reload: the page asks, then this carries on. Once only, so it can never go round in circles
+      let again = true; try { again = !!sessionStorage.getItem('ff-country-reload'); sessionStorage.setItem('ff-country-reload', '1'); } catch {}
+      if (!again) { await save(); location.reload(); return; }
+    }
     if (e.code === 'not_allowed') { const t = await cfn({ op: 'targets' }); if (t.ok) { TARGETS = (t.data.archives || []); if (!TARGETS.some(a => a.id === D.archive_id)) { D.status = 'editing'; await save(); held(); return; } } }
     $('prog').textContent = e.code === 'not_allowed' ? 'This account can’t add to this family archive. Please ask your keeper.' : e.code === 'rate_limited' ? 'That’s all that can go for now. Everything is still on this device. Try again in an hour.' : e.code === 'not_signed_in' ? 'You were signed out. Sign in again and this carries on where it stopped.' : 'Couldn’t reach the archive. Check your connection, then try again.';
     $('failRow').hidden = false; $('without').hidden = true; barOn(); $('retry').focus(); return;
@@ -740,6 +743,7 @@ async function finish() {
   }
   const r = await call('finish', { batch_id: D.batch_id, artifacts: arts, privacy: D.privacy });
   D.status = 'sent'; sending = false; keepAwake(false);
+  try { sessionStorage.removeItem('ff-country-reload'); } catch {}
   const keys = D.items.flatMap(it => it.files.filter(f => f.state === 'stored' && whole(it)))
     .concat([...(D.gone || []).flatMap(g => [...g.it.files, ...(g.it.gone || []).map(x => x.f)]), ...D.items.concat(D.cur).flatMap(it => (it.gone || []).map(g => g.f))]).map(f => blobKey(f.fid));
   // Pictures that didn't arrive stay on this device in a new draft: a photo taken from this page may have no other copy.

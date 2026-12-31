@@ -17,7 +17,7 @@ const KEY = 'ffg_' + 'a'.repeat(43);
       else if (q.op === 'targets') o = { archives: [{ ...GH, as: 'guest' }], ...(S.state ? { country: S.state } : {}) };
       else if (q.op === 'country') { if (q.country === 'US') { S.state = 'ok'; o = { country: 'ok' }; } else { s = 403; o = { error: 'country_held' }; } }
       else if (q.op === 'my_batches') o = { batches: [] };
-      else if (q.op === 'start') { if (S.start) { s = 409; o = { error: S.start }; S.state = 'needed'; S.start = null; } else o = { batch_id: GH.id, receipt_code: 'ADD-TEST-0001', existing: false }; }
+      else if (q.op === 'start') { if (S.stuck) { s = 409; o = { error: 'country_needed' }; } else if (S.start) { s = 409; o = { error: S.start }; S.state = 'needed'; S.start = null; } else o = { batch_id: GH.id, receipt_code: 'ADD-TEST-0001', existing: false }; }
       else if (q.op === 'finish') o = { batch_id: GH.id, receipt_code: 'ADD-TEST-0001', archive_name: GH.name, status: 'sent', sent_at: new Date().toISOString(), items: [], files_arrived: 0, files_missing: 0 };
       return r.fulfill({ status: s, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(o) });
     });
@@ -76,6 +76,16 @@ const KEY = 'ffg_' + 'a'.repeat(43);
     await page.waitForSelector('#cWhere'); ok('says it is still there', /still on this device/.test(await page.textContent('#out')));
     await page.selectOption('#cWhere', 'US'); await page.click('#cGo'); await page.waitForSelector('#receipt:not([hidden])');
     const f = calls.filter(c => c.op === 'finish'); ok('then it sends, once, whole', f.length === 1 && f[0].artifacts[0].memory_text === 'She sang while she cooked.', f);
+  }, { state: 'ok' }));
+  // the archive says "ok" but refuses the sending anyway: one reload, then a plain message, never round in circles (06 L-cq-a)
+  jobs.push(run('answers that disagree', async ({ page, ok, S, calls }) => {
+    await back(page); await page.goto(B + '/add/?archive=GH'); await page.waitForSelector('#form:not([hidden])');
+    await page.evaluate(() => { document.getElementById('more').open = true; }); await page.fill('#fMem', 'She sang.'); await page.waitForTimeout(900);
+    S.stuck = true; await page.click('#send'); await page.waitForSelector('#before:not([hidden])');
+    for (const q of ['#qLiving', '#qKids']) await page.locator(q + ' input[value=no]').check(); await page.waitForTimeout(750); await page.click('#go');
+    await page.waitForSelector('#failRow:not([hidden])', { timeout: 10000 }); await page.waitForTimeout(1500); const n = calls.filter(c => c.op === 'start').length;
+    ok('stops after one reload', n === 2 && await page.isVisible('#retry'), n);
+    S.stuck = false; await page.click('#retry'); await page.waitForSelector('#receipt:not([hidden])'); ok('Try again sends it once the archive agrees', true);
   }, { state: 'ok' }));
   await Promise.all(jobs); await b.close(); console.log(bad ? bad + ' FAILED' : 'all passed'); process.exit(bad ? 1 : 0);
 })();
