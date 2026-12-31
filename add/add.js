@@ -14,7 +14,7 @@ const HINT = { collection: 'Take one photo of everything together. You can point
 const ROLES = [['front', 'Front'], ['back', 'Back'], ['angle', 'Another side'], ['page', 'Page'], ['related', 'Goes with it'], ['whole_collection', 'Everything together']];
 const OK_TYPE = /^(image\/(jpeg|png|heic|heif|webp|tiff)|application\/pdf)$/;
 const EXT_TYPE = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', heic: 'image/heic', heif: 'image/heif', webp: 'image/webp', tif: 'image/tiff', tiff: 'image/tiff', pdf: 'application/pdf' };
-const MAX = 50 * 1024 * 1024, GUEST_MAX = 15 * 1024 * 1024;  // guests: 15 MB a file (0040)
+const MAX = 50 * 1024 * 1024, GUEST_MAX = 15 * 1024 * 1024, GUEST_HOUR = 20;  // guests: 15 MB a file, 20 files an hour (0040)
 const YN = [['yes', 'Yes'], ['no', 'No'], ['not_sure', 'Not sure']];
 
 let sb = null, TARGETS = [], D = null, PREFS = {}, CUR = null, sending = false, urls = new Map();
@@ -26,7 +26,7 @@ $('big').addEventListener('click', () => { const on = !document.documentElement.
 
 // ---------- draft ----------
 const newItem = kind => ({ cid: uuid(), kind: kind || '', title: '', date_text: '', place_text: '', people_text: '', people_unsure: false, memory_text: '', difference_note: '', files: [] });
-const newDraft = () => ({ owner, id: uuid(), archive_id: (D && D.archive_id) || PREFS.archive_id || null, status: 'editing', items: [], cur: newItem(''), batch_id: null, receipt_code: null, receipt: null, created: Date.now() });
+const newDraft = () => ({ owner, id: uuid(), archive_id: (D && D.archive_id) || PREFS.archive_id || null, status: 'editing', items: [], gone: [], cur: newItem(''), batch_id: null, receipt_code: null, receipt: null, created: Date.now() });
 let owner = '', ended = false;
 // Guest (no account; Halley 19 Dec, backend 0039): someone who reached a family's site by its link, card or code word
 // may send to that family's Frog Pond with a guest key from `contribute`. The key lives on this device only, is good
@@ -94,11 +94,38 @@ async function singleWriter() {
 window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 const hasContent = it => it.files.length || ['title', 'date_text', 'place_text', 'people_text', 'memory_text', 'difference_note'].some(k => (it[k] || '').trim());
 const allItems = () => D.items.concat(hasContent(D.cur) ? [D.cur] : []);
+// ---------- taken out, not lost: a removed picture or thing can go back to its own place until the draft is sent ----------
+const goneN = () => (D.gone || []).length + (D.cur.gone || []).length;
+const keptN = () => allItems().length || goneN();   // what a family switch or a new visit must never drop
+// back to its place: just before the nearest neighbour that used to come after it, or else after the one before it
+function putAt(list, x, order, id) {
+  const at = order.indexOf(id(x)), find = k => list.findIndex(y => id(y) === order[k]);
+  for (let i = at + 1; i < order.length; i++) { const j = find(i); if (j >= 0) { list.splice(j, 0, x); return; } }
+  for (let i = at - 1; i >= 0; i--) { const j = find(i); if (j >= 0) { list.splice(j + 1, 0, x); return; } }
+  list.unshift(x);
+}
+// the current thing is being replaced: pictures taken out of it move to the list of things taken out
+function stash(it, all) {
+  if (!(it.gone || []).length || (!all && hasContent(it))) return;
+  (D.gone ||= []).push(...it.gone.map(g => ({ it: { ...newItem(''), files: [g.f] }, order: D.items.map(x => x.cid) }))); it.gone = [];
+}
+function goneList(id, after, rows) {
+  let ul = $(id); if (!ul) { ul = document.createElement('ul'); ul.id = id; ul.className = 'gone'; ul.setAttribute('aria-label', 'Taken out'); $(after).after(ul); }
+  ul.hidden = !rows.length;
+  ul.innerHTML = rows.map((n, i) => `<li><span class="w">Taken out: <b>${esc(n)}</b></span><button type="button" class="q sm" data-back="${i}" aria-label="Put back ${esc(n)}">Put back</button><button type="button" class="t sm" data-bin="${i}" aria-label="Delete ${esc(n)} from this device">Delete</button></li>`).join('');
+}
+const thingName = it => it.title || it.files[0]?.name || (it.memory_text || '').trim().slice(0, 40) || kindName(it.kind);
+function gone() { goneList('goneP', 'thumbs', (D.cur.gone || []).map(g => g.f.name)); goneList('goneT', 'doneW', (D.gone || []).map(g => thingName(g.it))); }
 const kindName = k => (KINDS.find(x => x[0] === k) || [, 'Thing'])[1];
 const plural = (n, a, b) => `${n} ${n === 1 ? a : (b || a + 's')}`;
 
 // ---------- page states ----------
-function show(id) { for (const s of ['gate', 'out', 'held', 'form', 'before', 'sending', 'receipt']) $(s).hidden = s !== id; }
+function show(id) { for (const s of ['gate', 'out', 'held', 'form', 'before', 'sending', 'receipt']) $(s).hidden = s !== id; barOn(); }
+// Next thing / Send, Back / Send now and Send the rest / Try again share two fixed places at the foot of the screen (Halley: buttons never move)
+function barOn() { document.documentElement.classList.toggle('ff-bar-on', !$('form').hidden && !$('bar').hidden || !$('before').hidden || !$('sending').hidden && !$('failRow').hidden); }
+// a field reached with Tab is never left behind the bar
+document.addEventListener('focusin', e => { if ($('main').contains(e.target) && !e.target.closest('.bar')) requestAnimationFrame(() => e.target.scrollIntoView({ block: 'nearest' })); });
+for (const [l, x] of [['back', 'go'], ['without', 'retry']]) { const row = $(x).parentElement; row.classList.add('bar'); row.prepend($(l)); }
 
 // No archive to add to (19 Dec): keepers and members made before the 18+ question have never answered it, and
 // adding needs it (contribute_role). Ask once, then look again. Otherwise point to Ask to join for the family card
@@ -221,6 +248,18 @@ function datePane() {
   if (pane) { pane.hidden = !on; const f = $('dateFrame'); if (on && f.dataset.src !== dateUrl()) { f.dataset.src = dateUrl(); f.src = dateUrl(); } }
   for (const id of ['drop', 'thumbs', 'more', 'bar']) { const el = $(id); if (el) el.hidden = on; }
   const pick = document.querySelector('#item .pick'); if (pick) pick.hidden = on;
+  limits(on); barOn();
+}
+// what can be added, said before anything is chosen
+function limits(off) {
+  let p = $('limits'); if (!p) { p = document.createElement('p'); p.id = 'limits'; p.className = 'mut'; document.querySelector('#item .pick').before(p); }
+  p.hidden = !!off;
+  p.textContent = (GUEST ? `Pictures and PDFs, up to 15 MB each and ${GUEST_HOUR} files an hour.` : 'Pictures and PDFs, up to 50 MB each.') + ' Sound and video can’t be added here yet.';
+}
+// what couldn't be added stays beside the buttons until the next try, so the bar at the foot never grows
+function addNote(t) {
+  let p = $('addNote'); if (!p) { p = document.createElement('p'); p.id = 'addNote'; p.className = 'err'; p.setAttribute('role', 'alert'); document.querySelector('#item .pick').after(p); }
+  p.textContent = t; p.hidden = !t;
 }
 function defRole(kind, i) {
   if (kind === 'document') return 'page';
@@ -237,7 +276,7 @@ async function blobUrl(f) {
   const u = URL.createObjectURL(b); urls.set(f.fid, u); return u;
 }
 async function thumbs() {
-  const it = D.cur, ul = $('thumbs');
+  const it = D.cur, ul = $('thumbs'); gone();
   const opt = f => ROLES.filter(r => r[0] !== 'whole_collection' || it.kind === 'collection' || f.role === 'whole_collection')
     .map(([v, l]) => `<option value="${v}"${f.role === v ? ' selected' : ''}>${v === 'page' && f.role === 'page' ? 'Page ' + f.page_no : l}</option>`).join('');
   ul.innerHTML = it.files.map((f, i) => `<li class="th" data-fid="${f.fid}">
@@ -260,10 +299,20 @@ $('thumbs').addEventListener('change', e => {
 $('thumbs').addEventListener('click', async e => {
   const b = e.target.closest('[data-rm]'); if (!b) return;
   const i = D.cur.files.findIndex(x => x.fid === b.dataset.rm); if (i < 0) return;
-  const [f] = D.cur.files.splice(i, 1); FFQ.delBlob(blobKey(f.fid)); if (urls.has(f.fid)) { URL.revokeObjectURL(urls.get(f.fid)); urls.delete(f.fid); }
+  const order = D.cur.files.map(x => x.fid), [f] = D.cur.files.splice(i, 1); (D.cur.gone ||= []).push({ f, order });
   D.cur.files.forEach((x, j) => { if (!x.roleSet) x.role = defRole(D.cur.kind, j); }); renumber(); save(); await thumbs();
-  const nx = $('thumbs').querySelector('[data-rm]') || $('cam').previousElementSibling; nx && nx.focus();
-  say(`Picture removed. ${plural(D.cur.files.length, 'picture')} in this thing.`);
+  gone(); $('goneP').lastElementChild.querySelector('[data-back]').focus();
+  say(`Picture taken out.`);
+});
+document.addEventListener('click', async e => {
+  const b = e.target.closest('#goneP [data-back],#goneT [data-back],#goneP [data-bin],#goneT [data-bin]'); if (!b || D.status !== 'editing') return;
+  const pic = !!b.closest('#goneP'), back = b.dataset.back != null, [g] = (pic ? D.cur.gone : D.gone).splice(+(back ? b.dataset.back : b.dataset.bin), 1); if (!g) return;
+  if (!back) for (const f of pic ? [g.f] : [...g.it.files, ...(g.it.gone || []).map(x => x.f)]) { FFQ.delBlob(blobKey(f.fid)); if (urls.has(f.fid)) { URL.revokeObjectURL(urls.get(f.fid)); urls.delete(f.fid); } }
+  else if (pic) { putAt(D.cur.files, g.f, g.order, x => x.fid); D.cur.files.forEach((x, j) => { if (!x.roleSet) x.role = defRole(D.cur.kind, j); }); renumber(); }
+  else putAt(D.items, g.it, g.order, x => x.cid);
+  await save(); if (pic) { tiles(); await thumbs(); } else render();
+  const at = back && (pic ? $('thumbs').querySelector(`[data-rm="${g.f.fid}"]`) : $('done').querySelector(`[data-edit="${D.items.indexOf(g.it)}"]`)); (at || $('cam').previousElementSibling).focus();
+  say(back ? 'Put back in its place.' : 'Deleted from this device.');
 });
 const FIELDS = { fTitle: 'title', fWhen: 'date_text', fWhere: 'place_text', fWho: 'people_text', fMem: 'memory_text', fDiff: 'difference_note' };
 for (const [id, k] of Object.entries(FIELDS)) $(id).addEventListener('input', e => { D.cur[k] = e.target.value; save(); counts(); });
@@ -274,9 +323,13 @@ function fields() { for (const [id, k] of Object.entries(FIELDS)) $(id).value = 
 // ---------- adding files ----------
 async function sha256(buf) { const h = await crypto.subtle.digest('SHA-256', buf); return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join(''); }
 // 64-bit difference hash (9×8 grey): close numbers = probably the same picture taken again. Only ever a suggestion.
-async function dhash(blob) {
+async function dhash(blob, f) {
   try {
-    const bm = await createImageBitmap(blob); const c = document.createElement('canvas'); c.width = 9; c.height = 8;
+    const bm = await createImageBitmap(blob);
+    if (f) try {   // a small picture for the list, so 100 rows never load 100 full-size scans
+      const k = 96 / Math.min(bm.width, bm.height), t = document.createElement('canvas'); t.width = t.height = 96;
+      const w = bm.width * k, h = bm.height * k; t.getContext('2d').drawImage(bm, (96 - w) / 2, (96 - h) / 2, w, h); f.tn = t.toDataURL('image/jpeg', .7);
+    } catch {} const c = document.createElement('canvas'); c.width = 9; c.height = 8;
     const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(bm, 0, 0, 9, 8); bm.close && bm.close();
     const p = x.getImageData(0, 0, 9, 8).data, g = i => p[i * 4] * 0.299 + p[i * 4 + 1] * 0.587 + p[i * 4 + 2] * 0.114;
     let bits = ''; for (let y = 0; y < 8; y++) for (let k = 0; k < 8; k++) bits += g(y * 9 + k) > g(y * 9 + k + 1) ? '1' : '0';
@@ -286,7 +339,7 @@ async function dhash(blob) {
 function mimeOf(file) { const t = (file.type || '').toLowerCase(); if (OK_TYPE.test(t)) return t === 'image/jpg' ? 'image/jpeg' : t; const e = (file.name.split('.').pop() || '').toLowerCase(); return EXT_TYPE[e] || t; }
 async function addFiles(list, from) {
   const files = [...list]; if (!files.length) return;
-  const bad = [], start = D.cur.files.length;
+  const bad = [], start = D.cur.files.length; addNote('');
   say(`Adding ${plural(files.length, 'picture')}…`);
   for (const file of files) {
     const mime = mimeOf(file);
@@ -294,7 +347,8 @@ async function addFiles(list, from) {
     if (file.size > (GUEST ? GUEST_MAX : MAX)) { bad.push(`${file.name}: too big (over ${GUEST ? 15 : 50} MB)`); continue; }
     if (!file.size) { bad.push(`${file.name}: the file is empty`); continue; }
     const buf = await file.arrayBuffer(), fid = uuid(), blob = new Blob([buf], { type: mime });
-    const f = { fid, name: file.name || 'photo.jpg', mime, bytes: file.size, sha256: await sha256(buf), dhash: mime === 'application/pdf' ? null : await dhash(blob), captured_at: file.lastModified ? new Date(file.lastModified).toISOString() : null, role: defRole(D.cur.kind, D.cur.files.length), roleSet: false, state: 'new' };
+    const f = { fid, name: file.name || 'photo.jpg', mime, bytes: file.size, sha256: await sha256(buf), dhash: null, captured_at: file.lastModified ? new Date(file.lastModified).toISOString() : null, role: defRole(D.cur.kind, D.cur.files.length), roleSet: false, state: 'new' };
+    if (mime !== 'application/pdf') f.dhash = await dhash(blob, f);
     f.shows = !!f.dhash;
     if (ended || D.status !== 'editing') return;
     D.cur.files.push(f);
@@ -306,7 +360,9 @@ async function addFiles(list, from) {
   }
   renumber(); await save(); kindOpen = false; tiles(); await thumbs();
   const added = D.cur.files.length - start;
-  say(`${plural(added, 'picture')} added. ${plural(D.cur.files.length, 'picture')} in this thing.${bad.length ? ' ' + bad.join('. ') + '.' : ''}`, !!bad.length);
+  say(`${plural(added, 'picture')} added. ${plural(D.cur.files.length, 'picture')} in this thing.`);
+  const all = allItems().reduce((n, it) => n + it.files.length, 0);
+  addNote([bad.length ? bad.join('. ') + '.' : '', GUEST && all > GUEST_HOUR ? `You have ${all} files. ${GUEST_HOUR} can go in an hour, and the rest can go after that. They stay on this device until then.` : ''].filter(Boolean).join(' '));
   // several picked at once into an empty thing: ask whether they belong together (20 recipe cards from the gallery)
   if (from === 'pick' && start === 0 && added > 1) {
     $('splitQ').querySelector('b').textContent = `You picked ${added} pictures. Are they one thing, or is each picture its own thing?`;
@@ -318,27 +374,54 @@ $('pickF').addEventListener('change', e => { addFiles(e.target.files, 'pick').th
 // the visible <label>s are the buttons: Enter and Space open the picker like a button would
 for (const l of document.querySelectorAll('label.btn[for]')) { l.tabIndex = 0; l.setAttribute('role', 'button'); l.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $(l.htmlFor).click(); } }); }
 const dz = $('item');
-dz.addEventListener('dragover', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { e.preventDefault(); dz.classList.add('over'); } });
-dz.addEventListener('dragleave', () => dz.classList.remove('over'));
-dz.addEventListener('drop', e => { if (!e.dataTransfer?.files?.length) return; e.preventDefault(); dz.classList.remove('over'); addFiles(e.dataTransfer.files, 'pick'); });
+// anywhere on the page: a picture dropped beside the box would otherwise open in the browser and leave this page
+const dropOK = () => !!D && !$('form').hidden && D.cur.kind !== 'date';
+document.addEventListener('dragover', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { e.preventDefault(); dz.classList.toggle('over', dropOK()); } });
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) dz.classList.remove('over'); });
+document.addEventListener('drop', e => { if (!e.dataTransfer?.files?.length) return; e.preventDefault(); dz.classList.remove('over'); if (dropOK()) addFiles(e.dataTransfer.files, 'pick'); });
 $('oneThing').addEventListener('click', () => { $('split').hidden = true; say(`One thing with ${plural(D.cur.files.length, 'picture')}. Mark each one under its picture.`); $('thumbs').querySelector('select')?.focus(); });
 $('eachThing').addEventListener('click', async () => {
   $('split').hidden = true; const kind = D.cur.kind, base = D.cur; const meta = ['title', 'date_text', 'place_text', 'people_text', 'memory_text', 'difference_note'];
   base.files.forEach((f, i) => { const it = newItem(kind); if (i === 0) meta.forEach(k => { it[k] = base[k]; }); f.role = defRole(kind, 0); f.roleSet = false; it.files = [f]; renumber(it); D.items.push(it); });
-  D.cur = newItem(kind); await save(); render(); say(`${plural(D.items.length, 'thing')} ready to send.`); $('cam').previousElementSibling.focus();
+  stash(base, true); D.cur = newItem(nextKind()); await save(); $('doneW').open = true; $('doneW').dataset.user = '1'; render(); say(`${plural(D.items.length, 'thing')} ready to send.`); $('cam').previousElementSibling.focus();
 });
 
 // ---------- earlier things in this batch ----------
 function doneList() {
-  $('done').innerHTML = D.items.map((it, i) => `<li><span class="n">${i + 1}</span><span class="w"><b>${esc(it.title || kindName(it.kind))}</b> <span class="mut">${plural(it.files.length, 'picture')}${it.memory_text ? ', memory' : ''}</span></span>
-    <button type="button" class="q sm" data-edit="${i}" aria-label="Change thing ${i + 1}">Change</button><button type="button" class="t sm" data-del="${i}" aria-label="Take thing ${i + 1} out">Take out</button></li>`).join('');
+  $('done').innerHTML = D.items.map((it, i) => { const f = it.files[0], file = f ? f.name : '', name = it.title || file || kindName(it.kind);
+    const more = [it.files.length ? plural(it.files.length, 'picture') : '', it.title ? file : '', it.date_text, it.place_text, it.people_text, it.memory_text ? 'memory' : ''].filter(Boolean).join(', ');
+    return `<li><span class="n">${i + 1}</span>${f && f.tn ? `<img class="tn" src="${esc(f.tn)}" width="44" height="44" alt="">` : `<span class="tn" aria-hidden="true">${f ? (f.mime === 'application/pdf' ? 'PDF' : '🖼️') : '💬'}</span>`}<span class="w"><b>${esc(name)}</b><span class="mut">${esc(more)}</span></span>
+    <button type="button" class="q sm" data-edit="${i}" aria-label="Change ${esc(name)}">Change</button><button type="button" class="t sm" data-del="${i}" aria-label="Take out ${esc(name)}">Take out</button></li>`; }).join('');
+  sameForAll();
   $('doneW').hidden = !D.items.length; $('doneS').textContent = `${plural(D.items.length, 'thing')} ready to send`;
   if (D.items.length <= 3 && !$('doneW').dataset.user) $('doneW').open = true; else if (!$('doneW').dataset.user) $('doneW').open = false;
 }
+// A date, a place or people for the whole batch: fills only what is still blank, so nothing already written changes
+const ALL = [['aWhen', 'date_text', 'About when', 100, '1950s, or Christmas 1972'], ['aWhere', 'place_text', 'Where', 200, ''], ['aWho', 'people_text', 'Who is in them, or whose they were', 300, '']];
+function sameForAll() {
+  let box = $('allW');
+  if (!box) {
+    box = document.createElement('details'); box.id = 'allW'; box.className = 'more allw';
+    box.innerHTML = '<summary>Same for all of them <span class="mut">(optional)</span></summary>' + ALL.map(([id, , l, max, ph]) => `<label for="${id}">${l}</label><input id="${id}" type="text" maxlength="${max}" autocomplete="off" placeholder="${ph}">`).join('') + '<div class="row"><button type="button" id="allGo">Add to all</button></div>';
+    $('done').before(box);
+    $('allGo').addEventListener('click', async () => {
+      const want = ALL.map(([id, k]) => [k, $(id).value.trim()]).filter(x => x[1]); if (!want.length) { $('aWhen').focus(); return; }
+      const things = allItems(); let n = 0;
+      things.forEach(it => { let hit = false; want.forEach(([k, v]) => { if (!(it[k] || '').trim()) { it[k] = v; hit = true; } }); if (hit) n++; });
+      ALL.forEach(([id]) => { $(id).value = ''; }); await save(); fields(); doneList();
+      say(n === things.length ? `Added to all ${n}.` : `Added to ${plural(n, 'thing')}. What was already filled in stayed the same.`); $('allGo').focus();
+    });
+  }
+  box.hidden = D.items.length < 2;
+}
+// a new thing starts blank: a recipe card never makes the next photo a recipe (a card opened from a person stays about that person)
+const nextKind = () => D.profile ? 'memory' : '';
+// a thing opened with Change goes back to its own place in the list
+function putBack() { const it = D.cur, at = it.at; delete it.at; D.items.splice(at == null ? D.items.length : Math.min(at, D.items.length), 0, it); }
 $('done').addEventListener('click', async e => {
   const ed = e.target.closest('[data-edit]'), del = e.target.closest('[data-del]');
-  if (ed) { const i = +ed.dataset.edit, it = D.items[i]; if (hasContent(D.cur)) D.items.splice(i, 1, D.cur); else D.items.splice(i, 1); D.cur = it; await save(); render(); focusH('itemH'); }
-  if (del) { const i = +del.dataset.del, [it] = D.items.splice(i, 1); it.files.forEach(f => FFQ.delBlob(blobKey(f.fid))); await save(); render(); say(`Thing ${i + 1} taken out.`); ($('done').querySelector('button') || $('next')).focus(); }
+  if (ed) { const it = D.items[+ed.dataset.edit]; if (hasContent(D.cur)) putBack(); else stash(D.cur); const i = D.items.indexOf(it); D.items.splice(i, 1); it.at = i; D.cur = it; await save(); render(); $('more').open = true; focusH('itemH'); }
+  if (del) { const i = +del.dataset.del, order = D.items.map(x => x.cid), [it] = D.items.splice(i, 1); (D.gone ||= []).push({ it, order }); await save(); render(); say(`Thing ${i + 1} taken out.`); $('goneT').lastElementChild.querySelector('[data-back]').focus(); }
 });
 function counts() {
   const items = allItems(), files = items.reduce((n, it) => n + it.files.length, 0);
@@ -346,11 +429,11 @@ function counts() {
   $('send').disabled = !items.length; $('next').disabled = !hasContent(D.cur);
 }
 $('doneS').addEventListener('click', () => { $('doneW').dataset.user = '1'; });
-function render() { $('itemH').textContent = `Thing ${D.items.length + 1}`; tiles(); fields(); doneList(); thumbs(); $('split').hidden = true; }
+function render() { $('itemH').textContent = `Thing ${(D.cur.at ?? D.items.length) + 1}`; tiles(); fields(); doneList(); thumbs(); $('split').hidden = true; }
 $('next').addEventListener('click', async () => {
   if (!hasContent(D.cur)) { say('Take or choose a picture first.'); return; }
-  D.items.push(D.cur); D.cur = newItem(D.cur.kind); kindOpen = false; await save(); render();
-  say(`Thing ${D.items.length} kept. Now thing ${D.items.length + 1}.`); $('cam').previousElementSibling.focus();
+  const n = (D.cur.at ?? D.items.length) + 1; putBack(); D.cur = newItem(nextKind()); kindOpen = false; await save(); render();
+  say(`Thing ${n} kept. Now thing ${D.items.length + 1}.`); $('cam').previousElementSibling.focus();
 });
 let sayT = null;
 function say(t, warn) { $('count').textContent = t; $('count').classList.toggle('warn', !!warn); clearTimeout(sayT); sayT = setTimeout(counts, warn ? 12000 : 5000); }
@@ -367,11 +450,13 @@ $('send').addEventListener('click', () => {
   }
   yn('qLiving', 'living'); yn('qKids', 'children');
   $('forOther').checked = !!PREFS.forOther; $('forBox').hidden = !PREFS.forOther; $('forName').value = PREFS.forName || ''; $('forOk').checked = false;
-  $('bErr').hidden = true; show('before'); focusH('beforeH');
+  $('bErr').hidden = true; show('before'); shownAt = Date.now(); focusH('beforeH');
 });
 $('forOther').addEventListener('change', e => { $('forBox').hidden = !e.target.checked; if (e.target.checked) $('forName').focus(); });
 $('back').addEventListener('click', () => { show('form'); $('send').focus(); });
+let shownAt = 0;   // Send now sits where Send was: a double tap must not answer for the person
 $('go').addEventListener('click', async () => {
+  if (Date.now() - shownAt < 700) return;
   const living = document.querySelector('input[name=living]:checked')?.value, children = document.querySelector('input[name=children]:checked')?.value;
   const err = (t, el) => { $('bErr').textContent = t; $('bErr').hidden = false; (el || $('bErr')).focus(); };
   if (!living) return err('Please say whether any of it shows someone who is still living. “Not sure” is fine.', document.querySelector('input[name=living]'));
@@ -380,7 +465,7 @@ $('go').addEventListener('click', async () => {
   if (forOther && !forName) return err('Please type the name of the person you’re adding this for.', $('forName'));
   if (forOther && !$('forOk').checked) return err('Please tick that they asked you to do it for them.', $('forOk'));
   PREFS = {};
-  if (hasContent(D.cur)) { D.items.push(D.cur); D.cur = newItem(D.cur.kind); }
+  if (hasContent(D.cur)) { putBack(); D.cur = newItem(nextKind()); }
   D.privacy = { living, children }; D.on_behalf_of = forOther ? { name: forName, how: 'in_person' } : null; D.status = 'sending'; await save();
   run();
 });
@@ -399,7 +484,7 @@ async function call(op, body) {
     if (r.ok) return r.data;
     const code = r.data.error || 'server';
     if (code === 'not_signed_in' && i < 2 && !GUEST) { await sb.auth.refreshSession().catch(() => {}); continue; }
-    if (PERM.has(code) || code === 'not_stored' || code === 'not_signed_in' || i >= 3) { const e = new Error(code); e.code = code; throw e; }
+    if (GUEST && code === 'rate_limited' || PERM.has(code) || code === 'not_stored' || code === 'not_signed_in' || i >= 3) { const e = new Error(code); e.code = code; throw e; }
     await wait([1500, 4000, 10000][i] * (code === 'rate_limited' ? 3 : 1));
   }
 }
@@ -413,18 +498,21 @@ function progress() {
   $('meter').style.width = (fs.length ? Math.round(done / fs.length * 100) : 100) + '%';
   $('plist').innerHTML = fs.filter(x => x.f.state === 'failed').map(x => `<li>${esc(x.f.name)}: ${esc(x.f.why || 'didn’t arrive')}</li>`).join('');
 }
-const WHY_GUEST = { too_big: 'too big (over 15 MB)', rate_limited: 'that’s a lot for one day. Please try again tomorrow' };
+const WHY_GUEST = { too_big: 'too big (over 15 MB)', rate_limited: 'waiting for the next hour' };
 const WHY = { bad_type: 'this kind of file can’t be added', too_big: 'too big (over 50 MB)', not_stored: 'it didn’t arrive whole', network: 'no connection', not_allowed: 'this account can’t add to this archive', not_signed_in: 'you were signed out', rate_limited: 'too many at once', server: 'the archive didn’t answer' };
 async function sendFile(it, f) {
   for (let t = 0; t < 3 && f.state !== 'stored'; t++) {
     try {
+      // the last try may have arrived and only its answer got lost: ask before sending it again
+      if (f.tried && !GUEST) { f.tried = false; try { await call('confirm', { batch_id: D.batch_id, client_file_id: f.fid }); f.state = 'stored'; f.why = null; break; } catch (e) { if (e.code !== 'not_stored') { f.tried = true; throw e; } } }
       const r = await call('file', { batch_id: D.batch_id, client_file_id: f.fid, client_artifact_id: it.cid, part_role: f.role, page_no: f.page_no || undefined, sha256: f.sha256, dhash: f.dhash || undefined, bytes: f.bytes, mime: f.mime, original_name: f.name, captured_at: f.captured_at || undefined });
       if (r.status !== 'stored') {
-        const blob = await FFQ.getBlob(blobKey(f.fid)); if (!blob) { f.state = 'failed'; f.why = 'the picture is no longer on this device'; return; }
+        const blob = await FFQ.getBlob(blobKey(f.fid)); if (!blob) { f.state = 'failed'; f.why = 'the picture is no longer on this device'; f.code = 'lost'; await save(); progress(); return; }
         await online();
         await sameSession();
         if (GUEST) await guestPut(f, blob);  // guests: the bytes go through the function, which checks and stores them
         else {
+          f.tried = true; await save();
           const up = await sb.storage.from('quarantine').uploadToSignedUrl(r.upload.path, r.upload.token, blob, { contentType: f.mime });
           if (up.error) throw Object.assign(new Error('upload'), { code: 'network' });
           await call('confirm', { batch_id: D.batch_id, client_file_id: f.fid });
@@ -433,7 +521,7 @@ async function sendFile(it, f) {
       f.state = 'stored'; f.why = null;
     } catch (e) {
       f.why = (GUEST && WHY_GUEST[e.code]) || WHY[e.code] || WHY.server; f.code = e.code;
-      if (PERM.has(e.code) || e.code === 'not_signed_in') { f.state = 'failed'; break; }
+      if (PERM.has(e.code) || e.code === 'not_signed_in' || GUEST && e.code === 'rate_limited') { f.state = 'failed'; break; }
       await wait([2000, 6000, 15000][t]);
     }
   }
@@ -454,37 +542,54 @@ async function run() {
     await Promise.all([worker(), worker()]);
     // access withdrawn after sending began: the same path as a refused start (held, never moved)
     if (files().some(x => x.f.state === 'failed' && x.f.code === 'not_allowed')) throw Object.assign(new Error('not_allowed'), { code: 'not_allowed' });
-    if (files().some(x => x.f.state === 'failed')) { sending = false; keepAwake(false); $('failRow').hidden = false; $('prog').textContent += ' Check your connection, then try again.'; $('retry').focus(); return; }
+    if (files().some(x => x.f.state === 'failed')) {
+      sending = false; keepAwake(false);
+      const slow = files().some(x => x.f.code === 'rate_limited' && x.f.state === 'failed'), net = files().some(x => x.f.state === 'failed' && !REFUSED.has(x.f.code));
+      $('prog').textContent += slow ? ` ${GUEST_HOUR} files can go in an hour, up to 300 MB in a day. The rest are safe on this device. Try again later.` : net ? ' Check your connection, then try again.' : '';
+      withoutBtn(net); $('failRow').hidden = false; barOn(); $('retry').focus(); return;
+    }
     await finish();
   } catch (e) {
     sending = false; keepAwake(false);
     if (e.code === 'not_allowed') { const t = await cfn({ op: 'targets' }); if (t.ok) { TARGETS = (t.data.archives || []); if (!TARGETS.some(a => a.id === D.archive_id)) { D.status = 'editing'; await save(); held(); return; } } }
-    $('prog').textContent = e.code === 'not_allowed' ? 'This account can’t add to this family archive. Please ask your keeper.' : e.code === 'not_signed_in' ? 'You were signed out. Sign in again and this carries on where it stopped.' : 'Couldn’t reach the archive. Check your connection, then try again.';
-    $('failRow').hidden = false; $('without').hidden = true; $('retry').focus(); return;
+    $('prog').textContent = e.code === 'not_allowed' ? 'This account can’t add to this family archive. Please ask your keeper.' : e.code === 'rate_limited' ? 'That’s all that can go for now. Everything is still on this device. Try again in an hour.' : e.code === 'not_signed_in' ? 'You were signed out. Sign in again and this carries on where it stopped.' : 'Couldn’t reach the archive. Check your connection, then try again.';
+    $('failRow').hidden = false; $('without').hidden = true; barOn(); $('retry').focus(); return;
   }
 }
 // a draft for an archive this account can no longer add to: it stays on this device, bound to that archive
 function held() {
-  const n = allItems().length, was = D.archive_name || 'family';
+  const n = keptN(), was = D.archive_name || 'family';
   $('heldMsg').textContent = `This account can no longer add to the ${arcLabel(was)}. Your ${plural(n, 'thing')} ${n === 1 ? 'was' : 'were'} not sent and ${n === 1 ? 'is' : 'are'} still on this device. Ask that archive's keeper, then open this page again.`;
   show('held'); focusH('heldH');
 }
+// refused for good (or no longer here): trying again can't help. Anything else that failed keeps its whole thing waiting.
+const REFUSED = new Set(['bad_type', 'too_big', 'lost']);
+const whole = it => it.files.every(f => f.state === 'stored' || f.state === 'failed' && REFUSED.has(f.code));
+const ready = it => whole(it) && (it.files.some(f => f.state === 'stored') || (D.profile ? !!it.memory_text.trim() : !!(it.memory_text.trim() || it.title.trim())));
+// offered only when at least one whole thing can go: never an empty sending, never half a card
+function withoutBtn(net) { const n = D.items.filter(ready).length; $('without').hidden = !n; $('without').textContent = net ? `Send the ${n} that ${n === 1 ? 'is' : 'are'} ready` : 'Send without them'; }
 async function finish() {
   const arts = D.items.map(it => {
     const fs = it.files.filter(f => f.state === 'stored');
+    // half a card: its words wait with it on this device, and go once, with the whole thing
+    if (!whole(it)) return { client_artifact_id: it.cid, kind: it.kind || 'other', title: it.title.trim() || undefined, files: fs.map(f => f.fid), half: true };
     return { client_artifact_id: it.cid, kind: it.kind || (fs.length ? 'other' : 'memory'), title: D.profile ? ((D.profile.photo ? 'About a picture · ' + D.profile.photo : D.profile.parent ? 'Possible ' + D.profile.parent + ' of ' + D.profile.pid : (D.profile.kind === 'fix' ? 'Correction' : 'Memory') + ' · ' + D.profile.pid) + (it.title.trim() ? ' · ' + it.title.trim() : '')).slice(0,200) : it.title.trim() || undefined, date_text: it.date_text.trim() || undefined, place_text: it.place_text.trim() || undefined,
       people_text: ((D.profile && D.profile.pid ? D.profile.pid + ' ' : '') + it.people_text.trim() + (it.people_unsure ? (it.people_text.trim() ? '; ' : '') + 'some people not known' : '')) || undefined, memory_text: it.memory_text.trim() || undefined, difference_note: it.difference_note.trim() || undefined, files: fs.map(f => f.fid) };
-  }).filter(a => a.files.length || a.memory_text || (!D.profile && a.title));
+  }).filter(a => a.files.length || !a.half && (a.memory_text || (!D.profile && a.title))).map(({ half, ...a }) => a);
   if (D.profile && !arts.length) {
     sending = false; keepAwake(false);
     $('prog').textContent = 'Nothing arrived yet. Please retry the upload.';
-    $('failRow').hidden = false; $('without').hidden = true; $('retry').focus(); return;
+    $('failRow').hidden = false; $('without').hidden = true; barOn(); $('retry').focus(); return;
   }
   const r = await call('finish', { batch_id: D.batch_id, artifacts: arts, privacy: D.privacy });
   D.status = 'sent'; sending = false; keepAwake(false);
-  const keys = files().filter(({f}) => f.state === 'stored').map(({f})=>blobKey(f.fid));
+  const keys = D.items.flatMap(it => it.files.filter(f => f.state === 'stored' && whole(it)))
+    .concat([...(D.gone || []).flatMap(g => [...g.it.files, ...(g.it.gone || []).map(x => x.f)]), ...D.items.concat(D.cur).flatMap(it => (it.gone || []).map(g => g.f))]).map(f => blobKey(f.fid));
   // Pictures that didn't arrive stay on this device in a new draft: a photo taken from this page may have no other copy.
-  const old = D, left = D.items.map(it => ({ ...it, cid: uuid(), memory_text: '', difference_note: '', files: it.files.filter(f => f.state !== 'stored').map(f => ({ ...f, state: 'new', why: null, code: null })) })).filter(it => it.files.length);
+  const old = D, left = D.items.map(it => whole(it)
+    ? { ...it, cid: uuid(), gone: [], memory_text: '', difference_note: '', files: it.files.filter(f => f.state !== 'stored' && f.code !== 'lost') }
+    : { ...it, cid: uuid(), gone: [] }).filter(it => it.files.length)
+    .map(it => ({ ...it, files: it.files.map(f => ({ ...f, state: 'new', why: null, code: null, tried: false })) }));
   let clean = true;
   try {
     if (left.length) { D = { ...newDraft(), archive_name: old.archive_name, blob_id: old.blob_id || old.id, items: left, ...(old.profile ? { profile: old.profile } : {}) }; await FFQ.set(draftKey(), D); }
@@ -492,19 +597,21 @@ async function finish() {
   } catch { clean = false; }
   urls.forEach(u => URL.revokeObjectURL(u)); urls.clear();
   if (ended) return;
-  if (!left.length) { D.items = []; D.cur = newItem(''); D.on_behalf_of = null; }
+  if (!left.length) { D.items = []; D.gone = []; D.cur = newItem(''); D.on_behalf_of = null; }
   receipt(r);
-  if (left.length) $('recSum').textContent += ' What didn’t arrive is still on this device. Press Add more to try again.';
+  if (left.length) $('recSum').textContent += ' What didn’t arrive is still on this device, with the rest of its thing. Press Add more to try again.';
   if (!clean) $('recSum').textContent += ' Your browser could not clear the local copy. Keep this device private.';
 }
-$('retry').addEventListener('click', () => { $('without').hidden = false; run(); });
-$('without').addEventListener('click', async () => { $('failRow').hidden = true; sending = true; try { await finish(); } catch (e) { sending = false; if (e.code === 'not_allowed') { D.status = 'sending'; return run(); } $('failRow').hidden = false; } });
+$('retry').addEventListener('click', () => run());
+$('without').addEventListener('click', async () => { $('failRow').hidden = true; barOn(); sending = true; try {
+    for (const { f } of files()) if (f.state === 'failed' && f.tried && !GUEST) try { await call('confirm', { batch_id: D.batch_id, client_file_id: f.fid }); f.state = 'stored'; f.why = null; } catch (e) { if (e.code === 'not_allowed' || e.code === 'not_signed_in') throw e; }
+    await finish(); } catch (e) { sending = false; if (e.code === 'not_allowed') { D.status = 'sending'; return run(); } $('prog').textContent = 'Couldn’t reach the archive. Check your connection, then try again.'; $('failRow').hidden = false; barOn(); } });
 
 // ---------- receipt ----------
 function receipt(r) {
   show('receipt');
   const miss = r.files_missing || 0;
-  $('recSum').textContent = `${plural(r.items.length, 'thing')} and ${plural(r.files_arrived, 'picture')} arrived safely in the ${arcLabel(r.archive_name)}${miss ? `. ${plural(miss, 'picture')} didn’t arrive` : ''}. The keepers of that archive have them now.`;
+  $('recSum').textContent = `${plural(r.items.length, 'thing')} and ${plural(r.files_arrived, 'picture')} arrived safely in the ${arcLabel(r.archive_name)}. The keepers of that archive have them now.${miss ? ` ${plural(miss, 'picture')} didn’t arrive.` : ''}`;
   $('recList').innerHTML = r.items.map((it, i) => `<li class="it"><b>${i + 1}. ${esc(it.title || kindName(it.kind))}</b><span class="mut">${plural(it.files_arrived, 'picture')} arrived${it.files_missing ? `, ${it.files_missing} missing` : ''}</span></li>`).join('');
   $('recCode').textContent = `Receipt ${r.receipt_code}${r.sent_at ? ', ' + new Date(r.sent_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''}. Nothing is shown to anyone else until your keeper has looked at it.`;
   focusH('recH');
@@ -552,9 +659,9 @@ let arcWant = null;
 $('arc').addEventListener('change', async e => {
   const to = e.target.value;
   if (ended || D.profile || D.status !== 'editing' || D.batch_id || !TARGETS.some(a => a.id === to) || to === D.archive_id) { arcs(); return; }
-  if (allItems().length) {
+  if (keptN()) {
     arcWant = to; e.target.value = D.archive_id;
-    $('arcAskQ').textContent = `Send your ${plural(allItems().length, 'thing')} to the ${arcLabel(arcName(to))} instead of the ${arcLabel(arcName(D.archive_id))}?`;
+    $('arcAskQ').textContent = `Send your ${plural(keptN(), 'thing')} to the ${arcLabel(arcName(to))} instead of the ${arcLabel(arcName(D.archive_id))}?`;
     $('arcYes').textContent = `Yes, the ${arcLabel(arcName(to))}`; $('arcNo').textContent = `Keep the ${arcLabel(arcName(D.archive_id))}`;
     $('arcAsk').hidden = false; $('arcYes').focus(); return;
   }
@@ -756,11 +863,11 @@ async function guestBoot() {
   catch { $('gate').textContent = 'Your draft could not be opened. Please try again.'; return; }
   await sameSession();
   // the draft's archive is no longer open to this account: keep the draft here, say so (never move it silently)
-  if (D && D.owner === owner && D.status !== 'sent' && !TARGETS.some(a=>a.id===D.archive_id) && allItems().length) { held(); return; }
+  if (D && D.owner === owner && D.status !== 'sent' && !TARGETS.some(a=>a.id===D.archive_id) && keptN()) { held(); return; }
   if (!TARGETS.length) { await nothingYet(); return; }
   // the family this visit points at (card link, the page it came from, or the family card it arrived by)
   const from = GUEST ? { codes: [], sure: false } : guestCodes(), want = from.sure ? from.codes[0] : from.practice && TARGETS.some(a => a.code === 'MV') ? 'MV' : '';
-  const wanted = want && TARGETS.find(a => a.code === want), sending = !!D && D.status === 'sending', kept = !!D && D.status === 'editing' && allItems().length > 0;
+  const wanted = want && TARGETS.find(a => a.code === want), sending = !!D && D.status === 'sending', kept = !!D && D.status === 'editing' && keptN() > 0;
   if (!sending && from.practice && !want) { practiceStop(from.practice); return; }
   if (!sending && want && !wanted) { chooseFamily(want); return; }
   if (!sending && !want && !kept && TARGETS.length > 1 && !GUEST) { chooseFamily(''); return; }
@@ -770,13 +877,13 @@ async function guestBoot() {
   if (intent) {
     const dest = TARGETS.find(a => a.code === intent.code);
     if (!dest) { chooseFamily(intent.code); return; }
-    if ((D && D.status !== 'sent' && (D.status === 'sending' || allItems().length) &&
+    if ((D && D.status !== 'sent' && (D.status === 'sending' || keptN()) &&
       (D.archive_id !== dest.id || D.profile?.pid !== intent.pid || D.profile?.kind !== intent.kind || D.profile?.parent !== intent.parent || D.profile?.photo !== intent.photo))) {
       $('gate').textContent = `What you started for the ${arcLabel(arcName(D.archive_id))} is still here. Finish it first, then come back to this card.`;
       const link = document.createElement('a'), had = TARGETS.find(a => a.id === D.archive_id); link.href = '/add/' + (had ? '?archive=' + encodeURIComponent(had.code) : ''); link.textContent = 'Open what you started';
       $('gate').append(' ',link); return;
     }
-    if (!D || D.status === 'sent' || (D.status === 'editing' && !allItems().length)) {
+    if (!D || D.status === 'sent' || (D.status === 'editing' && !keptN())) {
       D = newDraft(); D.archive_id = dest.id; D.cur.kind = 'memory'; D.profile = intent;
     }
   }

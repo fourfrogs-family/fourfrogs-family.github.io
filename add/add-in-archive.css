@@ -159,7 +159,7 @@
 .ff-add-in .ntf legend .mut{display:block;font-weight:400;font-size:.9em}
 .ff-add-in .ntf .seg{clear:both;display:flex;flex-wrap:wrap;gap:0 18px}
 .ff-add-in .ntf .seg label.chk{margin:0}
-.ff-add-in main{max-width:760px;margin:0 auto;padding-bottom:96px}
+.ff-add-in main{max-width:760px;margin:0 auto}
 .ff-add-in .head{margin-bottom:6px;min-height:32px}
 .ff-add-in h1{font:600 17px/1.2 Inter,system-ui,sans-serif}
 .ff-add-in a.btn,.ff-add-in label.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;border-radius:8px;border:2px solid var(--pond);background:var(--pond);color:light-dark(#f8f5ee,#2a1a2c);font-weight:700;font-size:15px;text-decoration:none;cursor:pointer;margin:0}
@@ -213,10 +213,12 @@
 .ff-add-in .item>h2{display:flex;flex-wrap:wrap;gap:0 6px;align-items:baseline}
 .ff-add-in .item>h2 .mut{font-weight:400}
 .ff-add-in button.sm{font-size:15px}
-.ff-add-in .bar{position:sticky;bottom:0;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;margin-top:8px;background:var(--bg);border-top:1.5px solid var(--line)}
-.ff-add-in .bar button{min-height:52px;font-size:17px;flex:1 1 90px}
-.ff-add-in .bar #count{flex:1 1 100%;order:-1}
-.ff-add-in .bar #count:empty{display:none}
+.ff-add-in .bar{position:fixed;left:0;right:0;bottom:0;z-index:4;display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin:0;padding:4px max(16px,calc(50% - 364px)) calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1.5px solid var(--line)}
+.ff-add-in .bar button{min-height:52px;font-size:17px;line-height:1.15;width:100%;margin:0}
+.ff-add-in .bar #send,.ff-add-in .bar #go,.ff-add-in .bar #retry{grid-column:2}
+.ff-add-in .bar #count{grid-column:1/-1;order:-1;min-height:24px}
+.ff-add-in.ff-bar-on{scroll-padding-bottom:120px}
+.ff-add-in.ff-bar-on body{padding-bottom:104px}
 .ff-add-in .bar #count.warn{color:light-dark(#8a1c1c,#ffb3b3);font-weight:600}
 .ff-add-in .yn{margin:8px 0}
 .ff-add-in .pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:2px solid var(--lav);border-radius:99px;font-weight:600;margin:0;cursor:pointer}
@@ -250,6 +252,7 @@
 .ff-add-in .head{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px}
 .ff-add-in .backfam{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
 .ff-add-in #sent{padding: 0 12px 12px; border-top: 1px solid var(--line);}
+.ff-add-in #sent.plain{padding: 10px 0 0; margin-top: 0; border-top: 1.5px solid var(--lav);}
 .ff-add-in #sent > p.mut{margin: 12px 0 0;}
 .ff-add-in #sent > .lst{margin: 0; padding: 0; list-style: none;}
 .ff-add-in #sent > .lst > .it2:first-child{border-top: 0;}
@@ -266,4 +269,23 @@
 .ff-add-in .gform>p{margin:0}
 .ff-add-in .gform>button,.ff-add-in .gform>a.btn{align-self:flex-start;margin-top:8px}
 @media (max-width:420px){.ff-add-in .gform>button,.ff-add-in .gform>a.btn{align-self:stretch}}
+.ff-add-in .done{max-height:min(460px,55vh);overflow:auto}
+.ff-add-in .done .tn{width:44px;height:44px;flex:none;border-radius:6px;object-fit:cover;background:var(--rib);display:grid;place-items:center;font-size:15px}
+.ff-add-in .done .w{padding:0 4px}
+.ff-add-in .done .w b,.ff-add-in .done .w .mut{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ff-add-in .allw{padding:0 12px 12px;border-top:1px solid var(--line)}
+.ff-add-in .allw:not([open]){padding-bottom:0}
+.ff-add-in .allw .row{margin-top:12px}
+.ff-add-in .allw[hidden]{display:none}
+@media (min-width:421px){.ff-add-in .done li button{flex:none}}
+@media (max-width:420px){.ff-add-in .done li{flex-wrap:wrap;justify-content:flex-end;padding:6px 8px 0}
+.ff-add-in .done .w{flex:1 1 calc(100% - 92px)}
+.ff-add-in .done li button{flex:none}}
+.ff-add-in .gone{list-style:none;margin:0 0 8px;padding:0}
+.ff-add-in .gone[hidden]{display:none}
+.ff-add-in .gone li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:4px 0;border-top:1px solid var(--line)}
+.ff-add-in .gone .w{flex:1 1 90px;overflow-wrap:anywhere}
+.ff-add-in #limits,.ff-add-in #addNote{margin:0}
 .ff-add-in{color-scheme:light;color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif}
+html.ff-bar-on{scroll-padding-bottom:120px}html.ff-bar-on body{padding-bottom:104px}
+@media (max-width:899px){html.ffs-has-tabs:not(.ffs-tabs-off) .ff-add-in .bar{bottom:var(--ffs-tabh,64px);padding-bottom:8px}html.ffs-has-tabs.ffs-tabs-off .ff-add-in .bar{padding-bottom:calc(var(--ffs-tabh,64px) + 8px)}html.ff-bar-on.ffs-has-tabs{scroll-padding-bottom:calc(var(--ffs-tabh,64px) + 120px)}html.ff-bar-on.ffs-has-tabs body{padding-bottom:calc(var(--ffs-tabh,64px) + 104px)!important}html.ff-bar-on .fffb:not(.dock){position:static!important;width:max-content;margin:16px auto}}
