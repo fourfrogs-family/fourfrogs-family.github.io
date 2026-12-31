@@ -56,8 +56,10 @@ function same() {   // shared between archives today, so shared after the change
 const PR = require('./pr.js')(arg('body', ''));
 function says() {
   if (!PR.given) return;
-  for (const [w, v, eg] of [['What moves or looks different', PR.moves, 'the picker moves to its own row under Depth; the Wheel is 10 px shorter'], ['Standing rule it touches', PR.rule, 'the Wheel never changes size']])
-    if (v.replace(/[^\p{L}]/gu, '').length < 4) fails.push(`SAYS  the pull request needs a line "${w}: …" in plain words, for example "${w}: ${eg}" (or "nothing")`);
+  const need = [['What moves or looks different', PR.moves], ['Standing rule it touches', PR.rule]].filter(([, v]) => v.replace(/[^\p{L}]/gu, '').length < 4).map(([w]) => w); if (!need.length) return;
+  fails.push(`SAYS  add ${need.length > 1 ? 'these two lines' : 'this line'} to the pull request's own text (edit its description, no new commit needed; the check runs again by itself):\n\n${need.map(w => `      ${w}: ...`).join('\n')}\n
+      Say it in plain words, for example "the picker moves to its own row; the Wheel is 10 px shorter" and "the Wheel never changes size".
+      If nothing on screen changes, write "nothing" on each. What this change really moves is listed at the end of The Wheel, Map and stories, and Every page.`);
 }
 async function older() {   // every other script with --check
   const known = new Set(REQUIRED.map(r => path.basename(r[0]))), list = fs.readdirSync(path.join(HEAD, 'tools')).filter(f => /\.(py|js)$/.test(f) && !known.has(f) && fs.existsSync(path.join(BASE, 'tools', f)) && /'--check'|"--check"/.test(fs.readFileSync(path.join(HEAD, 'tools', f), 'utf8'))), undone = [];

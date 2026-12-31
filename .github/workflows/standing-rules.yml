@@ -38,3 +38,14 @@ jobs:
         with: { repository: fourfrogs-family/fourfrogs-family.github.io, ref: "${{ inputs.rules || github.sha }}", path: get/rules, persist-credentials: false }
       - name: Run
         run: bash get/rules/tools/rules/ci.sh
+  # one name for the repository setting, so a part can be renamed later without holding up open pull requests
+  all:
+    name: Standing rules
+    needs: check
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Every part passed
+        env: { RESULT: "${{ needs.check.result }}" }
+        run: '[ "$RESULT" = success ] || { echo "::error title=Standing rules::A part above is red or did not finish. Open it to see what to change."; exit 1; }'

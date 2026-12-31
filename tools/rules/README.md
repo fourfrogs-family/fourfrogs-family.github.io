@@ -36,6 +36,13 @@ Each run prints the measured list, so the line is copied from it, not remembered
 
     Rule exception: STAGE. Halley, 31 Dec: "her words"
 
+**Which result counts:** the one called "Standing rules" (in the archives "rules / Standing rules"). It is green only when all
+five parts are. A pull request that conflicts with main gets no run at all until the conflict is fixed, so its result stays
+"waiting". A pull request that changes these rules is checked by its own version of them; the run says so, and 06 reads it.
+
+**After a change here is published**, move the pin in the three archives (both lines) to the commit on main, never to a commit on a
+branch: a branch commit can disappear and would take every archive's check with it.
+
 **By hand**, from this repository, with the archives checked out beside it:
 
     node tools/rules/standing_rules.js --site gh --base LIVE --head CHANGE            # LIVE and CHANGE are checkouts

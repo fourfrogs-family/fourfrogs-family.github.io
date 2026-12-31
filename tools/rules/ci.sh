@@ -14,6 +14,11 @@ H=$W/head/$N; B=$W/base/$N
 get() { git clone -q --depth 1 "$ORG/${NAME[$1]}" "$W/$2/${NAME[$1]}" || die "could not fetch ${NAME[$1]}"; }
 browser() { (cd "$W" && npm init -y >/dev/null && npm i --silent --no-audit --no-fund --ignore-scripts playwright@1.63.0 && npx playwright install chromium >/dev/null) || die "could not install the browser"; }
 out=$W/out.txt; code=0
+OWN=$( [ "$SITE" = brand ] && git -C "$W/change" diff --name-only HEAD^1 HEAD -- tools/rules .github/workflows/standing-rules.yml || true)
+if [ -n "$OWN" ]; then   # this change is judged by its own version of the rules, so a person has to look
+  echo "::warning title=Rules changed in this pull request::It is checked by its own version of the rules. 06 reads the changes to: $(echo $OWN)"
+  echo "**Rules changed in this pull request.** It is checked by its own version of them, so 06 reads the changes to: $(echo $OWN)" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+fi
 look() { node "$R/standing_rules.js" --site "$SITE" --base "$B" --head "$H" --body "$W/body.txt" --all "$@"; }
 if [ "$SITE" = brand ]; then
   # the shared engine draws the archives' pages, so they are opened with it too, but only when it changed
