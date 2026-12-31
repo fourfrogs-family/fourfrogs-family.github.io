@@ -10,7 +10,7 @@ const TASK = ['/sign-in/', '/create-account/', '/join/', '/add/', '/app/'];
   let n = 0; const one = async ([u, w, big]) => {
     const { ctx, page } = await H.open(b, { target: 'mock', persona: null, viewport: { width: w, height: 800 } }), L = `${u} ${w}${big ? ' Bigger' : ''}`, errs = []; page.on('pageerror', e => errs.push(e.message));
     try {
-      if (big) await page.addInitScript(() => localStorage.setItem('ff-bigger-text', '1'));
+      await ctx.route(/script\.google\.com|cloudflareinsights/, r => r.fulfill({ status: 204, body: '' })); if (big) await page.addInitScript(() => localStorage.setItem('ff-bigger-text', '1'));
       await page.goto(B + u, { waitUntil: 'load' }); await page.waitForTimeout(250); const full = FULL.includes(u);
       const m = await page.evaluate(() => { const vis = e => e && e.getClientRects().length > 0, q = s => [...document.querySelectorAll(s)].filter(vis); const h = document.getElementById('ffh'), r = h.getBoundingClientRect();
         return { headers: document.querySelectorAll('body>header').length, h: Math.round(r.height), over: document.documentElement.scrollWidth - document.documentElement.clientWidth, right: Math.max(...q('#ffh a,#ffh button').map(e => e.getBoundingClientRect().right)) - innerWidth,

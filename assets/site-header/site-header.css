@@ -31,7 +31,7 @@ header.ffh{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:
  html:not(.ffh-js) header.ffh{flex-wrap:wrap}
  html.ff-big .ffh:not(.ffh-task) li a,html.ff-big .ffh:not(.ffh-task) li button{font-size:20px}
 }
-.ffh .ffh-menu::after{content:"";width:8px;height:8px;margin-left:8px;border-right:2px solid;border-bottom:2px solid;transform:translateY(-2px) rotate(45deg)}
+.ffh .ffh-menu::after{content:"";box-sizing:content-box;width:8px;height:8px;margin-left:8px;border-right:2px solid;border-bottom:2px solid;transform:translateY(-2px) rotate(45deg)}
 .ffh .ffh-menu[aria-expanded=true]::after{transform:translateY(2px) rotate(-135deg)}
 @media (max-width:480px){header.ffh{padding:6px 8px;gap:0}.ffh a,.ffh button{padding:0 9px}.ffh a.ffh-brand{gap:7px;font-size:16px;padding:0 4px 0 0;word-spacing:0}.ffh-brand img{width:26px;height:26px}}
 @media (max-width:359px){.ffh a,.ffh button{padding:0 7px}.ffh a.ffh-brand{font-size:15px}}
