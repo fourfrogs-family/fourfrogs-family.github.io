@@ -36,12 +36,28 @@ header.ffh{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:
 @media (max-width:480px){header.ffh{padding:6px 8px;gap:0}.ffh a,.ffh button{padding:0 9px}.ffh a.ffh-brand{gap:7px;font-size:16px;padding:0 4px 0 0;word-spacing:0}.ffh-brand img{width:26px;height:26px}}
 @media (max-width:359px){.ffh a,.ffh button{padding:0 7px}.ffh a.ffh-brand{font-size:15px}}
 @media (max-width:600px){header.ffh-task{flex-wrap:wrap}}
-/* phones: three links or Bigger text on a sign-in style page leave room for the frog, not the name, so it stays one row */
-@media (max-width:480px){.ffh-tight .ffh-brand span,html.ff-big .ffh-task .ffh-brand span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+/* phones: three links on a sign-in style page leave room for the frog, not the name, so it stays one row */
+@media (max-width:480px){.ffh-tight .ffh-brand span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+/* the narrowest windows (320 px less a scrollbar): sign-in style pages show the frog alone, and with Bigger text Help is left to the short footer */
+@media (max-width:340px){header.ffh{padding:6px 5px}.ffh a.ffh-brand{gap:4px;padding-right:2px}.ffh a.ffh-brand img{width:24px;height:24px}.ffh-task .ffh-brand span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+/* the way back to a family's site: beside the frog, so nothing else in the row moves */
+.ffh-has-from .ffh a.ffh-brand{margin-right:0}
+.ffh button.ffh-from{margin-right:auto;border:1.5px solid #8a6a8d}
+.ffh-from-s{display:none}
+.ffh-has-from .ffh #backLink{display:none!important}
+.ffh-has-from .ffh .ffh-brand span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}   /* at every width: Home has no name in its row, and the button keeps one place */
+@media (max-width:480px){.ffh-from-l{display:none}.ffh-from-s{display:inline}}
+/* Create an account on a phone: Help is in the short footer too, so it gives its place to the way back */
+@media (max-width:480px){.ffh-has-from .ffh-tight>a[href="/faq/"]{display:none}}
+/* Add something and Choose a family on the narrowest phones: one row there too. My account is in the family site's Account menu */
+@media (max-width:340px){.ffh-has-from .ffh-tight>a[href="/account/"]{display:none}}
+@media (max-width:340px){.ffh-has-from .ffh-tight>#signIn{display:none}}
 /* the 404 page centres everything in one column: the header and footer still run edge to edge */
 body.ffh-404{padding:0;justify-content:space-between}body.ffh-404>main{padding:24px}
 /* pages that don't load ff-footer.js: Bigger text grows everything under the header (its size stays, like the other pages) */
 html.ff-big .ffh-z~:not(script):not(style){zoom:1.25}
+/* Create an account, Join and Add something grow the whole page by 1.25 (add.css): their header keeps the size and place it has on every other page */
+html.ff-big .ffh-task:not(.ffh-z){zoom:.8}
 /* short footer */
 footer.ffh-foot{position:sticky;top:100vh;display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;width:100%;max-width:none;margin:24px 0 0;padding:12px 16px;border-top:4px solid #4a2f4e;background:#351f38;color:#f4eee2;font:400 15px/1.5 Inter,system-ui,sans-serif;text-align:left}
 .ffh-foot p{margin:0 auto 0 0;padding:6px 0;color:#f4eee2;font-size:15px}
