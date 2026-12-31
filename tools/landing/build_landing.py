@@ -36,8 +36,7 @@ CARDS = [
   ('tag', 'See the prices', 'Prices', 'What it costs to have your family&rsquo;s archive built and kept.', '/pricing/', 'mustard'),
   ('album', 'Explore an example family', 'Demo', 'Wander a family&rsquo;s album, map, stories and mysteries. Everyone in it is made up.', EX, 'rust'),
   ('book', 'Helpful guides', 'Free resources', 'Free guides for caring for photos and papers, making copies and finding a conservator.', '/resources/', 'berry'),
-  ('door', 'Bring your family', 'Waitlist', 'Join the waitlist. We&rsquo;ll write when we open.', '/your-family/#waitlist', 'olive'),
-]  # founder, 14 Dec 2026: pricing, demo, free resources, bring your family. Free resources = Helpful guides (Council redesign 14 Dec: migrations off the help journey; still linked from /resources/)
+]  # 31 Dec 2026: the waitlist is no longer the fourth card. Its form is in the welcome (WL below). Before that: founder, 14 Dec 2026: pricing, demo, free resources, bring your family. Free resources = Helpful guides (Council redesign 14 Dec: migrations off the help journey; still linked from /resources/)
 
 LOOK = {
  'a': dict(
@@ -113,8 +112,8 @@ CSS = r'''
   a.frog { cursor: pointer; }
   .frog .ribbon { fill: #f1e7cf; }
 
-  /* the four ways in */
-  .ways { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  /* the ways in */
+  .ways { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
   .c-link { position: relative; display: grid; grid-template-rows: auto auto auto 1fr; height: 100%; padding: 12px 16px 14px; border-radius: var(--ff-radius); border: 2px solid var(--ff-hair); background: var(--ff-cream); color: var(--ff-ink); text-decoration: none; text-align: center; min-height: 44px; touch-action: manipulation; transition: transform .15s ease, box-shadow .15s ease; }
   .c-link { border: 0; border-top: 12px solid var(--cap, var(--ff-orange)); box-shadow: 0 0 0 2px var(--ff-hair), 0 6px 0 #d9c9a6; }
   .c-link:hover { transform: translateY(-2px); box-shadow: 0 0 0 2px var(--ff-hair), 0 8px 0 #d9c9a6, 0 10px 22px rgba(53,31,56,.14); }
@@ -138,11 +137,11 @@ CSS = r'''
   .stripes::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; height: 12px; background: radial-gradient(circle at 50% 100%, #e8641c 0 6px, transparent 6.5px) 0 0 / 18px 12px repeat-x; }
   .ffcf { margin-top: 0 !important; }
 
-  @media (max-width: 1000px) { .ways { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 760px) { .ways { grid-template-columns: 1fr; } }
   @media (max-width: 760px) {
     main { padding: 12px 16px 6px; }
     .hero { grid-template-columns: 1fr; }
-    .stage { max-height: 170px; max-width: 250px; margin: 0 auto; order: 2; }
+    .stage { max-height: 170px; max-width: 250px; margin: 10px auto 0; order: 2; }
     .ctas { margin-top: 14px; }
     .cta { flex: 1 1 100%; justify-content: center; padding: 0 16px; font-size: 1.08rem; }
   }
@@ -253,7 +252,9 @@ def stamp(rel): return hashlib.sha1(open(os.path.join(ROOT, rel), 'rb').read()).
 CW_CSS = '''
   /* Family codeword: one compact row under the welcome, always in the same place (founder, 15 Dec 2026). Routes to an archive's front door; not a sign-in (RC03). */
   .words { min-width: 0; }   /* the codeword row must never widen the welcome column (06 F-cw-a) */
-  .cw { margin: 16px 0 0; max-width: 34em; }
+  .cw { margin: 20px 0 0; display: grid; grid-template-columns: auto minmax(0, 24em) 1fr; align-items: center; gap: 0 14px; }
+  .cw .cw-msg { margin: 0; }
+  @media (max-width: 1000px) { .cw { grid-template-columns: minmax(0, 34em); } }
   .cw label { display: block; margin: 0 0 4px; font: 600 1rem/1.3 var(--ff-font-body); color: var(--ff-plum); }
   .cw-row { display: flex; gap: 8px; }
   .cw input { flex: 1 1 auto; width: 100%; min-width: 0; min-height: 48px; padding: 0 14px; border: 2px solid #8a6a8d; border-radius: 12px; background: #fffaf0; color: var(--ff-ink); font: 400 1.05rem/1.2 var(--ff-font-body); }
@@ -273,7 +274,56 @@ CW_FORM = '''    <form class="cw" id="cw-form" autocomplete="off" novalidate>
     </form>
 '''
 page = page.replace("\n  .wm-break { display: none !important; }", CW_CSS + "\n  .wm-break { display: none !important; }", 1)
-page = page.replace(LOOK['lede'] + '</p>\n', LOOK['lede'] + '</p>\n' + CW_FORM, 1)
+page = page.replace('<h2 class="sr">Ways in</h2>', CW_FORM.replace('\n    ', '\n').lstrip() + '\n<h2 class="sr">Ways in</h2>', 1)
+# Waitlist form in the welcome (Halley 31 Dec 2026: "the waitlist should be more prominent right now"). Same endpoint,
+# script and promise as /your-family/; the script is lifted from that page so the two can't drift. The sheet records page "/".
+yf = open(os.path.join(ROOT, 'your-family/index.html'), encoding='utf-8').read()
+i = yf.index('<script>\n{\n  const ENDPOINT')
+WL_JS = yf[i:yf.index('</script>', i) + 9]
+back = "a.href = '/'; a.textContent = 'Return to the homepage';"
+assert back in WL_JS
+WL_JS = WL_JS.replace(back, "a.href = '/mustermann-vandersample/'; a.textContent = 'Explore an example family';")
+WL_CSS = '''
+  /* Waitlist: the one main action on the page */
+  .wl { margin: 14px 0 0; max-width: 36em; display: grid; gap: 6px; }
+  .wl label { font: 600 1.15rem/1.3 var(--ff-font-body); color: var(--ff-plum); }
+  .wl-row { display: flex; gap: 8px; }
+  .wl input[type=email] { flex: 1 1 auto; width: 100%; min-width: 0; min-height: 52px; padding: 0 14px; border: 2px solid #8a6a8d; border-radius: 12px; background: #fff; color: var(--ff-ink); font: 400 1.125rem/1.2 var(--ff-font-body); }
+  .wl input:focus-visible { outline: 3px solid var(--ff-focus); outline-offset: 2px; border-color: var(--ff-plum); }
+  .wl button { flex: none; min-height: 52px; padding: 0 24px; border: 2px solid var(--ff-plum); border-radius: var(--ff-radius-pill); background: var(--ff-lime); color: var(--ff-plum); font: 600 1.125rem/1.2 var(--ff-font-body); cursor: pointer; touch-action: manipulation; }
+  .wl button:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .wl button:disabled { cursor: progress; }
+  .wl .notice { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ff-muted); }
+  .wl .notice a, .wl-done a { color: var(--ff-plum); font-weight: 600; text-underline-offset: 3px; }
+  .wl-msg { margin: 0; font-size: var(--ff-fs-small); font-weight: 600; color: var(--ff-plum); }
+  .wl-msg:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .wl-msg.bad { color: #8a1c1c; }
+  .wl-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .wl-done { margin: 14px 0 0; max-width: 36em; display: grid; gap: 6px; }
+  .wl-done h2 { margin: 0; font: 600 1.25rem/1.3 var(--ff-font-body); color: var(--ff-plum); }
+  .wl-done p { margin: 0; font-size: var(--ff-fs-small); }
+  .wl-done a { display: inline-flex; align-items: center; min-height: 44px; }
+  .wl-done:focus { outline: 3px solid var(--ff-focus); outline-offset: 6px; border-radius: 8px; }
+  @media (max-width: 520px) { .wl-row { flex-wrap: wrap; } .wl button { flex: 1 1 100%; } }
+  /* phones: Tell us steps aside while someone is in the waitlist form, so it never covers the field */
+  @media (max-width:599px){body:has(#wl:focus-within) .fffb{visibility:hidden}}
+  html.ff-big .wl-row { flex-wrap: wrap; } html.ff-big .wl button { flex: 1 1 100%; }
+'''
+WL_FORM = '''    <form class="wl" id="wl" novalidate>
+      <label for="wl-email">Join the waitlist with your email address</label>
+      <p class="notice" id="wl-notice">For anyone 18 or older. We&rsquo;ll email a confirmation, then occasional updates, invitations to give feedback, and opening news.</p>
+      <div class="wl-row"><input id="wl-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="wl-notice wl-more wl-msg"><button id="wl-go" type="submit">Join the waitlist</button></div>
+      <p class="wl-msg" id="wl-msg" role="status" aria-live="polite"></p>
+      <p class="notice" id="wl-more">Free to join. Joining doesn&rsquo;t reserve an archive. <a href="/privacy/">Privacy notice</a></p>
+      <div class="wl-trap" aria-hidden="true"><label for="wl-web">Leave this empty</label><input id="wl-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+    </form>
+'''
+page = page.replace("\n  .wm-break { display: none !important; }", WL_CSS + "\n  .wm-break { display: none !important; }", 1)
+page = page.replace(LOOK['lede'] + '</p>\n', LOOK['lede'] + '</p>\n' + WL_FORM, 1)
+assert '<script src="/ff-buttons.js"' in page
+page = page.replace('<script src="/ff-buttons.js"', WL_JS + '\n<script src="/ff-buttons.js"', 1)
+# the live page's manifest link (added to index.html by hand on 21 Dec)
+page = page.replace('<link rel="icon" href="/favicon.ico"', '<link rel="manifest" href="/manifest.webmanifest">\n<link rel="icon" href="/favicon.ico"', 1)
 page = page.replace('<script src="/ff-buttons.js"', '<script src="/assets/codeword/codewords.js?v=%s" defer></script>\n<script src="/assets/codeword/ff-codeword.js?v=%s" defer></script>\n<script src="/ff-buttons.js"' % (stamp('assets/codeword/codewords.js'), stamp('assets/codeword/ff-codeword.js')), 1)
 open(out, 'w', encoding='utf-8').write(page)
 print(out, len(page))
