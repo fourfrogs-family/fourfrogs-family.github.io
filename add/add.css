@@ -109,7 +109,7 @@ body.add .backfam{display:inline-flex;align-items:center;min-height:44px;font-we
 .about-pic{display:flex;gap:12px;align-items:center;margin:0 0 14px}.about-pic img{width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid #e4dccf;flex:none}.about-pic p{margin:0}
 
 /* 27 Dec 2026: the no-account form reads down the page, one question under another, on a computer too */
-.gform{display:flex;flex-direction:column;align-items:stretch;gap:4px}.gform>input{width:100%;max-width:440px}.gform>label:not(.chk){margin-top:8px}.gform>p{margin:0}.gform>button,.gform>a.btn{align-self:flex-start;margin-top:8px}
+.gform{display:flex;flex-direction:column;align-items:stretch;gap:4px}.gform>input{width:100%;max-width:440px}.gform>select{width:100%;max-width:440px;min-height:44px}.gform>label:not(.chk){margin-top:8px}.gform>p{margin:0}.gform>button,.gform>a.btn{align-self:flex-start;margin-top:8px}
 @media (max-width:420px){.gform>button,.gform>a.btn{align-self:stretch}}
 
 /* 31 Dec 2026: a batch in the list: small picture, file name, and one place for what they share */

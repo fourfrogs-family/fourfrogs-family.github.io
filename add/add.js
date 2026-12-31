@@ -626,7 +626,7 @@ $('go').addEventListener('click', async () => {
 // ---------- sending: start → file/upload/confirm per picture → finish ----------
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const online = () => navigator.onLine ? Promise.resolve() : new Promise(r => window.addEventListener('online', r, { once: true }));
-const PERM = new Set(['not_allowed', 'bad_type', 'too_big', 'batch_closed', 'bad_request']);
+const PERM = new Set(['country_needed', 'country_held', 'not_allowed', 'bad_type', 'too_big', 'batch_closed', 'bad_request']);
 async function call(op, body) {
   for (let i = 0; ; i++) {
     await online();
@@ -704,6 +704,7 @@ async function run() {
     await finish();
   } catch (e) {
     sending = false; keepAwake(false);
+    if (e.code === 'country_needed' || e.code === 'country_held') { await save(); location.reload(); return; }   // the page asks, then this carries on
     if (e.code === 'not_allowed') { const t = await cfn({ op: 'targets' }); if (t.ok) { TARGETS = (t.data.archives || []); if (!TARGETS.some(a => a.id === D.archive_id)) { D.status = 'editing'; await save(); held(); return; } } }
     $('prog').textContent = e.code === 'not_allowed' ? 'This account can’t add to this family archive. Please ask your keeper.' : e.code === 'rate_limited' ? 'That’s all that can go for now. Everything is still on this device. Try again in an hour.' : e.code === 'not_signed_in' ? 'You were signed out. Sign in again and this carries on where it stopped.' : 'Couldn’t reach the archive. Check your connection, then try again.';
     $('failRow').hidden = false; $('without').hidden = true; barOn(); $('retry').focus(); return;
@@ -877,6 +878,49 @@ function photoForm(ctx) {
   $('limits').before($('more'));
   $('arc').disabled = true;
 }
+// ---------- the country they live in (platform 0061/0062) ----------
+// The person's own answer decides, never where they connect from. This page doesn't know which countries are open: the
+// archive says so, and keeps no answer from one that isn't. Codes = ISO 3166-1, the same 249 the archive has.
+const COUNTRY_CODES = 'ADAEAFAGAIALAMAOAQARASATAUAWAXAZBABBBDBEBFBGBHBIBJBLBMBNBOBQBRBSBTBVBWBYBZCACCCDCFCGCHCICKCLCMCNCOCRCUCVCWCXCYCZDEDJDKDMDODZECEEEGEHERESETFIFJFKFMFOFRGAGBGDGEGFGGGHGIGLGMGNGPGQGRGSGTGUGWGYHKHMHNHRHTHUIDIEILIMINIOIQIRISITJEJMJOJPKEKGKHKIKMKNKPKRKWKYKZLALBLCLILKLRLSLTLULVLYMAMCMDMEMFMGMHMKMLMMMNMOMPMQMRMSMTMUMVMWMXMYMZNANCNENFNGNINLNONPNRNUNZOMPAPEPFPGPHPKPLPMPNPRPSPTPWPYQARERORSRURWSASBSCSDSESGSHSISJSKSLSMSNSOSRSSSTSVSXSYSZTCTDTFTGTHTJTKTLTMTNTOTRTTTVTWTZUAUGUMUSUYUZVAVCVEVGVIVNVUWFWSYEYTZAZMZW'.match(/../g);
+function countryField(id) {
+  let nm = c => c; try { const n = new Intl.DisplayNames(['en'], { type: 'region' }); nm = c => n.of(c) || c; } catch {}
+  const o = c => `<option value="${c}">${esc(nm(c))}</option>`, rest = COUNTRY_CODES.filter(c => c !== 'US').sort((a, b) => nm(a).localeCompare(nm(b), 'en'));
+  return `<label for="${id}">The country you live in</label><select id="${id}" autocomplete="country" aria-describedby="${id}H"><option value="">Choose a country</option>${o('US')}${rest.map(o).join('')}</select><p id="${id}H" class="mut">We can’t take things from every country yet.</p>`;
+}
+// Not from there yet: said before anything is sent, with a way back for a wrong choice.
+function countryHeld(name, kept, back) {
+  const out = $('out'), h2 = out.querySelector('h2'), row = out.querySelector('.row');
+  h2.textContent = 'We can’t take things from your country yet'; h2.tabIndex = -1;
+  out.querySelector('p').textContent = `You chose ${name}. Nothing was sent, and we didn’t keep your answer.${kept ? ' What you started is still on this device.' : ''} You can still look around your family’s Wheel.`;
+  out.querySelector('p.mut').hidden = true; row.hidden = false; row.className = 'row'; row.innerHTML = '<button type="button" class="q" id="cBack">Choose a different country</button>';
+  show('out'); h2.focus({ preventScroll: true }); $('cBack').addEventListener('click', back);
+}
+const picked = s => s.options[s.selectedIndex].textContent;
+// Someone who can already add here but hasn't said where they live. Resolves once the archive has a country it can take things from.
+function askCountry() {
+  return new Promise(resolve => {
+    const ask = async () => {
+      const out = $('out'), h2 = out.querySelector('h2'), row = out.querySelector('.row');
+      const d = await FFQ.get(draftKey()).catch(() => null), kept = !!d && d.owner === owner && d.status !== 'sent' && (d.items?.length || hasContent(d.cur));
+      h2.textContent = 'One thing first'; h2.tabIndex = -1;
+      out.querySelector('p').textContent = 'We ask everyone this once.' + (kept ? ' What you started is still on this device.' : '');
+      out.querySelector('p.mut').hidden = true; row.hidden = false; row.className = 'row gform';
+      row.innerHTML = countryField('cWhere') + '<button type="button" id="cGo">Continue</button><p id="cS" class="mut" role="status"></p>';
+      show('out'); h2.focus({ preventScroll: true });
+      $('cGo').addEventListener('click', async () => {
+        const s = $('cWhere'), name = picked(s);
+        if (!s.value) { $('cS').textContent = 'Please choose the country you live in.'; s.focus(); return; }
+        $('cGo').disabled = true; $('cS').textContent = 'One moment…';
+        const r = await cfn({ op: 'country', country: s.value }); await sameSession();
+        if (r.ok) { $('gate').textContent = 'Opening…'; show('gate'); resolve(); return; }
+        if (r.data.error === 'country_held') { countryHeld(name, kept, ask); return; }
+        $('cGo').disabled = false; $('cS').textContent = 'That didn’t work. Check your connection and try again.';
+      });
+    };
+    ask();
+  });
+}
+
 // ---------- no account: which family, then a guest key ----------
 const CODE_OF = { 'georgeson-hiam': 'GH', 'harris-ledford-archive': 'HLA' };
 // Which family? Only from where this visit came from: a Wheel card link (?archive=GH), the page that sent them here
@@ -955,7 +999,7 @@ async function guestBoot() {
   mut.hidden = true; row.hidden = false;
   row.innerHTML = (!sure ? '<fieldset class="gfam"><legend>Which family is this for?</legend>' + codes.map(c => `<label class="chk"><input type="radio" name="gfam" value="${esc(c)}"> ${esc(famName(c))}</label>`).join('') + '<button type="button" class="q" id="gOther">Another family</button></fieldset>' : '') +
     '<label for="gName">Your name</label><input id="gName" autocomplete="name" maxlength="120" required aria-describedby="gNameH"><p id="gNameH" class="mut">So the keeper knows who sent it.</p>' +
-    '<label for="gRel">How are you related? <span class="mut">(optional)</span></label><input id="gRel" maxlength="80" autocomplete="off" placeholder="For example, a cousin">' +
+    '<label for="gRel">How are you related? <span class="mut">(optional)</span></label><input id="gRel" maxlength="80" autocomplete="off" placeholder="For example, a cousin">' + countryField('gWhere') +
     '<label class="chk"><input type="checkbox" id="gMine"> These are mine to share, or I have permission</label>' +
     '<label class="chk"><input type="checkbox" id="gAdult"> I’m 18 or older</label>' +
     '<button type="button" id="gGo">Start adding</button><a class="btn q" href="/sign-in/?next=' + encodeURIComponent(returnTo()) + '">I have an account: sign in</a><p id="gS" class="mut" role="status"></p>';
@@ -968,12 +1012,15 @@ async function guestBoot() {
       const prev = guestGet(code);  // this device already sends to that family: carry on, no new key
       if (prev) { GUEST = prev; owner = 'guest:' + code + ':' + prev.key.slice(4, 16); $('gate').textContent = 'Opening…'; show('gate'); resolve(true); return; }
       if (!$('gName').value.trim()) { $('gS').textContent = 'Please type your name, so the keeper knows who sent it.'; $('gName').focus(); return; }
+      const at = $('gWhere');
+      if (!at.value) { $('gS').textContent = 'Please choose the country you live in.'; at.focus(); return; }
       if (!$('gMine').checked) { $('gS').textContent = 'Please tick that these are yours to share, or that you have permission.'; $('gMine').focus(); return; }
       if (!$('gAdult').checked) { $('gS').textContent = 'Please tick “I’m 18 or older”. Younger family members add things with a grown-up’s help.'; $('gAdult').focus(); return; }
       $('gGo').disabled = true; $('gS').textContent = 'One moment…';
       let r = null;
-      try { r = await fetch(FFF.url + '/functions/v1/contribute', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: FFF.key }, body: JSON.stringify({ op: 'guest_start', archive_code: code, adult: true, mine_to_share: true }), credentials: 'omit', referrerPolicy: 'no-referrer' }); } catch {}
+      try { r = await fetch(FFF.url + '/functions/v1/contribute', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: FFF.key }, body: JSON.stringify({ op: 'guest_start', archive_code: code, adult: true, mine_to_share: true, country: at.value }), credentials: 'omit', referrerPolicy: 'no-referrer' }); } catch {}
       const d = r ? await r.json().catch(() => ({})) : {};
+      if (d.error === 'country_held') { countryHeld(picked(at), false, () => { row.className = 'row'; guestBoot().then(resolve); }); return; }
       if (!r || !r.ok || !d.guest_key) {
         $('gGo').disabled = false;
         $('gS').textContent = r && r.status === 429 ? 'Lots of people are adding right now. Please try again in a few minutes.' :
@@ -1020,6 +1067,7 @@ async function guestBoot() {
   // the draft's archive is no longer open to this account: keep the draft here, say so (never move it silently)
   if (D && D.owner === owner && D.status !== 'sent' && !TARGETS.some(a=>a.id===D.archive_id) && keptN()) { held(); return; }
   if (!TARGETS.length) { await nothingYet(); return; }
+  if (t.data.country && t.data.country !== 'ok') { await askCountry(); await sameSession(); }   // an older archive function doesn't say: carry on
   // the family this visit points at (card link, the page it came from, or the family card it arrived by)
   const from = GUEST ? { codes: [], sure: false } : guestCodes(), want = from.sure ? from.codes[0] : from.practice && TARGETS.some(a => a.code === 'MV') ? 'MV' : '';
   const wanted = want && TARGETS.find(a => a.code === want), sending = !!D && D.status === 'sending', kept = !!D && D.status === 'editing' && keptN() > 0;
