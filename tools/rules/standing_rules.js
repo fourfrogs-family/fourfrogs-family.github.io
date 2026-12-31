@@ -50,7 +50,8 @@ const WALKS = [
   { id: 'Mysteries, one at a time', page: 'mysteries.html', next: '[aria-label="Next question"]', end: '#dk-end', steps: 7, min: 3, stage: ['.stg-card'], ignore: '.ff-ln, .my *, .stg-ph' },
   { id: 'Photographs, viewer', page: 'discoveries.html?view=album', pre: ['.al-pic'], next: '#v-next', steps: 8, min: 4, stage: ['#viewer .vbox', '#viewer .viewer-frame'], within: '#viewer', ignore: '.ff-ln, .pc *' },
   { id: 'Across the ocean, journeys', page: 'across.html', on: /georgeson|harris/, next: '#a-next', steps: 5, min: 2, stage: ['.j-mapbox'], ignore: '#a-stops *, .jm *, #a-hist *' },
-  { id: 'Calendar, months', page: 'calendar.html', next: '#next', steps: 5, min: 4, stage: [], ignore: '.day, #day-list *, .adddate *' },
+  { id: 'Timeline, decades', page: 'storymap.html?view=timeline', on: /georgeson|harris/, next: '#tld-next', steps: 6, min: 3, stage: [], ignore: '#timeline-content *, #share-tl-btn, #ffcf-bar' },   // on a phone those two come after the last entry, like a footer
+  { id: 'Calendar, months', page: 'calendar.html', next: '#next, #cdf-next', steps: 5, min: 4, stage: [], ignore: '.day, #day-list *, .adddate *' },
 ];
 // pages looked at once, standing still (walk pages are looked at too)
 const PAGES = ['index.html', 'cards.html', 'graveyards.html', 'places.html', 'discoveries.html?view=stories', 'discoveries.html?view=records', 'discoveries.html?view=papers', 'discoveries.html?view=numbers', 'discoveries.html?view=all', 'add.html'];
