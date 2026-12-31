@@ -5,7 +5,8 @@
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
-const safeImg = u => /^img\/[\w.\-]+\.jpg$/.test(u || '') ? '/keeper/' + u : '';
+// a choice is a file beside the picker (img/…) or a picture already on one of this site's archives
+const safeImg = u => /^img\/[\w.\-]+\.jpg$/.test(u || '') ? '/keeper/' + u : /^\/(georgeson-hiam|harris-ledford-archive)\/(?!.*\.\.)[\w\-.\/]+\.(jpg|png)$/.test(u || '') ? u : '';
 const fmt = t => { try { return new Date(t).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch { return ''; } };
 // sitemap v1.0 role names (keeper, co-keeper, member, viewer, researcher); contributor = may add, is not a member
 const ROLE = { owner: 'Keeper', editor: 'Co-keeper', contributor: 'Contributor', viewer: 'Viewer', member: 'Family member', researcher: 'Researcher' };
@@ -461,26 +462,38 @@ function reviewList(a) {
    <section class="box"><h2>Your choices (${d.length})</h2>${d.length ? `<ul class="lst">${d.map(row).join('')}</ul>` : '<p class="mut">None yet.</p>'}</section>` : '<section class="box"><p class="mut">Nothing to review right now.</p></section>'}`);
   if (lastList) { const el = document.getElementById(lastList); if (el) el.focus(); lastList = null; }
 }
-function credit(c) { const s = safeUrl(c.source); return `<span class="mut">${c.credit ? esc(c.credit) + ' · ' : ''}${esc(c.licence)}${s ? ` · <a href="${esc(s)}" target="_blank" rel="noopener noreferrer">original source ↗</a>` : ''}</span>`; }
-const safeStory = u => /^\/harris-ledford-archive\/[\w.\-]+\.html(\?[\w=&]*)?$/.test(u || '') ? u : '';
+function credit(c) { const s = safeUrl(c.source); return `<span class="mut">${esc([c.credit, c.licence].filter(Boolean).join(' · '))}${s ? ` · <a href="${esc(s)}" target="_blank" rel="noopener noreferrer">original source ↗</a>` : ''}</span>`; }
+const safeStory = u => /^\/(?:georgeson-hiam|harris-ledford-archive)\/[\w.\-]+\.html(\?[\w=&]*)?$/.test(u || '') ? u : '';
+// Clippings kept in the Georgeson–Hiam private store open through the archive's own 10-minute links, never as files here.
+const CLIPS = 'https://nxxbizvubhudwqahkgbg.supabase.co/functions/v1/gh-clipping-links';
+let clipFor = {};
+async function loadClips(cands) {
+  clipFor = {};
+  const names = [...new Set(cands.map(c => c.clip).filter(n => /^img-[a-z0-9]{10}\.jpg$/.test(n || '')))]; if (!names.length) return;
+  const got = await fetch(CLIPS + '?n=' + names.join(','), { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  names.forEach(n => { const u = got[n];
+    if (typeof u === 'string' && u.startsWith('https://nxxbizvubhudwqahkgbg.supabase.co/')) clipFor[n] = u;
+    document.querySelectorAll(`img[data-clip="${n}"]`).forEach(i => { if (clipFor[n]) i.src = clipFor[n]; else i.closest('button').outerHTML = '<p class="mut">The clipping didn’t load. Reload the page to try again.</p>'; }); });
+}
+const candImg = c => c.clip ? `<img class="whole" data-clip="${esc(c.clip)}" alt="">` : `<img${c.whole ? ' class="whole"' : ''} src="${esc(safeImg(c.img))}" alt="" loading="lazy">`;
 function story(sl) { const st = sl.story; if (!st) return ''; const u = safeStory(st.url);
   return `<section class="box"><h2>What this picture is for</h2><p>The story ${u ? `<a href="${esc(u)}">${esc(st.title)}</a>` : `<b>${esc(st.title)}</b>`}${st.where ? ' on the ' + esc(st.where) : ''}${st.when || st.place ? ` (${esc([st.place, st.when].filter(Boolean).join(', '))})` : ''}.</p>${st.excerpt ? `<p class="mut">${esc(st.excerpt)}</p>` : ''}</section>`; }
-function zoom(a, sl, c) { const d = $('zoomDlg'); $('zImg').src = safeImg(c.full || c.img); $('zImg').alt = c.title; $('zT').textContent = c.title; $('zC').innerHTML = credit(c); d.showModal(); $('zX').focus(); }
+function zoom(a, sl, c) { const d = $('zoomDlg'); $('zImg').src = c.clip ? clipFor[c.clip] || '' : safeImg(c.full || c.img); $('zImg').alt = c.title; $('zT').textContent = c.title; $('zC').innerHTML = credit(c); d.showModal(); $('zX').focus(); }
 function reviewItem(a, slot) {
   const r = reviews(a).find(x => x.sl.id === slot); if (!r) { reviewList(a); return; }
   const { sl, p } = r, pre = sl.kind === 'pre', dis = busy ? ' disabled' : '';
   const picked = id => p && (p.choice === id || (pre && id === 'c1' && p.choice === 'keep'));
   const none = p && (p.choice === 'none' || p.choice === 'drop');
-  const next = reviews(a).find(x => !x.p && x.sl.id !== slot);
+  const all = reviews(a), at = all.indexOf(all.find(x => x.sl.id === slot)), next = [...all.slice(at + 1), ...all.slice(0, at)].find(x => !x.p);
   view(sl.label, `<p class="mut">${esc(sl.context || (pre ? 'We think this picture fits. Choose it, or say none of these and we’ll look again.' : ''))}</p>
    ${p ? `<p class="saved" role="status">${chip(p)} Your choice: <b>${esc(choiceText(sl, p))}</b>, ${esc(fmt(p.created_at))}. ${p.status === 'picked' ? 'The team has it now.' : 'The team checks it next.'} You can change it; your newest choice counts.</p>` : ''}
    ${story(sl)}
-   <div class="cands">${sl.cands.map(c => `<div class="cand${picked(c.id) ? ' on' : ''}">${pre ? '<span class="tag">Our pick</span>' : ''}<button type="button" class="zoom" data-zoom="${esc(c.id)}" aria-label="Enlarge: ${esc(c.title)}"><img src="${esc(safeImg(c.img))}" alt="" loading="lazy"></button><b>${esc(c.title)}</b>${c.note ? `<span class="mut">${esc(c.note)}</span>` : ''}${credit(c)}
+   <div class="cands">${sl.cands.map(c => `<div class="cand${picked(c.id) ? ' on' : ''}">${pre ? '<span class="tag">Our pick</span>' : ''}<button type="button" class="zoom" data-zoom="${esc(c.id)}" aria-label="Enlarge: ${esc(c.title)}">${candImg(c)}</button>${c.tag ? `<span class="tag">${esc(c.tag)}</span>` : ''}<b>${esc(c.title)}</b>${c.note ? `<span class="mut">${esc(c.note)}</span>` : ''}${credit(c)}
      <button type="button" data-a="${esc(a.code)}" data-s="${esc(sl.id)}" data-c="${pre ? 'keep' : esc(c.id)}" aria-pressed="${!!picked(c.id)}"${dis}>${picked(c.id) ? '✓ Chosen' : 'Choose this'}</button></div>`).join('')}</div>
-   <div class="none row"><button type="button" class="q" data-a="${esc(a.code)}" data-s="${esc(sl.id)}" data-c="${pre ? 'drop' : 'none'}" aria-pressed="${!!none}"${dis}>${none ? '✓ None of these' : 'None of these'}</button></div>
+   <div class="none row"><button type="button" class="q" data-a="${esc(a.code)}" data-s="${esc(sl.id)}" data-c="${pre ? 'drop' : 'none'}" aria-pressed="${!!none}"${dis}>${none ? '✓ None of these' : 'None of these'}</button>${next ? `<a class="nextpick" href="#a/${esc(a.code)}/reviews/${esc(next.sl.id)}">Next: ${esc(next.sl.label)} →</a>` : ''}</div>
    <section class="box"><label for="note">Note for the team about this picture (optional)</label><textarea id="note" maxlength="2000"></textarea><div class="row"><button type="button" class="q" id="saveNote" data-a="${esc(a.code)}" data-slot="${esc(sl.id)}">Save note</button><span class="mut" id="noteS" role="status"></span></div><p class="mut">Sent with your choice, or on its own with Save note. Please keep private details about living relatives out of notes.</p></section>
-   <div id="say" role="status"></div>
-   ${next ? `<p><a href="#a/${esc(a.code)}/reviews/${esc(next.sl.id)}">Next waiting: ${esc(next.sl.label)} →</a></p>` : ''}`, [`a/${a.code}/reviews`, 'All reviews']);
+   <div id="say" role="status"></div>`, [`a/${a.code}/reviews`, 'All reviews']);
+  loadClips(sl.cands);
 }
 document.addEventListener('click', e => { if (e.target.closest('#menuBtn')) { $('rail').classList.toggle('open'); rail(); $('menuBtn').focus(); } });
 document.addEventListener('click', e => {
@@ -581,7 +594,7 @@ function render() {
 window.addEventListener('hashchange', e => {
   if (!USER || $('shell').hidden) return;
   const old = decodeURIComponent((e.oldURL.split('#')[1]) || ''); const om = old.match(/^a\/[A-Z0-9]+\/reviews\/([a-z0-9-]+)$/);
-  if (om) lastList = 'r-' + om[1];
+  lastList = om && /\/reviews$/.test(location.hash) ? 'r-' + om[1] : null; // only a return to the list keeps the place; the next story opens at its top
   const back = !!lastList; if (!back) window.scrollTo(0, 0); render(); if (!back) M().focus({ preventScroll: true }); });
 
 (async () => {
