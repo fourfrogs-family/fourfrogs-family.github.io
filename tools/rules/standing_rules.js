@@ -165,7 +165,9 @@ async function visit(browser, tree, prefix, job, size) {
     const press = sel => pg.evaluate(s => { const e = [...document.querySelectorAll(s)].filter(x => x.checkVisibility({ visibilityProperty: true })).pop(); if (!e || e.disabled || e.getAttribute('aria-disabled') === 'true') return false; e.click(); return true; }, sel);
     if (walk && walk.open) { await pg.waitForTimeout(700); await press(walk.open); }   // phones fold the controls away: open them, so they are checked too
     if (walk && walk.pre) { await settle(pg, { ...o, within: '' }, 700); for (const s of walk.pre) { if (!(await pg.evaluate(q => { const e = document.querySelector(q); if (!e) return false; e.click(); return true; }, s))) return { ...res, absent: 1 }; await pg.waitForTimeout(300); } }
-    let was = await settle(pg, o, walk && walk.slow ? 1600 : 700); const full = async i => { const m = await pg.evaluate(LOOK, o); m.bad.forEach(b => put(b.rule, b.el, b.d)); if (!i) res.first = m; };
+    let was = await settle(pg, o, walk && walk.slow ? 1600 : 700); const full = async i => { const m = await pg.evaluate(LOOK, o); const lid = b => b.rule === 'TAP' && /^covered/.test(b.d);
+      if (m.bad.some(b => lid(b) && !res.bad.has('TAP|' + b.el))) { await pg.waitForTimeout(900); const still = new Set((await pg.evaluate(LOOK, o)).bad.filter(lid).map(b => b.el)); m.bad = m.bad.filter(b => !lid(b) || still.has(b.el)); }   // something gliding past is not in the way
+      m.bad.forEach(b => put(b.rule, b.el, b.d)); if (!i) res.first = m; };
     await full(0);
     const jitter = await restless(pg); for (const k of jitter) put('BUTTONS', k, 'keeps changing size by itself', 1); const jumpy = k => jitter.some(x => k.endsWith(x) || k.includes(x + '('));
     if (!walk) return res;
