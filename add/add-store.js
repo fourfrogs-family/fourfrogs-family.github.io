@@ -63,6 +63,16 @@ window.FFQ = (() => {
         t.oncomplete=resolve; t.onabort=t.onerror=()=>reject(t.error);
       });
     },
+    // everything one person left here: their draft and every picture kept for it
+    async wipe(key) {
+      const db = await open();
+      if (!db) { mem.kv.delete(key); [...mem.blobs.keys()].filter(k => k.startsWith(key + ':')).forEach(k => mem.blobs.delete(k)); return; }
+      await new Promise((resolve, reject) => {
+        const t = db.transaction(['kv', 'blobs'], 'readwrite');
+        t.objectStore('kv').delete(key); t.objectStore('blobs').delete(IDBKeyRange.bound(key + ':', key + ':\uffff'));
+        t.oncomplete = resolve; t.onabort = t.onerror = () => reject(t.error);
+      });
+    },
     async persistent() { return !!(await open()); },
   };
 })();

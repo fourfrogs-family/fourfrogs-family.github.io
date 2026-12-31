@@ -48,15 +48,39 @@ let owner = '', ended = false;
 // for that one archive, and reads back nothing but this device's own reference numbers.
 let GUEST = null;
 const GSTORE = c => 'ff-guest:' + c;
-function guestGet(c) { try { const g = JSON.parse(localStorage.getItem(GSTORE(c)) || 'null'); return g && /^ffg_[A-Za-z0-9_-]{43}$/.test(g.key) ? { code: c, key: g.key, name: String(g.name || '').slice(0, 120), relation: String(g.relation || '').slice(0, 80) } : null; } catch { return null; } }
+const guestOk = (c, g) => g && /^ffg_[A-Za-z0-9_-]{43}$/.test(g.key) ? { code: c, key: g.key, name: String(g.name || '').slice(0, 120), relation: String(g.relation || '').slice(0, 80) } : null;
+// A phone is often shared (Council, 31 Dec 2026). GSTORE keeps the person who used it last, GMORE everyone before them.
+// Being remembered here opens nothing by itself: only this visit (GME, this tab, gone after half an hour unused) or
+// typing the same name again opens someone's draft. Nobody else's name, pictures or words are shown.
+const GMORE = c => 'ff-guest-more:' + c, GME = c => 'ff-guest-me:' + c, GIDLE = 30 * 60 * 1000;
+const guestId = g => g.key.slice(4, 16);
+function guestAll(c) {
+  const read = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } }, more = read(GMORE(c));
+  return [read(GSTORE(c)), ...(Array.isArray(more) ? more : [])].map(g => guestOk(c, g)).filter(Boolean);
+}
+const guestHas = g => guestAll(g.code).some(x => x.key === g.key);
+function guestKeep(c, list) {   // an empty list keeps which family, and no key
+  const [a, ...more] = list.map(g => ({ key: g.key, name: g.name, relation: g.relation }));
+  try { localStorage.setItem(GSTORE(c), JSON.stringify(a || { key: null })); if (more.length) localStorage.setItem(GMORE(c), JSON.stringify(more)); else localStorage.removeItem(GMORE(c)); } catch {}
+}
+const guestDrop = g => { guestKeep(g.code, guestAll(g.code).filter(x => x.key !== g.key)); try { sessionStorage.removeItem(GME(g.code)); } catch {} };
+const guestStamp = () => { if (GUEST && !ended) try { sessionStorage.setItem(GME(GUEST.code), JSON.stringify({ id: guestId(GUEST), t: Date.now() })); } catch {} };
+function guestMe(c) { try { const m = JSON.parse(sessionStorage.getItem(GME(c)) || 'null'); return m && Date.now() - m.t < GIDLE && guestAll(c).find(g => guestId(g) === m.id) || null; } catch { return null; } }
+const sameName = s => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const guestNamed = (c, name) => sameName(name) && guestAll(c).find(g => sameName(g.name) === sameName(name)) || null;
+function guestUse(g) {   // this person, in this tab, from now on
+  guestKeep(g.code, [g, ...guestAll(g.code).filter(x => x.key !== g.key)]);
+  GUEST = guestAll(g.code).find(x => x.key === g.key) || null; if (!GUEST) return false;
+  owner = 'guest:' + g.code + ':' + guestId(g); guestStamp(); return true;
+}
 async function cfn(body, opts) {
   if (!GUEST) return FFF.fn('contribute', body, { expectedUser: owner, ...(opts || {}) });
-  if (guestGet(GUEST.code)?.key !== GUEST.key) return { ok: false, status: 401, data: { error: 'not_signed_in' } };
+  if (!guestHas(GUEST)) return { ok: false, status: 401, data: { error: 'not_signed_in' } };
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), (opts && opts.timeout) || 30000);
   try {
     const r = await fetch(FFF.url + '/functions/v1/contribute', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: FFF.key, 'X-FF-Guest': GUEST.key }, body: JSON.stringify(body || {}), signal: ctl.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
     let data = null; try { data = await r.json(); } catch {}
-    if (r.status === 401) { try { localStorage.setItem(GSTORE(GUEST.code), JSON.stringify({ key: null })); } catch {} }  // keeps which family, drops the key
+    if (r.status === 401) { guestDrop(GUEST); }  // keeps which family, drops the key
     return { ok: r.ok, status: r.status, data: data || {} };
   } catch { return { ok: false, status: 0, data: { error: 'network' } }; } finally { clearTimeout(t); }
 }
@@ -73,13 +97,13 @@ async function guestPut(f, blob) {
   await sameSession();
   if (r.ok) return;
   let code = 'server'; try { code = (await r.json()).error || code; } catch {}
-  if (r.status === 401) { try { localStorage.setItem(GSTORE(GUEST.code), JSON.stringify({ key: null })); } catch {} }
+  if (r.status === 401) { guestDrop(GUEST); }
   throw Object.assign(new Error(code), { code: code === 'not_stored' ? 'network' : code });  // not_stored: ask again and resend
 }
 const draftKey = () => 'contribution:v2:' + owner;
 const blobKey = id => draftKey() + ':' + (D.blob_id || D.id) + ':' + id;   // blob_id: a draft carrying on with pictures an earlier one couldn't send
-const save = () => !owner || ended || D?.owner !== owner || D.status === 'sent' ? Promise.resolve() :
-  FFQ.set(draftKey(), D).catch(() => say('Keep this page open. The browser could not save your draft.', true));
+const save = () => (guestStamp(), !owner || ended || D?.owner !== owner || D.status === 'sent' ? Promise.resolve() :
+  FFQ.set(draftKey(), D).catch(() => say('Keep this page open. The browser could not save your draft.', true)));
 function stopSession() {
   if (ended) return;
   ended = true; document.body.hidden = true;
@@ -87,7 +111,7 @@ function stopSession() {
   location.reload();
 }
 async function sameSession() {
-  if (GUEST) { if (ended || guestGet(GUEST.code)?.key !== GUEST.key) { stopSession(); throw Object.assign(new Error('Session changed'), {code:'not_signed_in'}); } return; }
+  if (GUEST) { if (ended || !guestHas(GUEST)) { stopSession(); throw Object.assign(new Error('Session changed'), {code:'not_signed_in'}); } return; }
   const session = (await sb.auth.getSession()).data.session;
   if (ended || !owner || session?.user?.id !== owner) {
     stopSession(); throw Object.assign(new Error('Session changed'), {code:'not_signed_in'});
@@ -135,7 +159,7 @@ const kindName = k => NAMES[k] || 'Thing';
 const plural = (n, a, b) => `${n} ${n === 1 ? a : (b || a + 's')}`;
 
 // ---------- page states ----------
-function show(id) { for (const s of ['gate', 'out', 'held', 'form', 'before', 'sending', 'receipt']) $(s).hidden = s !== id; barOn(); }
+function show(id) { for (const s of ['gate', 'out', 'held', 'form', 'before', 'sending', 'receipt']) $(s).hidden = s !== id; if (CLEARS.includes(id)) $(id).append(clearBox()); barOn(); }
 // Next thing / Send, Back / Send now and Send the rest / Try again share two fixed places at the foot of the screen (Halley: buttons never move)
 function barOn() { document.documentElement.classList.toggle('ff-bar-on', !$('form').hidden && !$('bar').hidden || !$('before').hidden || !$('sending').hidden && !$('failRow').hidden); }
 // a field reached with Tab is never left behind the bar
@@ -474,10 +498,22 @@ async function dhash(blob, f) {
 function mimeOf(file) { const t = (file.type || '').toLowerCase(); if (OK_TYPE.test(t)) return t === 'image/jpg' ? 'image/jpeg' : t; const e = (file.name.split('.').pop() || '').toLowerCase(); return EXT_TYPE[e] || t; }
 // Share from Photos (31 Dec 2026): pictures shared to the app from the phone wait in a cache the service worker
 // filled (sw.js). They join this draft like any chosen picture, then the waiting copies are deleted.
+// Only pictures shared by this person: the share opened this page in this tab, moments ago. Copies someone else left
+// waiting are never given to the next person; the service worker deletes them after a day.
+const GSHARE = 'ff-shared-from', shareT = k => +(new URL(k.url).searchParams.get('t') || 0);
+const sharedHere = (async () => {
+  if (!('caches' in window) || !new URLSearchParams(location.search).has('shared')) return;
+  try {
+    const t = Math.max(0, ...(await (await caches.open('ff-shared-v1')).keys()).map(shareT)), had = +sessionStorage.getItem(GSHARE) || 0;
+    if (Date.now() - t < 5 * 60 * 1000 && !(had && Date.now() - had < GIDLE)) sessionStorage.setItem(GSHARE, String(t - 5000));   // one share's pictures can differ by a moment
+  } catch {}
+})();
 async function takeShared() {
   if (!('caches' in window) || D.cur.pairs || D.profile) return;   // the copies wait (a day at most) for a form that can take them
   try {
-    const c = await caches.open('ff-shared-v1'), keys = await c.keys(); if (!keys.length) return;
+    await sharedHere;
+    const mine = +sessionStorage.getItem(GSHARE) || 0; if (!mine || Date.now() - mine > GIDLE) return;
+    const c = await caches.open('ff-shared-v1'), keys = (await c.keys()).filter(k => shareT(k) >= mine); if (!keys.length) return;
     const files = [];
     for (const k of keys) { const r = await c.match(k); if (!r) continue; const b = await r.blob();
       let name = 'photo.jpg'; try { name = decodeURIComponent(r.headers.get('X-Name') || name); } catch {}
@@ -485,7 +521,7 @@ async function takeShared() {
     const before = D.cur.files.length, q = new URLSearchParams(location.search), more = parseInt(q.get('more'), 10);
     await addFiles(files, 'share');
     if (D.cur.files.length === before && files.length) return;   // nothing was taken in: keep the copies
-    await Promise.all(keys.map(k => c.delete(k)));
+    await Promise.all(keys.map(k => c.delete(k))); sessionStorage.removeItem(GSHARE);
     if (more > 0) say(`Only the first 50 pictures were added. Share the other ${more} again.`, true);
     if (q.has('shared')) history.replaceState(null, '', location.pathname + location.hash);
   } catch {}
@@ -777,6 +813,44 @@ function receipt(r, half = 0, halfFiles = 0) {
 }
 $('again').addEventListener('click', async () => { if (D.profile) { location.replace(document.body.dataset.archive ? 'add.html' : '/add/'); return; } if (D.status !== 'editing' || !allItems().length) D = newDraft(); await save(); arcs(); show('form'); render(); focusH('itemH'); });
 
+// ---------- someone else's phone (31 Dec 2026): leave nothing of yours on this device ----------
+const CLEARS = ['form', 'sending', 'receipt'];
+function clearBox() {
+  let d = $('clearW');
+  if (!d) {
+    d = document.createElement('details'); d.id = 'clearW'; d.className = 'donew clearw';
+    d.innerHTML = '<summary>Using someone else’s phone or computer?</summary><div><p id="clearP"></p><button type="button" class="q" id="clearGo"></button><p id="clearS" class="err" role="alert" hidden></p></div>';
+    d.lastChild.style.padding = '0 12px 12px'; d.querySelector('#clearP').style.margin = '0 0 8px';
+    d.addEventListener('toggle', clearWords); d.querySelector('#clearGo').addEventListener('click', clearMine);
+  }
+  d.open = false; return d;
+}
+function clearWords() {
+  const n = D && D.status !== 'sent' ? allItems().length : 0;
+  $('clearP').textContent = `${n ? `You have ${plural(n, 'thing')} here that ${n === 1 ? 'hasn’t' : 'haven’t'} been sent. ${n === 1 ? 'It' : 'They'} will be deleted and can’t be brought back.` : 'Nothing here is waiting to be sent.'} ${GUEST ? 'Your name goes from this device too.' : 'You will be signed out too.'} Anything you already sent is safe with the keeper.`;
+  $('clearGo').textContent = GUEST ? 'Delete my things from this device' : 'Delete my things and sign out';
+}
+async function clearMine() {
+  const key = draftKey(), g = GUEST; $('clearGo').disabled = true;
+  ended = true;   // nothing may write the draft again while it is being deleted
+  try {
+    await FFQ.wipe(key);
+    if ('caches' in window) { const from = +sessionStorage.getItem(GSHARE) || 0, c = await caches.open('ff-shared-v1'); if (from) await Promise.all((await c.keys()).filter(k => shareT(k) >= from).map(k => c.delete(k))); }
+    sessionStorage.removeItem(GSHARE);
+    if (g) { guestDrop(g); if (guestHas(g)) throw new Error('kept'); } else await FFF.signOut();
+  } catch { ended = false; $('clearGo').disabled = false; $('clearS').hidden = false; $('clearS').textContent = 'This browser couldn’t delete everything. Please try again.'; return; }
+  try { sessionStorage.setItem('ff-add-cleared', g ? 'guest' : 'account'); } catch {}
+  location.replace(document.body.dataset.archive ? 'add.html' : '/add/');   // a new page, so nothing is left in this one either
+}
+function cleared() {   // once, straight after clearMine
+  let was = ''; try { was = sessionStorage.getItem('ff-add-cleared') || ''; sessionStorage.removeItem('ff-add-cleared'); } catch {}
+  if (!was) return false;
+  const out = $('out'), h2 = out.querySelector('h2'), row = out.querySelector('.row'); h2.textContent = 'Your things are gone from this device'; h2.tabIndex = -1;
+  out.querySelector('p').textContent = `${was === 'guest' ? 'Your name, your unfinished things and their pictures were deleted.' : 'Your unfinished things and their pictures were deleted, and you are signed out.'} Photos you took may still be in this device’s own photo album, and the pages you opened are still in the browser’s history.`;
+  out.querySelector('p.mut').hidden = true; row.hidden = false; row.innerHTML = `<a class="btn" href="${document.body.dataset.archive ? 'index.html' : '/'}">Done</a>`;
+  show('out'); h2.focus(); return true;
+}
+
 // ---------- what you've sent: the server's own receipts, read again (never from this device's memory) ----------
 // accepted is a keeper's decision only; "added to the archive" is said only when the server says it was applied
 const ST = { awaiting_review: 'Waiting for a keeper to look at it.', needs_clarification: 'A keeper has a question for you.', accepted: 'A keeper accepted it. It isn’t in the archive yet.',
@@ -988,12 +1062,30 @@ function askCodeword() {
   for (const src of CODEWORD_JS) { const s = document.createElement('script'); s.src = src; s.async = false; document.body.append(s); }
 }
 const CODEWORD_JS = ['/assets/codeword/codewords.js?v=994486a5', '/assets/codeword/ff-codeword.js?v=a534c2f2'];
+// Someone added things from this device before, perhaps someone else. Say so, name nobody, and let them say who they are.
+function whoIsHere(code) {
+  const out = $('out'), h2 = out.querySelector('h2'), row = out.querySelector('.row');
+  h2.textContent = ASK_NAMES[code] ? `Add something for ${famOf(code)}` : 'Add something'; h2.tabIndex = -1;
+  out.querySelector('p').textContent = 'Someone has added things from this device before. If it was you, type your name the same way to carry on. If not, type yours to start your own.';
+  out.querySelector('p.mut').hidden = true; row.hidden = false; row.className = 'row gform';
+  row.innerHTML = '<label for="wName">Your name</label><input id="wName" autocomplete="off" maxlength="120" aria-describedby="wS"><p id="wS" class="mut" role="alert"></p><button type="button" id="wGo">Continue</button><a class="btn q" href="/sign-in/?next=' + encodeURIComponent(returnTo()) + '">I have an account: sign in</a>';
+  show('out');
+  return new Promise(resolve => {
+    const go = () => { const name = $('wName').value.trim(); if (!name) { $('wS').textContent = 'Please type your name.'; $('wName').focus(); return; }
+      $('gate').textContent = 'Opening…'; const g = guestNamed(code, name); if (g) show('gate'); resolve(g || { name }); };
+    $('wGo').addEventListener('click', go); $('wName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+  });
+}
 async function guestBoot() {
   const { codes, sure, practice } = guestCodes();
   if (practice) return practiceStop(practice);
   if (!codes.length) { askCodeword(); return false; }
   // a returning guest carries on with the family they chose before, but only when this visit points at it too
-  if (sure) { const g = guestGet(codes[0]); if (g) { GUEST = g; owner = 'guest:' + codes[0] + ':' + g.key.slice(4, 16); return true; } }
+  let typed = '';
+  if (sure) {
+    const me = guestMe(codes[0]); if (me) return guestUse(me);
+    if (guestAll(codes[0]).length) { const g = await whoIsHere(codes[0]); if (g.key) return guestUse(g); typed = g.name; }
+  }
   const out = $('out'), h2 = out.querySelector('h2'), p = out.querySelector('p'), row = out.querySelector('.row'), mut = out.querySelector('p.mut');
   row.classList.add('gform');
   const famName = c => ASK_NAMES[c] ? famOf(c).replace(/^the /, 'The ') : c;
@@ -1007,13 +1099,14 @@ async function guestBoot() {
     '<label class="chk"><input type="checkbox" id="gAdult"> I’m 18 or older</label>' +
     '<button type="button" id="gGo">Start adding</button><a class="btn q" href="/sign-in/?next=' + encodeURIComponent(returnTo()) + '">I have an account: sign in</a><p id="gS" class="mut" role="status"></p>';
   show('out');
+  if (typed) { $('gName').value = typed; $('gNameH').textContent = 'Nothing is waiting under this name on this device. If you started something here before, try your name the way you typed it then.'; h2.tabIndex = -1; h2.focus({ preventScroll: true }); }
   $('gOther')?.addEventListener('click', () => { askCodeword(); $('cw-word').focus(); });
   return new Promise(resolve => {
     $('gGo').addEventListener('click', async () => {
       const code = sure ? codes[0] : document.querySelector('input[name=gfam]:checked')?.value;
       if (!code) { $('gS').textContent = 'Please choose which family this is for.'; document.querySelector('input[name=gfam]').focus(); return; }
-      const prev = guestGet(code);  // this device already sends to that family: carry on, no new key
-      if (prev) { GUEST = prev; owner = 'guest:' + code + ':' + prev.key.slice(4, 16); $('gate').textContent = 'Opening…'; show('gate'); resolve(true); return; }
+      const prev = guestNamed(code, $('gName').value);  // the same name has sent from this device: carry on, no new key
+      if (prev) { guestUse(prev); $('gate').textContent = 'Opening…'; show('gate'); resolve(true); return; }
       if (!$('gName').value.trim()) { $('gS').textContent = 'Please type your name, so the keeper knows who sent it.'; $('gName').focus(); return; }
       const at = $('gWhere');
       if (!at.value) { $('gS').textContent = 'Please choose the country you live in.'; at.focus(); return; }
@@ -1030,10 +1123,8 @@ async function guestBoot() {
           r && r.status === 403 ? 'This family isn’t taking things without an account. Please sign in, or ask your keeper.' : 'Couldn’t reach the family archive. Check your connection and try again.';
         return;
       }
-      try { localStorage.setItem(GSTORE(code), JSON.stringify({ key: d.guest_key, name: $('gName').value.trim().slice(0, 120), relation: $('gRel').value.trim().slice(0, 80) })); } catch {}
-      GUEST = guestGet(code); if (GUEST) GUEST.code = code;
+      guestUse({ code, key: d.guest_key, name: $('gName').value.trim().slice(0, 120), relation: $('gRel').value.trim().slice(0, 80) });
       if (!GUEST) { $('gGo').disabled = false; $('gS').textContent = 'This browser won’t keep your place. Please allow site storage, or sign in.'; return; }
-      owner = 'guest:' + code + ':' + GUEST.key.slice(4, 16);
       $('gate').textContent = 'Opening…'; show('gate');
       resolve(true);
     });
@@ -1042,6 +1133,7 @@ async function guestBoot() {
 // ---------- start ----------
 (async () => {
   backLink();
+  if (cleared()) return;
   const w = await FFF.where();
   sb = FFF.sb;
   if (w === 'signin') { if (!await guestBoot()) return; }

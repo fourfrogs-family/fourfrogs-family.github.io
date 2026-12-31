@@ -27,7 +27,7 @@ const KEY = 'ffg_' + 'a'.repeat(43);
     try { await steps({ ctx, page, ok, shot, calls, S, h, wide }); } catch (e) { bad++; console.log('FAIL ' + name + ' · ' + e.message.split('\n').slice(0, 3).join(' ')); if (process.env.DEBUG) console.log(calls.map(c => c.op).join(), await page.evaluate(() => document.querySelector('main').innerText).catch(() => '')); }
     ok('no page errors', !errs.length, errs); await ctx.close();
   };
-  const back = page => page.addInitScript(k => localStorage.setItem('ff-guest:GH', JSON.stringify({ key: k, name: 'Reed', relation: '' })), KEY);
+  const back = page => page.addInitScript(k => { localStorage.setItem('ff-guest:GH', JSON.stringify({ key: k, name: 'Reed', relation: '' })); sessionStorage.setItem('ff-guest-me:GH', JSON.stringify({ id: k.slice(4, 16), t: Date.now() })); }, KEY);   // the same visit: a new one asks for the name first (shared_phone_check.js)
   const guestForm = async page => { await page.goto(B + '/add/?archive=GH'); await page.waitForSelector('#gWhere'); await page.fill('#gName', 'Cousin Reed'); await page.check('#gMine'); await page.check('#gAdult'); };
   const jobs = [];
   for (const [w, big] of [[390, 0], [320, 1], [1280, 0]]) jobs.push(run(`new guest abroad ${w}${big ? ' bigger text' : ''}`, async ({ page, ok, shot, calls, h, wide }) => {
