@@ -11,10 +11,12 @@
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="/account/account.css">
 <link rel="stylesheet" href="/add/add.css">
+<link rel="stylesheet" href="/assets/site-header/site-header.css?v=063338652487">
+<script src="/assets/site-header/site-header.js?v=0328f3104d5f"></script>
 </head>
 <body class="add">
-<a class="skip" href="#main">Skip to content</a>
-<header class="top"><a class="brand" href="/"><span>Four Frogs Family</span></a><span class="push"></span><button type="button" class="q" id="big" aria-pressed="false">Bigger text</button></header>
+<!-- FF-HEADER --><a class="ffh-skip" href="#main">Skip to content</a>
+<header class="ffh ffh-task" id="ffh"><a class="ffh-brand" href="/"><img src="/favicon.svg" alt="" width="30" height="30"><span>Four Frogs Family</span></a><a href="/faq/">Help</a><button type="button" id="big" aria-pressed="false">Bigger text</button></header><!-- /FF-HEADER -->
 <main id="main" tabindex="-1">
   <div class="head"><h1>Join your family archive</h1></div>
   <form id="f" class="box" novalidate hidden>
@@ -36,6 +38,7 @@
   <p id="busy" class="mut" role="status"></p>
 <p id="returnSignIn" hidden><a class="btn" href="/sign-in/">Go to sign in</a></p>
 </main>
+<!-- FF-FOOT --><footer class="ffh-foot"><p><a href="/about/">Hi, I’m Halley. I built this.</a><br>Four Frogs Family is a service of Halley Day L.L.C.</p><a href="/faq/">Help &amp; Contact</a><a href="/privacy/">Privacy notice</a></footer><!-- /FF-FOOT -->
 <noscript><p class="gate">Joining needs JavaScript switched on in your browser.</p></noscript>
 <script src="/keeper/vendor/supabase-2.45.4.js"></script>
 <script src="/fff-auth.js"></script>
