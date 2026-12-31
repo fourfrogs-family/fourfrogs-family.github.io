@@ -1,0 +1,85 @@
+#!/usr/bin/env node
+/* Runs the check scripts we already had, on every pull request, so nobody has to remember them (Halley, 30 Dec 2026).
+     node tools/rules/existing_checks.js --site gh --base DIR --head DIR --brand DIR --part quick|pages
+          [--siblings hl=CLONE,mv=CLONE --ref BRANCH]  [--body FILE]
+   Each script runs on the change. If it complains, it runs on what is live too, and only the new complaints fail.
+   A script that crashes on the change but not on what is live fails loudly.
+   quick  text, links, privacy and version checks (REQUIRED below), then every other tools/ script that has --check: one that
+          passes on the live site and fails on the change means an earlier fix was undone (listed for the author, not failed,
+          because some old scripts are retired by newer work)
+          SAME   a file or a named <style>/<script> block that two archives share stays shared: the other archive's main, or
+                 its branch with the same name, must carry the same change (Halley, 11 Dec: no design differences)
+          SAYS   the pull request says what moves or looks different, and which standing rule it touches
+   pages  the navigation, page-load and heading checks, in a browser
+   The logs are public: this prints script names, file names and counts, never page text. Run the script itself to see the words. */
+'use strict';
+const fs = require('fs'), path = require('path'), { spawn, execFileSync } = require('child_process');
+const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
+const SITE = arg('site'), HEAD = path.resolve(arg('head')), BASE = path.resolve(arg('base')), BRAND = path.resolve(arg('brand', path.join(__dirname, '../..'))), PART = arg('part', 'quick');
+const REPO = { gh: 'georgeson-hiam', hl: 'harris-ledford-archive', mv: 'mustermann-vandersample' };
+const fails = [], notes = [], broken = [];
+const run = (cmd, cwd, ms = 280000) => new Promise(ok => { const p = spawn(cmd[0], cmd.slice(1), { cwd, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } }); let o = ''; p.stdout.on('data', d => o += d); p.stderr.on('data', d => o += d); const t = setTimeout(() => p.kill('SIGKILL'), ms); p.on('error', e => { o += 'Traceback ' + e.message; }); p.on('close', c => { clearTimeout(t); ok({ c: c === null ? 99 : c, o }); }); });
+const crash = r => r.c === 99 || /Traceback \(|\n\s+at .+:\d+:\d+\)?|Cannot find module|Traceback /.test(r.o);
+const lines = r => r.o.split('\n').map(l => l.trim()).filter(l => l && !/^(pass|ok|note|allowed|owed)\b|^\d+ (FAIL|failure|finding)|^FAIL:|^PASS/i.test(l));
+const norm = l => l.replace(/-?\d+(\.\d+)?/g, '#');
+
+async function pair(name, rule, mk, ms) {   // mk(dir) -> [command, folder]
+  const h = await run(...mk(HEAD), ms); if (!h.c) return;
+  const b = await run(...mk(BASE), ms); if (crash(h)) { (crash(b) ? notes : broken).push(`${name}: could not run${crash(b) ? ' (nor on the live version)' : ''}`); if (!crash(b)) return; return; }
+  const had = new Map(); lines(b).forEach(l => had.set(norm(l), (had.get(norm(l)) || 0) + 1)); let n = 0; for (const l of lines(h)) { const k = norm(l); if (had.get(k)) had.set(k, had.get(k) - 1); else n++; }
+  if (!b.c) fails.push(`${rule}  ${name}: passes on the live version, fails on this change`); else if (n) fails.push(`${rule}  ${name}: ${n} new complaint(s)`); else notes.push(`${name}: complains about the live version too, nothing new`);
+}
+const py = (f, ...a) => d => [['python3', path.join(d, f), ...a], d], js = (f, ...a) => d => [['node', path.join(d, f), ...a], d];
+// scripts that live in each archive: [file, rule, arguments]
+const REQUIRED = [
+  ['tools/no_questions_25dec.py', 'ASK', '--check'], ['tools/visitor_text.py', 'ID', '--check'], ['tools/text_floor_26dec.py', 'TEXT', '--check'],
+  ['tools/copy_check.js', 'WORDS'], ['tools/linker_check.js', 'LINKS'], ['tools/version_tags.py', 'VERSIONS', '--check'],
+  ['tools/storymap/check_moves.py', 'PLACES'], ['tools/check_photo_location.py', 'PRIVATE'], ['tools/wheel_patterns_19dec.py', 'STAGE', '--check'],
+  ['tools/design_mistakes_27dec.py', 'DESIGN', '--check'], ['tools/no_hidden_counts_14dec.py', 'PRIVATE', '--check'],
+];
+
+function same() {   // shared between archives today, so shared after the change
+  const g = (d, ...a) => execFileSync('git', ['-C', d, ...a], { encoding: 'utf8', maxBuffer: 1 << 28 }), tree = (d, r) => new Map(g(d, 'ls-tree', '-r', r).trim().split('\n').map(l => { const m = l.match(/^\S+ blob (\S+)\t(.*)$/); return m ? [m[2], m[1]] : ['', '']; }));
+  const blocks = t => { const m = new Map(); for (const x of t.matchAll(/<(style|script)([^>]*\bid="([^"]+)"[^>]*)>([\s\S]*?)<\/\1>/g)) if (x[4].trim()) m.set(x[1] + ' ' + x[3], x[4]); return m; };
+  const b = tree(BASE, 'HEAD'), h = tree(HEAD, 'HEAD'), changed = [...h].filter(([f, s]) => b.get(f) && b.get(f) !== s).map(([f]) => f).filter(f => /\.(js|css|html|py)$/.test(f));
+  for (const [k, d] of arg('siblings', '').split(',').filter(Boolean).map(s => s.split('='))) {
+    const m = tree(d, 'origin/main'); let o = null; const ref = arg('ref', ''); try { if (ref && !/^main$/.test(ref)) { g(d, 'rev-parse', '-q', '--verify', 'refs/remotes/origin/' + ref); o = tree(d, 'origin/' + ref); } } catch (e) { o = null; }
+    const where = o ? `its branch of the same name does not carry the same change` : `it has no branch of the same name carrying this change`;
+    for (const f of changed) {
+      if (m.get(f) === b.get(f)) { if (!(o && o.get(f) === h.get(f))) fails.push(`SAME  ${f} is shared with ${REPO[k]}; ${where}`); continue; }
+      if (!f.endsWith('.html') || !m.has(f)) continue;
+      const B = blocks(g(BASE, 'show', 'HEAD:' + f)), H = blocks(g(HEAD, 'show', 'HEAD:' + f)), M = blocks(g(d, 'show', 'origin/main:' + f)), O = o && o.has(f) ? blocks(g(d, 'show', `origin/${ref}:${f}`)) : new Map();
+      for (const [id, t] of H) if (B.get(id) && B.get(id) !== t && M.get(id) === B.get(id) && O.get(id) !== t) fails.push(`SAME  ${f}, block <${id}>, is shared with ${REPO[k]}; ${where}`);
+    }
+  }
+}
+const PR = require('./pr.js')(arg('body', ''));
+function says() {
+  if (!PR.given) return;
+  const need = [['What moves or looks different', PR.moves], ['Standing rule it touches', PR.rule]].filter(([, v]) => v.replace(/[^\p{L}]/gu, '').length < 4).map(([w]) => w); if (!need.length) return;
+  fails.push(`SAYS  add ${need.length > 1 ? 'these two lines' : 'this line'} to the pull request's own text (edit its description, no new commit needed; the check runs again by itself):\n\n${need.map(w => `      ${w}: ...`).join('\n')}\n
+      Say it in plain words, for example "the picker moves to its own row; the Wheel is 10 px shorter" and "the Wheel never changes size".
+      If nothing on screen changes, write "nothing" on each. What this change really moves is listed at the end of The Wheel, Map and stories, and Every page.`);
+}
+async function older() {   // every other script with --check
+  const known = new Set(REQUIRED.map(r => path.basename(r[0]))), list = fs.readdirSync(path.join(HEAD, 'tools')).filter(f => /\.(py|js)$/.test(f) && !known.has(f) && fs.existsSync(path.join(BASE, 'tools', f)) && /'--check'|"--check"/.test(fs.readFileSync(path.join(HEAD, 'tools', f), 'utf8'))), undone = [];
+  await Promise.all([0, 1, 2, 3].map(async () => { while (list.length) { const f = list.shift(), c = [f.endsWith('.js') ? 'node' : 'python3', 'tools/' + f, '--check']; const h = await run(c, HEAD, 60000); if (!h.c) continue; const b = await run(c, BASE, 60000); if (!b.c) undone.push(f); } }));
+  if (undone.length) notes.push(`LOOK AT THESE: ${undone.sort().join(', ')} ${undone.length > 1 ? 'pass' : 'passes'} on the live version and not on this change. An earlier fix may have been undone. If newer work replaces it on purpose, say so in the pull request`);
+}
+
+(async () => {
+  const t0 = Date.now(), one = SITE !== 'brand', work = [];
+  if (PART === 'quick') {
+    if (one) { for (const [f, r, ...a] of REQUIRED) { if (fs.existsSync(path.join(HEAD, f))) work.push([path.basename(f), r, (f.endsWith('.js') ? js : py)(f, ...a)]); else if (fs.existsSync(path.join(BASE, f))) fails.push(`CHECKS  ${f} was removed; it guards a standing rule`); } }
+    else { for (const [f, r, ...a] of [['tools/font_host_check.py', 'FONTS'], ['tools/self_explaining_check.py', 'WORDS']]) work.push([path.basename(f), r, py(f, ...a)]); }
+    try { if (one) same(); } catch (e) { broken.push('SAME: ' + String(e.message).split('\n')[0]); }
+    says();
+  } else if (one) for (const [f, r, ...a] of [['nav_position_check.js', 'BUTTONS', '--widths', '1280,390'], ['load_jump_check.js', 'STAGE'], ['nav_controls_check.js', 'BUTTONS']]) work.push([f, r, d => [['node', path.join(BRAND, 'tools', f), '--archives', d, ...a], BRAND]]);
+  else for (const [f, r, ...a] of [['compact_header_check.js', 'HEAD'], ['site_header_check.js', 'BUTTONS']]) work.push([f, r, js('tools/' + f, ...a)]);
+  await Promise.all([0, 1, 2].map(async () => { while (work.length) { const [n, r, mk] = work.shift(); await pair(n, r, mk); } }));
+  if (PART === 'quick' && one) await older();
+  for (const x of fails.filter(x => PR.ok.has(x.split(' ')[0]))) { fails.splice(fails.indexOf(x), 1); notes.push('EXCEPTION WRITTEN IN THE PULL REQUEST, for 06 to confirm: ' + x); }
+  if (broken.length) { console.log(`COULD NOT CHECK (${broken.length})`); broken.forEach(x => console.log('  ' + x)); }
+  console.log(`NEW BREAKS (${fails.length})`); fails.forEach(x => console.log('  ' + x)); notes.forEach(x => console.log('  note: ' + x)); console.log(`${Math.round((Date.now() - t0) / 1000)} s`);
+  process.exit(broken.length ? 2 : fails.length ? 1 : 0);
+})().catch(e => { console.error('COULD NOT RUN: ' + e.message); process.exit(2); });
