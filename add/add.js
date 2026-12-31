@@ -274,9 +274,13 @@ function fields() { for (const [id, k] of Object.entries(FIELDS)) $(id).value = 
 // ---------- adding files ----------
 async function sha256(buf) { const h = await crypto.subtle.digest('SHA-256', buf); return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join(''); }
 // 64-bit difference hash (9×8 grey): close numbers = probably the same picture taken again. Only ever a suggestion.
-async function dhash(blob) {
+async function dhash(blob, f) {
   try {
-    const bm = await createImageBitmap(blob); const c = document.createElement('canvas'); c.width = 9; c.height = 8;
+    const bm = await createImageBitmap(blob);
+    if (f) try {   // a small picture for the list, so 100 rows never load 100 full-size scans
+      const k = 96 / Math.min(bm.width, bm.height), t = document.createElement('canvas'); t.width = t.height = 96;
+      const w = bm.width * k, h = bm.height * k; t.getContext('2d').drawImage(bm, (96 - w) / 2, (96 - h) / 2, w, h); f.tn = t.toDataURL('image/jpeg', .7);
+    } catch {} const c = document.createElement('canvas'); c.width = 9; c.height = 8;
     const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(bm, 0, 0, 9, 8); bm.close && bm.close();
     const p = x.getImageData(0, 0, 9, 8).data, g = i => p[i * 4] * 0.299 + p[i * 4 + 1] * 0.587 + p[i * 4 + 2] * 0.114;
     let bits = ''; for (let y = 0; y < 8; y++) for (let k = 0; k < 8; k++) bits += g(y * 9 + k) > g(y * 9 + k + 1) ? '1' : '0';
@@ -294,7 +298,8 @@ async function addFiles(list, from) {
     if (file.size > (GUEST ? GUEST_MAX : MAX)) { bad.push(`${file.name}: too big (over ${GUEST ? 15 : 50} MB)`); continue; }
     if (!file.size) { bad.push(`${file.name}: the file is empty`); continue; }
     const buf = await file.arrayBuffer(), fid = uuid(), blob = new Blob([buf], { type: mime });
-    const f = { fid, name: file.name || 'photo.jpg', mime, bytes: file.size, sha256: await sha256(buf), dhash: mime === 'application/pdf' ? null : await dhash(blob), captured_at: file.lastModified ? new Date(file.lastModified).toISOString() : null, role: defRole(D.cur.kind, D.cur.files.length), roleSet: false, state: 'new' };
+    const f = { fid, name: file.name || 'photo.jpg', mime, bytes: file.size, sha256: await sha256(buf), dhash: null, captured_at: file.lastModified ? new Date(file.lastModified).toISOString() : null, role: defRole(D.cur.kind, D.cur.files.length), roleSet: false, state: 'new' };
+    if (mime !== 'application/pdf') f.dhash = await dhash(blob, f);
     f.shows = !!f.dhash;
     if (ended || D.status !== 'editing') return;
     D.cur.files.push(f);
@@ -318,26 +323,51 @@ $('pickF').addEventListener('change', e => { addFiles(e.target.files, 'pick').th
 // the visible <label>s are the buttons: Enter and Space open the picker like a button would
 for (const l of document.querySelectorAll('label.btn[for]')) { l.tabIndex = 0; l.setAttribute('role', 'button'); l.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $(l.htmlFor).click(); } }); }
 const dz = $('item');
-dz.addEventListener('dragover', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { e.preventDefault(); dz.classList.add('over'); } });
-dz.addEventListener('dragleave', () => dz.classList.remove('over'));
-dz.addEventListener('drop', e => { if (!e.dataTransfer?.files?.length) return; e.preventDefault(); dz.classList.remove('over'); addFiles(e.dataTransfer.files, 'pick'); });
+// anywhere on the page: a picture dropped beside the box would otherwise open in the browser and leave this page
+const dropOK = () => !!D && !$('form').hidden && D.cur.kind !== 'date';
+document.addEventListener('dragover', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { e.preventDefault(); dz.classList.toggle('over', dropOK()); } });
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) dz.classList.remove('over'); });
+document.addEventListener('drop', e => { if (!e.dataTransfer?.files?.length) return; e.preventDefault(); dz.classList.remove('over'); if (dropOK()) addFiles(e.dataTransfer.files, 'pick'); });
 $('oneThing').addEventListener('click', () => { $('split').hidden = true; say(`One thing with ${plural(D.cur.files.length, 'picture')}. Mark each one under its picture.`); $('thumbs').querySelector('select')?.focus(); });
 $('eachThing').addEventListener('click', async () => {
   $('split').hidden = true; const kind = D.cur.kind, base = D.cur; const meta = ['title', 'date_text', 'place_text', 'people_text', 'memory_text', 'difference_note'];
   base.files.forEach((f, i) => { const it = newItem(kind); if (i === 0) meta.forEach(k => { it[k] = base[k]; }); f.role = defRole(kind, 0); f.roleSet = false; it.files = [f]; renumber(it); D.items.push(it); });
-  D.cur = newItem(kind); await save(); render(); say(`${plural(D.items.length, 'thing')} ready to send.`); $('cam').previousElementSibling.focus();
+  D.cur = newItem(kind); await save(); $('doneW').open = true; $('doneW').dataset.user = '1'; render(); say(`${plural(D.items.length, 'thing')} ready to send.`); $('cam').previousElementSibling.focus();
 });
 
 // ---------- earlier things in this batch ----------
 function doneList() {
-  $('done').innerHTML = D.items.map((it, i) => `<li><span class="n">${i + 1}</span><span class="w"><b>${esc(it.title || kindName(it.kind))}</b> <span class="mut">${plural(it.files.length, 'picture')}${it.memory_text ? ', memory' : ''}</span></span>
-    <button type="button" class="q sm" data-edit="${i}" aria-label="Change thing ${i + 1}">Change</button><button type="button" class="t sm" data-del="${i}" aria-label="Take thing ${i + 1} out">Take out</button></li>`).join('');
+  $('done').innerHTML = D.items.map((it, i) => { const f = it.files[0], file = f ? f.name : '', name = it.title || file || kindName(it.kind);
+    const more = [it.files.length ? plural(it.files.length, 'picture') : '', it.title ? file : '', it.date_text, it.place_text, it.people_text, it.memory_text ? 'memory' : ''].filter(Boolean).join(', ');
+    return `<li><span class="n">${i + 1}</span>${f && f.tn ? `<img class="tn" src="${esc(f.tn)}" width="44" height="44" alt="">` : `<span class="tn" aria-hidden="true">${f ? (f.mime === 'application/pdf' ? 'PDF' : '🖼️') : '💬'}</span>`}<span class="w"><b>${esc(name)}</b><span class="mut">${esc(more)}</span></span>
+    <button type="button" class="q sm" data-edit="${i}" aria-label="Change ${esc(name)}">Change</button><button type="button" class="t sm" data-del="${i}" aria-label="Take out ${esc(name)}">Take out</button></li>`; }).join('');
+  sameForAll();
   $('doneW').hidden = !D.items.length; $('doneS').textContent = `${plural(D.items.length, 'thing')} ready to send`;
   if (D.items.length <= 3 && !$('doneW').dataset.user) $('doneW').open = true; else if (!$('doneW').dataset.user) $('doneW').open = false;
 }
+// A date, a place or people for the whole batch: fills only what is still blank, so nothing already written changes
+const ALL = [['aWhen', 'date_text', 'About when', 100, '1950s, or Christmas 1972'], ['aWhere', 'place_text', 'Where', 200, ''], ['aWho', 'people_text', 'Who is in them, or whose they were', 300, '']];
+function sameForAll() {
+  let box = $('allW');
+  if (!box) {
+    box = document.createElement('details'); box.id = 'allW'; box.className = 'more allw';
+    box.innerHTML = '<summary>Same for all of them <span class="mut">(optional)</span></summary>' + ALL.map(([id, , l, max, ph]) => `<label for="${id}">${l}</label><input id="${id}" type="text" maxlength="${max}" autocomplete="off" placeholder="${ph}">`).join('') + '<div class="row"><button type="button" id="allGo">Add to all</button></div>';
+    $('done').before(box);
+    $('allGo').addEventListener('click', async () => {
+      const want = ALL.map(([id, k]) => [k, $(id).value.trim()]).filter(x => x[1]); if (!want.length) { $('aWhen').focus(); return; }
+      const things = allItems(); let n = 0;
+      things.forEach(it => { let hit = false; want.forEach(([k, v]) => { if (!(it[k] || '').trim()) { it[k] = v; hit = true; } }); if (hit) n++; });
+      ALL.forEach(([id]) => { $(id).value = ''; }); await save(); fields(); doneList();
+      say(n === things.length ? `Added to all ${n}.` : `Added to ${plural(n, 'thing')}. What was already filled in stayed the same.`); $('allGo').focus();
+    });
+  }
+  box.hidden = D.items.length < 2;
+}
+// a thing opened with Change goes back to its own place in the list
+function putBack() { const it = D.cur, at = it.at; delete it.at; D.items.splice(at == null ? D.items.length : Math.min(at, D.items.length), 0, it); }
 $('done').addEventListener('click', async e => {
   const ed = e.target.closest('[data-edit]'), del = e.target.closest('[data-del]');
-  if (ed) { const i = +ed.dataset.edit, it = D.items[i]; if (hasContent(D.cur)) D.items.splice(i, 1, D.cur); else D.items.splice(i, 1); D.cur = it; await save(); render(); focusH('itemH'); }
+  if (ed) { const it = D.items[+ed.dataset.edit]; if (hasContent(D.cur)) putBack(); const i = D.items.indexOf(it); D.items.splice(i, 1); it.at = i; D.cur = it; await save(); render(); $('more').open = true; focusH('itemH'); }
   if (del) { const i = +del.dataset.del, [it] = D.items.splice(i, 1); it.files.forEach(f => FFQ.delBlob(blobKey(f.fid))); await save(); render(); say(`Thing ${i + 1} taken out.`); ($('done').querySelector('button') || $('next')).focus(); }
 });
 function counts() {
@@ -346,11 +376,11 @@ function counts() {
   $('send').disabled = !items.length; $('next').disabled = !hasContent(D.cur);
 }
 $('doneS').addEventListener('click', () => { $('doneW').dataset.user = '1'; });
-function render() { $('itemH').textContent = `Thing ${D.items.length + 1}`; tiles(); fields(); doneList(); thumbs(); $('split').hidden = true; }
+function render() { $('itemH').textContent = `Thing ${(D.cur.at ?? D.items.length) + 1}`; tiles(); fields(); doneList(); thumbs(); $('split').hidden = true; }
 $('next').addEventListener('click', async () => {
   if (!hasContent(D.cur)) { say('Take or choose a picture first.'); return; }
-  D.items.push(D.cur); D.cur = newItem(D.cur.kind); kindOpen = false; await save(); render();
-  say(`Thing ${D.items.length} kept. Now thing ${D.items.length + 1}.`); $('cam').previousElementSibling.focus();
+  const kind = D.cur.kind, n = (D.cur.at ?? D.items.length) + 1; putBack(); D.cur = newItem(kind); kindOpen = false; await save(); render();
+  say(`Thing ${n} kept. Now thing ${D.items.length + 1}.`); $('cam').previousElementSibling.focus();
 });
 let sayT = null;
 function say(t, warn) { $('count').textContent = t; $('count').classList.toggle('warn', !!warn); clearTimeout(sayT); sayT = setTimeout(counts, warn ? 12000 : 5000); }
@@ -380,7 +410,7 @@ $('go').addEventListener('click', async () => {
   if (forOther && !forName) return err('Please type the name of the person you’re adding this for.', $('forName'));
   if (forOther && !$('forOk').checked) return err('Please tick that they asked you to do it for them.', $('forOk'));
   PREFS = {};
-  if (hasContent(D.cur)) { D.items.push(D.cur); D.cur = newItem(D.cur.kind); }
+  if (hasContent(D.cur)) { const kind = D.cur.kind; putBack(); D.cur = newItem(kind); }
   D.privacy = { living, children }; D.on_behalf_of = forOther ? { name: forName, how: 'in_person' } : null; D.status = 'sending'; await save();
   run();
 });
@@ -504,7 +534,7 @@ $('without').addEventListener('click', async () => { $('failRow').hidden = true;
 function receipt(r) {
   show('receipt');
   const miss = r.files_missing || 0;
-  $('recSum').textContent = `${plural(r.items.length, 'thing')} and ${plural(r.files_arrived, 'picture')} arrived safely in the ${arcLabel(r.archive_name)}${miss ? `. ${plural(miss, 'picture')} didn’t arrive` : ''}. The keepers of that archive have them now.`;
+  $('recSum').textContent = `${plural(r.items.length, 'thing')} and ${plural(r.files_arrived, 'picture')} arrived safely in the ${arcLabel(r.archive_name)}. The keepers of that archive have them now.${miss ? ` ${plural(miss, 'picture')} didn’t arrive.` : ''}`;
   $('recList').innerHTML = r.items.map((it, i) => `<li class="it"><b>${i + 1}. ${esc(it.title || kindName(it.kind))}</b><span class="mut">${plural(it.files_arrived, 'picture')} arrived${it.files_missing ? `, ${it.files_missing} missing` : ''}</span></li>`).join('');
   $('recCode').textContent = `Receipt ${r.receipt_code}${r.sent_at ? ', ' + new Date(r.sent_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''}. Nothing is shown to anyone else until your keeper has looked at it.`;
   focusH('recH');

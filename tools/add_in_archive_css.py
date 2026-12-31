@@ -81,6 +81,9 @@ def build():
     head = ('/* Built by tools/add_in_archive_css.py from account/account.css + add/add.css: the Add something form inside a\n'
             '   family archive page (Halley 26 Dec 2026: stay in the archive\'s own view). Do not edit by hand. */\n')
     pin = S + '{color-scheme:light;color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif}\n'
+    # on phones and tablets the archive's own tab bar is fixed at the bottom: Next thing / Send sit just above it, never under it
+    pin += '@media (max-width:899px){html.ffs-has-tabs:not(.ffs-tabs-off) ' + S + ' .bar{bottom:var(--ffs-tabh,64px)}'
+    pin += 'html.ffs-has-tabs:has(' + S + ' #form:not([hidden]) #bar:not([hidden])) .fffb{margin-bottom:104px}}\n'   # Tell us sits above Send, never on it
     body = '\n'.join(scope(strip_comments(open(f, encoding='utf-8').read())) for f in SRC)
     return head + body.replace(S + '{color-scheme:light dark;', S + '{') + '\n' + pin
 

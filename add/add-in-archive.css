@@ -250,6 +250,7 @@
 .ff-add-in .head{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px}
 .ff-add-in .backfam{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
 .ff-add-in #sent{padding: 0 12px 12px; border-top: 1px solid var(--line);}
+.ff-add-in #sent.plain{padding: 10px 0 0; margin-top: 0; border-top: 1.5px solid var(--lav);}
 .ff-add-in #sent > p.mut{margin: 12px 0 0;}
 .ff-add-in #sent > .lst{margin: 0; padding: 0; list-style: none;}
 .ff-add-in #sent > .lst > .it2:first-child{border-top: 0;}
@@ -266,4 +267,17 @@
 .ff-add-in .gform>p{margin:0}
 .ff-add-in .gform>button,.ff-add-in .gform>a.btn{align-self:flex-start;margin-top:8px}
 @media (max-width:420px){.ff-add-in .gform>button,.ff-add-in .gform>a.btn{align-self:stretch}}
+.ff-add-in .done{max-height:min(460px,55vh);overflow:auto}
+.ff-add-in .done .tn{width:44px;height:44px;flex:none;border-radius:6px;object-fit:cover;background:var(--rib);display:grid;place-items:center;font-size:15px}
+.ff-add-in .done .w{padding:0 4px}
+.ff-add-in .done .w b,.ff-add-in .done .w .mut{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ff-add-in .allw{padding:0 12px 12px;border-top:1px solid var(--line)}
+.ff-add-in .allw:not([open]){padding-bottom:0}
+.ff-add-in .allw .row{margin-top:12px}
+.ff-add-in .allw[hidden]{display:none}
+@media (min-width:421px){.ff-add-in .done li button{flex:none}}
+@media (max-width:420px){.ff-add-in .done li{flex-wrap:wrap;justify-content:flex-end;padding:6px 8px 0}
+.ff-add-in .done .w{flex:1 1 calc(100% - 92px)}
+.ff-add-in .done li button{flex:none}}
 .ff-add-in{color-scheme:light;color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif}
+@media (max-width:899px){html.ffs-has-tabs:not(.ffs-tabs-off) .ff-add-in .bar{bottom:var(--ffs-tabh,64px)}html.ffs-has-tabs:has(.ff-add-in #form:not([hidden]) #bar:not([hidden])) .fffb{margin-bottom:104px}}

@@ -113,3 +113,15 @@ body.add .backfam{display:inline-flex;align-items:center;min-height:44px;font-we
 /* 27 Dec 2026: the no-account form reads down the page, one question under another, on a computer too */
 .gform{display:flex;flex-direction:column;align-items:stretch;gap:4px}.gform>input{width:100%;max-width:440px}.gform>label:not(.chk){margin-top:8px}.gform>p{margin:0}.gform>button,.gform>a.btn{align-self:flex-start;margin-top:8px}
 @media (max-width:420px){.gform>button,.gform>a.btn{align-self:stretch}}
+
+/* 31 Dec 2026: a batch in the list: small picture, file name, and one place for what they share */
+.done{max-height:min(460px,55vh);overflow:auto}
+.done .tn{width:44px;height:44px;flex:none;border-radius:6px;object-fit:cover;background:var(--rib);display:grid;place-items:center;font-size:15px}
+.done .w{padding:0 4px}
+.done .w b,.done .w .mut{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.allw{padding:0 12px 12px;border-top:1px solid var(--line)}
+.allw:not([open]){padding-bottom:0}
+.allw .row{margin-top:12px}
+.allw[hidden]{display:none}
+@media (min-width:421px){.done li button{flex:none}}
+@media (max-width:420px){.done li{flex-wrap:wrap;justify-content:flex-end;padding:6px 8px 0}.done .w{flex:1 1 calc(100% - 92px)}.done li button{flex:none}}
