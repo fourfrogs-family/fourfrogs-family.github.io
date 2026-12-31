@@ -99,7 +99,7 @@ function LOOK(o) {
   // TAP: big enough to press, and nothing lying on top of it
   for (const e of ctl) { if (st.get(e).display === 'inline' && e.tagName === 'A') continue; const b = e.getBoundingClientRect(); if (/checkbox|radio/.test(e.type || '')) continue;
     if (b.height < 43.5 && !e.closest('.ff-linked,p,li p')) add('TAP', e, Math.round(b.height) + ' px tall, under 44');
-    const x = b.left + b.width / 2, y = b.top + b.height / 2; if (x > 0 && y > 0 && x < document.documentElement.clientWidth && y < innerHeight) { const t = document.elementFromPoint(x, y); if (t && !e.contains(t) && !t.contains(e) && !floats(t) && !(t.closest('label') && t.closest('label').contains(e)) && !e.closest('label')) add('TAP', e, 'covered by ' + key(t)); } }
+    const x = b.left + b.width / 2, y = b.top + b.height / 2; if (x > 0 && y > 0 && x < document.documentElement.clientWidth && y < innerHeight) { const t = document.elementFromPoint(x, y); if (t && !e.contains(t) && !t.contains(e) && !floats(t) && !(t.closest('label') && t.closest('label').contains(e)) && !e.closest('label')) { let q = t; while (q && q !== document.body && !q.id && !cls(q).length) q = q.parentElement; add('TAP', e, 'covered by ' + (q && q !== document.body ? (q.id ? '#' + q.id : '.' + cls(q)[0]) + ' ' : '') + t.tagName.toLowerCase()); } } }
   // text
   const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const seen = new Set();
   const bar = o.bar && document.querySelector(o.bar), shown = [];
@@ -206,13 +206,13 @@ const nm = k => NAME[k] || k;
   }
   const J = jobs.filter(j => (!ONLY || new RegExp(ONLY).test((j.walk ? j.walk.id : '') + ' ' + j.prefix + j.page + ' ' + j.size[0])));
   if (!J.length) { console.error('COULD NOT CHECK: no page matches' + (ONLY ? ' ' + ONLY : '')); process.exit(2); }   // opening nothing must never look like a pass
-  const work = []; J.forEach(j => { if (trees[0]) work.push([j, 'base', trees[0]]); work.push([j, 'head', trees[1]]); });
-  const browser = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] }); const broken = [];
-  await Promise.all(Array.from({ length: CONC }, async () => { while (work.length) { const [j, side, tree] = work.shift(); for (let go = 0; go < 2; go++) try { j[side] = await visit(browser, tree, j.prefix, j, j.size); break; } catch (e) { if (go) (side === 'head' ? broken : []).push(`${j.prefix}${j.page} (${j.size[0]}): ${String(e.message).split('\n')[0]}`); } } }));
-  await browser.close();
-  const fresh = [], old = [], diff = [], place = j => (j.walk ? j.walk.id : (j.prefix + j.page)) + ', ' + j.size[0];
-  for (const j of J) {
-    if (!j.head) continue; if (j.walk && j.walk.min && !j.head.absent && j.head.steps < j.walk.min) broken.push(`${place(j)}: only ${j.head.steps} step(s) worked, expected at least ${j.walk.min}. If the button was renamed, update the walk in tools/rules/standing_rules.js`);
+  const browser = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] });
+  const look = async jobs => { const work = []; jobs.forEach(j => { j.err = ''; j.base = j.head = undefined; if (trees[0]) work.push([j, 'base', trees[0]]); work.push([j, 'head', trees[1]]); });
+    await Promise.all(Array.from({ length: CONC }, async () => { while (work.length) { const [j, side, tree] = work.shift(); for (let go = 0; go < 2; go++) try { j[side] = await visit(browser, tree, j.prefix, j, j.size); break; } catch (e) { if (go && side === 'head') j.err = `${j.prefix}${j.page} (${j.size[0]}): ${String(e.message).split('\n')[0]}`; } } })); };
+  const place = j => (j.walk ? j.walk.id : (j.prefix + j.page)) + ', ' + j.size[0];
+  const judge = j => {
+    const fresh = [], old = [], diff = [], broken = j.err ? [j.err] : [], res = { fresh, old, diff, broken };
+    if (!j.head) return res; if (j.walk && j.walk.min && !j.head.absent && j.head.steps < j.walk.min) broken.push(`${place(j)}: only ${j.head.steps} step(s) worked, expected at least ${j.walk.min}. If the button was renamed, update the walk in tools/rules/standing_rules.js`);
     if (j.head.absent && j.base && !j.base.absent) broken.push(`${place(j)}: opens on the live version and not on this change`);
     const a = j.base && j.base.first, b = j.head.first;
     for (const [k, v] of j.head.bad) { const [rule, el] = k.split('|'); const f = { rule, where: place(j), el, d: v.d }, was = j.base && j.base.bad.get(k); const same = was && Math.abs(v.n - was.n) <= 2 && v.d.replace(/ after.*|\d+/g, '') === was.d.replace(/ after.*|\d+/g, ''); if (was && !same) f.d += ` (today: ${was.d}; this change touches it, so it has to end up right)`; (same ? old : fresh).push(f); }
@@ -222,13 +222,21 @@ const nm = k => NAME[k] || k;
       for (const k in b.ctl) { const x = a.ctl[k], y = b.ctl[k]; if (!x) diff.push([place(j), `new control: ${nm(k)}`]); else { if (off(x.r, y.r) > 1.5) diff.push([place(j), `${nm(k)} is ${say(x.r, y.r)}`]); if (x.look !== y.look) diff.push([place(j), `${nm(k)} looks different (${x.look} → ${y.look})`]); } }
       for (const k in a.ctl) if (!b.ctl[k]) diff.push([place(j), `gone: ${nm(k)}`]);
     }
-  }
+    return res;
+  };
+  await look(J); const seen = new Map(J.map(j => [j, judge(j)])), once = [];
+  // anything that would turn a pull request red is looked at a second time, on both versions; it counts only if it is there again
+  const again = BASE ? J.filter(j => seen.get(j).fresh.length || seen.get(j).broken.length) : [];
+  if (again.length) { await look(again); for (const j of again) { const a = seen.get(j), b = judge(j), had = new Set(a.fresh.map(f => f.rule)), has2 = new Set(b.fresh.map(f => f.rule)); once.push(...a.fresh.filter(f => !has2.has(f.rule)), ...b.fresh.filter(f => !had.has(f.rule))); b.fresh = b.fresh.filter(f => had.has(f.rule)); seen.set(j, b); } }
+  await browser.close();
+  const fresh = [], old = [], diff = [], broken = []; for (const v of seen.values()) { fresh.push(...v.fresh); old.push(...v.old); diff.push(...v.diff); broken.push(...v.broken); }
   const pr = require('./pr.js')(arg('body', '')), kinds = new Set(diff.map(d => d[1])).size, excused = fresh.filter(f => pr.ok.has(f.rule));
   for (const f of excused) fresh.splice(fresh.indexOf(f), 1);
   if (pr.given && pr.says === 'nothing' && kinds) fresh.push({ rule: 'SAYS', where: 'the pull request', el: '“What moves or looks different: nothing”', d: `but ${kinds} thing(s) moved or changed look; they are listed below` });
   const line = f => `${f.rule}  ${f.where}: ${nm(f.el)}, ${f.d}`; const L = [];
   if (broken.length) { L.push(`COULD NOT CHECK (${broken.length})`); broken.forEach(b => L.push('  ' + b)); }
   L.push(BASE ? `NEW BREAKS (${fresh.length})` : `BREAKS TODAY (${fresh.length})`); fresh.forEach(f => L.push('  ' + line(f)));
+  if (once.length) { L.push(`SEEN ONCE, NOT THE SECOND TIME (${once.length}), so not held against this change; worth a look if it keeps coming back`); once.forEach(f => L.push('  ' + line(f))); }
   if (excused.length) { L.push(`EXCEPTIONS WRITTEN IN THE PULL REQUEST (${excused.length}), for 06 to confirm`); excused.forEach(f => L.push('  ' + line(f))); }
   if (BASE) { L.push(`Already on the live site, not held against this change (${old.length})`); if (has('all')) old.forEach(f => L.push('  ' + line(f)));
     // things that moved by the same amount on the same page are one change

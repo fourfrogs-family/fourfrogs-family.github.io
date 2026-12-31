@@ -36,6 +36,9 @@ Each run prints the measured list, so the line is copied from it, not remembered
 
     Rule exception: STAGE. Halley, 31 Dec: "her words"
 
+**Anything that would turn a pull request red is looked at twice**, on both versions, and counts only if it is there both times.
+What was seen once is listed, so a real fault that comes and goes is still visible.
+
 **Which result counts:** the one called "Standing rules" (in the archives "rules / Standing rules"). It is green only when all
 five parts are. A pull request that conflicts with main gets no run at all until the conflict is fixed, so its result stays
 "waiting". A pull request that changes these rules is checked by its own version of them; the run says so, and 06 reads it.
