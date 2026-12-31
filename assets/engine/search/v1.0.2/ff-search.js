@@ -26,7 +26,9 @@
 
   /* ---- words ---- */
   var ODD = { 'ø': 'o', 'æ': 'ae', 'œ': 'oe', 'ß': 'ss', 'ł': 'l', 'đ': 'd', 'ð': 'd', 'þ': 'th', 'ı': 'i' };
-  function norm(t) { return String(t == null ? '' : t).toLowerCase().replace(/[øæœßłđðþı]/g, function (c) { return ODD[c]; }).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['\u2019]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); }
+  // Accents on Latin letters never matter. In other scripts the marks are part of the word (Tamil vowel signs, the two dots that
+  // turn か into が), so they stay and never split a word (31 Dec 2026).
+  function norm(t) { return String(t == null ? '' : t).toLowerCase().replace(/[øæœßłđðþı]/g, function (c) { return ODD[c]; }).normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').replace(/['\u2019\u200c\u200d]/g, '').replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').replace(/(^| )\p{M}+/gu, '$1').replace(/ +/g, ' ').trim(); }
   function words(t) { var n = norm(t); return n ? n.split(' ') : []; }
   // names people went by; a word finds every name on its own line
   var NICK = ('clinton clint|leonard len lenny leo|margaret peggy peg maggie meg madge daisy greta gretchen marge margie|elizabeth betsy betty beth bess bessie liz lizzie eliza libby elsie elisabeth|'
@@ -153,12 +155,13 @@
   var GLASS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.4-4.4"/></svg>', CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
   var box, inp, out, live, go, more = {}, last = '';
   function phone() { return matchMedia('(max-width:899px)').matches; }
+  function end(t, n) { return n + (t.slice(n).match(/^\p{M}*/u) || [''])[0].length; }   // never part a letter from its mark
   function mark(name, q) {   // show which letters matched, only at the start of a word
     var ws = words(q).filter(function (w) { return w.length > 1; });
     return String(name).split(/(\s+)/).map(function (p) {
       var lead = (p.match(/^[^\p{L}\p{N}]*/u) || [''])[0], rest = p.slice(lead.length), n = norm(rest);
       var w = ws.filter(function (x) { return n.lastIndexOf(x, 0) === 0; }).sort(function (a, b) { return b.length - a.length; })[0];
-      return w && n.length === rest.replace(/[^\p{L}\p{N}]+$/u, '').length ? esc(lead) + '<mark>' + esc(rest.slice(0, w.length)) + '</mark>' + esc(rest.slice(w.length)) : esc(p);
+      return w && n.length === rest.replace(/[^\p{L}\p{M}\p{N}]+$/u, '').length ? esc(lead) + '<mark>' + esc(rest.slice(0, end(rest, w.length))) + '</mark>' + esc(rest.slice(end(rest, w.length))) : esc(p);
     }).join('');
   }
   // one place name, spelled out ("Englevale / Hanson Twp., North Dakota" shows as "Englevale, North Dakota"); the search still finds the other names
