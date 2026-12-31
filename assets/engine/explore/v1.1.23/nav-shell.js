@@ -128,6 +128,14 @@
     if (/finds|discover/.test(t)) return 'finds';
     return '';
   }
+  // 31 Dec 2026 (Council 10): the browser tab names the page itself. Its section's name replaced it, so the journey maps,
+  // Places and Family graveyards all said "Map". A page's own <title> may carry the archive's name after ": " or " · ".
+  var OWN = { 'family.html': 'Everyone in the family tree', 'places.html': 'Places' }, rawTitle = '';
+  function ownTitle() {
+    if (page === 'discoveries.html' || page === 'storymap.html' || MAIN.concat(MORE).some(function (m) { return m.href === page; })) return '';
+    rawTitle = rawTitle || document.title;
+    return OWN[page] || rawTitle.split(/: | · /)[0].trim();
+  }
   // links into the Wheel carry the person being explored, so the Wheel opens on them
   function href(h) { var p = window.FFExplore && FFExplore.person(); return p && h === 'wheel.html' ? h + '?person=' + encodeURIComponent(p) : h; }
 
@@ -138,6 +146,13 @@
     + '#ffs .ff-textsize{width:auto!important;min-width:44px;height:44px!important}'
     + '#ffs .ffx-done{color:#fff!important}'
     + '.ffs{--ink:#2a1a2c;--hair:#e4dccf;--paper:#fbf8f2;font:400 15px/1.35 Inter,system-ui,sans-serif;color:var(--ink);background:var(--paper);border-bottom:1px solid var(--hair);position:relative;z-index:1100;flex:none}'
+    + '.ffs-skip{position:fixed;left:8px;top:-80px;z-index:2000;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#2a1a2c;color:#fff!important;font:600 16px Inter,system-ui,sans-serif;text-decoration:none}.ffs-skip:focus{top:8px;outline:3px solid #cad942;outline-offset:2px}'
+    // when the row is full: closer words, then the end buttons keep only their pictures; menu words fold into More after that
+    + '@media (min-width:900px){#ffs.ffs-t1 .ffs-row{gap:8px}#ffs.ffs-t1 .ffs-nav{gap:0}#ffs.ffs-t1 .ffs-nav a,#ffs.ffs-t1 .ffs-nav button.ffs-more-b{padding:0 9px}'
+    + '#ffs.ffs-t2 .ff-textsize{padding:0 10px!important;font-size:0!important;gap:0!important}#ffs.ffs-t2 .ff-textsize .aa{font-size:16px!important}'
+    + '#ffs.ffs-t3 .ff-acct{width:44px!important;padding:0!important}#ffs.ffs-t3 .ff-acct .w{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap}'
+    + '#ffs.ffs-t4 .fffb.dock .fffb-word{display:none!important}#ffs.ffs-t4 .fffb.dock .fffb-open{width:44px!important;padding:0!important;justify-content:center!important}'
+    + '#ffs.ffs-t5 .ffs-brand b{font-size:15px;line-height:1.05;-webkit-line-clamp:3;line-clamp:3}}'
     + '.ffs a,.ffs button{color:inherit}.ffs :focus-visible{outline:3px solid var(--ink);outline-offset:2px}'
     + '.ffs-row{display:flex;align-items:center;gap:12px;padding:6px 20px;min-height:56px;box-sizing:border-box}'
     + '.ffs-brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;color:var(--ink);min-width:0;flex:0 1 auto;overflow:hidden}'
@@ -227,6 +242,16 @@
       + '<button type="button" class="ffs-show" aria-label="Show the menu bar">' + ic('more') + 'Menu</button>';
     var el = document.createElement('div'); el.id = 'ffs'; el.className = 'ffs'; el.innerHTML = h;
     document.body.insertBefore(el, document.body.firstChild);
+    // 31 Dec 2026 (Council 10): the first Tab stop on every page skips the menu
+    var skip = document.createElement('a'); skip.className = 'ffs-skip'; skip.href = '#content'; skip.textContent = 'Skip to content';
+    skip.addEventListener('click', function (ev) {
+      ev.preventDefault();   // the address stays as it is: several pages keep their place in it
+      var m = [].filter.call(document.querySelectorAll('main,[role="main"],#view-timeline'), function (x) { return x.getClientRects().length; })[0]; if (!m) return;
+      if (!m.hasAttribute('tabindex')) { m.setAttribute('tabindex', '-1'); m.style.outline = 'none'; }
+      m.focus({ preventScroll: true }); if (m.getBoundingClientRect().top < 0 || m.getBoundingClientRect().top > innerHeight - 80) m.scrollIntoView();
+    });
+    function skipFirst() { if (document.body.firstElementChild !== skip && document.activeElement !== skip) document.body.insertBefore(skip, document.body.firstChild); }
+    skipFirst(); document.addEventListener('DOMContentLoaded', skipFirst); addEventListener('load', skipFirst);
     document.documentElement.classList.add(MODE === 'top' ? 'ffs-top' : 'ffs-has-tabs');
     // Page padding follows the tab bar's real height (Bigger text makes it taller), so nothing sits under it.
     var tabs = el.querySelector('.ffs-tabs');
@@ -263,11 +288,12 @@
       var entry = MAIN.concat(MORE, ACCT).find(function (x) { return x.k === here; });
       var years = document.getElementById('years');
       var activeView = new URLSearchParams(location.search).get('view');
-      var names = {stories:'Stories',papers:'Newspapers',newspapers:'Newspapers',records:'Family records',photos:'Photos',album:'Photos',all:'Collection',crossings:'Across the ocean',timeline:'Timeline',cards:'Discoveries',map:'Map'};
+      var names = {stories:'Stories',papers:'Newspapers',newspapers:'Newspapers',records:'Family records',photos:'Photos',album:'Photos',all:'Collection',crossings:'Across the ocean',timeline:'Timeline',cards:'Discoveries',map:'Map',numbers:'Graphs and charts'};
       var title = (here === 'calendar' && entry && years && !years.hidden ? entry.t + ' · Year by year' :
         (here === 'finds' || here === 'coll' || page === 'storymap.html') && Object.prototype.hasOwnProperty.call(names,activeView) ? names[activeView] :
         entry ? entry.t : '');
-      if (title && document.title.indexOf(title + ' · ') !== 0) document.title = title + ' · ' + (SITE.title || 'Family archive');
+      var tab = ownTitle() || title;
+      if (tab && document.title.indexOf(tab + ' · ') !== 0) document.title = tab + ' · ' + (SITE.title || 'Family archive');
       // v1.1.7: shown in the row only where the page is out of sight in More (FQC-027 / 06 F-027-a)
       var show = (hereMore || hereAcct || dropped.indexOf(here) >= 0 || (here === 'finds' && phoneTabs())) ? title : '';
       if (target && target.textContent !== show) target.textContent = show;
@@ -309,6 +335,8 @@
     function fit() {
       fitName();
       if (!nav.offsetParent) return;
+      var TIGHT = ['ffs-t1', 'ffs-t2', 'ffs-t3', 'ffs-t4', 'ffs-t5'];
+      TIGHT.forEach(function (c) { el.classList.remove(c); });
       el.classList.remove('ffs-nosub');   // 19 Dec (06 F-hd-a): the family-lines line shows whole or not at all
       var links = {}; nav.querySelectorAll(':scope > a').forEach(function (a, i) { links[MAIN[i].k] = a; a.classList.remove('ffs-off'); });
       var mxs = el.querySelectorAll('#ffs-mpan li.ffs-mx'); mxs.forEach(function (li) { li.classList.remove('on', 'last'); });
@@ -316,14 +344,19 @@
       // v1.1.9: six main words can squeeze the family's name to nothing before the row overflows (06 F-cl-b, 1280 + Bigger text),
       // so a name narrower than 140 px also counts as full and the next word folds into More
       function over() { return MODE === 'top' && innerWidth < 900 ? nav.scrollWidth > nav.clientWidth + 1 : row.scrollWidth > row.clientWidth + 1 || (nameB && nameB.getClientRects().length && nameB.getBoundingClientRect().width < Math.min(140, ownWidth() - 1)); }
-      for (var i = 0; i < DROP.length && over(); i++) { links[DROP[i]].classList.add('ffs-off'); off.push(DROP[i]); }
+      // 31 Dec 2026 (Council 10): Bigger text folded Home and Discoveries away on a computer while the end buttons kept their words
       var sub = el.querySelector('.ffs-brand small');
       var whole = function (e) { return !e || !e.getClientRects().length || e.scrollWidth <= e.clientWidth + 1; };
-      if (!whole(sub) || !whole(nameB)) {
+      var cut = function () { return nameB && nameB.getClientRects().length && (nameB.scrollHeight > nameB.clientHeight + 1 || nameB.scrollWidth > nameB.clientWidth + 1); };
+      if (innerWidth >= 900 && (over() || !whole(sub) || !whole(nameB))) {
+        el.classList.add('ffs-nosub');
+        for (var t = 0; t < TIGHT.length && (over() || cut()); t++) el.classList.add(TIGHT[t]);
+      }
+      for (var i = 0; i < DROP.length && over(); i++) { links[DROP[i]].classList.add('ffs-off'); off.push(DROP[i]); }
+      if (!whole(sub) || !whole(nameB) || (innerWidth >= 900 && cut())) {
         // the name or the lines' names would be cut: the lines' names step aside and the archive's name may take two lines, never cut;
         // if it still doesn't fit in two, more words fold into More
         el.classList.add('ffs-nosub');
-        var cut = function () { return nameB && nameB.getClientRects().length && (nameB.scrollHeight > nameB.clientHeight + 1 || nameB.scrollWidth > nameB.clientWidth + 1); };
         for (; i < DROP.length && (over() || cut()); i++) { links[DROP[i]].classList.add('ffs-off'); off.push(DROP[i]); }
       }
       var shown = []; mxs.forEach(function (li) { if (off.indexOf(li.getAttribute('data-k')) >= 0) { li.classList.add('on'); shown.push(li); } });
