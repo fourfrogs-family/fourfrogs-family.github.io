@@ -13,6 +13,8 @@
 <link rel="stylesheet" href="/add/add.css">
 <link rel="stylesheet" href="/assets/engine/tokens/v1.0.0/ff-tokens.css">
 <link rel="stylesheet" href="/assets/entry/entry.css?v=f3a59c4b3b">
+<link rel="stylesheet" href="/assets/app-mode/ff-app-mode.css?v=c0e8f6ed1797">
+<script src="/assets/app-mode/ff-app-mode.js?v=b58dea345a17"></script>
 <link rel="stylesheet" href="/assets/site-header/site-header.css?v=f3d2c6bd0371">
 <script src="/assets/site-header/site-header.js?v=6dbe31fc795b"></script>
 </head>
@@ -26,11 +28,11 @@
     <section class="box"><h2>Got an invite from your family?</h2><p>Open the link your family’s keeper sent you, straight from their message. It creates your account in one step.</p></section>
     <section class="box"><h2>Got a family word on a card?</h2><p>Type it on the home page to open your family’s Wheel.</p><div class="row"><a class="btn" href="/#cw-word">Type my family word</a></div></section>
     <section class="box"><h2>Ask to join a family’s Wheel</h2><p>Tell us whose family it is. We pass it to that family’s keeper, and they decide.</p><div class="row"><a class="btn" id="askJoin" href="mailto:ribbit@fourfrogs.family">Ask to join</a></div></section>
-    <section class="box"><h2>Look around first</h2><p>Explore a made-up example family, or see prices for your own family’s Wheel.</p><div class="row"><a class="btn" href="/mustermann-vandersample/wheel.html">Explore the example family</a><a class="btn" href="/pricing/">View prices</a></div></section>
+    <section class="box"><h2>Look around first</h2><p>Explore a made-up example family<span class="ff-money">, or see prices for your own family’s Wheel</span>.</p><div class="row"><a class="btn" href="/mustermann-vandersample/wheel.html">Explore the example family</a><a class="btn ff-money" href="/pricing/">View prices</a></div></section>
   </div>
   <!-- Open sign-up (only when the founder switches it on: create-account.js OPEN). An account opens no family by itself. -->
   <form id="f" class="box" novalidate hidden>
-    <p class="e-intro">Create an account to join a family’s Wheel or add to one. Want one for your own family? <a href="/your-family/#waitlist">Join the waitlist</a>.</p>
+    <p class="e-intro">Create an account to join a family’s Wheel or add to one.<span class="ff-money"> Want one for your own family? <a href="/your-family/#waitlist">Join the waitlist</a>.</span></p>
     <p class="mut">Before you start: <a href="/privacy/">Privacy notice</a>.</p>
     <label for="name">Your name</label><input id="name" type="text" autocomplete="name" maxlength="120">
     <label for="email">Your email</label><input id="email" type="email" autocomplete="username" inputmode="email" maxlength="254">

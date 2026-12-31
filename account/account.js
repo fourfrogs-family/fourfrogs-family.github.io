@@ -181,7 +181,7 @@ function start() {
    <section class="box"><h2>Have a codeword from a family card?</h2><p><a class="btn q" href="/#cw-word">Enter your family codeword</a></p><h2>Have an invitation code?</h2><form id="codeF" novalidate><label for="fc">Invitation code</label><input id="fc" type="text" autocomplete="off" autocapitalize="characters" maxlength="40">
      ${ACC.adult_attested_at ? '' : '<label class="chk"><input type="checkbox" id="fcAdult"> I’m 18 or older</label>'}<div class="row"><button type="submit">Open my family’s Wheel</button></div></form><p class="mut">Use the invitation code your keeper gave you.</p><p id="fcS" class="mut" role="status"></p></section>
    <section class="box"><h2>Ask to join a family’s Wheel</h2>${hint() ? `<p>The keeper of ${esc(askName(hint()))}’s Wheel decides who joins.</p><div class="row"><a class="btn q" href="#ask/${hint()}">Ask to join ${esc(askName(hint()).replace(/^the /, 'the '))}</a></div>` : `<p>Open your family’s Wheel from the link or card they gave you, then choose <b>Ask to join this Wheel</b> in the account menu. Or tell us whose family it is and we’ll pass it on.</p><div class="row"><a class="btn q" href="mailto:${HELP}?subject=${encodeURIComponent('Please let me join a family Wheel')}&body=${encodeURIComponent('Family name or keeper:\nHow I am related:\n')}">Ask us to pass it on</a></div>`}</section>
-   <section class="box"><h2>Start your own family’s Wheel</h2><p>You can’t start one yet: online payments are paused. Join the waitlist, or see the options.</p><div class="row"><a class="btn q" href="/your-family/">Join the waitlist</a><a class="btn q" href="/pricing/">View prices</a></div></section>
+   <section class="box ff-money"><h2>Start your own family’s Wheel</h2><p>You can’t start one yet: online payments are paused. Join the waitlist, or see the options.</p><div class="row"><a class="btn q" href="/your-family/">Join the waitlist</a><a class="btn q" href="/pricing/">View prices</a></div></section>
    ${INV.length || REQS.length || ASKS.length || REQERR ? `<section class="box"><h2 id="rqH" tabindex="-1">Waiting</h2>${pendingList()}</section>` : ''}</div>`);
   $('codeF').addEventListener('submit', useCode);
 }
@@ -289,7 +289,7 @@ async function ask(kind, details, out) {
 function support() {
   view('Membership and support', `<div class="grid">
    <section class="box"><h2>Your membership</h2><p>Family &amp; Friends preview. Nothing to pay.</p><p class="mut">Supporting Four Frogs Family, or sponsoring a family’s Wheel, never changes who can see or edit it. Keepers decide that.</p></section>
-   <section class="box"><h2>Support or sponsor</h2><p>Online payments are paused. You can still read about the options.</p><div class="row"><a class="btn q" href="/pricing/">View prices</a></div></section>
+   <section class="box ff-money"><h2>Support or sponsor</h2><p>Online payments are paused. You can still read about the options.</p><div class="row"><a class="btn q" href="/pricing/">View prices</a></div></section>
    <section class="box w" aria-labelledby="payH"><h2 id="payH">Your payments</h2><div id="payB"><p class="mut">Checking…</p></div></section></div>`);
   payments();
 }
@@ -451,7 +451,7 @@ function manage(a) {
      <li><a class="it" href="#a/${esc(a.code)}/reviews"><b>Reviews and approvals</b><span class="mut">${waiting(a) ? waiting(a) + ' waiting' : 'Nothing waiting'}</span></a></li></ul></section>
    <section class="box"><h2>People</h2><ul class="lst"><li><a class="it" href="#a/${esc(a.code)}/family"><b>Invitations and family who can add</b><span class="mut">Invite someone, stop an invite, make a new sign-in link</span></a></li>${SITE[a.code] ? `<li><a class="it" href="${SITE[a.code]}share-branches.html?share=off"><b>Share part of this Wheel</b><span class="mut">A link to one half or one quarter</span></a></li>` : ''}</ul><p class="mut">You are the ${esc((ROLE[a.role] || a.role).toLowerCase())} of this Wheel.</p></section>
    ${succSection(a)}
-   <section class="box"><h2>Sponsorship</h2><p class="mut">Sponsoring or supporting this Wheel never changes who can see or edit it.</p><p>Online payments are paused. <a href="/pricing/">View prices</a></p></section></div>`);
+   <section class="box ff-money"><h2>Sponsorship</h2><p class="mut">Sponsoring or supporting this Wheel never changes who can see or edit it.</p><p>Online payments are paused. <a href="/pricing/">View prices</a></p></section></div>`);
 }
 function archHome(a) {
   if (a.keeper) { manage(a); return; }

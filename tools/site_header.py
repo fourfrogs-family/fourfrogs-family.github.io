@@ -62,7 +62,10 @@ def apply(rel, html):
     if m and 'id=' not in m.group(1): html = html[:m.start()] + '<main id="main" tabindex="-1"%s>' % m.group(1) + html[m.end():]
     elif m and 'tabindex' not in m.group(1): html = html[:m.start()] + '<main%s tabindex="-1">' % m.group(1) + html[m.end():]
     html = re.sub(r'\n?<link rel="stylesheet" href="/assets/site-header/.*?</script>', '', html, flags=re.S)
-    tags = '<link rel="stylesheet" href="/assets/site-header/site-header.css?v=%s">\n<script src="/assets/site-header/site-header.js?v=%s"></script>' % (ver('assets/site-header/site-header.css'), ver('assets/site-header/site-header.js'))
+    html = re.sub(r'\n?<script src="/assets/app-mode/ff-app-mode\.js[^"]*"></script>', '', html)
+    html = re.sub(r'\n?<link rel="stylesheet" href="/assets/app-mode/ff-app-mode\.css[^"]*">', '', html)
+    tags = '<link rel="stylesheet" href="/assets/app-mode/ff-app-mode.css?v=%s">\n<script src="/assets/app-mode/ff-app-mode.js?v=%s"></script>\n' % (ver('assets/app-mode/ff-app-mode.css'), ver('assets/app-mode/ff-app-mode.js'))   # first, so the app's rule is known before anything is drawn
+    tags += '<link rel="stylesheet" href="/assets/site-header/site-header.css?v=%s">\n<script src="/assets/site-header/site-header.js?v=%s"></script>' % (ver('assets/site-header/site-header.css'), ver('assets/site-header/site-header.js'))
     html = html.replace('</head>', tags + '\n</head>', 1) if '\n</head>' in html else html.replace('</head>', '\n' + tags + '\n</head>', 1)
     if rel == '404.html': html = html.replace('<body>', '<body class="ffh-404">', 1)
     if rel in TASK or rel == '404.html':
