@@ -39,7 +39,7 @@ const SIZES = [['computer', 1400, 760, 0], ['small computer', 1024, 768, 0], ['p
 const NOFONTS = ['computer, before the fonts arrive', 1400, 760, 0, 1];   // the Wheel only: wider letters must not push it (06)
 
 // A walk: open a page, then press `next` up to `steps` times. `stage` must not change size or place; no control may move.
-// `open` = pressed first if it is on screen. `ignore` = things that are the content itself. `on` = the archives that have these buttons (the others are looked at standing still). `min` = steps that must really happen, so a renamed button can't pass quietly.
+// `open` = pressed first if it is on screen. `ignore` = things that are the content itself. `end` = shown after the last one. `on` = the archives that have these buttons (the others are looked at standing still). `min` = steps that must really happen, so a renamed button can't pass quietly.
 const CARD = '#ff-prev,#ff-next';
 const WALKS = [
   { id: 'Wheel, patterns', page: 'wheel.html', open: '#wh-toggle', next: '#lens-next', steps: 9, min: 4, stage: ['#chart-container', '#fan-svg > g'], bar: '#wh-bar' },
@@ -47,7 +47,7 @@ const WALKS = [
   { id: 'Wheel, depth', page: 'wheel.html', open: '#wh-toggle', next: '#gen-select ~ .arr, .whb-box ~ .arr', steps: 4, stage: ['#chart-container'], bar: '#wh-bar' },
   { id: 'Map, Show menu', page: 'storymap.html', on: /georgeson|harris/, next: '.mxp-next', steps: 7, min: 3, not: /small phone/, stage: ['#map'], slow: 1, ignore: '.leaflet-pane *, #ov-panel *, [id^="ov-"]' },
   { id: 'Discoveries, fun facts', page: 'discoveries.html', next: '#ff-next', steps: 8, min: 5, stage: ['#fr-sur'], ignore: '.ff-ln' },
-  { id: 'Mysteries, one at a time', page: 'mysteries.html', next: '[aria-label="Next question"]', steps: 7, min: 3, stage: ['.stg-card'], ignore: '.ff-ln, .my *' },
+  { id: 'Mysteries, one at a time', page: 'mysteries.html', next: '[aria-label="Next question"]', end: '#dk-end', steps: 7, min: 3, stage: ['.stg-card'], ignore: '.ff-ln, .my *, .stg-ph' },
   { id: 'Photographs, viewer', page: 'discoveries.html?view=album', pre: ['.al-pic'], next: '#v-next', steps: 8, min: 4, stage: ['#viewer .vbox', '#viewer .viewer-frame'], within: '#viewer', ignore: '.ff-ln, .pc *' },
   { id: 'Across the ocean, journeys', page: 'across.html', on: /georgeson|harris/, next: '#a-next', steps: 5, min: 2, stage: ['.j-mapbox'], ignore: '#a-stops *, .jm *, #a-hist *' },
   { id: 'Calendar, months', page: 'calendar.html', next: '#next', steps: 5, min: 4, stage: [], ignore: '.day, #day-list *, .adddate *' },
@@ -87,7 +87,7 @@ function LOOK(o) {
   // ROW: groups of buttons side by side
   const groups = new Map(); for (const e of ctl) { if (!/^(BUTTON|A)$/.test(e.tagName) || st.get(e).display === 'inline') continue; const p = e.parentElement; if (!groups.has(p)) groups.set(p, []); groups.get(p).push(e); }
   for (const [p, g] of groups) {
-    if (g.length < 2 || g.length > 8 || p.closest('.leaflet-container,footer,.ffcf')) continue;
+    if (g.length < 2 || g.length > 8 || p.closest('.leaflet-container,footer,.ffcf,.spn-row,.shelfrow')) continue;   // book spines differ in size on purpose (Halley, 30 Dec)
     const words = g.filter(e => (e.innerText || '').trim().length > 2 && !e.querySelector('img')), row = words.filter(e => { const a = e.getBoundingClientRect(), b = words[0].getBoundingClientRect(); return a.top < b.bottom && b.top < a.bottom; });
     if (row.length < 2 || !row.some(e => boxed(st.get(e)))) continue;
     const on = e => /true|page/.test(['aria-pressed', 'aria-selected', 'aria-current', 'aria-checked'].map(a => e.getAttribute(a)).join()) || e.classList.contains('on') || e.classList.contains('active');
@@ -164,7 +164,9 @@ async function visit(browser, tree, prefix, job, size) {
     await full(0); if (!walk) return res;
     const start = was, first = {}; for (const k in was.ctl) first[was.ctl[k].u] = [k, was.ctl[k].r]; const moved = (kind, k, a, b, i) => { const n = off(a, b); if (n > 1.5) put(kind, k, `${say(a, b)} after ${i} press${i > 1 ? 'es' : ''}`, n); };
     for (let i = 1; i <= walk.steps; i++) {
-      if (!(await press(walk.next))) break; res.steps++;
+      if (!(await press(walk.next))) break;
+      if (walk.end && await pg.evaluate(s => { const e = document.querySelector(s); return !!e && e.checkVisibility(); }, walk.end)) break;   // the last one is behind us
+      res.steps++;
       const m = await settle(pg, o, walk.slow ? 350 : 220);
       for (const k in start.stage) if (m.stage[k]) moved('STAGE', k, start.stage[k], m.stage[k], i); else put('STAGE', k, 'disappears', 999);
       for (const k in m.ctl) { const c = m.ctl[k]; if (!first[c.u]) first[c.u] = [k, c.r]; else moved('BUTTONS', first[c.u][0], first[c.u][1], c.r, i); }
