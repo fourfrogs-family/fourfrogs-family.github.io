@@ -141,16 +141,17 @@ $('signOut').addEventListener('click', async () => { leaving = true; await FFF.s
 
 // ---------- views ----------
 const M = () => $('main');
+const exactTime = t => new Date(t).toLocaleString([], { year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
 const longDate = t => new Date(t).toLocaleDateString([], { year: 'numeric', month: 'long', day: 'numeric' });
 // While an account is closing (D3), every view starts with the way back: Keep my account.
-const closingBox = () => CLOSING ? `<section class="box" aria-labelledby="clgH"><h2 id="clgH">Your account is closing</h2><p>It will be erased on <b>${esc(longDate(CLOSING.erase_after))}</b>. Until then you can change your mind, and your place in each family comes back.</p><div class="row"><button type="button" id="keepAcct">Keep my account</button></div><p id="kpS" class="mut" role="status"></p></section>` : '';
+const closingBox = () => CLOSING ? `<section class="box" aria-labelledby="clgH"><h2 id="clgH">Your account is closing</h2><p>You can change your mind until <b>${esc(exactTime(CLOSING.erase_after))}</b>. Your place in each family comes back, unless something about it changed in the meantime. After that your sign-in is erased for good.</p><div class="row"><button type="button" id="keepAcct">Keep my account</button></div><p id="kpS" class="mut" role="status"></p></section>` : '';
 function view(title, body, back) { M().innerHTML = (back ? `<p class="back"><a href="#${back[0]}">← ${esc(back[1])}</a></p>` : '') + `<div class="head"><h1>${esc(title)}</h1></div>` + closingBox() + body; }
 document.addEventListener('click', async e => {
   const b = e.target.closest('#keepAcct'); if (!b) return; b.disabled = true; $('kpS').textContent = 'Keeping your account…';
   const { error } = await sb.rpc('account_keep');
   if (error) { b.disabled = false; $('kpS').textContent = `That didn’t work, so nothing changed yet. Try again, or write to ${HELP}.`; return; }
   await load(); rail(); render(); const h = M().querySelector('h1'); if (h) { h.tabIndex = -1; h.focus(); }
-  const s = document.createElement('p'); s.className = 'mut'; s.setAttribute('role', 'status'); s.textContent = 'Your account is kept. Your families are back as they were.'; M().querySelector('.head')?.after(s);
+  const s = document.createElement('p'); s.className = 'mut'; s.setAttribute('role', 'status'); s.textContent = 'Your account is kept.'; M().querySelector('.head')?.after(s);
 });
 function home() {
   if (!ARCS.length && !INV.length) { start(); return; }
@@ -172,7 +173,7 @@ function start() {
    <section class="box"><h2>Have a codeword from a family card?</h2><p><a class="btn q" href="/#cw-word">Enter your family codeword</a></p><h2>Have an invitation code?</h2><form id="codeF" novalidate><label for="fc">Invitation code</label><input id="fc" type="text" autocomplete="off" autocapitalize="characters" maxlength="40">
      ${ACC.adult_attested_at ? '' : '<label class="chk"><input type="checkbox" id="fcAdult"> I’m 18 or older</label>'}<div class="row"><button type="submit">Open my family’s Wheel</button></div></form><p class="mut">Use the invitation code your keeper gave you.</p><p id="fcS" class="mut" role="status"></p></section>
    <section class="box"><h2>Ask to join a family’s Wheel</h2>${hint() ? `<p>The keeper of ${esc(askName(hint()))}’s Wheel decides who joins.</p><div class="row"><a class="btn q" href="#ask/${hint()}">Ask to join ${esc(askName(hint()).replace(/^the /, 'the '))}</a></div>` : `<p>Open your family’s Wheel from the link or card they gave you, then choose <b>Ask to join this Wheel</b> in the account menu. Or tell us whose family it is and we’ll pass it on.</p><div class="row"><a class="btn q" href="mailto:${HELP}?subject=${encodeURIComponent('Please let me join a family Wheel')}&body=${encodeURIComponent('Family name or keeper:\nHow I am related:\n')}">Ask us to pass it on</a></div>`}</section>
-   <section class="box"><h2>Start your own family’s Wheel</h2><p>See the ways to begin, including the free Family &amp; Friends preview.</p><div class="row"><a class="btn q" href="/pricing/">Start a Wheel</a></div></section>
+   <section class="box"><h2>Start your own family’s Wheel</h2><p>You can’t start one yet: online payments are paused. Join the waitlist, or see the options.</p><div class="row"><a class="btn q" href="/your-family/">Join the waitlist</a><a class="btn q" href="/pricing/">View prices</a></div></section>
    ${INV.length || REQS.length || ASKS.length || REQERR ? `<section class="box"><h2 id="rqH" tabindex="-1">Waiting</h2>${pendingList()}</section>` : ''}</div>`);
   $('codeF').addEventListener('submit', useCode);
 }
@@ -195,7 +196,7 @@ function archList(short) {
 }
 function wheels() {
   view('My Wheels and family roles', `<section class="box">${ARCS.length ? `<ul class="lst roles">${ARCS.map(a => `<li class="it2"><b>${esc(a.name)}</b> <span class="mut">${esc(ROLE[a.role] || a.role)}</span><div class="row">${WHEEL(a.code) ? `<a class="btn q" href="${WHEEL(a.code)}">Open the Wheel</a>` : ''}${a.keeper ? `<a class="btn q" href="#a/${esc(a.code)}/manage">Manage</a>` : ''}</div></li>`).join('')}</ul>` : '<p class="mut">No Wheels yet. <a href="#start">Find your family</a></p>'}
-   <p class="mut">${roleWords()}</p></section>${INV.length ? `<section class="box"><h2>Invitations waiting</h2><p><a href="#invitations">Accept or decline</a></p></section>` : ''}`);
+   <p class="mut">${roleWords()}</p></section>${INV.length ? `<section class="box"><h2>Invitations waiting</h2><p><a href="#invitations">See your invitations</a></p></section>` : ''}`);
 }
 const roleWords = () => 'A keeper looks after the Wheel and decides who joins. Co-keepers help them. Family members explore and suggest. Contributors add pictures and stories for the keeper to check. Your place in one Wheel never opens another, and paying never changes who can see or edit.';
 const KIND = { access: 'A copy of my information', correction: 'A correction', close_account: 'Close my account (sign-in)', deletion: 'Remove my information', withdraw_consent: 'Withdraw my permission', other: 'Something else' };
@@ -207,8 +208,8 @@ function pendingList() {
 }
 function invitations() {
   view('Invitations and requests', `<div class="grid">
-   <section class="box"><h2>Invitations</h2>${INV.length ? `${ACC.adult_attested_at ? '' : '<label class="chk"><input type="checkbox" id="invAdult"> I’m 18 or older</label>'}<ul class="lst">${INV.map(a => `<li class="it2"><b>${esc(a.name)}</b> <span class="mut">${a.fromAsk ? 'The keeper approved your request. ' : ''}Your role will be ${esc(ROLE[a.role] || a.role)}.</span><div class="row"><button type="button" data-acc="${esc(a.id)}">Accept</button></div></li>`).join('')}</ul>` : '<p class="mut">None waiting.</p>'}
-     <p><a href="#start">Have a code? Type it here</a></p><p id="invS" class="mut" role="status"></p></section>
+   <section class="box"><h2>Invitations</h2>${INV.length ? `${ACC.adult_attested_at ? '' : '<label class="chk"><input type="checkbox" id="invAdult" aria-describedby="invS"> I’m 18 or older</label>'}<ul class="lst">${INV.map(a => `<li class="it2"><b>${esc(a.name)}</b> <span class="mut">${a.fromAsk ? 'The keeper approved your request. ' : ''}Your role will be ${esc(ROLE[a.role] || a.role)}.</span><div class="row"><button type="button" data-acc="${esc(a.id)}">Accept</button></div></li>`).join('')}</ul>` : '<p class="mut">None waiting.</p>'}
+     ${INV.length ? `<p class="mut">You join only if you press Accept. Not sure who it’s from? Check with the family member who told you about it, or write to ${HELP}.</p>` : ''}<p><a href="#start">Have a code? Type it here</a></p><p id="invS" class="mut" role="status"></p></section>
    <section class="box"><h2 id="rqH" tabindex="-1">Your requests</h2>${REQS.length || ASKS.length || DECL.length || REQERR ? pendingList().replace(/<li class="it2"><b>Invitation[\s\S]*?<\/li>/g, '') : '<p class="mut">None.</p>'}</section></div>`);
 }
 document.addEventListener('click', async e => {
@@ -249,8 +250,8 @@ async function closeNow() {
     if (/only keeper of/i.test(m)) { const fams = m.replace(/^.*only keeper of\s*/i, '').replace(/:.*$/, '').split(/,\s*/).filter(Boolean).map(askName);   // 06 L-cl-d: names, not codes
       $('clS').textContent = `You’re the only keeper of ${fams.join(' and ') || 'a family'}. Ask another keeper to take it on first, or write to ${HELP}.`; return; }
     $('clS').textContent = `That didn’t work, so nothing was closed. Please try again or write to ${HELP}.`; return; }
-  const when = longDate(data.erase_after);
-  CLOSING = null; M().innerHTML = `<div class="head"><h1 tabindex="-1">Your account is closed</h1></div><section class="box"><p>You’re signed out everywhere and out of every family’s Wheel.</p><p>Changed your mind? Sign in before <b>${esc(when)}</b> and press <b>Keep my account</b>. Your place in each family comes back. After that your sign-in is erased for good.</p>${rm ? '<p class="mut">Your request to remove what you added is with a person, who will check with you exactly what it covers.</p>' : ''}<div class="row"><a class="btn q" href="/">Go to the home page</a></div></section>`;
+  const when = exactTime(data.erase_after); $('signOut').hidden = true; $('scope').hidden = true; $('rail').hidden = true;
+  CLOSING = null; M().innerHTML = `<div class="head"><h1 tabindex="-1">Your account is closing</h1></div><section class="box"><p>You’re signed out everywhere and out of every family’s Wheel.</p><p>Changed your mind? Sign in before <b>${esc(when)}</b> and press <b>Keep my account</b>. Your place in each family comes back, unless something about it changed in the meantime. After that your sign-in is erased for good.</p><p class="mut">We don’t send an email about this, so please note the date.</p>${rm ? '<p class="mut">Your request to remove what you added is with a person, who will check with you exactly what it covers.</p>' : ''}<div class="row"><a class="btn q" href="/">Go to the home page</a></div></section>`;
   M().querySelector('h1').focus();
   leaving = true; window.__ffGuardDone?.();   // the closed message stays on screen; nothing private is left on it
   try { await sb.auth.signOut({ scope: 'local' }); } catch {}
@@ -270,7 +271,7 @@ async function ask(kind, details, out) {
 function support() {
   view('Membership and support', `<div class="grid">
    <section class="box"><h2>Your membership</h2><p>Family &amp; Friends preview. Nothing to pay.</p><p class="mut">Supporting Four Frogs Family, or sponsoring a family’s Wheel, never changes who can see or edit it. Keepers decide that.</p></section>
-   <section class="box"><h2>Support or sponsor</h2><p>See the ways to chip in and what each one covers.</p><div class="row"><a class="btn q" href="/pricing/">Ways to support</a></div></section>
+   <section class="box"><h2>Support or sponsor</h2><p>Online payments are paused. You can still read about the options.</p><div class="row"><a class="btn q" href="/pricing/">View prices</a></div></section>
    <section class="box w" aria-labelledby="payH"><h2 id="payH">Your payments</h2><div id="payB"><p class="mut">Checking…</p></div></section></div>`);
   payments();
 }
@@ -304,13 +305,16 @@ function download() {
    <section class="box"><h2>Everything about me</h2><p class="mut">A full copy of what we hold about your account, prepared by a person and sent to your email.</p><div class="row"><button type="button" class="q" id="askAll">Ask for a full copy</button></div><p id="daS" class="mut" role="status"></p></section></div>`);
   $('dl').addEventListener('click', download_); $('askAll').addEventListener('click', () => ask('access', 'Full copy of my account information', 'daS'));
 }
+// while an account is closing, signing in shows the way back and a copy of your information, and no family details
+function closingView() { view('My account', '<section class="box"><h2>Want a copy first?</h2><p><a href="#download">Download my information</a></p></section><section class="box"><h2>Want something removed?</h2><p>Email <a href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a>.</p></section>'); }
 function closeAcct() {
-  if (CLOSING) { view('Close account', `<p class="mut">Your account is already closing. Press Keep my account above to stop it.</p>`); return; }
   view('Close account', `<section class="box"><p>Closing your account signs you out everywhere and takes you out of every family’s Wheel straight away.</p>
-   <p><b>You have 30 days to change your mind.</b> Sign in and press Keep my account, and your place in each family comes back. After 30 days your sign-in is erased for good.</p>
+   <p><b>You have 30 days to change your mind.</b> Sign in and press Keep my account, and your place in each family comes back, unless something about it changed in the meantime. After 30 days your sign-in is erased for good.</p>
    <p class="mut">What you added stays with the family unless you also ask for it to come out. Paying or not paying never closes an account on its own. Want a copy first? <a href="#download">Download my information</a></p>
-   <form id="clF" novalidate><label for="clD">Anything we should know? (optional, sent with a removal request)</label><textarea id="clD" maxlength="2000"></textarea><label class="chk"><input type="checkbox" id="clOk"> I want to close my account</label><label class="chk"><input type="checkbox" id="clRm"> Also ask to remove what I added and what you hold about me</label><div class="row"><button type="submit" id="clGo">Close my account</button></div></form>
+   <form id="clF" novalidate><label class="chk"><input type="checkbox" id="clOk"> I want to close my account</label><label class="chk"><input type="checkbox" id="clRm" aria-controls="clN"> Also ask to remove what I added and what you hold about me</label><div id="clN" hidden><label for="clD">Anything we should know? (optional)</label><textarea id="clD" maxlength="2000"></textarea></div><div class="row"><button type="submit" id="clGo">Close my account</button></div></form>
    <p class="mut">If you look after a family as its only keeper, ask another keeper to take it on first.</p><p id="clS" class="mut" role="status"></p></section>`);
+  $('clOk').addEventListener('change', () => { $('clS').textContent = ''; });
+  $('clRm').addEventListener('change', () => { $('clN').hidden = !$('clRm').checked; });
   $('clF').addEventListener('submit', e => { e.preventDefault(); if (!$('clOk').checked) { $('clS').textContent = 'Please tick the box first.'; $('clOk').focus(); return; } closeNow(); });
 }
 function prefsView() {
@@ -344,7 +348,7 @@ function notifyView() {
   const n = curNotify(), kinds = NOTE_KINDS.filter(k => !k[3] || k[3](ARCS));
   view('Notifications', `<section class="box"><p class="mut">Choose how we tell you about each thing. We don’t send these yet: your choices are saved and used as each one starts. Texts come a little later. When they do, we’ll ask for your mobile number and check it with a code.</p>
    <form id="ntF" class="ntf">${kinds.map(([k, t, h]) => `<fieldset><legend>${esc(t)} <span class="mut">${esc(h)}</span></legend><div class="seg">${NOTE_WAYS.map(([v, l]) => `<label class="chk"><input type="radio" name="nt-${k}" value="${v}"${n[k] === v ? ' checked' : ''}> ${l}</label>`).join('')}</div></fieldset>`).join('')}</form>
-   <p class="mut">Email goes to ${esc(USER.email)}. Sign-in and security messages always come by email.</p><p id="ntS" class="mut" role="status"></p></section>`);
+   <p class="mut">Email goes to ${esc(USER.email)}. Links to confirm your email or reset your password always come by email.</p><p id="ntS" class="mut" role="status"></p></section>`);
   $('ntF').addEventListener('change', async () => { const v = { v: 1 };
     kinds.forEach(([k]) => { const r = document.querySelector(`input[name="nt-${k}"]:checked`); v[k] = r ? r.value : 'off'; });
     Object.keys(n).forEach(k => { if (!(k in v)) v[k] = n[k]; });   // a kind not shown here (e.g. keeper) keeps its value
@@ -357,7 +361,7 @@ function applyPrefs(v) { try { localStorage.setItem('ff-bigger-text', v.big ? '1
 function askView(code) {
   if (ARCS.some(a => a.code === code)) { location.replace('#wheels'); return; }
   const done = ASKS.some(r => r.archive_code === code);
-  view(`Ask to join ${askName(code)}`, done ? `<section class="box"><p>Your request is waiting for the family keeper. If they approve, open Invitations and requests and choose Accept.</p><p><a href="#invitations">See or withdraw your request</a></p></section>`
+  view(`Ask to join ${askName(code)}`, done ? `<section class="box"><p>Your request is waiting for the family keeper. If they approve, open Invitations and requests and choose Accept. We don’t email you about this yet, so please check back here.</p><p><a href="#invitations">See or withdraw your request</a></p></section>`
    : `<section class="box"><p>The keeper of this Wheel decides who joins. They see your name, how you’re related, your note and your email.</p>
    <form id="askF" novalidate><label for="akN">Your name</label><input id="akN" type="text" autocomplete="name" maxlength="120" value="${esc(myName())}">
    <label for="akR">How you’re related (optional)</label><input id="akR" type="text" maxlength="120" placeholder="For example: Peggy’s granddaughter">
@@ -429,7 +433,7 @@ function manage(a) {
      <li><a class="it" href="#a/${esc(a.code)}/reviews"><b>Reviews and approvals</b><span class="mut">${waiting(a) ? waiting(a) + ' waiting' : 'Nothing waiting'}</span></a></li></ul></section>
    <section class="box"><h2>People</h2><ul class="lst"><li><a class="it" href="#a/${esc(a.code)}/family"><b>Invitations and family who can add</b><span class="mut">Invite someone, stop an invite, make a new sign-in link</span></a></li>${SITE[a.code] ? `<li><a class="it" href="${SITE[a.code]}share-branches.html?share=off"><b>Share part of this Wheel</b><span class="mut">A link to one half or one quarter</span></a></li>` : ''}</ul><p class="mut">You are the ${esc((ROLE[a.role] || a.role).toLowerCase())} of this Wheel.</p></section>
    ${succSection(a)}
-   <section class="box"><h2>Sponsorship</h2><p class="mut">Sponsoring or supporting this Wheel never changes who can see or edit it.</p><p><a href="/pricing/">Ways to support</a></p></section></div>`);
+   <section class="box"><h2>Sponsorship</h2><p class="mut">Sponsoring or supporting this Wheel never changes who can see or edit it.</p><p>Online payments are paused. <a href="/pricing/">View prices</a></p></section></div>`);
 }
 function archHome(a) {
   if (a.keeper) { manage(a); return; }
@@ -507,13 +511,13 @@ function profile() {
 }
 function security() {
   view('Sign-in and security', `<div class="grid">
-   <section class="box"><h2>Password</h2><form id="pwF" novalidate><label for="p1">New password (10 or more characters)</label><input id="p1" type="password" autocomplete="new-password"><label for="p2">Type it again</label><input id="p2" type="password" autocomplete="new-password"><div class="row"><button type="submit">Change password</button></div></form><p id="pwS" role="status" class="mut"></p></section>
+   <section class="box"><h2>Password</h2><form id="pwF" novalidate><label for="p1">New password (at least 10 characters, with letters and numbers)</label><input id="p1" type="password" autocomplete="new-password"><label for="p2">Type it again</label><input id="p2" type="password" autocomplete="new-password"><div class="row"><button type="submit">Change password</button></div></form><p id="pwS" role="status" class="mut"></p></section>
    <section class="box"><h2>2-step sign-in <span class="s ${FACTORS.length ? 'ok">On' : 'unk">Off'}</span></h2>${FACTORS.length ? `<p>Your authenticator app gives a code each time you sign in.</p><p class="mut">To turn it off or move it to a new phone, write to <b>ribbit@fourfrogs.family</b>.</p>`
      : `<p>A code from an authenticator app, as well as your password. Team pages need it.</p><div class="row"><button type="button" id="enrol">Turn on 2-step</button></div><div id="enBox" hidden><img id="qr" alt="Code to scan with your authenticator app" width="200" height="200"><p class="mut">Or type this key into the app: <code id="secret"></code></p><form id="enF" novalidate><label for="ec">6-digit code from the app</label><input id="ec" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><div class="row"><button type="submit">Turn on</button></div></form></div><p id="enS" role="status" class="mut"></p>`}</section>
    <section class="box"><h2>Devices</h2><p class="mut">Signed in somewhere you shouldn’t be?</p><div class="row"><button type="button" class="q" id="outAll">Sign out on every device</button></div></section>
 </div>`);
   $('pwF').addEventListener('submit', async e => { e.preventDefault(); const a = $('p1').value, b = $('p2').value;
-    if (a.length < 10) { $('pwS').textContent = 'Please use at least 10 characters.'; return; } if (a !== b) { $('pwS').textContent = 'The two passwords don’t match.'; return; }
+    if (a.length < 10 || !/[A-Za-z]/.test(a) || !/\d/.test(a)) { $('pwS').textContent = 'Please use at least 10 characters, with letters and numbers.'; $('p1').focus(); return; } if (a !== b) { $('pwS').textContent = 'The two passwords don’t match.'; return; }
     const { error } = await sb.auth.updateUser({ password: a }); $('p1').value = $('p2').value = '';
     $('pwS').textContent = error ? 'That didn’t save. Please try a different password.' : 'Password changed.'; });
   $('outAll').addEventListener('click', async () => { await FFF.signOut('global'); location.replace('/sign-in/'); });
@@ -549,7 +553,9 @@ function render() {
   ARC = m ? ARCS.find(a => a.code === m[1]) || null : ARC;
   if (m && !ARC) { location.replace('#home'); return; }
   scope(); rail();
-  if (m) { const [, , sec, sub] = m;
+  $('rail').hidden = !!CLOSING;
+  if (CLOSING && h !== 'download') closingView();
+  else if (m) { const [, , sec, sub] = m;
     if (sec === 'pond' && ARC.keeper) { if (sub) FFPond.batch(ARC, sub); else FFPond.list(ARC); }
     else if (sec === 'family' && ARC.keeper) FFPond.family(ARC);
     else if (sec === 'reviews' && ARC.keeper) { if (sub) reviewItem(ARC, sub); else reviewList(ARC); } else archHome(ARC); }

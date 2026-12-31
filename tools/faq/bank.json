@@ -322,7 +322,7 @@
   "q": "What if I lose access to my account?",
   "topic": "Technical help",
   "rev": "V",
-  "a": "Use only the recovery instructions shown by the sign-in service. Never send your sign-in code to somebody claiming they can recover an account for you. We will publish verified recovery steps when customer accounts are available.",
+  "a": "On the Sign in page, choose “Forgot your password?” and we'll email you a link to set a new one. If you just made your account, open the link in the confirmation email first. You can ask for a new link from the Sign in page. If you can't open that email address any more, email ribbit@fourfrogs.family from another one and a person will help. We never ask for your password.",
   "whi": false,
   "publish": true
  },
@@ -737,7 +737,7 @@
   "q": "Can my siblings help?",
   "topic": "Participation and sharing",
   "rev": "V",
-  "a": "You can begin by asking what each person knows or remembers. Customer invitations and editing permissions will be explained when they're ready.",
+  "a": "Yes. Start by asking what each person knows or remembers. When you're ready for them to add things themselves, the family's keeper can invite them.",
   "whi": false,
   "publish": true
  },
@@ -791,7 +791,7 @@
   "q": "Can I invite relatives?",
   "topic": "Participation and sharing",
   "rev": "V",
-  "a": "Invitations are part of our plans, but we'll explain the available controls, permissions and regional limits when they're ready. Please don't send us other people's contact details through general support.",
+  "a": "A family's keeper can. They choose who to invite, and whether that person can see the family's Wheel or only add to it. If you aren't the keeper, ask them. Please don't send us other people's contact details through general support.",
   "whi": false,
   "publish": true
  },

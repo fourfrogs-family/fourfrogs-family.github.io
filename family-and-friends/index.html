@@ -106,8 +106,8 @@ h2{margin:0 0 8px;font-size:var(--t-lead);line-height:1.3;color:var(--purple)}
  <form class="wl" id="wl" novalidate>
   <label for="wl-email">Email address</label>
   <input id="wl-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="wl-notice wl-msg" />
-  <button class="btn" id="wl-go" type="submit">Join the family and friends waitlist</button>
-  <p class="notice" id="wl-notice">Free to join. For adults 18 and over. Joining doesn&rsquo;t reserve or buy an archive. We send one email to confirm. You don&rsquo;t need to tell us who shared their archive with you. <a href="/privacy/">Privacy notice</a></p>
+  <p class="notice" id="wl-notice">Free, for adults 18 and over. We send one email to confirm. Joining doesn&rsquo;t reserve or buy an archive. You don&rsquo;t need to tell us who shared theirs. <a href="/privacy/">Privacy notice</a></p>
+  <button class="btn" id="wl-go" type="submit">Join the waitlist</button>
   <p class="wl-msg" id="wl-msg" role="status" aria-live="polite"></p>
   <div class="wl-trap" aria-hidden="true"><label for="wl-web">Leave this empty</label><input id="wl-web" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
  </form>
@@ -117,6 +117,7 @@ h2{margin:0 0 8px;font-size:var(--t-lead);line-height:1.3;color:var(--purple)}
 <footer class="band">
   <a href="https://fourfrogs.family/"><svg class="frog " width="30" height="29" viewBox="0 0 64 62" style="--c:#cad942;--f:#a9b636" aria-hidden="true"><use href="#frog"/></svg>Four Frogs Family</a>
 </footer>
+<style>main .box,main .box:focus{background:none;border:0;box-shadow:none;outline:0;padding:0}@media(max-width:599px){body:has(form.wl:focus-within) .fffb{visibility:hidden}}</style>
 <script>
 {
   const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzZMsbOmNNnSDtCRjtGsRC_6VGvuwDC8QGVgD0_32XD6--EgqiXxLul9mFoLI2vjpjt/exec';
@@ -126,7 +127,7 @@ h2{margin:0 0 8px;font-size:var(--t-lead);line-height:1.3;color:var(--purple)}
   email.addEventListener('input', () => { if (msg.classList.contains('bad')) say(''); });
   const gos = f.querySelectorAll('button[type=submit]');
   let sending = false;
-  const busy = (on) => { sending = on; gos.forEach(b => { b.disabled = on; b.textContent = on ? 'Joining\u2026' : 'Join the family and friends waitlist'; }); };
+  const busy = (on) => { sending = on; gos.forEach(b => { b.disabled = on; b.textContent = on ? 'Joining\u2026' : 'Join the waitlist'; }); };
   // One POST with a time limit. Joining twice is safe (the endpoint keeps one row per email and sends no second
   // email), so a lost reply or a busy endpoint can be retried. Returns the endpoint's answer or { ok:false, why }.
   const post = async (data) => {
@@ -166,7 +167,7 @@ h2{margin:0 0 8px;font-size:var(--t-lead);line-height:1.3;color:var(--purple)}
       const p1 = document.createElement('p'); p1.textContent = 'Thanks for being interested in what we\u2019re building.';
       const p2 = document.createElement('p');
       // No mail field = an endpoint version without confirmation emails: say nothing about email.
-      p2.textContent = !j.mail ? 'We\u2019ll be in touch from time to time with updates.' : j.mail === 'failed'
+      p2.textContent = !j.mail ? 'You don\u2019t need to do anything else.' : j.mail === 'failed'
         ? 'Your signup is saved, but we couldn\u2019t send your confirmation email just now. You don\u2019t need to do anything else.'
         : 'If this is your first time joining, check your email for a confirmation from Four Frogs Family. If you don\u2019t see it in a few minutes, check your spam or junk folder.';
       const p3 = document.createElement('p'); const a = document.createElement('a'); a.href = '/'; a.textContent = 'Return to the homepage'; p3.append(a);
