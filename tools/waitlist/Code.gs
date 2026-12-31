@@ -95,7 +95,7 @@ function friends_(page) { return /^\/family-and-friends(\/|$)/.test(String(page 
 
 /** Column J for someone who joins again: adds the new page only when it is the other waitlist ("a + b"), once. */
 function pages_(cur, page) {
-  var had = String(cur || '').split(' + ');
+  var had = String(cur || '(no page)').split(' + ');   // a blank cell is an older general signup: say so, never lose it
   for (var i = 0; i < had.length; i++) if (friends_(had[i]) === friends_(page)) return cur;
   return had.concat(page).join(' + ');
 }
