@@ -240,6 +240,28 @@
     if (back) { if (phone()) go.focus({ preventScroll: true }); else if (document.activeElement !== inp) { skip = true; inp.focus({ preventScroll: true }); } }   // skip is set first: the focus it causes must not open the results again
   }
   var skip = false;
+  // 31 Dec 2026 (Council): Back from a result brings the results back as they were: the words, any opened group, the place in
+  // the list and the result you chose. Kept in this tab only, for half an hour, never in the address or the page's title.
+  // Not on the example archive for now.
+  var KEEP = 'ff-search-back', KEEPS = !/^\/mustermann-vandersample\//.test(base);
+  function keep(a) {
+    if (!KEEPS) return;
+    try { sessionStorage.setItem(KEEP, JSON.stringify({ at: location.pathname + location.search, q: inp.value.trim(), more: more, n: [].indexOf.call(out.querySelectorAll('a'), a), top: out.scrollTop, t: Date.now() })); } catch (e) {}
+  }
+  function bring() {
+    var k = null; if (!KEEPS) return false;
+    try { k = JSON.parse(sessionStorage.getItem(KEEP)); } catch (e) {}
+    if (!k || k.at !== location.pathname + location.search || !k.q) return false;
+    try { sessionStorage.removeItem(KEEP); } catch (e) {}
+    if (Date.now() - k.t > 18e5) return false;
+    load(function () {
+      close(false); inp.value = k.q; last = k.q; more = k.more || {};
+      box.classList.add('open'); document.documentElement.classList.add('ffq-open'); paint();
+      var a = out.querySelectorAll('a')[k.n]; if (a) a.focus({ preventScroll: true });   // the result itself, so a phone's keyboard stays down
+      out.scrollTop = k.top;
+    });
+    return true;
+  }
   function links() { return [].slice.call(out.querySelectorAll('a,button')); }
   function build(ctx) {
     var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
@@ -271,6 +293,7 @@
       if (/^wheel-[0-9a-f]+\.html$/.test(page)) { var w = a.getAttribute('href'); if (w.indexOf('wheel.html?') === 0) a.href = page + w.slice(10); }
       // on the map, a place opens where you are; nothing reloads
       if (a.dataset.place && page === 'storymap.html' && window.ffOpenPlace && ffOpenPlace(a.dataset.place)) { ev.preventDefault(); close(false); return; }
+      keep(a);
       var u = new URL(a.href, location.href);
       if (u.pathname === location.pathname && u.search === location.search) { ev.preventDefault(); close(false); location.hash = u.hash; location.reload(); }
     });
@@ -286,7 +309,10 @@
     }
     fit(); new MutationObserver(fit).observe(ctx, { childList: true, subtree: true }); addEventListener('resize', fit);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
-    addEventListener('pageshow', function (e) { if (e.persisted) close(false); });
+    addEventListener('pageshow', function (e) { if (e.persisted && !bring()) close(false); });
+    addEventListener('popstate', function () { bring(); });
+    var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if (nav && nav.type === 'back_forward') bring();
     // a word the page remembered (Back from a profile) shows in this box, so Clear search is in reach
     setInterval(mirror, 400);
   }
