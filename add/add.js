@@ -1095,7 +1095,7 @@ function whoIsHere(code) {
   out.querySelector('p').textContent = 'Someone has added things from this device before. If it was you, type your name the same way to carry on. If not, type yours to start your own.';
   out.querySelector('p.mut').hidden = true; row.hidden = false; row.className = 'row gform';
   row.innerHTML = '<label for="wName">Your name</label><input id="wName" autocomplete="off" maxlength="120" aria-describedby="wS"><p id="wS" class="mut" role="alert"></p><button type="button" id="wGo">Continue</button><a class="btn q" href="/sign-in/?next=' + encodeURIComponent(returnTo()) + '">I have an account: sign in</a>';
-  show('out');
+  show('out'); h2.focus({ preventScroll: true });
   return new Promise(resolve => {
     const go = () => { const name = $('wName').value.trim(); if (!name) { $('wS').textContent = 'Please type your name.'; $('wName').focus(); return; }
       $('gate').textContent = 'Opening…'; const g = guestNamed(code, name); if (g) show('gate'); resolve(g || { name }); };

@@ -45,7 +45,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     await T.page.reload(); await T.form(); ok('a reload in the same visit carries on', await T.pics() === 1);
     await T.visit(); await T.page.waitForSelector('#wName'); await T.shot('1-next-person-' + w + (big ? '-big' : ''));
     const seen = async () => await T.page.evaluate(() => document.body.innerText + [...document.querySelectorAll('input,textarea')].map(i => i.value).join(' '));
-    ok('nothing of the last person shows', !PRIVATE.test(await seen()) && await T.pics() === 0); await T.fits('the question');
+    ok('nothing of the last person shows', !PRIVATE.test(await seen()) && await T.pics() === 0); await T.fits('the question'); ok('the question has focus', await T.page.evaluate(() => document.activeElement.tagName === 'H2'));
     ok('easy to tap', (await T.page.locator('#wName').boundingBox()).height >= 44 && (await T.page.locator('#wGo').boundingBox()).height >= 44);
     await T.page.click('#wGo'); ok('asks when left empty', /type your name/.test(await T.page.textContent('#wS')));
     await T.say('Made-up Ben'); await T.page.waitForSelector('#gName'); ok('their name is carried over', await T.page.inputValue('#gName') === 'Made-up Ben');
