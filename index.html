@@ -90,8 +90,8 @@
   a.frog { cursor: pointer; }
   .frog .ribbon { fill: #f1e7cf; }
 
-  /* the four ways in */
-  .ways { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  /* the ways in */
+  .ways { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
   .c-link { position: relative; display: grid; grid-template-rows: auto auto auto 1fr; height: 100%; padding: 12px 16px 14px; border-radius: var(--ff-radius); border: 2px solid var(--ff-hair); background: var(--ff-cream); color: var(--ff-ink); text-decoration: none; text-align: center; min-height: 44px; touch-action: manipulation; transition: transform .15s ease, box-shadow .15s ease; }
   .c-link { border: 0; border-top: 12px solid var(--cap, var(--ff-orange)); box-shadow: 0 0 0 2px var(--ff-hair), 0 6px 0 #d9c9a6; }
   .c-link:hover { transform: translateY(-2px); box-shadow: 0 0 0 2px var(--ff-hair), 0 8px 0 #d9c9a6, 0 10px 22px rgba(53,31,56,.14); }
@@ -115,11 +115,11 @@
   .stripes::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; height: 12px; background: radial-gradient(circle at 50% 100%, #e8641c 0 6px, transparent 6.5px) 0 0 / 18px 12px repeat-x; }
   .ffcf { margin-top: 0 !important; }
 
-  @media (max-width: 1000px) { .ways { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 760px) { .ways { grid-template-columns: 1fr; } }
   @media (max-width: 760px) {
     main { padding: 12px 16px 6px; }
     .hero { grid-template-columns: 1fr; }
-    .stage { max-height: 170px; max-width: 250px; margin: 0 auto; order: 2; }
+    .stage { max-height: 170px; max-width: 250px; margin: 10px auto 0; order: 2; }
     .ctas { margin-top: 14px; }
     .cta { flex: 1 1 100%; justify-content: center; padding: 0 16px; font-size: 1.08rem; }
   }
@@ -143,7 +143,9 @@
 
   /* Family codeword: one compact row under the welcome, always in the same place (founder, 15 Dec 2026). Routes to an archive's front door; not a sign-in (RC03). */
   .words { min-width: 0; }   /* the codeword row must never widen the welcome column (06 F-cw-a) */
-  .cw { margin: 16px 0 0; max-width: 34em; }
+  .cw { margin: 20px 0 0; display: grid; grid-template-columns: auto minmax(0, 24em) 1fr; align-items: center; gap: 0 14px; }
+  .cw .cw-msg { margin: 0; }
+  @media (max-width: 1000px) { .cw { grid-template-columns: minmax(0, 34em); } }
   .cw label { display: block; margin: 0 0 4px; font: 600 1rem/1.3 var(--ff-font-body); color: var(--ff-plum); }
   .cw-row { display: flex; gap: 8px; }
   .cw input { flex: 1 1 auto; width: 100%; min-width: 0; min-height: 48px; padding: 0 14px; border: 2px solid #8a6a8d; border-radius: 12px; background: #fffaf0; color: var(--ff-ink); font: 400 1.05rem/1.2 var(--ff-font-body); }
@@ -155,6 +157,29 @@
   .cw-msg.bad { color: #8a1c1c; }
   @media (max-width: 360px) { .cw-row { flex-wrap: wrap; } .cw button { flex: 1 1 100%; } }
   html.ff-big .cw-row { flex-wrap: wrap; } html.ff-big .cw button { flex: 1 1 100%; }
+
+  /* Waitlist: the one main action on the page */
+  .wl { margin: 14px 0 0; max-width: 36em; display: grid; gap: 6px; }
+  .wl label { font: 600 1.15rem/1.3 var(--ff-font-body); color: var(--ff-plum); }
+  .wl-row { display: flex; gap: 8px; }
+  .wl input[type=email] { flex: 1 1 auto; width: 100%; min-width: 0; min-height: 52px; padding: 0 14px; border: 2px solid #8a6a8d; border-radius: 12px; background: #fff; color: var(--ff-ink); font: 400 1.125rem/1.2 var(--ff-font-body); }
+  .wl input:focus-visible { outline: 3px solid var(--ff-focus); outline-offset: 2px; border-color: var(--ff-plum); }
+  .wl button { flex: none; min-height: 52px; padding: 0 24px; border: 2px solid var(--ff-plum); border-radius: var(--ff-radius-pill); background: var(--ff-lime); color: var(--ff-plum); font: 600 1.125rem/1.2 var(--ff-font-body); cursor: pointer; touch-action: manipulation; }
+  .wl button:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .wl button:disabled { cursor: progress; }
+  .wl .notice { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ff-muted); }
+  .wl .notice a, .wl-done a { color: var(--ff-plum); font-weight: 600; text-underline-offset: 3px; }
+  .wl-msg { margin: 0; font-size: var(--ff-fs-small); font-weight: 600; color: var(--ff-plum); }
+  .wl-msg:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .wl-msg.bad { color: #8a1c1c; }
+  .wl-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .wl-done { margin: 14px 0 0; max-width: 36em; display: grid; gap: 6px; }
+  .wl-done h2 { margin: 0; font: 600 1.25rem/1.3 var(--ff-font-body); color: var(--ff-plum); }
+  .wl-done p { margin: 0; font-size: var(--ff-fs-small); }
+  .wl-done a { display: inline-flex; align-items: center; min-height: 44px; }
+  .wl-done:focus { outline: 3px solid var(--ff-focus); outline-offset: 6px; border-radius: 8px; }
+  @media (max-width: 520px) { .wl-row { flex-wrap: wrap; } .wl button { flex: 1 1 100%; } }
+  html.ff-big .wl-row { flex-wrap: wrap; } html.ff-big .wl button { flex: 1 1 100%; }
 
   .wm-break { display: none !important; }
   .wm-pause { font-size: 15px; }
@@ -168,10 +193,12 @@
     <div class="wm-wrap"><p class="wordmark"><img src="/favicon.svg" alt=""><span class="sr">Four Frogs Family</span><span class="wm" aria-hidden="true"><span class="wm-side wm-four">Four</span> <span class="wm-frog" title="Click to pause or play"><span class="fw on" lang="en">FROGS</span><span class="fw" lang="en">FROG</span><span class="fw" lang="es">RANA</span><span class="fw" lang="cs">ŽÁBA</span><span class="fw" lang="nl">KIKKER</span><span class="fw" lang="fr">GRENOUILLE</span><span class="fw" lang="ja">カエル</span><span class="fw" lang="ta">தவளை</span><span class="fw" lang="tl">PALAKA</span><span class="fw" lang="ar" dir="rtl">ضفدع</span></span><span class="wm-break"></span> <span class="wm-side wm-fam">Family</span></span></p><button type="button" class="wm-pause" hidden>Pause the frog word</button></div>
     <h1 class="hello" id="hello">Come on in.<br><span class="h1-b">We&rsquo;ve got stories.</span></h1>
     <p class="lede">Every family has stories &mdash; journeys, mysteries and memories &mdash; waiting to be found, shared and passed on.</p>
-    <form class="cw" id="cw-form" autocomplete="off" novalidate>
-      <label for="cw-word">Have a family codeword?</label>
-      <div class="cw-row"><input id="cw-word" name="cw" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="cw-msg"><button id="cw-go" type="submit">Find our family</button></div>
-      <p class="cw-msg" id="cw-msg" role="status" aria-live="polite"></p>
+    <form class="wl" id="wl" novalidate>
+      <label for="wl-email">Join the waitlist with your email address</label>
+      <div class="wl-row"><input id="wl-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="wl-notice wl-msg"><button id="wl-go" type="submit">Join the waitlist</button></div>
+      <p class="wl-msg" id="wl-msg" role="status" aria-live="polite"></p>
+      <p class="notice" id="wl-notice">Free for anyone 18 or older. Joining doesn&rsquo;t reserve an archive. We&rsquo;ll send one confirmation email, then occasional updates, invitations to give feedback, and news about when family archives open. <a href="/privacy/">Privacy notice</a></p>
+      <div class="wl-trap" aria-hidden="true"><label for="wl-web">Leave this empty</label><input id="wl-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
     </form>
   </div>
   <div class="stage"><div class="sun" aria-hidden="true"></div>
@@ -236,12 +263,17 @@
   </div>
 </section>
 
+<form class="cw" id="cw-form" autocomplete="off" novalidate>
+  <label for="cw-word">Have a family codeword?</label>
+  <div class="cw-row"><input id="cw-word" name="cw" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="cw-msg"><button id="cw-go" type="submit">Find our family</button></div>
+  <p class="cw-msg" id="cw-msg" role="status" aria-live="polite"></p>
+</form>
+
 <h2 class="sr">Ways in</h2>
 <ul class="ways">
   <li class="c c-mustard"><a class="c-link" href="/pricing/"><span class="c-ico"><svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><path d="M30 18 H78 L104 45 L78 72 H30 a6 6 0 0 1 -6 -6 V24 a6 6 0 0 1 6 -6Z" fill="#e3a73a" stroke="#8a5a1a" stroke-width="2"/><circle cx="84" cy="45" r="6" fill="#fbf4e4" stroke="#8a5a1a" stroke-width="2"/><path d="M90 45 C100 45 108 36 112 26" fill="none" stroke="#a8412b" stroke-width="3"/><text x="52" y="54" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="800" font-size="26" fill="#2a1a2c">$</text></svg></span><span class="c-label" aria-hidden="true">Prices</span><span class="c-title">See the prices</span><span class="c-text">What it costs to have your family&rsquo;s archive built and kept.</span><span class="c-go" aria-hidden="true">&rarr;</span></a></li>
   <li class="c c-rust"><a class="c-link" href="/mustermann-vandersample/"><span class="c-ico"><svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><rect x="18" y="10" width="70" height="72" rx="6" fill="#a8412b"/><rect x="24" y="16" width="58" height="60" rx="3" fill="none" stroke="#e3a73a" stroke-width="2"/><rect x="30" y="26" width="30" height="10" rx="2" fill="#e3a73a"/><g transform="rotate(8 92 60)"><rect x="66" y="34" width="44" height="40" fill="#fbf4e4" stroke="#c9b48c"/><rect x="71" y="39" width="34" height="26" fill="#8a7a66"/><circle cx="82" cy="49" r="5" fill="#d8ccb6"/><circle cx="95" cy="50" r="5" fill="#d8ccb6"/></g></svg></span><span class="c-label" aria-hidden="true">Demo</span><span class="c-title">Explore an example family</span><span class="c-text">Wander a family&rsquo;s album, map, stories and mysteries. Everyone in it is made up.</span><span class="c-go" aria-hidden="true">&rarr;</span></a></li>
   <li class="c c-berry"><a class="c-link" href="/resources/"><span class="c-ico"><svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><path d="M60 20 C46 12 28 12 16 16 V78 C28 74 46 74 60 82Z" fill="#fbf4e4" stroke="#8a5a3a" stroke-width="2"/><path d="M60 20 C74 12 92 12 104 16 V78 C92 74 74 74 60 82Z" fill="#fbf4e4" stroke="#8a5a3a" stroke-width="2"/><path d="M24 30 H50 M24 40 H52 M24 50 H48 M70 30 H96 M68 40 H96 M70 50 H92" stroke="#c9b48c" stroke-width="3" stroke-linecap="round"/><rect x="76" y="6" width="10" height="30" fill="#a8412b"/><path d="M76 36 L81 31 L86 36Z" fill="#fbf4e4"/></svg></span><span class="c-label" aria-hidden="true">Free resources</span><span class="c-title">Helpful guides</span><span class="c-text">Free guides for caring for photos and papers, making copies and finding a conservator.</span><span class="c-go" aria-hidden="true">&rarr;</span></a></li>
-  <li class="c c-olive"><a class="c-link" data-btn="home-waitlist" href="/your-family/#waitlist"><span class="c-ico"><svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><rect x="34" y="10" width="52" height="72" rx="4" fill="#8a5a3a"/><rect x="40" y="16" width="40" height="66" rx="3" fill="#c65c44"/><rect x="46" y="24" width="28" height="18" rx="2" fill="#f2c230"/><circle cx="72" cy="54" r="3.5" fill="#f2c230"/><path d="M20 84 h80" stroke="#55692f" stroke-width="5" stroke-linecap="round"/><rect x="38" y="80" width="44" height="6" rx="2" fill="#b7c94a"/></svg></span><span class="c-label" aria-hidden="true">Waitlist</span><span class="c-title">Bring your family</span><span class="c-text">Join the waitlist. We&rsquo;ll write when we open.</span><span class="c-go" aria-hidden="true">&rarr;</span></a></li>
 </ul>
 <!-- Optional feature slot: stays hidden unless the "Site buttons" sheet turns on a "home-feature" row (for example Silly Gilly). -->
 <p class="more feature" hidden><a data-btn="home-feature" href="/">Feature</a></p>
@@ -310,6 +342,70 @@
 
 <script>/* Language picker hidden until translations exist (founder, 11 Dec 2026); remove any choice saved earlier. ff-locale.js stays in the repo. */ try { localStorage.removeItem('ff.prefs'); } catch (e) {}</script>
 <script src="/assets/engine/v1.9.0/ff-footer.js" defer></script>
+<script>
+{
+  const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzZMsbOmNNnSDtCRjtGsRC_6VGvuwDC8QGVgD0_32XD6--EgqiXxLul9mFoLI2vjpjt/exec';
+  const f = document.getElementById('wl'), msg = document.getElementById('wl-msg'), go = document.getElementById('wl-go');
+  const email = document.getElementById('wl-email');
+  const say = (t, bad) => { msg.textContent = t; msg.classList.toggle('bad', !!bad); };
+  email.addEventListener('input', () => { if (msg.classList.contains('bad')) say(''); });
+  const gos = f.querySelectorAll('button[type=submit]');
+  let sending = false;
+  const busy = (on) => { sending = on; gos.forEach(b => { b.disabled = on; b.textContent = on ? 'Joining\u2026' : 'Join the waitlist'; }); };
+  // One POST with a time limit. Joining twice is safe (the endpoint keeps one row per email and sends no second
+  // email), so a lost reply or a busy endpoint can be retried. Returns the endpoint's answer or { ok:false, why }.
+  const post = async (data) => {
+    const ac = window.AbortController ? new AbortController() : null;
+    const timer = ac && setTimeout(() => ac.abort(), 30000);
+    try {
+      const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data), signal: ac ? ac.signal : undefined });
+      if (!r.ok) return { ok: false, why: r.status === 429 || r.status >= 500 ? 'busy' : 'error' };
+      try { return await r.json(); } catch (e) { return { ok: false, why: 'response' }; }
+    } catch (e) {
+      return { ok: false, why: e && e.name === 'AbortError' ? 'timeout' : 'network' };
+    } finally { if (timer) clearTimeout(timer); }
+  };
+  const RETRY = ['busy', 'timeout', 'network', 'response', 'error'];
+  const wait = (ms) => new Promise(r => setTimeout(r, ms));
+  f.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    if (sending) return;
+    const v = email.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { say('Enter a valid email address.', true); email.focus(); return; }
+    if (!ENDPOINT) { say('This trial isn\u2019t connected yet. Please send us an email instead.', true); return; }
+    const data = { email: v, website: f.website.value, page: location.pathname };
+    busy(true); say('');
+    // Up to 3 tries, about 2 s then 5 s apart. The visitor is told while it retries, and never left without an answer.
+    let j = null;
+    for (let i = 0; i < 3; i++) {
+      if (i) { say('Still trying\u2026 please keep this page open.'); await wait(i === 1 ? 2000 : 5000); }
+      j = await post(data);
+      if (j.ok || !RETRY.includes(j.why)) break;
+    }
+    if (j.ok) {
+      // 'sent' covers a new signup whose email was accepted for delivery and a repeat signup, so the page never
+      // reveals who is already on the list. 'failed' means the signup is saved but the confirmation couldn't be sent.
+      const done = document.createElement('div');
+      done.className = 'wl-done'; done.setAttribute('role', 'status'); done.tabIndex = -1;
+      const h = document.createElement('h2'); h.textContent = 'You\u2019re on the list.';
+      const p1 = document.createElement('p'); p1.textContent = 'Thanks for being interested in what we\u2019re building.';
+      const p2 = document.createElement('p');
+      // No mail field = an endpoint version without confirmation emails: say nothing about email.
+      p2.textContent = !j.mail ? 'We\u2019ll be in touch from time to time with updates.' : j.mail === 'failed'
+        ? 'Your signup is saved, but we couldn\u2019t send your confirmation email just now. You don\u2019t need to do anything else.'
+        : 'If this is your first time joining, check your email for a confirmation from Four Frogs Family. If you don\u2019t see it in a few minutes, check your spam or junk folder.';
+      const p3 = document.createElement('p'); const a = document.createElement('a'); a.href = '/mustermann-vandersample/'; a.textContent = 'Explore an example family'; p3.append(a);
+      done.append(h, p1, p2, p3);
+      f.replaceWith(done); done.focus();
+      return;
+    }
+    say(j.why === 'email' ? 'Enter a valid email address.'
+      : 'We couldn\u2019t confirm your signup just now. Please try again in a few minutes (you won\u2019t be added twice), or email ribbit@fourfrogs.family and we\u2019ll add you.', true);
+    busy(false);
+    email.focus();
+  });
+}
+</script>
 <script src="/assets/codeword/codewords.js?v=68c1c067" defer></script>
 <script src="/assets/codeword/ff-codeword.js?v=e7d49b3e" defer></script>
 <script src="/ff-buttons.js" data-endpoint="https://script.google.com/macros/s/AKfycbwFD29exRQ9k-Oqk-W1jYpea9bSLcPtEfwSwzsEL4YVQOd0YQrM9ILty4FtaCMsmJcw/exec"></script>

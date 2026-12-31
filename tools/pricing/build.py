@@ -264,7 +264,25 @@ gifts = (f""" <section class="plan" aria-labelledby="h-gc">
 """ if CHECKOUT['gift_wheel'] else '')
 # Founder correction, 14 Dec 2026 (10:10 am PT): one compact row, then the three choices straight away. No big
 # heading, lede or "Want to help?". Support has no suggested amount: visitors choose their own, nothing preselected.
+# 31 Dec 2026, Halley: "the waitlist should be more prominent right now". The waitlist form is the first thing under the
+# row, with /your-family/'s own promise and script (page=/pricing/ in the sheet). It replaces the "Not ready yet?" card.
+WAIT = """<section class="first" id="waitlist" aria-labelledby="h-wl">
+ <h2 id="h-wl">Join the waitlist</h2>
+ <form class="wl" id="wl" novalidate>
+  <label for="wl-email">Email address</label>
+  <div class="wl-row"><input id="wl-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="wl-notice wl-msg" /><button class="btn" id="wl-go" type="submit">Join the waitlist</button></div>
+  <p class="wl-msg" id="wl-msg" role="status" aria-live="polite"></p>
+  <p class="notice" id="wl-notice">Free for anyone 18 or older. Joining doesn&rsquo;t reserve an archive. We&rsquo;ll send one confirmation email, then occasional updates, invitations to give feedback, and news about when family archives open. <a href="/privacy/">Privacy notice</a></p>
+  <div class="wl-trap" aria-hidden="true"><label for="wl-web">Leave this empty</label><input id="wl-web" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
+ </form>
+</section>"""
+WAIT_CSS = """.first{margin:0 0 32px;max-width:44em}
+.wl-row{display:flex;flex-wrap:wrap;gap:12px}
+.wl-row input[type=email]{flex:1 1 16em;width:auto}
+@media (max-width:600px){.wl-row .btn{flex:1 1 100%}}
+"""
 preview = f"""<div class="ph"><h1>Family &amp; Friends &mdash; Free preview</h1></div>
+{WAIT}
 {PAUSE_ALL if any(k in PAUSED for k in ('chip', 'support', 'gift_wheel', 'gift_card')) else ''}
 <div class="plans eq">
  <section class="plan" aria-labelledby="h-chip">
@@ -272,12 +290,7 @@ preview = f"""<div class="ph"><h1>Family &amp; Friends &mdash; Free preview</h1>
   {chip}
  </section>
 {gifts}
- <section class="plan" aria-labelledby="h-side">
-  <h2 id="h-side">Not ready yet?</h2>
-  <p>Not ready to be a founding family? Sign up for our waitlist and we&rsquo;ll let you know when Wheels open for everyone.</p>
-  <a class="btn" href="/your-family/#waitlist">Join the waitlist</a>
- </section>
- <section class="plan" aria-labelledby="h-sup">
+ <section class="plan wide" aria-labelledby="h-sup">
   <h2 id="h-sup">Support Four Frogs</h2>
   {sup}
  </section>
@@ -333,6 +346,7 @@ FORM_JS = SRC[s0:SRC.index('</script>', s0) + 9].replace("'Join the waitlist'", 
 FORM_JS = FORM_JS.replace("const say = (t, bad) => { msg.textContent = t; msg.classList.toggle('bad', !!bad); };",
                           "const say = (t, bad) => { msg.textContent = t; msg.classList.toggle('bad', !!bad); if (bad) email.setAttribute('aria-invalid', 'true'); else email.removeAttribute('aria-invalid'); };")
 assert 'aria-invalid' in FORM_JS
+PRICING_JS = FORM_JS.replace("'Join the family and friends waitlist'", "'Join the waitlist'")
 assert ENDPOINT in FORM_JS
 
 # Founder 15 Dec 2026: gift codes are ready-made and handled by hand (no code system yet). This page is where a
@@ -372,7 +386,7 @@ GIFT_JS = """<script>
 thanks_js = "<script>document.getElementById('ok').focus();</script>"
 
 out = {
-    'pricing/index.html': page('/pricing/', 'Prices', 'What a Four Frogs Family archive costs.', pricing),
+    'pricing/index.html': page('/pricing/', 'Prices', 'What a Four Frogs Family archive costs.', pricing, PRICING_JS if FAMILY_PREVIEW else '').replace('</style>', WAIT_CSS + '</style>', 1),
     'pricing/thank-you/index.html': page('/pricing/thank-you/', 'Thank you', 'Thank you for your order.', thanks, thanks_js),
     'gift/index.html': page('/gift/', 'Use a gift code', 'Use a Four Frogs Family gift code.', gift, GIFT_JS),
     'family-and-friends/index.html': page('/family-and-friends/', 'Family and friends waitlist',
