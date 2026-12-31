@@ -71,6 +71,12 @@
     '.fffb.dock .fffb-open:hover{background:#f4efe6!important}' +
     '.fffb.dock.small .fffb-open{width:44px;padding:0;justify-content:center}' +
     '@media (max-width:1180px){.fffb.dock .fffb-word{display:none}.fffb.dock .fffb-open{width:44px;padding:0;justify-content:center}}' +
+    /* company pages, below 1200 px wide or with Bigger text: the button sits at the end of the page, above the footer, so it never
+       covers a field, a button or a line of text (Council 30 Dec 2026: it sat on the waitlist form) */
+    '.fffb.flow{position:static;z-index:auto;width:max-content;max-width:100%;margin:24px 0 0;visibility:visible!important}' +
+    'body>.fffb.flow{margin:24px 16px}' +
+    '.fffb.flow .fffb-open{width:auto;height:auto;min-height:52px;padding:0 18px 0 14px;box-shadow:none}' +
+    '.fffb.flow .fffb-word{display:inline!important}.fffb.flow .fffb-min{display:none!important}' +
     '@media print{.fffb{display:none}}' +
     /* the card */
     '.fffd{text-align:left;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:0;border:0;border-radius:14px;' +
@@ -420,6 +426,23 @@
         setTimeout(watch, 0); window.addEventListener('load', watch);
       }
     }
+    // Company pages (not a family archive, not a full-screen map): at the end of the page when there isn't room beside the text.
+    var main = document.querySelector('main');
+    var archive = !!document.querySelector('#ffs,script[src*="nav-shell"],link[href*="brand.css"],script[src*="brand.js"]') || document.documentElement.classList.contains('ffs-wait');
+    if (!archive && !fullScreen && main && window.matchMedia) {
+      var narrow = window.matchMedia('(max-width: 1199px)');
+      var place = function () {
+        var want = narrow.matches || root.classList.contains('ff-big');
+        if (want === wrap.classList.contains('flow')) return;
+        var had = wrap.contains(document.activeElement);
+        wrap.classList.toggle('flow', want);
+        if (want) main.parentNode.insertBefore(wrap, main.nextSibling); else document.body.appendChild(wrap);
+        if (had) wrap.querySelector('.fffb-open').focus({ preventScroll: true });
+      };
+      place();
+      if (narrow.addEventListener) narrow.addEventListener('change', place); else narrow.addListener(place);
+      if (window.MutationObserver) new MutationObserver(place).observe(root, { attributes: true, attributeFilter: ['class'] });
+    }
     // Dock into the shared header's end on wide screens; float again below 900 px. Keyboard focus stays on the button.
     var wide = window.matchMedia ? window.matchMedia('(min-width: 900px)') : null;
     var dock = function () {
@@ -430,7 +453,7 @@
         end.insertBefore(wrap, end.firstChild);
         wrap.classList.add('dock'); wrap.classList.remove('full', 'inbar'); wrap.style.top = wrap.style.bottom = '';
         wrap.removeAttribute('role');
-      } else if (!want && wrap.parentNode !== document.body) {
+      } else if (!want && wrap.parentNode !== document.body && !wrap.classList.contains('flow')) {
         document.body.appendChild(wrap);
         wrap.classList.remove('dock'); if (fullScreen) wrap.classList.add('full');
         wrap.setAttribute('role', 'region');
@@ -446,6 +469,7 @@
     // Scrolling pages: leave room at the very end so the button never sits on the last links.
     if (!fullScreen) {
       var pad = function () {
+        if (wrap.classList.contains('flow')) return;   // it has its own place on the page
         var foot = [].filter.call(document.querySelectorAll('.ffcf'), function (x) { return !x.closest('.ffcf-sheet'); }).pop();
         if (foot) { foot.style.paddingBottom = 'calc(' + (getComputedStyle(foot).paddingBottom || '0px') + ' + 76px)'; return; }
         var room = document.createElement('div'); room.className = 'fffb-room'; room.setAttribute('aria-hidden', 'true');
