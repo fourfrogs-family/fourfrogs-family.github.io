@@ -605,7 +605,10 @@ const words = () => allItems().some(it => it.memory_text.trim());
 function teller() {
   let b = $('forTold');
   if (!b) { b = document.createElement('div'); b.id = 'forTold'; $('forBox').append(b); }
-  b.innerHTML = `<fieldset class="yn"><legend>They told me</legend><div class="row">${pills('told', HOW)}</div></fieldset>` + (words() ? `<label class="chk"><input type="checkbox" id="forRead"> I read the words back to them, and they agreed</label><fieldset class="yn"><legend>If a keeper adds it to the archive</legend><div class="row">${pills('sign', SIGN)}</div></fieldset>` : '');
+  b.innerHTML = `<fieldset class="yn"><legend>They told me</legend><div class="row">${pills('told', HOW)}</div></fieldset>` + (words() ? `<b id="forSaidL">Their words</b><div id="forSaid" role="group" aria-labelledby="forSaidL" tabindex="0"></div><label class="chk"><input type="checkbox" id="forRead"> I read the words back to them, and they agreed</label><fieldset class="yn"><legend>If a keeper adds it to the archive</legend><div class="row">${pills('sign', SIGN)}</div></fieldset>` : '');
+  const s = $('forSaid'); if (!s) return;   // the words themselves, so they can be read out from here (as text, never as markup)
+  s.textContent = allItems().map(it => it.memory_text.trim()).filter(Boolean).join('\n\n');
+  Object.assign(s.style, { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxHeight: '40vh', overflow: 'auto', borderLeft: '3px solid', padding: '2px 0 2px 12px', margin: '6px 0 4px' });
 }
 const picked = n => document.querySelector(`input[name=${n}]:checked`)?.value || '';
 $('send').addEventListener('click', () => {
