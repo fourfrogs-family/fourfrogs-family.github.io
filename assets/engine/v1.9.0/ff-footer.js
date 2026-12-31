@@ -189,7 +189,8 @@
     return '<div class="ffcf-in">' +
       '<div class="ffcf-brand"><a href="https://fourfrogs.family/">' + FROG + '<span>Four Frogs Family</span></a>' +   // not "Made by": the tagline below already says Made (founder, 7 Dec 2026, 2:02 pm)
       '<a class="ffcf-who" href="https://fourfrogs.family/about/">Hi, I’m Halley. I built this.</a>' +
-      '<p>Made with every generation in mind.</p></div>' +
+      '<p>Made with every generation in mind.</p>' +
+      '<p>Four Frogs Family is a service of Halley Day L.L.C.</p></div>' +   // names the company behind the site (founder, 30 Dec 2026; the app stores check the site against the company)
       '<nav aria-label="Site links">' + links(EXPLORE.concat(COMPANY)).replace('</ul>', SETBTN + '</ul>') + '</nav>' +   // one group, no Explore/Company headings (founder, 8 Dec 2026: "they can all hang out together")
       '</div>';
   }
