@@ -7,11 +7,12 @@ const PATHS = [['/pricing/'], ['/faq/', '/pricing/', '/privacy/'], ['/your-famil
 for (const f of FROM) for (const p of PATHS) for (const api of [1, 0]) jobs.push(['go', f, p, 1440, api]);
 for (const w of [1440, 1200, 1000, 800, 390, 320]) for (const g of [0, 1]) for (const u of ['/', '/faq/', '/sign-in/', '/create-account/', '/404.html', '/join/', '/add/', '/app/']) jobs.push(['fit', u, w, g]);
 for (const w of [1280, 390]) jobs.push(['cal', w]);   // Calendar day > Add an event > Help > back to Add, whose own way back is still that day
+for (const v of [0, 1]) jobs.push(['acct', v]);   // signed in: My account hands the way back on; signing out there forgets it
 jobs.push(['fresh'], ['mv'], ['evil'], ['typed']);
 const hop = (page, u) => Promise.all([page.waitForURL(x => x.pathname === new URL(u, O).pathname), page.evaluate(u => { const a = document.createElement('a'); a.href = u; document.body.append(a); a.click(); }, u)]).then(() => page.waitForLoadState('load')).then(() => page.waitForTimeout(250));
 const btn = page => page.locator('.ffh-from');
 (async () => { const b = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] }); await Promise.all([...Array(7)].map(async () => { while (jobs.length) {
-  const j = jobs.shift(), L = JSON.stringify(j); n++; const { ctx, page } = await H.open(b, { target: 'mock', persona: null, viewport: { width: j[0] === 'fit' ? j[2] : 1440, height: 800 } });
+  const j = jobs.shift(), L = JSON.stringify(j); n++; const { ctx, page } = await H.open(b, { target: 'mock', persona: j[0] === 'acct' ? 'fern' : null, viewport: { width: j[0] === 'fit' ? j[2] : 1440, height: 800 } });
   try {
     if (j[0] === 'go') { const [, [a, f], p, , api] = j; if (!api) await page.addInitScript(() => { Object.defineProperty(window, 'navigation', { value: undefined }); });
       await page.goto(`${O}/${a}/${f}`, { waitUntil: 'load' }); await page.waitForTimeout(900); const was = page.url(), h2 = await page.evaluate(() => [document.title, history.length]);
@@ -30,6 +31,10 @@ const btn = page => page.locator('.ffh-from');
       await page.locator('#calendar-add-date').click(); await page.waitForURL(x => x.pathname.endsWith('/add.html')); await page.waitForTimeout(1500); const was = page.url(), fam = () => page.evaluate(() => (document.querySelector('.backfam') || {}).href || 'none'), f0 = await fam();
       await hop(page, '/faq/'); await btn(page).click({ timeout: 4000 }); await page.waitForURL(x => x.pathname.startsWith('/georgeson-hiam/')); await page.waitForTimeout(1500);
       if (page.url() !== was || !/calendar\.html\?d=12-30/.test(f0) || await fam() !== f0) bad.push(L + ' came back to ' + page.url() + ', whose own way back is ' + await fam() + ' (was ' + f0 + ')');
+    } else if (j[0] === 'acct') { await page.goto(O + '/georgeson-hiam/wheel.html', { waitUntil: 'load' }); const was = page.url(); await hop(page, '/faq/'); await hop(page, '/account/'); await page.waitForTimeout(1200);
+      if (j[1]) { await page.evaluate(() => sessionStorage.setItem('ff-from-go', '/')); await page.evaluate(() => document.getElementById('signOut').click()); await page.waitForURL(x => x.pathname !== '/account/'); await page.waitForTimeout(800);
+        if (await btn(page).count() || await page.evaluate(() => sessionStorage.getItem('ff-from'))) bad.push(L + ' the way back outlives signing out'); }
+      else { await hop(page, '/faq/'); if (!await btn(page).count()) bad.push(L + ' no button after My account'); else { await btn(page).click(); await page.waitForTimeout(1200); if (page.url() !== was) bad.push(L + ' came back to ' + page.url()); } }
     } else if (j[0] === 'fresh') { await page.goto(O + '/pricing/'); await hop(page, '/faq/'); if (await btn(page).count()) bad.push('fresh visit shows the button'); }
     else if (j[0] === 'mv') { await page.goto(O + '/mustermann-vandersample/wheel.html'); await hop(page, '/pricing/'); if (await btn(page).count()) bad.push('example archive shows the button'); }
     else if (j[0] === 'evil') { await page.goto(O + '/pricing/'); await page.evaluate(() => sessionStorage.setItem('ff-from', '//evil.test/georgeson-hiam/')); await hop(page, '/faq/'); if (await btn(page).count()) bad.push('outside address accepted'); }
