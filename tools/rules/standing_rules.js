@@ -169,7 +169,7 @@ async function visit(browser, tree, prefix, job, size) {
       if (m.bad.some(b => lid(b) && !res.bad.has('TAP|' + b.el))) { await pg.waitForTimeout(900); const still = new Set((await pg.evaluate(LOOK, o)).bad.filter(lid).map(b => b.el)); m.bad = m.bad.filter(b => !lid(b) || still.has(b.el)); }   // something gliding past is not in the way
       m.bad.forEach(b => put(b.rule, b.el, b.d)); if (!i) res.first = m; };
     await full(0);
-    const jitter = await restless(pg); for (const k of jitter) put('BUTTONS', k, 'keeps changing size by itself', 1); const jumpy = k => jitter.some(x => k.endsWith(x) || k.includes(x + '('));
+    const jitter = await restless(pg); res.jitter = jitter; for (const k of jitter) put('BUTTONS', k, 'keeps changing size by itself', 1); const jumpy = k => jitter.some(x => k.endsWith(x) || k.includes(x + '('));
     if (!walk) return res;
     const start = was, first = {}; for (const k in was.ctl) first[was.ctl[k].u] = [k, was.ctl[k].r]; const moved = (kind, k, a, b, i) => { const n = off(a, b); if (n > 1.5) put(kind, k, `${say(a, b)} after ${i} press${i > 1 ? 'es' : ''}`, n); };
     for (let i = 1; i <= walk.steps; i++) {
@@ -214,23 +214,24 @@ const nm = k => NAME[k] || k;
     const fresh = [], old = [], diff = [], broken = j.err ? [j.err] : [], res = { fresh, old, diff, broken };
     if (!j.head) return res; if (j.walk && j.walk.min && !j.head.absent && j.head.steps < j.walk.min) broken.push(`${place(j)}: only ${j.head.steps} step(s) worked, expected at least ${j.walk.min}. If the button was renamed, update the walk in tools/rules/standing_rules.js`);
     if (j.head.absent && j.base && !j.base.absent) broken.push(`${place(j)}: opens on the live version and not on this change`);
-    const a = j.base && j.base.first, b = j.head.first;
+    const a = j.base && j.base.first, b = j.head.first, restlessOne = k => [...(j.base && j.base.jitter || []), ...(j.head.jitter || [])].some(x => k.endsWith(x) || k.includes(x + '('));   // its size at any moment is chance; it is reported as restless instead
     for (const [k, v] of j.head.bad) { const [rule, el] = k.split('|'); const f = { rule, where: place(j), el, d: v.d }, was = j.base && j.base.bad.get(k); const same = was && Math.abs(v.n - was.n) <= 2 && v.d.replace(/ after.*|\d+/g, '') === was.d.replace(/ after.*|\d+/g, ''); if (was && !same) f.d += ` (today: ${was.d}; this change touches it, so it has to end up right)`; (same ? old : fresh).push(f); }
     if (a && b) {
       if (b.top - a.top > 24) fresh.push({ rule: 'HEAD', where: place(j), el: 'main content', d: `starts ${Math.round(b.top - a.top)} px lower than today` });
       for (const k in b.stage) if (a.stage[k] && off(a.stage[k], b.stage[k]) > 1.5) diff.push([place(j), `${nm(k)} is ${say(a.stage[k], b.stage[k])}`]);
-      for (const k in b.ctl) { const x = a.ctl[k], y = b.ctl[k]; if (!x) diff.push([place(j), `new control: ${nm(k)}`]); else { if (off(x.r, y.r) > 1.5) diff.push([place(j), `${nm(k)} is ${say(x.r, y.r)}`]); if (x.look !== y.look) diff.push([place(j), `${nm(k)} looks different (${x.look} → ${y.look})`]); } }
-      for (const k in a.ctl) if (!b.ctl[k]) diff.push([place(j), `gone: ${nm(k)}`]);
+      for (const k in b.ctl) if (!restlessOne(k)) { const x = a.ctl[k], y = b.ctl[k]; if (!x) diff.push([place(j), `new control: ${nm(k)}`]); else { if (off(x.r, y.r) > 1.5) diff.push([place(j), `${nm(k)} is ${say(x.r, y.r)}`]); if (x.look !== y.look) diff.push([place(j), `${nm(k)} looks different (${x.look} → ${y.look})`]); } }
+      for (const k in a.ctl) if (!b.ctl[k] && !restlessOne(k)) diff.push([place(j), `gone: ${nm(k)}`]);
     }
     return res;
   };
   await look(J); const seen = new Map(J.map(j => [j, judge(j)])), once = [];
   // anything that would turn a pull request red is looked at a second time, on both versions; it counts only if it is there again
-  const again = BASE ? J.filter(j => seen.get(j).fresh.length || seen.get(j).broken.length) : [];
-  if (again.length) { await look(again); for (const j of again) { const a = seen.get(j), b = judge(j), had = new Set(a.fresh.map(f => f.rule)), has2 = new Set(b.fresh.map(f => f.rule)); once.push(...a.fresh.filter(f => !has2.has(f.rule)), ...b.fresh.filter(f => !had.has(f.rule))); b.fresh = b.fresh.filter(f => had.has(f.rule)); seen.set(j, b); } }
+  const pr = require('./pr.js')(arg('body', '')), nothing = pr.given && pr.says === 'nothing';   // a pull request that says "nothing" also turns red on a move, so its moves are looked at twice too
+  const again = BASE ? J.filter(j => seen.get(j).fresh.length || seen.get(j).broken.length || (nothing && seen.get(j).diff.length)) : [];
+  if (again.length) { await look(again); for (const j of again) { const a = seen.get(j), b = judge(j), had = new Set(a.fresh.map(f => f.rule)), has2 = new Set(b.fresh.map(f => f.rule)); once.push(...a.fresh.filter(f => !has2.has(f.rule)), ...b.fresh.filter(f => !had.has(f.rule))); b.fresh = b.fresh.filter(f => had.has(f.rule)); const moved = new Set(a.diff.map(d => d[1])); b.diff = b.diff.filter(d => moved.has(d[1])); seen.set(j, b); } }
   await browser.close();
   const fresh = [], old = [], diff = [], broken = []; for (const v of seen.values()) { fresh.push(...v.fresh); old.push(...v.old); diff.push(...v.diff); broken.push(...v.broken); }
-  const pr = require('./pr.js')(arg('body', '')), kinds = new Set(diff.map(d => d[1])).size, excused = fresh.filter(f => pr.ok.has(f.rule));
+  const kinds = new Set(diff.map(d => d[1])).size, excused = fresh.filter(f => pr.ok.has(f.rule));
   for (const f of excused) fresh.splice(fresh.indexOf(f), 1);
   if (pr.given && pr.says === 'nothing' && kinds) fresh.push({ rule: 'SAYS', where: 'the pull request', el: '“What moves or looks different: nothing”', d: `but ${kinds} thing(s) moved or changed look; they are listed below` });
   const line = f => `${f.rule}  ${f.where}: ${nm(f.el)}, ${f.d}`; const L = [];
