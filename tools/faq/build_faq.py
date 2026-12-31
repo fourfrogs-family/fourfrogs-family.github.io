@@ -148,8 +148,10 @@ def back(href, label, printable=False):
         s += '<button type="button" class="print" hidden>Print this guide</button>'
     return s
 
+import sys as _sys; _sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'tools')); import site_header
 def write(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    if path.endswith('index.html'): text = site_header.apply(os.path.relpath(path, site_header.ROOT), text)   # the shared main-site header
     open(path, 'w', encoding='utf-8').write(text)
 
 def main():

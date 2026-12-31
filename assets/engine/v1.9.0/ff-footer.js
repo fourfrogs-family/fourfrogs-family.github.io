@@ -68,10 +68,12 @@
   var EXPLORE = archive ? [
     ['See an example family archive', 'https://fourfrogs.family/mustermann-vandersample/']   // 'How I built this' removed (founder, 7 Dec 2026, 4:28 pm); 'Your family' removed: it led to the waitlist page under a misleading label (Marketing Bible audit, founder GO 7 Dec 12:10 pm)
   ] : [   // brand pages, waitlist announcement (founder brief, 7 Dec 2026, 11:25 am): no demo links
+    ['Example family', 'https://fourfrogs.family/mustermann-vandersample/'],   // Council navigation review, 31 Dec 2026 (the homepage links it too)
     ['Our philosophy', 'https://fourfrogs.family/our-philosophy/']   // 'How I built this' removed (founder, 7 Dec 2026, 4:28 pm)
   ];
   // Inside the example archive, its own link only confuses (persona review, 7 Dec 2026): leave it out there.
   if (/^\/mustermann-vandersample(\/|$)/.test(location.pathname)) EXPLORE = EXPLORE.filter(function (x) { return x[1].indexOf('/mustermann-vandersample/') < 0; });
+  EXPLORE.push(['Helpful guides', 'https://fourfrogs.family/resources/']);   // was linked only from the homepage (Council navigation review, 31 Dec 2026)
   // Prices sit in the footer, never in the main navigation (founder, 13 Dec 2026: pricing is found when needed, not pushed).
   var COMPANY = archive ? [['Join the waitlist', 'https://fourfrogs.family/your-family/#waitlist'], ['Prices', 'https://fourfrogs.family/pricing/'], ['Help & Contact', 'https://fourfrogs.family/contact/'], ['Privacy notice', 'https://fourfrogs.family/privacy/']]   // waitlist: founder, 6 Dec, 2:56 am; About us removed (founder, 7 Dec 2026, 8:20 pm: page taken off the site)
     : [['Join the waitlist', 'https://fourfrogs.family/your-family/#waitlist'], ['Prices', 'https://fourfrogs.family/pricing/'], ['Help & Contact', 'https://fourfrogs.family/contact/'], ['Privacy notice', 'https://fourfrogs.family/privacy/']];
@@ -182,7 +184,7 @@
     '@media (max-width:560px){.ffts-lang span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.ffts-row{gap:6px}.ffts select{width:7.2em}.ffts-more ul{grid-template-columns:1fr}.ffts-b,.ffts select{padding:0 11px}}';
 
   function links(items) {
-    return '<ul>' + items.map(function (x) { return '<li><a href="' + x[1] + '">' + x[0] + '</a></li>'; }).join('') + '</ul>';
+    return '<ul>' + items.map(function (x) { return '<li><a href="' + x[1] + '"' + (x[1].replace('https://fourfrogs.family', '').split('#')[0] === location.pathname ? ' aria-current="page"' : '') + '>' + x[0] + '</a></li>'; }).join('') + '</ul>';
   }
   var SETBTN = '<li><button type="button" class="ffcf-set" aria-haspopup="dialog">Preferences</button></li>';
   function footerHTML(idp) {

@@ -400,8 +400,9 @@ assert STATUS_TEST or not any('/test_' in v for v in CHECKOUT.values()), 'test l
 # Guard (founder correction 14 Dec 2026): no lede, hero or subtitle under a page heading on these pages.
 for rel, text in out.items():
     assert not re.search(r'class="[^"]*\b(lede|sh-lede|hero|subtitle)\b', text), rel + ': lede/hero pattern is not allowed'
+import sys; sys.path.insert(0, str(ROOT / 'tools')); import site_header
 for rel, text in out.items():
     p = ROOT / rel
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(text)
+    p.write_text(site_header.apply(str(rel), text))   # the shared main-site header
     print('wrote', rel, len(text))

@@ -325,5 +325,7 @@ page = page.replace('<script src="/ff-buttons.js"', WL_JS + '\n<script src="/ff-
 # the live page's manifest link (added to index.html by hand on 21 Dec)
 page = page.replace('<link rel="icon" href="/favicon.ico"', '<link rel="manifest" href="/manifest.webmanifest">\n<link rel="icon" href="/favicon.ico"', 1)
 page = page.replace('<script src="/ff-buttons.js"', '<script src="/assets/codeword/codewords.js?v=%s" defer></script>\n<script src="/assets/codeword/ff-codeword.js?v=%s" defer></script>\n<script src="/ff-buttons.js"' % (stamp('assets/codeword/codewords.js'), stamp('assets/codeword/ff-codeword.js')), 1)
+import sys as _sys; _sys.path.insert(0, os.path.join(ROOT, 'tools')); import site_header
+page = site_header.apply('index.html', page)   # the shared main-site header
 open(out, 'w', encoding='utf-8').write(page)
 print(out, len(page))
