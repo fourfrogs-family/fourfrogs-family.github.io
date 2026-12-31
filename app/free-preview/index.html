@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#351f38">
+<title>Free preview | Four Frogs Family</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/account/account.css">
+<link rel="stylesheet" href="/app/app.css">
+</head>
+<body class="app">
+<main>
+  <section class="box" style="max-width:34rem;margin:1.5rem auto">
+    <h1 id="fpH" tabindex="-1">Your family is in the free preview</h1>
+    <div class="row"><a class="btn" id="fpBack" href="/app/">Back to your family</a></div>
+    <p>No payment is needed.</p>
+    <p class="mut"><a href="/faq/">Help &amp; Contact</a></p>
+  </section>
+</main>
+<script>
+/* Back goes to the family this phone opened last (the same address the app's start page keeps), or to the start page. */
+(function () { try { var p = localStorage.getItem('ff-app-family'); if (/^\/[a-z0-9][a-z0-9-]*\/$/.test(p || '')) document.getElementById('fpBack').href = p; } catch (e) {} })();
+</script>
+</body>
+</html>
