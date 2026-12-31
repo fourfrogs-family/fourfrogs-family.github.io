@@ -38,6 +38,18 @@ header.ffh{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:
 @media (max-width:600px){header.ffh-task{flex-wrap:wrap}}
 /* phones: three links or Bigger text on a sign-in style page leave room for the frog, not the name, so it stays one row */
 @media (max-width:480px){.ffh-tight .ffh-brand span,html.ff-big .ffh-task .ffh-brand span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+/* the narrowest windows (320 px less a scrollbar): sign-in style pages show the frog alone, and with Bigger text Help is left to the short footer */
+@media (max-width:340px){header.ffh{padding:6px 5px}.ffh a.ffh-brand{gap:4px;padding-right:2px}.ffh a.ffh-brand img{width:24px;height:24px}.ffh-task .ffh-brand span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}html.ff-big .ffh-tight>a[href="/faq/"]{display:none}}
+/* the way back to a family's site: beside the frog, so nothing else in the row moves */
+.ffh-has-from .ffh a.ffh-brand{margin-right:0}
+.ffh button.ffh-from{margin-right:auto;border:1.5px solid #8a6a8d}
+.ffh-from-s{display:none}
+.ffh-has-from .ffh #backLink{display:none!important}
+@media (max-width:1199px){.ffh-has-from .ffh-brand span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+@media (max-width:480px){.ffh-from-l{display:none}.ffh-from-s{display:inline}}
+/* Create an account on a phone: Help is in the short footer too, so it gives its place to the way back */
+@media (max-width:480px){.ffh-has-from .ffh-tight>a[href="/faq/"],html.ff-big.ffh-has-from .ffh-tight>#signIn{display:none}}
+@media (max-width:340px){.ffh-has-from .ffh-tight>#signIn{display:none}html.ff-big.ffh-has-from .ffh-tight button{padding:0 5px}}
 /* the 404 page centres everything in one column: the header and footer still run edge to edge */
 body.ffh-404{padding:0;justify-content:space-between}body.ffh-404>main{padding:24px}
 /* pages that don't load ff-footer.js: Bigger text grows everything under the header (its size stays, like the other pages) */
