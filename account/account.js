@@ -16,7 +16,7 @@ const HELP = 'ribbit@fourfrogs.family';
 const FROM = (() => { const ok = n => n && n.length < 400 && /^\/(?![\/\\])[\w\-.\/%?=&#~]*$/.test(n) && !/^\/(account|sign-in)\//.test(n);
   const n = new URLSearchParams(location.search).get('from'); if (location.search) history.replaceState(null, '', location.pathname + location.hash);
   try { if (ok(n)) sessionStorage.setItem('ff-acct-from', n); const v = sessionStorage.getItem('ff-acct-from'); return ok(v) ? v : ''; } catch { return ok(n) ? n : ''; } })();
-let INV = [], ACC = {}, REQS = [], ASKS = [], DECL = [], JOINQ = {}, REQERR = false, CLOSING = null;
+let INV = [], SAIDNO = [], CANNO = false, ACC = {}, REQS = [], ASKS = [], DECL = [], JOINQ = {}, REQERR = false, CLOSING = null;
 // public family pages name their own Wheel; a request never learns a family's name from the database (0037)
 const NAMES = { GH: 'the Georgeson–Hiam family', HLA: 'the Harris–Ledford family', MV: 'the example family' };
 const askName = c => NAMES[c] || 'this family';
@@ -83,10 +83,10 @@ async function load() {
   // an invited person may not read the archive's name until they accept (0007 archive_read: active members only)
   INV = (mem || []).filter(x => x.status === 'invited' && !x.ended_at && (!x.expires_at || new Date(x.expires_at) > new Date()))
     .map(m => { const a = (arcs || []).find(x => x.id === m.archive_id); return { id: m.archive_id, code: a ? a.code : '', name: a ? a.name : 'a family Wheel', role: m.role }; });
-  const [acc, rq, tg, jr, cl] = await Promise.all([
+  const [acc, rq, tg, jr, cl, dn] = await Promise.all([
     sb.from('account').select('display_name, preferences, adult_attested_at').eq('user_id', USER.id).maybeSingle(),
     sb.from('privacy_request').select('id, kind, status, created_at, due_at, resolution_note').eq('requester_user', USER.id).order('created_at', { ascending: false }),
-    FFF.fn('contribute', { op: 'targets' }, { timeout: 8000 }), sb.rpc('join_request_mine'), sb.rpc('account_closure_mine')]);
+    FFF.fn('contribute', { op: 'targets' }, { timeout: 8000 }), sb.rpc('join_request_mine'), sb.rpc('account_closure_mine'), sb.rpc('invitation_declined_mine')]);
   ACC = acc.data || {};
   CLOSING = (!cl.error && cl.data && cl.data.erase_after) ? cl.data : null;   // D3: closing, 30 days to keep it
   // a failed read is never shown as "nothing waiting" (Council 20 Dec, critical): say we couldn't check, offer Try again
@@ -96,6 +96,9 @@ async function load() {
   // an approved request is now an invitation: name it from the request (the person can't read the archive yet)
   const yes = (jr.data || []).filter(r => r.status === 'approved'), blank = INV.filter(i => !i.code);
   blank.forEach(i => { const r = yes.find(x => x.archive_id && x.archive_id === i.id) || (yes.length === 1 && blank.length === 1 ? yes[0] : null); if (r) { i.code = r.archive_code; i.name = 'Joining ' + askName(r.archive_code); i.fromAsk = true; } });
+  // invitations they privately said no to are put away; the family isn't told (0057). If this can't be checked, all are shown.
+  CANNO = !dn.error; const no = new Set((dn.data || []).map(x => x.archive_id));
+  SAIDNO = INV.filter(a => no.has(a.id)); INV = INV.filter(a => !no.has(a.id));
   ((tg.ok && tg.data.archives) || []).forEach(t => { const a = (arcs || []).find(x => x.id === t.id) || t;
     if (a.code && !ARCS.some(x => x.code === a.code)) ARCS.push({ id: a.id, code: a.code, name: a.name, role: 'contributor', keeper: false }); });
   ARCS.sort((a, b) => a.name.localeCompare(b.name));
@@ -208,10 +211,20 @@ function pendingList() {
 }
 function invitations() {
   view('Invitations and requests', `<div class="grid">
-   <section class="box"><h2>Invitations</h2>${INV.length ? `${ACC.adult_attested_at ? '' : '<label class="chk"><input type="checkbox" id="invAdult" aria-describedby="invS"> I’m 18 or older</label>'}<ul class="lst">${INV.map(a => `<li class="it2"><b>${esc(a.name)}</b> <span class="mut">${a.fromAsk ? 'The keeper approved your request. ' : ''}Your role will be ${esc(ROLE[a.role] || a.role)}.</span><div class="row"><button type="button" data-acc="${esc(a.id)}">Accept</button></div></li>`).join('')}</ul>` : '<p class="mut">None waiting.</p>'}
-     ${INV.length ? `<p class="mut">You join only if you press Accept. Not sure who it’s from? Check with the family member who told you about it, or write to ${HELP}.</p>` : ''}<p><a href="#start">Have a code? Type it here</a></p><p id="invS" class="mut" role="status"></p></section>
+   <section class="box"><h2>Invitations</h2>${INV.length ? `${ACC.adult_attested_at ? '' : '<label class="chk"><input type="checkbox" id="invAdult" aria-describedby="invS"> I’m 18 or older</label>'}<ul class="lst">${INV.map(a => `<li class="it2"><b>${esc(a.name)}</b> <span class="mut">${a.fromAsk ? 'The keeper approved your request. ' : ''}Your role will be ${esc(ROLE[a.role] || a.role)}.</span><div class="row"><button type="button" data-acc="${esc(a.id)}">Accept</button>${CANNO ? `<button type="button" class="q" data-no="${esc(a.id)}">No thanks</button>` : ''}</div></li>`).join('')}</ul>` : '<p class="mut">None waiting.</p>'}
+     ${INV.length ? `<p class="mut">You join only if you press Accept.${CANNO ? ' If you press No thanks, we don’t tell the family.' : ''} Not sure who it’s from? Check with the family member who told you about it, or write to ${HELP}.</p>` : ''}${SAIDNO.length ? `<details class="hist"><summary>Invitations you said no to</summary><ul class="lst">${SAIDNO.map(a => `<li class="it2"><b>${esc(a.name)}</b><div class="row"><button type="button" class="q" data-unno="${esc(a.id)}">Change my mind</button></div></li>`).join('')}</ul></details>` : ''}<p><a href="#start">Have a code? Type it here</a></p><p id="invS" class="mut" role="status"></p></section>
    <section class="box"><h2 id="rqH" tabindex="-1">Your requests</h2>${REQS.length || ASKS.length || DECL.length || REQERR ? pendingList().replace(/<li class="it2"><b>Invitation[\s\S]*?<\/li>/g, '') : '<p class="mut">None.</p>'}</section></div>`);
 }
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button[data-no], button[data-unno]'); if (!b) return;
+  const id = b.dataset.no || b.dataset.unno, no = !!b.dataset.no; b.disabled = true;
+  const { error } = await sb.rpc(no ? 'invitation_decline' : 'invitation_decline_undo', { p_archive: id });
+  if (error) { b.disabled = false; $('invS').textContent = `That didn’t save, so nothing changed. Try again, or write to ${HELP}.`; return; }
+  if (no) { SAIDNO = SAIDNO.concat(INV.filter(a => a.id === id)); INV = INV.filter(a => a.id !== id); }
+  else { INV = INV.concat(SAIDNO.filter(a => a.id === id)); SAIDNO = SAIDNO.filter(a => a.id !== id); }
+  rail(); render();
+  const st = $('invS'); st.textContent = no ? 'Put away. We don’t tell the family.' : 'The invitation is waiting for you again.'; st.tabIndex = -1; st.focus();
+});
 document.addEventListener('click', async e => {
   const b = e.target.closest('button[data-acc]'); if (!b) return;
   // the 18+ confirmation is only ever saved from a tick the person made themselves, never from pressing Accept

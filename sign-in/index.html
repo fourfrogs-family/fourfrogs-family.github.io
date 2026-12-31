@@ -30,28 +30,22 @@ button.ghost{background:transparent;color:var(--ink);border-color:var(--lav)}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2d6cdf;outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
 .meta{font-size:15px;color:var(--soft)}
-.entry-choices{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
-.entry-choices a{box-sizing:border-box;display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;border:1px solid var(--lav);border-radius:8px;font-weight:600;text-underline-offset:.2em}
-.entry-choices [aria-current="page"]{border-color:var(--pur);box-shadow:inset 0 -3px var(--pur)}
 .msg{border-radius:8px;padding:10px 12px;margin:10px 0}.msg.bad{background:#fbe3e3;color:var(--bad)}.msg.good{background:#eef5d6}
 #qr{background:#fff;border-radius:8px}
 [hidden]{display:none!important}
 </style>
+<link rel="stylesheet" href="/assets/engine/tokens/v1.0.0/ff-tokens.css">
+<link rel="stylesheet" href="/assets/entry/entry.css?v=f3a59c4b3b">
 <link rel="stylesheet" href="/assets/site-header/site-header.css?v=063338652487">
 <script src="/assets/site-header/site-header.js?v=0328f3104d5f"></script>
 </head>
-<body>
+<body class="entry">
 <!-- FF-HEADER --><a class="ffh-skip" href="#main">Skip to content</a>
 <header class="ffh ffh-task ffh-z" id="ffh"><a class="ffh-brand" href="/"><img src="/favicon.svg" alt="" width="30" height="30"><span>Four Frogs Family</span></a><a href="/faq/">Help</a><button type="button" data-ffh="big" aria-pressed="false">Bigger text</button></header><!-- /FF-HEADER -->
 <main id="main" tabindex="-1">
 <noscript><p class="card">Signing in needs JavaScript switched on in your browser.</p></noscript>
 <section id="signin">
-<h1>Sign in</h1>
-<nav class="entry-choices" aria-label="Account entry">
-  <a href="#email" aria-current="page">Sign in</a>
-  <a id="create" href="/create-account/">Create an account</a>
-</nav>
-
+<div class="e-top"><h1>Welcome back</h1><svg class="e-frogs" viewBox="46 0 90 84" width="90" height="84" aria-hidden="true" focusable="false"><path d="M118 74 q18 -12 18 4 q-10 8 -18 -4z" fill="#688243"/><path d="M112 74 q2 -20 20 -18 q0 16 -20 18z" fill="#cad942"/><g transform="translate(80 76) scale(1) translate(-32 -62)"><ellipse cx="32" cy="40" rx="24" ry="17" fill="#688243"/><circle cx="19" cy="22" r="9" fill="#688243"/><circle cx="45" cy="22" r="9" fill="#688243"/><circle cx="19" cy="21" r="4" fill="#f1e7cf"/><circle cx="45" cy="21" r="4" fill="#f1e7cf"/><circle cx="19" cy="21" r="2" fill="#2a1a2c"/><circle cx="45" cy="21" r="2" fill="#2a1a2c"/><path d="M21 43 Q32 51 43 43" fill="none" stroke="#2a1a2c" stroke-width="2" stroke-linecap="round"/><ellipse cx="17" cy="58" rx="8" ry="4" fill="#566d36"/><ellipse cx="47" cy="58" rx="8" ry="4" fill="#566d36"/></g></svg></div>
 <form id="pwForm" class="card" novalidate>
 <label for="email">Email</label><input id="email" type="email" autocomplete="username" required>
 <label for="pw">Password</label><div class="pw"><input id="pw" type="password" autocomplete="current-password" required><button type="button" class="ghost" id="showPw" aria-pressed="false">Show</button></div>
@@ -63,7 +57,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2d6c
 <p id="againS" class="meta" role="status"></p></div>
 </form>
 <details id="recoverBox" class="card">
-<summary style="cursor:pointer;padding:10px 0;font-weight:700">Forgot your password?</summary>
+<summary>Forgot your password?</summary>
 <form id="recoverForm" method="post" novalidate>
 <label for="recoverEmail">Your account email</label>
 <input id="recoverEmail" type="email" autocomplete="email" inputmode="email" required maxlength="254" autocapitalize="none" spellcheck="false">
@@ -71,6 +65,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2d6c
 <p id="recoverStatus" role="status" aria-live="polite"></p>
 </form>
 </details>
+<p class="e-other">New here? <a id="create" href="/create-account/">Create an account</a></p>
 <p class="meta">Still need help? Email <a href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a>. We never ask for your password.</p>
 </section>
 <section id="newpw" hidden>
