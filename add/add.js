@@ -48,30 +48,50 @@ let owner = '', ended = false;
 // for that one archive, and reads back nothing but this device's own reference numbers.
 let GUEST = null;
 const GSTORE = c => 'ff-guest:' + c;
-const guestOk = (c, g) => g && /^ffg_[A-Za-z0-9_-]{43}$/.test(g.key) ? { code: c, key: g.key, name: String(g.name || '').slice(0, 120), relation: String(g.relation || '').slice(0, 80) } : null;
+const guestOk = (c, g) => g && /^ffg_[A-Za-z0-9_-]{43}$/.test(g.key) ? { code: c, key: g.key, name: String(g.name || '').slice(0, 120), relation: String(g.relation || '').slice(0, 80), t: +g.t || Date.now(), dead: !!g.dead } : null;
 // A phone is often shared (Council, 31 Dec 2026). GSTORE keeps the person who used it last, GMORE everyone before them.
 // Being remembered here opens nothing by itself: only this visit (GME, this tab, gone after half an hour unused) or
 // typing the same name again opens someone's draft. Nobody else's name, pictures or words are shown.
 const GMORE = c => 'ff-guest-more:' + c, GME = c => 'ff-guest-me:' + c, GIDLE = 30 * 60 * 1000;
 const guestId = g => g.key.slice(4, 16);
-function guestAll(c) {
+function guestList(c) {
   const read = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } }, more = read(GMORE(c));
   return [read(GSTORE(c)), ...(Array.isArray(more) ? more : [])].map(g => guestOk(c, g)).filter(Boolean);
 }
+const guestAll = c => guestList(c).filter(g => !g.dead);   // dead = the archive no longer takes this key; its draft waits for the same name (guestStart)
 const guestHas = g => guestAll(g.code).some(x => x.key === g.key);
 function guestKeep(c, list) {   // an empty list keeps which family, and no key
-  const [a, ...more] = list.map(g => ({ key: g.key, name: g.name, relation: g.relation }));
+  const [a, ...more] = list.map(g => ({ key: g.key, name: g.name, relation: g.relation, t: g.t, ...(g.dead ? { dead: 1 } : {}) }));
   try { localStorage.setItem(GSTORE(c), JSON.stringify(a || { key: null })); if (more.length) localStorage.setItem(GMORE(c), JSON.stringify(more)); else localStorage.removeItem(GMORE(c)); } catch {}
 }
-const guestDrop = g => { guestKeep(g.code, guestAll(g.code).filter(x => x.key !== g.key)); try { sessionStorage.removeItem(GME(g.code)); } catch {} };
+const guestDrop = g => { guestKeep(g.code, guestList(g.code).filter(x => x.key !== g.key)); try { if ((sessionStorage.getItem(GME(g.code)) || '').includes(guestId(g))) sessionStorage.removeItem(GME(g.code)); } catch {} };   // this visit's mark goes only if it is theirs
+const guestRefused = g => guestKeep(g.code, guestList(g.code).map(x => x.key === g.key ? { ...x, dead: true } : x));
 const guestStamp = () => { if (GUEST && !ended) try { sessionStorage.setItem(GME(GUEST.code), JSON.stringify({ id: guestId(GUEST), t: Date.now() })); } catch {} };
 function guestMe(c) { try { const m = JSON.parse(sessionStorage.getItem(GME(c)) || 'null'); return m && Date.now() - m.t < GIDLE && guestAll(c).find(g => guestId(g) === m.id) || null; } catch { return null; } }
 const sameName = s => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-const guestNamed = (c, name) => sameName(name) && guestAll(c).find(g => sameName(g.name) === sameName(name)) || null;
+const guestNamed = (c, name, list = guestAll(c)) => sameName(name) && list.find(g => sameName(g.name) === sameName(name)) || null;
+const guestLost = (c, name) => guestNamed(c, name, guestList(c).filter(g => g.dead));
 function guestUse(g) {   // this person, in this tab, from now on
-  guestKeep(g.code, [g, ...guestAll(g.code).filter(x => x.key !== g.key)]);
+  guestKeep(g.code, [{ ...g, t: Date.now() }, ...guestList(g.code).filter(x => x.key !== g.key)]);
   GUEST = guestAll(g.code).find(x => x.key === g.key) || null; if (!GUEST) return false;
   owner = 'guest:' + g.code + ':' + guestId(g); guestStamp(); return true;
+}
+// Nothing waits here for ever (Security, 31 Dec 2026): 30 days unused, or more than ten people for one family, and the
+// one unused longest goes with their draft and pictures. The key goes only once the pictures have.
+const GDAYS = 30 * 24 * 60 * 60 * 1000, GMOST = 10, guestDraft = g => 'contribution:v2:guest:' + g.code + ':' + guestId(g);
+async function guestSweep(c) {
+  const all = guestList(c); if (!all.length) return;
+  guestKeep(c, all);   // an entry from before this rule starts its thirty days now
+  const keep = new Set(all.filter(g => Date.now() - g.t < GDAYS).sort((a, b) => b.t - a.t).slice(0, GMOST).map(g => g.key));
+  for (const g of all) if (!keep.has(g.key)) try { await FFQ.wipe(guestDraft(g)); guestDrop(g); } catch {}
+}
+// The same person with a new key: their draft and pictures move to it. What the old key had begun to send starts again.
+async function guestCarry(from, to) {
+  await FFQ.move(guestDraft(from), guestDraft(to), d => {
+    const again = f => ({ ...f, state: 'new', why: null, code: null, tried: false }), it = x => ({ ...x, files: x.files.map(again) });
+    return { ...d, owner: 'guest:' + to.code + ':' + guestId(to), id: uuid(), blob_id: d.blob_id || d.id, status: 'editing', batch_id: null, items: d.items.map(it), cur: it(d.cur) };
+  });
+  guestDrop(from);
 }
 async function cfn(body, opts) {
   if (!GUEST) return FFF.fn('contribute', body, { expectedUser: owner, ...(opts || {}) });
@@ -80,7 +100,7 @@ async function cfn(body, opts) {
   try {
     const r = await fetch(FFF.url + '/functions/v1/contribute', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: FFF.key, 'X-FF-Guest': GUEST.key }, body: JSON.stringify(body || {}), signal: ctl.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
     let data = null; try { data = await r.json(); } catch {}
-    if (r.status === 401) { guestDrop(GUEST); }  // keeps which family, drops the key
+    if (r.status === 401 && data?.error === 'not_signed_in') guestRefused(GUEST);   // a clear no, not a passing fault
     return { ok: r.ok, status: r.status, data: data || {} };
   } catch { return { ok: false, status: 0, data: { error: 'network' } }; } finally { clearTimeout(t); }
 }
@@ -97,7 +117,7 @@ async function guestPut(f, blob) {
   await sameSession();
   if (r.ok) return;
   let code = 'server'; try { code = (await r.json()).error || code; } catch {}
-  if (r.status === 401) { guestDrop(GUEST); }
+  if (r.status === 401 && code === 'not_signed_in') guestRefused(GUEST);
   throw Object.assign(new Error(code), { code: code === 'not_stored' ? 'network' : code });  // not_stored: ask again and resend
 }
 const draftKey = () => 'contribution:v2:' + owner;
@@ -831,7 +851,9 @@ function clearBox() {
 }
 function clearWords() {
   const n = D && D.status !== 'sent' ? allItems().length : 0;
-  $('clearP').textContent = `${n ? `You have ${plural(n, 'thing')} here that ${n === 1 ? 'hasn’t' : 'haven’t'} been sent. ${n === 1 ? 'It' : 'They'} will be deleted and can’t be brought back.` : 'Nothing here is waiting to be sent.'} ${GUEST ? 'Your name goes from this device too.' : 'You will be signed out too.'} Anything you already sent is safe with the keeper.`;
+  const it = n === 1 ? 'it' : 'them';
+  $('clearP').textContent = (n ? `${plural(n, 'thing')} here ${n === 1 ? 'hasn’t' : 'haven’t'} been sent. ` + (GUEST ? `Deleting removes ${it} and your name for good. Until then, anyone here who types your name can open ${it}.` : `Deleting removes ${it} for good and signs you out.`)
+    : 'Nothing here is waiting to be sent. ' + (GUEST ? 'Deleting removes your name from this device.' : 'This signs you out.')) + ' Anything you already sent is safe with the keeper.';
   $('clearGo').textContent = GUEST ? 'Delete my things from this device' : 'Delete my things and sign out';
 }
 async function clearMine() {
@@ -1086,9 +1108,10 @@ async function guestBoot() {
   if (!codes.length) { askCodeword(); return false; }
   // a returning guest carries on with the family they chose before, but only when this visit points at it too
   let typed = '';
+  for (const c of codes) await guestSweep(c);
   if (sure) {
     const me = guestMe(codes[0]); if (me) return guestUse(me);
-    if (guestAll(codes[0]).length) { const g = await whoIsHere(codes[0]); if (g.key) return guestUse(g); typed = g.name; }
+    if (guestList(codes[0]).length) { const g = await whoIsHere(codes[0]); if (g.key) return guestUse(g); typed = g.name; }
   }
   const out = $('out'), h2 = out.querySelector('h2'), p = out.querySelector('p'), row = out.querySelector('.row'), mut = out.querySelector('p.mut');
   row.classList.add('gform');
@@ -1103,7 +1126,7 @@ async function guestBoot() {
     '<label class="chk"><input type="checkbox" id="gAdult"> I’m 18 or older</label>' +
     '<button type="button" id="gGo">Start adding</button><a class="btn q" href="/sign-in/?next=' + encodeURIComponent(returnTo()) + '">I have an account: sign in</a><p id="gS" class="mut" role="status"></p>';
   show('out');
-  if (typed) { $('gName').value = typed; $('gNameH').textContent = 'Nothing is waiting under this name on this device. If you started something here before, try your name the way you typed it then.'; h2.tabIndex = -1; h2.focus({ preventScroll: true }); }
+  if (typed) { $('gName').value = typed; $('gNameH').textContent = guestLost(codes[0], typed) ? 'What you started is still here. Please fill this in once more to carry on.' : 'Nothing is waiting under this name on this device. If you started something here before, try your name the way you typed it then.'; h2.tabIndex = -1; h2.focus({ preventScroll: true }); }
   $('gOther')?.addEventListener('click', () => { askCodeword(); $('cw-word').focus(); });
   return new Promise(resolve => {
     $('gGo').addEventListener('click', async () => {
@@ -1128,6 +1151,7 @@ async function guestBoot() {
         return;
       }
       guestUse({ code, key: d.guest_key, name: $('gName').value.trim().slice(0, 120), relation: $('gRel').value.trim().slice(0, 80) });
+      const lost = GUEST && guestLost(code, GUEST.name); if (lost) try { await guestCarry(lost, GUEST); } catch {}   // not moved: it waits under the same name
       if (!GUEST) { $('gGo').disabled = false; $('gS').textContent = 'This browser won’t keep your place. Please allow site storage, or sign in.'; return; }
       $('gate').textContent = 'Opening…'; show('gate');
       resolve(true);
