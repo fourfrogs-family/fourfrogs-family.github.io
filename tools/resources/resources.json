@@ -236,7 +236,7 @@
           "rec": 10,
           "name": "After a flood: saving damaged family papers and photographs",
           "provider": "US National Archives",
-          "does": "Put your safety first. The guide explains ways to stabilize water-damaged papers, books and photographs. Different materials need different treatment; ask a conservator before treating valuable or unidentified items.",
+          "does": "Put your safety first. The guide explains ways to stabilize water-damaged papers, books and photographs. Wet books and papers that can’t be air dried within two days should be frozen to slow mold. Never freeze old photographs or negatives. Ask a conservator before treating valuable or unidentified items.",
           "cost": "Free to read",
           "where": "US.",
           "limits": "Page last reviewed 15 August 2016; the text dates from 1993.",
@@ -294,6 +294,8 @@
           "does": "Volunteers can help older and disabled people with computers and phones, including at home, across the UK.",
           "cost": "Support is free; normal telephone charges may apply.",
           "where": "UK only.",
+          "notice": "AbilityNet has paused new requests. It plans to reopen them on Monday 4 January 2027.",
+          "checked": "30 Dec 2026",
           "limits": "Check current helpline hours on AbilityNet’s page.",
           "links": [
             [
