@@ -45,11 +45,14 @@ header.ffh{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:
 .ffh button.ffh-from{margin-right:auto;border:1.5px solid #8a6a8d}
 .ffh-from-s{display:none}
 .ffh-has-from .ffh #backLink{display:none!important}
-@media (max-width:1199px){.ffh-has-from .ffh-brand span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+.ffh-has-from .ffh .ffh-brand span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}   /* at every width: Home has no name in its row, and the button keeps one place */
 @media (max-width:480px){.ffh-from-l{display:none}.ffh-from-s{display:inline}}
 /* Create an account on a phone: Help is in the short footer too, so it gives its place to the way back */
 @media (max-width:480px){.ffh-has-from .ffh-tight>a[href="/faq/"],html.ff-big.ffh-has-from .ffh-tight>#signIn{display:none}}
-@media (max-width:340px){.ffh-has-from .ffh-tight>#signIn{display:none}html.ff-big.ffh-has-from .ffh-tight button{padding:0 5px}}
+/* Join, Add something and Choose a family on a phone: one row there too. Help is in the footer, My account in the family site's Account menu */
+@media (max-width:480px){html.ff-big.ffh-has-from .ffh-task:not(.ffh-z)>:is(a[href="/faq/"],a[href="/account/"]){display:none}}
+@media (max-width:340px){.ffh-has-from .ffh-tight>a[href="/account/"]{display:none}}
+@media (max-width:340px){.ffh-has-from .ffh-tight>#signIn{display:none}html.ff-big.ffh-has-from .ffh-task:not(.ffh-z) button{padding:0 5px}}
 /* the 404 page centres everything in one column: the header and footer still run edge to edge */
 body.ffh-404{padding:0;justify-content:space-between}body.ffh-404>main{padding:24px}
 /* pages that don't load ff-footer.js: Bigger text grows everything under the header (its size stays, like the other pages) */
