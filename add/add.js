@@ -472,16 +472,19 @@ function mimeOf(file) { const t = (file.type || '').toLowerCase(); if (OK_TYPE.t
 // Share from Photos (31 Dec 2026): pictures shared to the app from the phone wait in a cache the service worker
 // filled (sw.js). They join this draft like any chosen picture, then the waiting copies are deleted.
 async function takeShared() {
-  if (!('caches' in window) || D.pairs || D.profile) return;
+  if (!('caches' in window) || D.cur.pairs || D.profile) return;   // the copies wait (a day at most) for a form that can take them
   try {
     const c = await caches.open('ff-shared-v1'), keys = await c.keys(); if (!keys.length) return;
     const files = [];
     for (const k of keys) { const r = await c.match(k); if (!r) continue; const b = await r.blob();
       let name = 'photo.jpg'; try { name = decodeURIComponent(r.headers.get('X-Name') || name); } catch {}
       files.push(new File([b], name, { type: r.headers.get('Content-Type') || b.type, lastModified: 0 })); }   // a shared copy does not carry the day it was taken, so none is recorded
+    const before = D.cur.files.length, q = new URLSearchParams(location.search), more = parseInt(q.get('more'), 10);
     await addFiles(files, 'share');
+    if (D.cur.files.length === before && files.length) return;   // nothing was taken in: keep the copies
     await Promise.all(keys.map(k => c.delete(k)));
-    if (new URLSearchParams(location.search).has('shared')) history.replaceState(null, '', location.pathname + location.hash);
+    if (more > 0) say(`Only the first 50 pictures were added. Share the other ${more} again.`, true);
+    if (q.has('shared')) history.replaceState(null, '', location.pathname + location.hash);
   } catch {}
 }
 async function addFiles(list, from) {
