@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build /about/ ("Hi, I'm Halley. I built this.") from about/text.json.
+"""Build /about/ ("About Four Frogs Family") from about/text.json.
 
 Halley, 25 Dec 2026: "make sure i can edit on the admin workspace". The page's heading and letter live in
 about/text.json ({"title", "body", "edit"}). The founder edits them in /admin/ > Content & site (the row
@@ -35,7 +35,8 @@ def build(page, d):
     out, n = re.subn(r'(<!-- ABOUT-TEXT -->\n).*?(    <!-- /ABOUT-TEXT -->)', lambda m: m.group(1) + block + m.group(2), page, count=1, flags=re.S)
     assert n == 1, 'ABOUT-TEXT markers not found'
     t = html.escape(re.sub(r"(?<=\w)'(?=\w)", '’', title), quote=True)
-    for pat, rep in ((r'<title>.*?</title>', '<title>%s | Four Frogs Family</title>' % t),
+    tab = t if 'Four Frogs Family' in t else t + ' | Four Frogs Family'   # never the name twice in the browser tab
+    for pat, rep in ((r'<title>.*?</title>', lambda m: '<title>%s</title>' % tab),
                      (r'(<meta property="og:title" content=")[^"]*', r'\g<1>' + t.replace('\\', '\\\\')),
                      (r'(<div class="ph"><h1>).*?(</h1>)', lambda m: m.group(1) + esc(title) + m.group(2))):
         out, n = re.subn(pat, rep, out, count=1, flags=re.S)
