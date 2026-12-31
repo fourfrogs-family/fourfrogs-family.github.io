@@ -90,23 +90,50 @@ window.FFPond = (() => {
   const priv = (b, k) => b['privacy_' + k] || 'not_sure';
   const sent = b => b.submitted_at || b.created_at;
 
-  async function load(a, valid) {
+  // The database answers with a limited number of rows at a time and doesn't say when it stopped short. So read in
+  // steps, by id, until everything it counted has arrived. Anything less is an error, never a shorter list.
+  async function every(query, valid) {
+    const rows = [];
+    let total = null, last = null;
+    for (;;) {
+      let q = query(X.sb).order('id').limit(1000);
+      if (last !== null) q = q.gt('id', last);
+      const { data, error, count } = await q;
+      if (!valid()) return { data: [], error: null };
+      if (error || !Array.isArray(data)) return { data: [], error: error || Error('Incomplete') };
+      if (total === null) { if (!Number.isInteger(count)) return { data: [], error: Error('Incomplete') }; total = count; }
+      rows.push(...data);
+      if (rows.length >= total) return { data: rows, error: null };
+      if (!data.length) return { data: [], error: Error('Incomplete') };
+      last = data[data.length - 1].id;
+    }
+  }
+  async function everyIn(table, ids, valid) {
+    const parts = [];
+    for (let i = 0; i < ids.length; i += 100) parts.push(await every(sb => sb.from(table).select('*', { count: 'exact' }).in('batch_id', ids.slice(i, i + 100)), valid));
+    return { data: parts.flatMap(p => p.data), error: (parts.find(p => p.error) || {}).error || null };
+  }
+  const byTime = (x, y) => String(x.created_at || '').localeCompare(String(y.created_at || '')) || String(x.id).localeCompare(String(y.id));
+
+  async function load(a, valid, only) {
     if (!valid()) return null;
-    const sb = X.sb;
-    const { data: batches, error } = await sb.from('contribution_batch').select('*').eq('archive_id', a.id).neq('status', 'draft').order('created_at', { ascending: false }).limit(200);
+    const { data: batches, error } = await every(sb => sb.from('contribution_batch').select('*', { count: 'exact' }).eq('archive_id', a.id).neq('status', 'draft'), valid);
     if (!valid()) return null;
-    const ids = (batches || []).map(b => b.id);
-    const q = (t, sel) => ids.length ? sb.from(t).select(sel || '*').in('batch_id', ids) : Promise.resolve({ data: [] });
-    const [arts, files, events, links, who] = await Promise.all([q('contribution_artifact'), q('contribution_file'), q('contribution_event'),
-      sb.from('contribution_link').select('*').eq('archive_id', a.id), sb.from('archive_contributor').select('user_id, display_name').eq('archive_id', a.id)]);
+    batches.sort((x, y) => byTime(y, x));
+    const ids = batches.map(b => b.id);
+    const [arts, files, events, links, who] = await Promise.all([everyIn('contribution_artifact', ids, valid), everyIn('contribution_file', ids, valid),
+      everyIn('contribution_event', ids.filter(id => id === only), valid),
+      every(sb => sb.from('contribution_link').select('*', { count: 'exact' }).eq('archive_id', a.id), valid),
+      every(sb => sb.from('archive_contributor').select('id, user_id, display_name', { count: 'exact' }).eq('archive_id', a.id), valid)]);
     if (!valid()) return null;
+    arts.data.sort(byTime);   // the order they were sent in, whatever has been decided since
     WHO = {};
     (who.data || []).forEach(c => { if (c.user_id && c.display_name) WHO[c.user_id] = c.display_name; });
     (batches || []).forEach(b => { const g = (arts.data || []).find(x => x.batch_id === b.id && x.suggestion && x.suggestion.name); if (g) b._said = String(g.suggestion.name).slice(0, 80); });
-    return { at: Date.now(), error: error || arts.error || files.error || links.error, batches: batches || [], arts: arts.data || [], files: files.data || [], events: events.data || [], links: links.data || [] };
+    return { at: Date.now(), error: error || arts.error || files.error || events.error || links.error || who.error, batches: batches || [], arts: arts.data || [], files: files.data || [], events: events.data || [], links: links.data || [] };
 
   }
-  // The queue is limited to recent batches. Follow only this batch's existing
+  // Follow only this batch's existing
   // relationships and repeat pointers, with the signed-in keeper's own read access.
   async function linkedRows(archive, table, column, values) {
     const ids = [...new Set(values.filter(Boolean))], rows = [];
@@ -259,7 +286,7 @@ window.FFPond = (() => {
   const showable = f => /^image\/(jpeg|png|webp|gif)$/.test(f.mime || '');
   const chip = s => { const v = STATUS[s] || ['unk', s || 'New']; return `<span class="s ${v[0]}">${e(v[1])}</span>`; };
   const need2 = () => `<section class="box"><p>To see what the family sent, sign in with 2-step. <a href="#profile">Turn on 2-step sign-in</a>, then sign out and in again.</p></section>`;
-  const failed = d => d.error ? `<p class="err" role="alert">Couldn’t load what the family sent. Reload the page to try again.</p>` : '';
+  const failed = d => d.error ? `<p class="err" role="alert">Couldn’t load everything the family sent. It’s all still stored. Reload the page to try again.</p>` : '';
 
   // ---------- list: one line per batch (one update per batch, never one per file) ----------
   async function list(a) {
@@ -277,19 +304,23 @@ window.FFPond = (() => {
         <span class="mut">${e(X.fmt(sent(b)))} · ${pl(as.length, 'thing')}, ${pl(fs.length, 'picture')}${sug ? ` · ${pl(sug, 'pair with matching files', 'pairs with matching files')}` : ''}${priv(b, 'living') !== 'no' || priv(b, 'children') !== 'no' ? ' · private' : ''}</span>
         ${isNew ? '<span class="s att">New</span>' : open ? `<span class="s hi">${open} to look at</span>` : '<span class="s ok">Looked at</span>'}</a></li>`;
     };
-    X.view('New from family', `${failed(d)}<section class="box">${d.batches.length ? `<ul class="lst pondl">${d.batches.map(row).join('')}</ul>` : '<p class="mut">Nothing yet. When someone in the family adds something, it appears here.</p>'}</section>
+    X.view('New from family', `${failed(d)}${d.error ? '' : `<section class="box">${d.batches.length ? `<ul class="lst pondl">${d.batches.map(row).join('')}</ul>` : '<p class="mut">Nothing yet. When someone in the family adds something, it appears here.</p>'}</section>`}
       <p class="mut">Nothing here is shown to anyone until you add it to the archive.</p>
       <p class="back"><a href="#a/${e(a.code)}/family">Family who can add →</a></p>`);
   }
 
   // ---------- one batch ----------
-  async function batch(a, id) {
+  // quiet: the page is already open and only needs what changed. It stays on screen until the new copy is ready, and
+  // words typed but not saved are carried over. Answers false if the new copy couldn't be loaded.
+  async function batch(a, id, quiet) {
     if (!X.aal2()) { X.view('New from family', need2()); return; }
     if(!a?.keeper||X.arc()?.id!==a.id||decodeURIComponent(location.hash)!=='#a/'+a.code+'/pond/'+id)return;
     const valid = begin(a,'pond/'+id);
     if(!valid())return;
-    X.view('New from family','<p role="status">Loading…</p>');
-    const recent = await load(a,valid); if (!recent || !valid()) return; const b = recent.batches.find(x => x.id === id);
+    if (!quiet) X.view('New from family','<p role="status">Loading…</p>');
+    const recent = await load(a,valid,id);
+    if (quiet && recent?.error && valid()) { if (opened) opened = { data: opened.data, valid }; return false; }
+    if (!recent || !valid()) return; const b = recent.batches.find(x => x.id === id);
     if (!b) { X.view('Not found', '<section class="box"><p>That isn’t here. It may belong to another archive.</p></section>', [`a/${a.code}/pond`, 'New from family']); return; }
     if (recent.error) { X.view('New from family', failed(recent)); return; }
     if (X.arc()?.id !== a.id || !X.aal2()) return;
@@ -299,6 +330,7 @@ window.FFPond = (() => {
     if (!b.keeper_seen_at) { X.sb.rpc('pond_mark_seen', { p_batch: b.id }).then(() => { b.keeper_seen_at = new Date().toISOString(); X.rerender && X.rerender(true); }); }
     const arts = d.arts.filter(x => x.batch_id === b.id && !x.parent_artifact_id), kids = p => d.arts.filter(x => x.parent_artifact_id === p.id);
     const evs = d.events.filter(x => x.batch_id === b.id).sort((x, y) => String(x.at).localeCompare(String(y.at)));
+    const typed = quiet ? takeTyped(quiet.saved) : null;
     const loose = d.files.filter(f => f.batch_id === b.id && !f.artifact_id && f.status === 'stored');
     X.view(`From ${nameOf(b)}`, `<p class="mut">${b.from_guest ? 'Sent without an account: the name is what they typed. · ' : ''}${e(X.fmt(sent(b)))}${b.receipt_code ? ' · receipt ' + e(b.receipt_code) : ''}${behalf(b) ? ` · added for <b>${e(behalf(b))}</b>${b.on_behalf_how ? ' (' + e(b.on_behalf_how.replace('_', ' ')) + ')' : ''}` : ''}</p>
       <p class="privl"><span class="s ${priv(b, 'living') === 'no' ? 'ok' : 'unk'}">Living people: ${e(YN[priv(b, 'living')] || 'Not sure')}</span> <span class="s ${priv(b, 'children') === 'no' ? 'ok' : 'unk'}">Children: ${e(YN[priv(b, 'children')] || 'Not sure')}</span></p>
@@ -310,7 +342,33 @@ window.FFPond = (() => {
     document.querySelectorAll('.compare-more').forEach(el => {
       el.addEventListener('toggle', () => { if (el.open) paint(el,d.files); });
     });
+    if (typed) await putTyped(typed);
     paint(document,d.files);
+    return true;
+  }
+  // Words typed in any open box, and which boxes were open. `saved` is the box whose words were just stored.
+  const BOXES = '.edbox,.askbox,.conbox,.piecebox,.wheelbox';
+  function takeTyped(saved) {
+    const wheels = [...document.querySelectorAll('.wheelbox:not([hidden])')].filter(b => b.querySelector('fieldset')).map(b => b.id);
+    const pieces = [...document.querySelectorAll('.piecebox input')].filter(i => i.value && i.id !== saved).map(i => i.id);
+    const open = [...document.querySelectorAll(BOXES)].filter(b => b.id && b.id !== saved && !b.hidden && !b.matches('.wheelbox')).map(b => b.id);
+    const vals = [...document.querySelectorAll('.part input[id],.part textarea[id],.part select[id]')]
+      .filter(i => !i.dataset.mv && !(saved && (i.id === saved || i.closest('#' + CSS.escape(saved)))))
+      .filter(i => i.type === 'checkbox' ? i.checked !== i.defaultChecked : i.tagName === 'SELECT' ? i.selectedIndex > 0 : i.value !== i.defaultValue)
+      .map(i => ({ id: i.id, value: i.type === 'checkbox' ? i.checked : i.value, base: i.dataset.base }));
+    return { wheels, pieces, open, vals };
+  }
+  async function putTyped(t) {
+    for (const id of t.wheels) await wheelBox(id.slice(3));
+    t.pieces.forEach(id => pieceBox(id.slice(3)));
+    t.open.forEach(id => { const b = document.getElementById(id); if (b) b.hidden = false; });
+    t.vals.forEach(v => { const i = document.getElementById(v.id); if (!i) return;
+      if (i.type === 'checkbox') i.checked = v.value; else i.value = v.value;
+      if (v.base !== undefined) i.dataset.base = v.base; const more = i.closest('details'); if (more) more.open = true; });
+  }
+  function pieceBox(id) {
+    const bx = document.getElementById('art-' + id); if (!bx) return;
+    if (!bx.querySelector('.piecebox')) bx.querySelector('.acts').insertAdjacentHTML('afterend', `<div class="piecebox"><label for="pc-${e(id)}">What is the piece?</label><input type="text" id="pc-${e(id)}" maxlength="200" placeholder="Spoon from Niagara"><div class="row"><button type="button" data-piecesend="${e(id)}">Add the piece</button></div><p class="mut">The photo of everything stays as it is.</p></div>`);
   }
   function frames(d, fs, arts, art) {
     return `<ul class="pfr">${fs.map(f => `<li>
@@ -342,7 +400,7 @@ window.FFPond = (() => {
       ${x.suggestion_kind === 'add_relative' && x.suggestion && (Array.isArray(x.suggestion.people) || Array.isArray(x.suggestion.changes)) ? `<div class="sugg"><p><b>${e(SK.add_relative)}</b></p>${relChain(x)}</div>`
         : x.suggestion_kind ? `<div class="sugg"><p><b>${e(SK[x.suggestion_kind] || 'A suggestion')}</b></p><dl class="kvl">${sugRows(x.suggestion || {})}</dl><p class="mut">Accepting it doesn’t change the archive by itself. Add it the usual way when you’re happy with it.</p></div>` : ''}
       <button type="button" class="pen" data-edit="${e(x.id)}" aria-label="Edit your wording for this thing">✎ <span>Edit</span></button>
-      <div class="edbox" id="ed-${e(x.id)}" hidden>${T.map(([f, l]) => `<label for="e-${f}-${e(x.id)}">${l}</label>${f === 'memory_text' ? `<textarea id="e-${f}-${e(x.id)}" data-f="${f}">${e(ed(x, f) || '')}</textarea>` : `<input type="text" id="e-${f}-${e(x.id)}" data-f="${f}" value="${e(ed(x, f) || '')}">`}`).join('')}
+      <div class="edbox" id="ed-${e(x.id)}" hidden>${T.map(([f, l]) => `<label for="e-${f}-${e(x.id)}">${l}</label>${f === 'memory_text' ? `<textarea id="e-${f}-${e(x.id)}" data-f="${f}" data-base="${e(ed(x, f) || '')}">${e(ed(x, f) || '')}</textarea>` : `<input type="text" id="e-${f}-${e(x.id)}" data-f="${f}" data-base="${e(ed(x, f) || '')}" value="${e(ed(x, f) || '')}">`}`).join('')}
         <div class="row"><button type="button" data-save="${e(x.id)}">Save wording</button><button type="button" class="q" data-cancel="${e(x.id)}">Cancel</button></div></div>
       ${rows.filter(r => r.hits.length).map(renderMatch).join('')}
       ${weak.length ? `<details class="compare-more"><summary>${pl(weak.length, 'possible connection', 'possible connections')} to check</summary>
@@ -382,20 +440,63 @@ window.FFPond = (() => {
     if (ok) sayP(ok); return true;
   }
   const curArc = () => X.arc();
-  async function again(focusSel) { const a = curArc(); const id = location.hash.split('/').pop(); await batch(a, id); if (focusSel) { const el = document.querySelector(focusSel); el && el.focus(); } }
+  async function again(focusSel, saved) {
+    const a = curArc(), id = location.hash.split('/').pop();
+    if (await batch(a, id, { saved }) === false) { sayP('Saved, but the page couldn’t refresh. Your other words are still here.'); return false; }
+    if (focusSel) { const el = document.querySelector(focusSel); el && el.focus(); }
+    return true;
+  }
+  // A message beside the item itself: with many items, the line at the top is far out of sight.
+  function sayBy(id, text) {
+    const bx = document.getElementById('art-' + id); if (!bx) return;
+    bx.querySelector('.clash')?.remove();
+    bx.querySelector('.acts').insertAdjacentHTML('beforebegin', `<p class="err clash" role="alert">${e(text)}</p>`);
+  }
+  // What the database holds for one item right now, so a second keeper never saves over the first without seeing it.
+  async function fresh(id) {
+    const { data, error } = await X.sb.from('contribution_artifact').select('*').eq('id', id).limit(1);
+    return error || !data || !data[0] ? null : data[0];
+  }
+  // One change at a time, in the order they were pressed: a quick second press waits for the first to finish.
+  let turn = Promise.resolve();
+  const inTurn = job => (turn = turn.then(job, job));
+  async function review(id, action, message, pressed) {
+    const seen = artOf(id) || pressed, now = await fresh(id);
+    if (!seen || !now) { sayBy(id, 'That didn’t save. Please try again.'); return false; }
+    if (now.status !== seen.status || String(now.reviewed_at || '') !== String(seen.reviewed_at || '')) {
+      const name = (STATUS[now.status] || STATUS.awaiting_review)[1];
+      if (await again()) sayBy(id, `Another keeper changed this while you had it open. It’s now marked “${name}”. Nothing of yours was saved. Press again if you still want to change it.`);
+      return false;
+    }
+    if (!await rpc('pond_review', message ? { p_artifact: id, p_action: action, p_message: message } : { p_artifact: id, p_action: action })) { sayBy(id, 'That didn’t save. Please try again.'); return false; }
+    return true;
+  }
+  async function saveWords(id) {
+    const bx = document.getElementById('ed-' + id); if (!bx) return;
+    const ed_ = {}, clash = [];
+    const changed = [...bx.querySelectorAll('[data-f]')].filter(i => i.value.trim() !== i.dataset.base.trim());
+    if (!changed.length) { sayBy(id, 'Nothing has changed yet.'); return; }
+    const now = await fresh(id); if (!now) { sayBy(id, 'That didn’t save. Your words are still here. Please try again.'); return; }
+    changed.forEach(i => { const f = i.dataset.f, theirs = String(ed(now, f) || ''), mine = i.value.trim();
+      if (theirs.trim() !== i.dataset.base.trim() && theirs.trim() !== mine) { clash.push(`${bx.querySelector(`label[for="${CSS.escape(i.id)}"]`).textContent}: “${theirs || 'left empty'}”`); i.dataset.base = theirs; }
+      ed_[f] = mine; });
+    if (clash.length) { sayBy(id, `Another keeper saved this while you were typing. ${clash.join('. ')}. Your words are still in the boxes. Press Save wording again to use yours instead.`); return; }
+    if (!await rpc('pond_edit', { p_artifact: id, p_editorial: ed_ })) { sayBy(id, 'That didn’t save. Your words are still here. Please try again.'); return; }
+    if (await again(`[data-edit="${CSS.escape(id)}"]`, 'ed-' + id)) sayP('Your wording is saved. What they sent is kept too.');
+  }
 
   document.addEventListener('click', async ev => {
     const t = ev.target.closest('button'); if (!t || !X || !document.querySelector('.part, .famp, .pondl')) return;
     const d = t.dataset;
     if (d.dl) { const epoch=X.access?.epoch(); if(!available(epoch))return; t.disabled = true; const u = await viewUrl(d.dl, true); t.disabled = false; if (!available(epoch)||!t.isConnected)return; if (u) { const l = document.createElement('a'); l.href = u; l.rel = 'noopener noreferrer'; l.target = '_blank'; l.click(); } else sayP('Couldn’t open the original. Please try again.'); }
     else if (d.act) { const A = { accept: 'Accepted. Nothing is shown to anyone yet.', defer: 'Saved for later.', decline: 'Declined. The pictures are kept, not deleted.', reopen: 'Undone.' };
-      if (await rpc('pond_review', { p_artifact: d.art, p_action: d.act }, A[d.act])) await again(`#art-${CSS.escape(d.art)} [data-act="${d.act === 'reopen' ? 'accept' : d.act}"]`), sayP(A[d.act]); }
+      const was = artOf(d.art); await inTurn(async () => { if (await review(d.art, d.act, null, was) && await again(`#art-${CSS.escape(d.art)} [data-act="${d.act === 'reopen' ? 'accept' : d.act}"]`)) sayP(A[d.act]); }); }
     else if (d.ask) { const bx = document.getElementById('ask-' + d.ask); bx.hidden = !bx.hidden; if (!bx.hidden) bx.querySelector('textarea').focus(); }
     else if (d.asksend) { const m = (document.getElementById('aq-' + d.asksend).value || '').trim(); if (!m) { sayP('Type your question first.'); return; }
-      if (await rpc('pond_review', { p_artifact: d.asksend, p_action: 'needs_clarification', p_message: m })) { await again(`#art-${CSS.escape(d.asksend)} [data-ask]`); sayP('Question saved.'); } }
+      const was = artOf(d.asksend); await inTurn(async () => { if (await review(d.asksend, 'needs_clarification', m, was) && await again(`#art-${CSS.escape(d.asksend)} [data-ask]`, 'ask-' + d.asksend)) sayP('Question saved.'); }); }
     else if (d.con) { const bx = document.getElementById('con-' + d.con); bx.hidden = !bx.hidden; if (!bx.hidden) bx.querySelector('select').focus(); }
     else if (d.consend) { const id = d.consend, rel = document.getElementById('cr-' + id).value, to = document.getElementById('ct-' + id).value || null, note = document.getElementById('cn-' + id).value.trim() || null;
-      if (await rpc('pond_link', { p_from: id, p_relation: rel, p_to_artifact: to, p_note: note })) { await again(`#art-${CSS.escape(id)} [data-con]`); sayP('Connection saved.'); } }
+      if (await rpc('pond_link', { p_from: id, p_relation: rel, p_to_artifact: to, p_note: note })) { if (await again(`#art-${CSS.escape(id)} [data-con]`, 'con-' + id)) sayP('Connection saved.'); } }
     else if (d.lk || d.pair) {
       const id = d.first || d.pair, select = document.getElementById('rel-' + id);
       const reject = d.st === 'rejected', rel = reject ? null : select?.value;
@@ -413,27 +514,24 @@ window.FFPond = (() => {
             }
           }
         }
-        await again(); sayP(reject ? 'Marked not related. Both are kept.' : 'Kept both, connected.');
+        if (await again()) sayP(reject ? 'Marked not related. Both are kept.' : 'Kept both, connected.');
       } finally { buttons.forEach(el => el.disabled = false); }
     }
     else if (d.edit) { const bx = document.getElementById('ed-' + d.edit); bx.hidden = !bx.hidden; if (!bx.hidden) bx.querySelector('input,textarea').focus(); }
     else if (d.cancel) { document.getElementById('ed-' + d.cancel).hidden = true; document.querySelector(`[data-edit="${CSS.escape(d.cancel)}"]`).focus(); }
-    else if (d.save) { const bx = document.getElementById('ed-' + d.save), ed = {}; bx.querySelectorAll('[data-f]').forEach(i => { ed[i.dataset.f] = i.value.trim(); });
-      if (await rpc('pond_edit', { p_artifact: d.save, p_editorial: ed })) { await again(`[data-edit="${CSS.escape(d.save)}"]`); sayP('Your wording is saved. What they sent is kept too.'); } }
-    else if (d.piece) { const id = d.piece, bx = document.getElementById('art-' + id); let f = bx.querySelector('.piecebox');
-      if (!f) { bx.querySelector('.acts').insertAdjacentHTML('afterend', `<div class="piecebox"><label for="pc-${e(id)}">What is the piece?</label><input type="text" id="pc-${e(id)}" maxlength="200" placeholder="Spoon from Niagara"><div class="row"><button type="button" data-piecesend="${e(id)}">Add the piece</button></div><p class="mut">The photo of everything stays as it is.</p></div>`); }
-      document.getElementById('pc-' + id).focus(); }
+    else if (d.save) { t.disabled = true; try { await inTurn(() => saveWords(d.save)); } finally { t.disabled = false; } }
+    else if (d.piece) { pieceBox(d.piece); document.getElementById('pc-' + d.piece)?.focus(); }
     else if (d.wheelopen) { await wheelBox(d.wheelopen); }
     else if (d.wheelapply) { await wheelApply(d.wheelapply, t); }
     else if (d.piecesend) { const id = d.piecesend, v = document.getElementById('pc-' + id).value.trim(); if (!v) { sayP('Type what the piece is.'); return; }
-      if (await rpc('pond_new_item', { p_parent: id, p_kind: 'treasure', p_title: v })) { await again(`#art-${CSS.escape(id)} [data-piece]`); sayP(`Piece added: ${v}.`); } }
+      if (await rpc('pond_new_item', { p_parent: id, p_kind: 'treasure', p_title: v })) { if (await again(`#art-${CSS.escape(id)} [data-piece]`, 'pc-' + id)) sayP(`Piece added: ${v}.`); } }
   });
   document.addEventListener('change', async ev => {
     const s = ev.target.closest('select[data-mv]'); if (!s || !s.value) return;
     const v = s.value, fid = s.dataset.mv; let args = { p_file: fid };
     if (v.startsWith('role:')) args.p_part_role = v.slice(5); else if (v.startsWith('art:')) args.p_artifact = v.slice(4); else args.p_artifact = null;
     if (v.startsWith('role:')) { const f = detail()?.files.find(x => x.id === fid); args.p_artifact = f ? f.artifact_id : null; }
-    if (await rpc('pond_set_file', args)) { await again(`#mv-${CSS.escape(fid)}`); sayP('Picture moved.'); }
+    if (await rpc('pond_set_file', args)) { if (await again(`#mv-${CSS.escape(fid)}`)) sayP('Picture moved.'); }
   });
 
   // ---------- "Add to Wheel": an explicit keeper step after review (keeper slices 0035) ----------
