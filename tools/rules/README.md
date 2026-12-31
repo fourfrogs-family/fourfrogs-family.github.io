@@ -7,7 +7,7 @@ archives and the main site, and a pull request that breaks one turns red.
 | Rule | Halley's words or source | Checked by | Proven on (fails before, passes after) |
 |---|---|---|---|
 | **STAGE** The Wheel, map or picture keeps its size and place while you step through | "should NOT change as you navigate" (30 Dec); fixed rule (13 Dec) | standing_rules.js | gh 338, live 31 Dec: fails (the Wheel changes by 44 px at 1400 wide). gh 364: passes on computers |
-| **BUTTONS** A control never moves or resizes while you step through | "I HATE MOVING BUTTONS" (30 Dec) | standing_rules.js, nav_position_check.js, nav_controls_check.js | gh 318: the Tag button slid 206 px before, not after |
+| **BUTTONS** A control never moves or resizes while you step through | "I HATE MOVING BUTTONS" (30 Dec) | standing_rules.js, nav_position_check.js, nav_controls_check.js | gh 318: the Tag button slid 206 px before, not after. Header, 31 Dec: at 320 px with Bigger text the family name flickered by itself; fails before, passes after |
 | **ROW** Buttons side by side match | 30 Dec, Discoveries | standing_rules.js | gh 368: fails before, passes after |
 | **REPEAT** No words that repeat what a control shows | "the chart should tell you what it is" (30 Dec) | standing_rules.js | live 31 Dec: fails; gh 364: passes |
 | **TEXT** Nothing under 15 px | 26 Dec | standing_rules.js, text_floor_26dec.py | gh 299: 14 px before, none after |

@@ -143,9 +143,14 @@ async function context(browser, tree, [, w, h, big, nofonts]) {
   await ctx.addInitScript(b => { try { if (b) localStorage.setItem('ff-bigger-text', '1'); } catch (e) {} }, big);
   return ctx;
 }
+// every letter shape the page may use, loaded before anything is measured: a font that arrives between two presses moves things by itself
+const fontsIn = pg => pg.evaluate(() => Promise.race([Promise.all([...document.fonts].map(f => f.status === 'loaded' || f.status === 'error' ? 0 : f.load().catch(() => 0))), new Promise(ok => setTimeout(ok, 8000))]).then(() => 0));
+// things that never sit still: watched for half a second, frame by frame, with nobody touching the page
+const restless = pg => pg.evaluate(() => new Promise(done => { const all = [...document.querySelectorAll('button,select,a[href],h1,h2')].filter(e => e.checkVisibility({ visibilityProperty: true }) && !e.closest('.leaflet-pane,svg,footer')), now = e => { const r = e.getBoundingClientRect(); return [r.top, r.height, r.width].map(Math.round).join(); }, was = all.map(now), n = all.map(() => 0), t0 = performance.now();
+  (function tick() { all.forEach((e, i) => { const v = now(e); if (v !== was[i]) { was[i] = v; n[i]++; } }); if (performance.now() - t0 < 500) requestAnimationFrame(tick); else { const id = new Set(); all.forEach((e, i) => { if (n[i] < 4) return; const own = e.id ? '#' + e.id : e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/)[0] : ''); id.add(own); }); done([...id]); } })(); }));
 async function settle(pg, o, min) {   // wait until nothing moves: three equal looks in a row
-  await pg.waitForTimeout(min); let last = '', same = 0, m;
-  for (let i = 0; i < 25; i++) { m = await pg.evaluate(LOOK, { ...o, full: 0 }); const s = JSON.stringify([m.stage, m.ctl, m.y]); same = s === last ? same + 1 : 0; last = s; if (same >= 2) break; await pg.waitForTimeout(110); }
+  await pg.waitForTimeout(min); await fontsIn(pg); let last = '', same = 0, m;
+  for (let i = 0; i < 25; i++) { m = await pg.evaluate(LOOK, { ...o, full: 0 }); const s = JSON.stringify([m.stage, m.ctl, m.y]); same = s === last && await pg.evaluate(() => document.fonts.status === 'loaded') ? same + 1 : 0; last = s; if (same >= 2) break; await pg.waitForTimeout(110); }
   return m;
 }
 const off = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
@@ -161,7 +166,9 @@ async function visit(browser, tree, prefix, job, size) {
     if (walk && walk.open) { await pg.waitForTimeout(700); await press(walk.open); }   // phones fold the controls away: open them, so they are checked too
     if (walk && walk.pre) { await settle(pg, { ...o, within: '' }, 700); for (const s of walk.pre) { if (!(await pg.evaluate(q => { const e = document.querySelector(q); if (!e) return false; e.click(); return true; }, s))) return { ...res, absent: 1 }; await pg.waitForTimeout(300); } }
     let was = await settle(pg, o, walk && walk.slow ? 1600 : 700); const full = async i => { const m = await pg.evaluate(LOOK, o); m.bad.forEach(b => put(b.rule, b.el, b.d)); if (!i) res.first = m; };
-    await full(0); if (!walk) return res;
+    await full(0);
+    const jitter = await restless(pg); for (const k of jitter) put('BUTTONS', k, 'keeps changing size by itself', 1); const jumpy = k => jitter.some(x => k.endsWith(x) || k.includes(x + '('));
+    if (!walk) return res;
     const start = was, first = {}; for (const k in was.ctl) first[was.ctl[k].u] = [k, was.ctl[k].r]; const moved = (kind, k, a, b, i) => { const n = off(a, b); if (n > 1.5) put(kind, k, `${say(a, b)} after ${i} press${i > 1 ? 'es' : ''}`, n); };
     for (let i = 1; i <= walk.steps; i++) {
       if (!(await press(walk.next))) break;
@@ -169,7 +176,7 @@ async function visit(browser, tree, prefix, job, size) {
       res.steps++;
       const m = await settle(pg, o, walk.slow ? 350 : 220);
       for (const k in start.stage) if (m.stage[k]) moved('STAGE', k, start.stage[k], m.stage[k], i); else put('STAGE', k, 'disappears', 999);
-      for (const k in m.ctl) { const c = m.ctl[k]; if (!first[c.u]) first[c.u] = [k, c.r]; else moved('BUTTONS', first[c.u][0], first[c.u][1], c.r, i); }
+      for (const k in m.ctl) { const c = m.ctl[k]; if (!first[c.u]) first[c.u] = [k, c.r]; else if (!jumpy(first[c.u][0])) moved('BUTTONS', first[c.u][0], first[c.u][1], c.r, i); }
       await full(i);
     }
   } finally { await ctx.close(); }

@@ -334,7 +334,11 @@
       if (inMore) more.setAttribute('aria-describedby', 'ffx-view'); else more.removeAttribute('aria-describedby');
       identify();
     }
-    fit(); if (window.ResizeObserver) { var fitRO = new ResizeObserver(fit); fitRO.observe(el); if (nameB) fitRO.observe(nameB); }   // v1.1.9: also when the page's own styles squeeze the name (06 F-cl-b)
+    // 31 Dec 2026: fitting the name changes the name's size, which asked for another fit, without end: on a 320 px phone with Bigger text
+    // it flipped between two forms about 50 times a second. Only a change in the room it has asks for a new fit.
+    var fitted = '', sizes = function () { var a = el.querySelector('.ffs-brand'); return [el.clientWidth, a ? Math.round(a.getBoundingClientRect().width) : 0].join(); };
+    var fitOnce = fit; fit = function () { fitOnce(); fitted = sizes(); };
+    fit(); if (window.ResizeObserver) { var fitRO = new ResizeObserver(function () { if (sizes() !== fitted) fit(); }); fitRO.observe(el); if (nameB) fitRO.observe(nameB); }   // v1.1.9: also when the page's own styles squeeze the name (06 F-cl-b)
     addEventListener('resize', fit);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fit);   // v1.1.19: Safari says "ready" before the name's typeface has arrived
