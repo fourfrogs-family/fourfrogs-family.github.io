@@ -123,7 +123,9 @@
     + '.ffq-x{display:inline-flex;align-items:center;justify-content:center;width:36px;height:40px;padding:0;border-radius:50%;visibility:hidden}.ffq.has .ffq-x{visibility:visible}'
     + '.ffq-go,.ffq-close{display:none}'
     + '.ffq-out{position:absolute;z-index:1310;right:20px;top:calc(100% - 2px);width:min(460px,calc(100vw - 40px));max-height:min(70vh,620px);overflow-y:auto;overscroll-behavior:contain;padding:4px 8px 10px;border:1px solid #d8cfc0;border-radius:14px;background:#fff;box-shadow:0 12px 32px rgba(42,26,44,.2);color:#2a1a2c;font:400 15px/1.35 Inter,system-ui,sans-serif;text-align:left}'
-    + '.ffq-out[hidden]{display:none}.ffq-out h2{margin:10px 10px 2px;font:700 15px/1.3 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:none;color:#5c5262}'
+    + '.ffq-out[hidden]{display:none}.ffq-out h2{margin:0;padding:10px 10px 2px;font:700 20px/1.2 "Playfair Display",Georgia,serif;letter-spacing:0;text-transform:none;color:#351f38}'
+    // each group starts with a line and a heading in the archive's heading face, so it can't be taken for a result (Halley, 30 Dec: "need to stand out more")
+    + '.ffq-out section+section{margin-top:8px;border-top:1px solid #8a6a8d}'
     + '.ffq-out ul{list-style:none;margin:0;padding:0}.ffq-out li a{display:flex;flex-direction:column;justify-content:center;min-height:44px;padding:5px 10px;border-radius:10px;color:#2a1a2c!important;text-decoration:none!important}'
     + '.ffq-out li a:hover{background:#f6f1e8}.ffq-out :focus-visible{outline:3px solid #2a1a2c;outline-offset:-3px}.ffq-out li b{font-weight:600}.ffq-out li mark{background:#eef2c4;color:inherit;border-radius:3px}'
     + '.ffq-out li small{font-size:15px;color:#5c5262}.ffq-out .ffq-all{display:flex;align-items:center;min-height:44px;padding:0 10px;text-decoration:underline;text-underline-offset:.25em}'
@@ -159,7 +161,9 @@
       return w && n.length === rest.replace(/[^\p{L}\p{N}]+$/u, '').length ? esc(lead) + '<mark>' + esc(rest.slice(0, w.length)) + '</mark>' + esc(rest.slice(w.length)) : esc(p);
     }).join('');
   }
-  function row(h, q) { var x = h.r.x, s = [x.y, x.s].filter(Boolean).join(' \u00b7 '); return '<li><a href="' + esc(x.u) + '"' + (h.r.k === 'place' ? ' data-place="' + esc(x.i) + '"' : '') + '><b>' + mark(x.n, q) + '</b>' + (s ? '<small>' + esc(s) + '</small>' : '') + '</a></li>'; }
+  // one place name, spelled out ("Englevale / Hanson Twp., North Dakota" shows as "Englevale, North Dakota"); the search still finds the other names
+  function spot(t) { return t && window.FFPlace && / \/ |\bTwp\.|\bCo\.,/.test(t) ? FFPlace.short(t) : t; }
+  function row(h, q) { var x = h.r.x, name = h.r.k === 'grave' ? String(x.n).replace(/^(Buried in )(.+)$/, function (m, a, b) { return a + spot(b); }) : x.n, s = [x.y, h.r.k === 'paper' ? x.s : spot(x.s)].filter(Boolean).join(' \u00b7 '); return '<li><a href="' + esc(x.u) + '"' + (h.r.k === 'place' ? ' data-place="' + esc(x.i) + '"' : '') + '><b>' + mark(name, q) + '</b>' + (s ? '<small>' + esc(s) + '</small>' : '') + '</a></li>'; }
   /* a page that can show only what matches a word, or only one person's things: this search drives it, so the page needs
      no box of its own. f = the page's own (now hidden) field, v = its view, say = how the choice reads, bar = what the
      notice goes under. pick = the field is a chooser of people (Family records): l = its list, x = its clear button. */
