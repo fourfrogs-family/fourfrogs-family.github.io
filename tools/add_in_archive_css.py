@@ -81,9 +81,13 @@ def build():
     head = ('/* Built by tools/add_in_archive_css.py from account/account.css + add/add.css: the Add something form inside a\n'
             '   family archive page (Halley 26 Dec 2026: stay in the archive\'s own view). Do not edit by hand. */\n')
     pin = S + '{color-scheme:light;color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif}\n'
-    # on phones and tablets the archive's own tab bar is fixed at the bottom: Next thing / Send sit just above it, never under it
-    pin += '@media (max-width:899px){html.ffs-has-tabs:not(.ffs-tabs-off) ' + S + ' .bar{bottom:var(--ffs-tabh,64px)}'
-    pin += 'html.ffs-has-tabs:has(' + S + ' #form:not([hidden]) #bar:not([hidden])) .fffb{margin-bottom:104px}}\n'   # Tell us sits above Send, never on it
+    # on phones and tablets the archive's own tab bar is fixed at the bottom: the two buttons sit just above it, at the same
+    # height whether the tab bar is showing or put away, and Tell us waits at the end of the page instead of floating over a field
+    pin += 'html.ff-bar-on{scroll-padding-bottom:120px}html.ff-bar-on body{padding-bottom:104px}\n'
+    pin += '@media (max-width:899px){html.ffs-has-tabs:not(.ffs-tabs-off) ' + S + ' .bar{bottom:var(--ffs-tabh,64px);padding-bottom:8px}'
+    pin += 'html.ffs-has-tabs.ffs-tabs-off ' + S + ' .bar{padding-bottom:calc(var(--ffs-tabh,64px) + 8px)}'
+    pin += 'html.ff-bar-on.ffs-has-tabs{scroll-padding-bottom:calc(var(--ffs-tabh,64px) + 120px)}html.ff-bar-on.ffs-has-tabs body{padding-bottom:calc(var(--ffs-tabh,64px) + 104px)!important}'
+    pin += 'html.ff-bar-on .fffb:not(.dock){position:static!important;width:max-content;margin:16px auto}}\n'
     body = '\n'.join(scope(strip_comments(open(f, encoding='utf-8').read())) for f in SRC)
     return head + body.replace(S + '{color-scheme:light dark;', S + '{') + '\n' + pin
 

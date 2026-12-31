@@ -1,7 +1,7 @@
 /* Add something (15 Dec 2026): on top of /account/account.css tokens. Compact: one slim title row, the first choice
    right under it, controls in fixed places (Next thing / Send stay in the bar at the bottom of the screen). */
 html.ff-big{zoom:1.25}
-body.add main{max-width:760px;margin:0 auto;padding-bottom:96px}
+body.add main{max-width:760px;margin:0 auto}
 body.add .head{margin-bottom:6px;min-height:32px}
 body.add h1{font:600 17px/1.2 Inter,system-ui,sans-serif}
 .top .q{border-color:#8a6a8d;background:transparent;color:#f8f5ee;min-height:44px}
@@ -56,10 +56,12 @@ legend{font-weight:600;padding:0;margin:0 0 6px}
 .item>h2{display:flex;flex-wrap:wrap;gap:0 6px;align-items:baseline}.item>h2 .mut{font-weight:400}
 
 button.sm{font-size:15px}
-.bar{position:sticky;bottom:0;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;margin-top:8px;background:var(--bg);border-top:1.5px solid var(--line)}
-.bar button{min-height:52px;font-size:17px;flex:1 1 90px}
-.bar #count{flex:1 1 100%;order:-1}
-.bar #count:empty{display:none}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:4;display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin:0;padding:4px max(16px,calc(50% - 364px)) calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1.5px solid var(--line)}
+.bar button{min-height:52px;font-size:17px;line-height:1.15;width:100%;margin:0}
+.bar #send,.bar #go,.bar #retry{grid-column:2}
+.bar #count{grid-column:1/-1;order:-1;min-height:24px}
+html.ff-bar-on{scroll-padding-bottom:120px}
+html.ff-bar-on body{padding-bottom:104px}
 .bar #count.warn{color:light-dark(#8a1c1c,#ffb3b3);font-weight:600}
 .yn{margin:8px 0}
 .pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:2px solid var(--lav);border-radius:99px;font-weight:600;margin:0;cursor:pointer}
@@ -125,3 +127,10 @@ body.add .backfam{display:inline-flex;align-items:center;min-height:44px;font-we
 .allw[hidden]{display:none}
 @media (min-width:421px){.done li button{flex:none}}
 @media (max-width:420px){.done li{flex-wrap:wrap;justify-content:flex-end;padding:6px 8px 0}.done .w{flex:1 1 calc(100% - 92px)}.done li button{flex:none}}
+
+/* 31 Dec 2026: taken out, not lost */
+.gone{list-style:none;margin:0 0 8px;padding:0}
+.gone[hidden]{display:none}
+.gone li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:4px 0;border-top:1px solid var(--line)}
+.gone .w{flex:1 1 90px;overflow-wrap:anywhere}
+#limits,#addNote{margin:0}
