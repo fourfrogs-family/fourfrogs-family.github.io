@@ -17,7 +17,7 @@ directory notice) are printed exactly as the Research Desk / Marketing / Counsel
   - internal review fields (rec numbers, _note, _held, keywords) never reach the page text.
 Without JavaScript the tools stay hidden and every guide is listed.
 """
-import html, json, os, re, sys
+import html, json, os, re, subprocess, sys
 
 root = os.getcwd()
 data = json.load(open(os.path.join(root, 'tools/resources/resources.json'), encoding='utf-8'))
@@ -131,6 +131,8 @@ def card(it):
         rows += [('Accessibility', 'Not yet checked'), ('Relationship', 'External directory' if it.get('dir') else 'External resource'),
                  ('Four Frogs last checked', it.get('checked', data['checked']))]
     dl = ''.join(f'<dt>{e(k)}</dt><dd>{e(v)}</dd>' for k, v in rows)
+    if it.get('notice'):   # a service that has paused or changed: said before the link
+        first = f'<p>{e(it["notice"])}</p>' + first
     if it.get('dir'):
         first += f'<p>{e(DIR_NOTE)}</p>'   # Counsel G4 directory notice, shown before the link
     first = f'<div class="first">{first}</div>' if first else ''
@@ -206,7 +208,7 @@ function run(){
 }
 function setKey(k){key=k;keys.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.k===k));});}
 function reveal(){var c=cards.filter(function(c){return !c.hidden;}).sort(function(x,y){return x.getBoundingClientRect().top-y.getBoundingClientRect().top;})[0];
-  var t=document.querySelector('header.top'),hb=t?t.getBoundingClientRect().bottom:0;if(c&&c.getBoundingClientRect().top>innerHeight*0.6)scrollBy(0,c.getBoundingClientRect().top-hb-8);}
+  var t=document.getElementById('ffh'),hb=t&&getComputedStyle(t).position==='sticky'?t.getBoundingClientRect().bottom:0;if(c&&c.getBoundingClientRect().top>innerHeight*0.6)scrollBy(0,c.getBoundingClientRect().top-hb-8);}
 keys.forEach(function(b){b.addEventListener('click',function(){setKey(b.dataset.k);run();reveal();});});
 q.addEventListener('input',function(){if(key)setKey('');run();});
 pl.addEventListener('change',function(){run();});
@@ -220,4 +222,6 @@ out.append('</div>\n</div>\n')
 out.append(tail.replace('</body>', js + '</body>', 1))
 os.makedirs(os.path.join(root, 'resources'), exist_ok=True)
 open(os.path.join(root, 'resources/index.html'), 'w', encoding='utf-8').write(''.join(out))
+# The shared header (Council navigation review, 31 Dec 2026) is stamped on by its own tool.
+subprocess.run([sys.executable, os.path.join(root, 'tools/site_header.py')], check=True)
 print('resources/index.html', len(items), 'resources')
