@@ -1,0 +1,50 @@
+# Standing rules, checked on every pull request
+
+Halley, 30 Dec 2026: "it feels like all the rules we built are not being paid attention to upon new changes". The rules
+existed, but most checks had to be remembered and run by hand. Now GitHub runs them on every pull request in the three
+archives and the main site, and a pull request that breaks one turns red.
+
+| Rule | Halley's words or source | Checked by | Proven on (fails before, passes after) |
+|---|---|---|---|
+| **STAGE** The Wheel, map or picture keeps its size and place while you step through | "should NOT change as you navigate" (30 Dec); fixed rule (13 Dec) | standing_rules.js | gh 338, live 31 Dec: fails (the Wheel changes by 44 px at 1400 wide). gh 364: passes on computers |
+| **BUTTONS** A control never moves or resizes while you step through | "I HATE MOVING BUTTONS" (30 Dec) | standing_rules.js, nav_position_check.js, nav_controls_check.js | gh 318: the Tag button slid 206 px before, not after |
+| **ROW** Buttons side by side match | 30 Dec, Discoveries | standing_rules.js | gh 368: fails before, passes after |
+| **REPEAT** No words that repeat what a control shows | "the chart should tell you what it is" (30 Dec) | standing_rules.js | live 31 Dec: fails; gh 364: passes |
+| **TEXT** Nothing under 15 px | 26 Dec | standing_rules.js, text_floor_26dec.py | gh 299: 14 px before, none after |
+| **HEAD** No page heading over 20 px; content does not slide down the page | 13 and 14 Dec | standing_rules.js, compact_header_check.js | main site 213: /app/ 22 px before, passes after |
+| **ASK** No questions outside Family Mysteries, hide and seek and Help | 25 Dec | no_questions_25dec.py, standing_rules.js | gh 345 put six back on 30 Dec: fails; the version before it: passes |
+| **ID** No internal numbers or process notes | 12 Dec | visitor_text.py, standing_rules.js | seeded: a record number put on a page fails |
+| **SAME** The three archives stay the same | 11 Dec | existing_checks.js | gh 364 without its two partners fails; with them, passes |
+| **TAP** 44 px, nothing on top | Bible 09, 06 | standing_rules.js | new breaks only; the older small ones are listed |
+| **SAYS** The pull request says what moves or looks different, and the rule it touches | 30 Dec | existing_checks.js, standing_rules.js | an empty or untrue line fails |
+| Words, links, versions, places, private things | each script's own header | the scripts in each archive's tools/ | |
+
+Every other `tools/*.py --check` in an archive runs too. If one passes on the live version and not on the change, it is
+listed as "an earlier fix may have been undone".
+
+**Only a new break turns a pull request red.** A break that is already live is listed. If the change touches that very thing
+and it is still wrong afterwards, it counts as new: whoever changes it leaves it right.
+
+**Every pull request carries two lines**, and 06's verdict and the publish card repeat them:
+
+    What moves or looks different: the picker moves to its own row under Depth; the Wheel is 10 px shorter
+    Standing rule it touches: the Wheel never changes size
+
+Each run prints the measured list, so the line is copied from it, not remembered.
+
+**An exception** is one line in the pull request, with Halley's own go-ahead. It is printed on every run and 06 confirms it:
+
+    Rule exception: STAGE. Halley, 31 Dec: "her words"
+
+**By hand**, from this repository, with the archives checked out beside it:
+
+    node tools/rules/standing_rules.js --site gh --base LIVE --head CHANGE            # LIVE and CHANGE are checkouts
+    node tools/rules/standing_rules.js --site gh --head LIVE --only "Wheel"           # everything wrong today
+    node tools/rules/existing_checks.js --site gh --base LIVE --head CHANGE --part quick
+
+**A new standing rule** is not done until it is here: add it to one of the scripts, run it on the version that broke it (it
+must fail) and on the fix (it must pass), and add the row above. Then move the pinned commit in the three archives'
+`.github/workflows/standing-rules.yml`.
+
+**Not measured by a machine:** whether words are compelling, whether a page has a point of view, Safari, Firefox, real phones,
+and screen readers. 06 still looks at those. The logs are public, so nothing here prints page text or anyone's name.
