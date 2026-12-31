@@ -270,13 +270,17 @@ WAIT = """<section class="first" id="waitlist" aria-labelledby="h-wl">
  <h2 id="h-wl">Join the waitlist</h2>
  <form class="wl" id="wl" novalidate>
   <label for="wl-email">Email address</label>
-  <div class="wl-row"><input id="wl-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="wl-notice wl-msg" /><button class="btn" id="wl-go" type="submit">Join the waitlist</button></div>
+  <p class="notice" id="wl-notice">For anyone 18 or older. We&rsquo;ll email a confirmation, then occasional updates, invitations to give feedback, and opening news.</p>
+  <div class="wl-row"><input id="wl-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="wl-notice wl-more wl-msg" /><button class="btn" id="wl-go" type="submit">Join the waitlist</button></div>
   <p class="wl-msg" id="wl-msg" role="status" aria-live="polite"></p>
-  <p class="notice" id="wl-notice">Free for anyone 18 or older. Joining doesn&rsquo;t reserve an archive. We&rsquo;ll send one confirmation email, then occasional updates, invitations to give feedback, and news about when family archives open. <a href="/privacy/">Privacy notice</a></p>
+  <p class="notice" id="wl-more">Free to join. Joining doesn&rsquo;t reserve an archive. <a href="/privacy/">Privacy notice</a></p>
   <div class="wl-trap" aria-hidden="true"><label for="wl-web">Leave this empty</label><input id="wl-web" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
  </form>
 </section>"""
-WAIT_CSS = """.first{margin:0 0 32px;max-width:44em}
+WAIT_CSS = """  /* phones: Tell us steps aside while someone is in the waitlist form, so it never covers the field */
+  @media (max-width:599px){body:has(#wl:focus-within) .fffb{visibility:hidden}}
+.pause-all .link{padding:12px 0}
+.first{margin:0 0 32px;max-width:44em}
 .wl-row{display:flex;flex-wrap:wrap;gap:12px}
 .wl-row input[type=email]{flex:1 1 16em;width:auto}
 @media (max-width:600px){.wl-row .btn{flex:1 1 100%}}
