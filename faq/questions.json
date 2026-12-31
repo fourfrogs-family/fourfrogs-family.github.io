@@ -48,7 +48,7 @@
 {
 "id": "06",
 "q": "When will you launch?",
-"a": "We’re aiming to launch in early 2027. That’s an aim, not a promise: we’re taking the time to get things right. If you’ve joined the waitlist, we’ll tell you when we’re ready.",
+"a": "We’re aiming to launch in early 2027. That’s an aim, not a promise: we’re taking the time to get things right. If you’ve joined the main waitlist, we’ll tell you when we’re ready. The family and friends waitlist sends one email, to confirm you’ve joined.",
 "sum": "",
 "topic": "Waitlist and early access",
 "url": "/faq/q/when-will-you-launch/",
@@ -57,8 +57,8 @@
 {
 "id": "07",
 "q": "How much will it cost?",
-"a": "There is nothing to pay during this family preview, and joining the waitlist is free. Any ways to pay or support us are on our Family & Friends page. Paying never opens an archive.",
-"sum": "There is nothing to pay during this family preview, and joining the waitlist is free.",
+"a": "For the first 50 founding families, building your Family Wheel and looking after it costs $99 for one year, $149 for three years or $199 for five. You pay once, and it doesn’t renew. Payments are paused for now, and joining the waitlist is free. The details are on our Prices page. Paying never opens an archive.",
+"sum": "$99 for one year, $149 for three years or $199 for five, for the first 50 founding families. Payments are paused for now.",
 "topic": "Waitlist and early access",
 "url": "/faq/q/how-much-will-it-cost/",
 "edit": 0
@@ -66,7 +66,7 @@
 {
 "id": "08",
 "q": "What is the waitlist for?",
-"a": "The waitlist is a way to hear when Four Frogs Family is ready. If you joined on or after 7 December 2026, it also covers occasional progress updates and opportunities to give feedback. If you joined earlier, we’ll only use your email to tell you when we’re ready unless you choose to receive more. Joining is free and doesn’t reserve or purchase an archive. See our privacy notice.",
+"a": "The waitlist is a way to hear when Four Frogs Family is ready. If you joined on or after 7 December 2026, it also covers occasional progress updates and opportunities to give feedback. If you joined earlier, we’ll only use your email to tell you when we’re ready unless you choose to receive more. The family and friends waitlist is separate: we send one email, to confirm you’ve joined. Joining is free and doesn’t reserve or purchase an archive. See our privacy notice.",
 "sum": "",
 "topic": "Waitlist and early access",
 "url": "/faq/q/what-is-the-waitlist-for/",

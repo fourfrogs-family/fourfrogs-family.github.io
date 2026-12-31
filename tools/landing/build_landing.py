@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """(14 Dec 2026, thread "Redesign the fourfrogs.family landing page") Build the retro landing variants (A "Come on in", B "Pull up a chair") from the live index.html.
 Usage: python3 tools/landing/build_landing.py tools/landing/base-index.html index.html a|b
-SRC_INDEX is the pre-redesign landing (kept as tools/landing/base-index.html): the tree SVG, hop script and wordmark are lifted from it.
-Keeps: settings bar (#ff-topset) + Sign in link (/sign-in/, 15 Dec), frog tree SVG + hop script, wordmark script, waitlist button key, feature slot, footer, buttons sheet."""
+SRC_INDEX is the pre-redesign landing (kept as tools/landing/base-index.html): the wordmark is lifted from it.
+Keeps: settings bar (#ff-topset) + Sign in link (/sign-in/, 15 Dec), wordmark script, waitlist button key, feature slot, footer, buttons sheet."""
 import re, sys
 
 src, out, look = sys.argv[1], sys.argv[2], sys.argv[3]
 h = open(src, encoding='utf-8').read()
 
-tree = re.search(r'<svg class="tree".*?</svg>', h, re.S).group(0)
 wordmark = re.search(r'<div class="wm-wrap">.*?</div>', h, re.S).group(0)
 scripts0 = h[h.index('<script>\n(function () {\n  // Five perches'):h.index('</body>')]
+scripts0 = scripts0[scripts0.index('</script>') + 9:].lstrip()   # 31 Dec 2026: the frog tree and its hop script left the welcome (GLIMPSE below)
 scripts = scripts0.replace("slot.closest('h1').parentNode.clientWidth", "slot.closest('.wordmark').parentNode.clientWidth - 44").replace("if (window.innerWidth > 600) room", "room")
 wm_css = h[h.index('/* Wordmark: FROGS'):h.index('</style>')]
 fontface = h[h.index('  @font-face'):h.index('  html, body')]
@@ -33,15 +33,15 @@ ICON['book'] = '''<svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"
 ICON['door'] = '''<svg viewBox="0 0 120 90" aria-hidden="true" focusable="false"><rect x="34" y="10" width="52" height="72" rx="4" fill="#8a5a3a"/><rect x="40" y="16" width="40" height="66" rx="3" fill="#c65c44"/><rect x="46" y="24" width="28" height="18" rx="2" fill="#f2c230"/><circle cx="72" cy="54" r="3.5" fill="#f2c230"/><path d="M20 84 h80" stroke="#55692f" stroke-width="5" stroke-linecap="round"/><rect x="38" y="80" width="44" height="6" rx="2" fill="#b7c94a"/></svg>'''
 
 CARDS = [
-  ('tag', 'See the prices', 'Prices', 'What it costs to have your family&rsquo;s archive built and kept.', '/pricing/', 'mustard'),
   ('album', 'Explore an example family', 'Demo', 'Wander a family&rsquo;s album, map, stories and mysteries. Everyone in it is made up.', EX, 'rust'),
+  ('tag', 'See the prices', 'Prices', 'What it costs to have your family&rsquo;s archive built and kept.', '/pricing/', 'mustard'),
   ('book', 'Helpful guides', 'Free resources', 'Free guides for caring for photos and papers, making copies and finding a conservator.', '/resources/', 'berry'),
-]  # 31 Dec 2026: the waitlist is no longer the fourth card. Its form is in the welcome (WL below). Before that: founder, 14 Dec 2026: pricing, demo, free resources, bring your family. Free resources = Helpful guides (Council redesign 14 Dec: migrations off the help journey; still linked from /resources/)
+]  # 31 Dec 2026, Halley's card: the example comes first, then Prices. The waitlist is no longer the fourth card. Its form is in the welcome (WL below). Before that: founder, 14 Dec 2026: pricing, demo, free resources, bring your family. Free resources = Helpful guides (Council redesign 14 Dec: migrations off the help journey; still linked from /resources/)
 
 LOOK = {
  'a': dict(
    h1='Come on in.<br><span class="h1-b">We&rsquo;ve got stories.</span>',
-   lede='Every family has stories &mdash; journeys, mysteries and memories &mdash; waiting to be found, shared and passed on.',
+   lede='We build your family a website for your photos, stories and the places you&rsquo;ve called home.',
    cards=[
      ('album', 'The photo album', 'Photo album', 'Flip through family photos, portraits and everyday moments.', EX + 'discoveries.html?view=album', 'rust'),
      ('map', 'The old map', 'Map of moves', 'Follow the family&rsquo;s journeys across towns and countries.', EX + 'storymap.html', 'olive'),
@@ -85,7 +85,7 @@ CSS = r'''
   main { flex: 1 0 auto; width: 100%; max-width: 1240px; margin: 0 auto; padding: 18px 24px 8px; }
   a:focus-visible, button:focus-visible { outline: 3px solid var(--ff-focus); outline-offset: 3px; }
 
-  /* hero: words left, the four frogs on their tree right, inside a 70s sunset */
+  /* hero: words left, a page of the example album on the TV screen right */
   .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 8px 28px; align-items: center; }
   .wm-wrap { text-align: left; }
   .wordmark { margin: 0; font: 700 clamp(1.1rem, 1.8vw, 1.4rem)/1.2 "Grandstander", Georgia, serif; letter-spacing: .02em; display: flex; align-items: center; gap: 10px; }
@@ -104,13 +104,12 @@ CSS = r'''
   .cta:hover { text-decoration: underline; text-underline-offset: 3px; }
   .wl-note { margin: 8px 0 0; font-size: var(--ff-fs-small); color: var(--ff-muted); }
 
-  /* the frogs live on a 70s TV screen: teal glass, rounded CRT corners, cream plastic bezel, diagonal stripes (Halley's 70s tech inspo, 14 Dec) */
-  .stage { position: relative; aspect-ratio: 640 / 450; width: 100%; max-height: 360px; display: grid; place-items: end center; background: var(--ff-teal); border-radius: 44px / 38px; border: 10px solid var(--ff-cream); box-shadow: 0 0 0 2px var(--ff-hair), inset 0 0 40px rgba(20,60,58,.35), 0 8px 0 #d9c9a6; overflow: hidden; }
-  .stage::after { content: ""; position: absolute; right: -12%; bottom: 10%; width: 55%; height: 16%; background: var(--ff-stripes-diag); transform: rotate(-35deg); transform-origin: right bottom; opacity: .9; }
-  .sun { position: absolute; inset: 10% 6% 0; border-radius: 999px 999px 0 0; background: repeating-radial-gradient(circle at 50% 100%, transparent 0 46%, #e8641c 46% 51%, transparent 51% 54%, #f2c230 54% 59%, transparent 59% 62%, #b7c94a 62% 67%, transparent 67% 70%, #c65c44 70% 75%, transparent 75%); opacity: .8; }
-  .stage .tree { position: relative; width: 100%; height: 100%; display: block; overflow: visible; }
-  a.frog { cursor: pointer; }
-  .frog .ribbon { fill: #f1e7cf; }
+  /* the 70s TV screen: rounded CRT corners, cream plastic bezel (Halley's 70s tech inspo, 14 Dec) */
+  .aim { margin: 8px 0 0; font-size: 17px; line-height: 1.45; }
+  .glimpse { margin: 0; min-width: 0; }
+  .glimpse figcaption { margin: 14px 0 0; font-size: 15px; line-height: 1.45; color: var(--ff-muted); text-align: center; }
+  .stage { position: relative; aspect-ratio: 640 / 450; width: 100%; max-height: 360px; background: #f0e6d0; border-radius: 44px / 38px; border: 10px solid var(--ff-cream); box-shadow: 0 0 0 2px var(--ff-hair), 0 8px 0 #d9c9a6; overflow: hidden; }
+  .stage img { position: absolute; inset: 10px 0; width: 100%; height: calc(100% - 20px); object-fit: contain; display: block; }
 
   /* the ways in */
   .ways { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -141,7 +140,13 @@ CSS = r'''
   @media (max-width: 760px) {
     main { padding: 12px 16px 6px; }
     .hero { grid-template-columns: 1fr; }
-    .stage { max-height: 170px; max-width: 250px; margin: 10px auto 0; order: 2; }
+    /* phones: words and form, codeword, then the picture. Nothing in the picture takes focus, so tab order still matches. */
+    main { display: flex; flex-direction: column; }
+    main > .hero { display: contents; }
+    main > * { order: 4; }
+    .words { order: 1; } main > .cw { order: 2; }
+    .glimpse { order: 3; margin: 16px 0 0; }
+    .stage { max-width: 300px; max-height: 300px; margin: 0 auto; }
     .ctas { margin-top: 14px; }
     .cta { flex: 1 1 100%; justify-content: center; padding: 0 16px; font-size: 1.08rem; }
   }
@@ -173,7 +178,6 @@ CSS_B = r'''
   .cta.primary { background: #f3c35b; border-color: #f3c35b; color: var(--ff-ink); }
   .cta.secondary { color: var(--ff-cream); border-color: var(--ff-cream); }
   .wl-note, .demo-note { color: var(--ff-cream); }
-  .sun { opacity: .45; }
   .c-link { border: 0; text-align: left; grid-template-rows: auto auto 1fr; padding: 14px 16px 16px; box-shadow: 0 4px 0 rgba(0,0,0,.25); }
   .c-ico svg { margin: 0; }
   .c-title { font-size: 1.6rem; }
@@ -207,7 +211,11 @@ SURPRISE = r'''
 '''
 
 wordmark2 = wordmark.replace('<h1 class="wordmark">', '<p class="wordmark"><img src="/favicon.svg" alt="">').replace('</h1>', '</p>')
-tree2 = tree.replace('class="tree"', 'class="tree"')
+# Halley's card, 31 Dec 2026 ("New sentence and the album picture"): the welcome says and shows what we make. The frogs on
+# their tree are in base-index.html and in this file's history. The picture is the made-up example family's album page.
+AIM = 'We&rsquo;re aiming to launch in early 2027. We haven&rsquo;t set a date.'
+GLIMPSE = '''<figure class="glimpse"><div class="stage"><img src="/assets/home/example-album-page.webp" width="870" height="765" alt="Two illustrated frogs dressed for a wedding in the example family album"></div>
+    <figcaption>From the example family&rsquo;s album. Everyone in it is made up.</figcaption></figure>'''
 
 head = h[:h.index('<style>')]
 head = head.replace('<title>Four Frogs Family</title>', '<title>Four Frogs Family</title>\n<link rel="stylesheet" href="/fonts/fonts.css">\n<link rel="stylesheet" href="/assets/engine/tokens/v1.0.0/ff-tokens.css">')
@@ -229,9 +237,7 @@ page = f'''{head}<style>
     <h1 class="hello" id="hello">{LOOK['h1']}</h1>
     <p class="lede">{LOOK['lede']}</p>
   </div>
-  <div class="stage"><div class="sun" aria-hidden="true"></div>
-{tree2}
-  </div>
+  {GLIMPSE}
 </section>
 
 <h2 class="sr">Ways in</h2>
@@ -319,7 +325,7 @@ WL_FORM = '''    <form class="wl" id="wl" novalidate>
     </form>
 '''
 page = page.replace("\n  .wm-break { display: none !important; }", WL_CSS + "\n  .wm-break { display: none !important; }", 1)
-page = page.replace(LOOK['lede'] + '</p>\n', LOOK['lede'] + '</p>\n' + WL_FORM, 1)
+page = page.replace(LOOK['lede'] + '</p>\n', LOOK['lede'] + '</p>\n    <p class="aim">' + AIM + '</p>\n' + WL_FORM, 1)
 assert '<script src="/ff-buttons.js"' in page
 page = page.replace('<script src="/ff-buttons.js"', WL_JS + '\n<script src="/ff-buttons.js"', 1)
 # the live page's manifest link (added to index.html by hand on 21 Dec)
