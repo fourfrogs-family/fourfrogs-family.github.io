@@ -140,8 +140,12 @@ function scope() {
 $('scope').addEventListener('change', e => { location.hash = e.target.value ? `a/${e.target.value}` : 'home'; });
 if (FROM) { const b = $('backLink'); b.href = FROM; b.hidden = false; }
 let leaving = false;
+// "Back to the family site" (assets/site-header): this page sends no referrer, so a link followed here leaves the next page's name for it
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); if (!a || a.origin !== location.origin) return;
+  try { if (sessionStorage.getItem('ff-from')) sessionStorage.setItem('ff-from-go', a.pathname); } catch {} });
+const forgetFamily = () => { try { sessionStorage.removeItem('ff-from'); sessionStorage.removeItem('ff-from-go'); } catch {} };
 // Sign out: back where the person came from (signed out), or the home page; never left on a page that needs a sign-in
-$('signOut').addEventListener('click', async () => { leaving = true; await FFF.signOut(); try { sessionStorage.removeItem('ff-acct-from'); } catch {} location.replace(FROM || '/'); });
+$('signOut').addEventListener('click', async () => { leaving = true; await FFF.signOut(); forgetFamily(); try { sessionStorage.removeItem('ff-acct-from'); } catch {} location.replace(FROM || '/'); });
 
 // ---------- views ----------
 const M = () => $('main');
@@ -546,7 +550,7 @@ function security() {
     if (a.length < 10 || !/[A-Za-z]/.test(a) || !/\d/.test(a)) { $('pwS').textContent = 'Please use at least 10 characters, with letters and numbers.'; $('p1').focus(); return; } if (a !== b) { $('pwS').textContent = 'The two passwords don’t match.'; return; }
     const { error } = await sb.auth.updateUser({ password: a }); $('p1').value = $('p2').value = '';
     $('pwS').textContent = error ? 'That didn’t save. Please try a different password.' : 'Password changed.'; });
-  $('outAll').addEventListener('click', async () => { await FFF.signOut('global'); location.replace('/sign-in/'); });
+  $('outAll').addEventListener('click', async () => { await FFF.signOut('global'); forgetFamily(); location.replace('/sign-in/'); });
   const en = $('enrol'); if (en) en.addEventListener('click', enrol);
 }
 let ENROL = null;
@@ -698,6 +702,6 @@ function watchAccess(sb, identity, check, invalidate, resume) {
   });
   if (window.FFPond) FFPond.init({ access, sb, esc, fmt, view, aal2: () => !!(AAL && AAL.currentLevel === 'aal2'), arc: () => ARC, rerender: async () => { await load(); rail(); } });
   await load(); if(!access.active())return; $('gate').remove(); $('top').hidden = false; $('shell').hidden = false; render();
-  sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && !leaving) location.replace('/sign-in/'); });
+  sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && !leaving) { forgetFamily(); location.replace('/sign-in/'); } });
 })();
 }
