@@ -22,7 +22,7 @@ const serve = async route => { const u = new URL(route.request().url()); if (u.o
       const back = p.locator('a.backfam').first(); await back.waitFor({ timeout: 15000 });
       if (!/^Back to the /.test(await back.textContent())) errs.push('label');
       await back.click(); await p.waitForURL(u => !/\/add(-date)?\.html/.test(u.pathname), { timeout: 8000 }).catch(() => {});
-      got = p.url().replace(base, '');
+      got = decodeURIComponent(p.url().replace(base, ''));
     } catch (e) { got = 'ERROR ' + e.message.split('\n')[0]; }
     const ok = want.test(got) && !errs.length; if (!ok) bad++;
     console.log((ok ? 'ok   ' : 'FAIL ') + `${a} ${vp.width} · ${name} -> ${got || 'home'}` + (errs.length ? ' ' + errs.join('; ') : '')); await c.close();
@@ -36,6 +36,10 @@ const serve = async route => { const u = new URL(route.request().url()); if (u.o
     ['Add opened from Add', a, vp, 'add.html', 'go:add.html', HOME],
     ['Wheel, add something', a, vp, 'wheel.html', 'go:add.html', /^wheel\.html$/],
     ['Mysteries, add something', a, vp, 'mysteries.html?open=x', 'go:add.html', /^mysteries\.html\?open=/]);
+  for (const [a, k] of [[ARCH[0], 'hiam,berg'], [ARCH[1], 'harris,ledford']]) for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) jobs.push(
+    ['share link, Calendar', a, vp, 'calendar.html?d=12-31&share=' + k, '#calendar-add-date', new RegExp('^calendar\\.html\\?d=12-31&share=' + k + '#calendar-add-date$')],
+    ['share link, Home', a, vp, 'index.html?share=' + k, 'a[href*="add-date.html"]:visible', new RegExp('^(index\\.html)?\\?share=' + k + '$')],
+    ['share link, Wheel', a, vp, 'wheel.html?share=' + k, 'go:add.html', new RegExp('^wheel\\.html\\?share=' + k + '$')]);
   await Promise.all(Array.from({ length: 6 }, async () => { while (jobs.length) await run(...jobs.shift()); }));
   await b.close(); console.log(bad ? bad + ' FAILED' : 'all passed'); process.exit(bad ? 1 : 0);
 })();

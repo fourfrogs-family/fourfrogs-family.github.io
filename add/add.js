@@ -122,9 +122,11 @@ function backLink() {
   let to = HOMES[code];
   // Never back to an Add page (30 Dec 2026): add-date.html forwards here, so it is the page we "came from" and the link went in a circle.
   // A Calendar day says so in the address (from=calendar-day, month, day); anything else goes to the family's home.
+  // A share link's visitor goes back to the same part of the family (QA F-ab-a, 31 Dec 2026).
+  const share = sep => { if (!shareName(code)) return ''; try { const k = sessionStorage.getItem('ff-share:' + HOMES[code]).split(',').filter(x => Object.hasOwn(SHARE_NAMES[code], x)); return sep + 'share=' + k.join(','); } catch { return ''; } };
   const q = new URLSearchParams(location.search), m = +q.get('month'), d = +q.get('day');
-  if (q.get('from') === 'calendar-day' && m >= 1 && m <= 12 && Number.isInteger(m) && d >= 1 && d <= 31 && Number.isInteger(d)) to += `calendar.html?d=${m}-${d}#calendar-add-date`;
-  else try { const r = new URL(document.referrer); if (r.origin === location.origin && r.pathname.startsWith(to) && !/\/add(-date)?(\.html)?$/.test(r.pathname)) to = r.pathname + r.search; } catch {}
+  if (q.get('from') === 'calendar-day' && m >= 1 && m <= 12 && Number.isInteger(m) && d >= 1 && d <= 31 && Number.isInteger(d)) to += `calendar.html?d=${m}-${d}${share('&')}#calendar-add-date`;
+  else try { const r = new URL(document.referrer); if (r.origin === location.origin && r.pathname.startsWith(to) && !/\/add(-date)?(\.html)?$/.test(r.pathname)) to = r.pathname + r.search; else to += share('?'); } catch { to += share('?'); }
   const mk = cls => { const a = document.createElement('a'); a.className = cls; a.href = to; a.textContent = `Back to ${famOf(code)}`; return a; };
   $('h1').after(mk('backfam')); $('again').after(mk('btn q'));
 }
