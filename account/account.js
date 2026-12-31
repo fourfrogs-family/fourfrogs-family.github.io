@@ -151,7 +151,7 @@ document.addEventListener('click', async e => {
   const { error } = await sb.rpc('account_keep');
   if (error) { b.disabled = false; $('kpS').textContent = `That didn’t work, so nothing changed yet. Try again, or write to ${HELP}.`; return; }
   await load(); rail(); render(); const h = M().querySelector('h1'); if (h) { h.tabIndex = -1; h.focus(); }
-  const s = document.createElement('p'); s.className = 'mut'; s.setAttribute('role', 'status'); s.textContent = 'Your account is kept. Your families are back as they were.'; M().querySelector('.head')?.after(s);
+  const s = document.createElement('p'); s.className = 'mut'; s.setAttribute('role', 'status'); s.textContent = 'Your account is kept.'; M().querySelector('.head')?.after(s);
 });
 function home() {
   if (!ARCS.length && !INV.length) { start(); return; }
@@ -306,7 +306,7 @@ function download() {
   $('dl').addEventListener('click', download_); $('askAll').addEventListener('click', () => ask('access', 'Full copy of my account information', 'daS'));
 }
 // while an account is closing, signing in shows the way back and a copy of your information, and no family details
-function closingView() { view('My account', '<section class="box"><h2>Want a copy first?</h2><p><a href="#download">Download my information</a></p></section>'); }
+function closingView() { view('My account', '<section class="box"><h2>Want a copy first?</h2><p><a href="#download">Download my information</a></p></section><section class="box"><h2>Want something removed?</h2><p>Email <a href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a>.</p></section>'); }
 function closeAcct() {
   view('Close account', `<section class="box"><p>Closing your account signs you out everywhere and takes you out of every family’s Wheel straight away.</p>
    <p><b>You have 30 days to change your mind.</b> Sign in and press Keep my account, and your place in each family comes back, unless something about it changed in the meantime. After 30 days your sign-in is erased for good.</p>
@@ -553,7 +553,8 @@ function render() {
   ARC = m ? ARCS.find(a => a.code === m[1]) || null : ARC;
   if (m && !ARC) { location.replace('#home'); return; }
   scope(); rail();
-  if (CLOSING && !['download', 'privacy', 'help'].includes(h)) closingView();
+  $('rail').hidden = !!CLOSING;
+  if (CLOSING && h !== 'download') closingView();
   else if (m) { const [, , sec, sub] = m;
     if (sec === 'pond' && ARC.keeper) { if (sub) FFPond.batch(ARC, sub); else FFPond.list(ARC); }
     else if (sec === 'family' && ARC.keeper) FFPond.family(ARC);

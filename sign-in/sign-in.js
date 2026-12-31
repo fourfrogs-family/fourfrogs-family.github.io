@@ -20,7 +20,7 @@ $('pwForm').addEventListener('submit', async e => {
   const sb = FFF.setStay($('stay').checked); say('msg', 'Checking…');
   const { error } = await sb.auth.signInWithPassword({ email, password });
   $('pw').value = '';
-  if (error) { 
+  if (error) {
     // one answer for every reason, so the page never says whether an account exists or is waiting to be confirmed
     if (error.status === 429) { say('msg', 'Too many tries just now. Please wait a few minutes and try again.', 'bad'); return; }
     if (!error.status || error.status >= 500) { say('msg', 'We couldn’t reach the sign-in service. Check your connection and try again.', 'bad'); return; }
