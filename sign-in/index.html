@@ -36,10 +36,13 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2d6c
 </style>
 <link rel="stylesheet" href="/assets/engine/tokens/v1.0.0/ff-tokens.css">
 <link rel="stylesheet" href="/assets/entry/entry.css?v=f3a59c4b3b">
+<link rel="stylesheet" href="/assets/site-header/site-header.css?v=063338652487">
+<script src="/assets/site-header/site-header.js?v=0328f3104d5f"></script>
 </head>
 <body class="entry">
-<header><a class="mark" href="/">Four Frogs Family</a></header>
-<main>
+<!-- FF-HEADER --><a class="ffh-skip" href="#main">Skip to content</a>
+<header class="ffh ffh-task ffh-z" id="ffh"><a class="ffh-brand" href="/"><img src="/favicon.svg" alt="" width="30" height="30"><span>Four Frogs Family</span></a><a href="/faq/">Help</a><button type="button" data-ffh="big" aria-pressed="false">Bigger text</button></header><!-- /FF-HEADER -->
+<main id="main" tabindex="-1">
 <noscript><p class="card">Signing in needs JavaScript switched on in your browser.</p></noscript>
 <section id="signin">
 <div class="e-top"><h1>Welcome back</h1><svg class="e-frogs" viewBox="46 0 90 84" width="90" height="84" aria-hidden="true" focusable="false"><path d="M118 74 q18 -12 18 4 q-10 8 -18 -4z" fill="#688243"/><path d="M112 74 q2 -20 20 -18 q0 16 -20 18z" fill="#cad942"/><g transform="translate(80 76) scale(1) translate(-32 -62)"><ellipse cx="32" cy="40" rx="24" ry="17" fill="#688243"/><circle cx="19" cy="22" r="9" fill="#688243"/><circle cx="45" cy="22" r="9" fill="#688243"/><circle cx="19" cy="21" r="4" fill="#f1e7cf"/><circle cx="45" cy="21" r="4" fill="#f1e7cf"/><circle cx="19" cy="21" r="2" fill="#2a1a2c"/><circle cx="45" cy="21" r="2" fill="#2a1a2c"/><path d="M21 43 Q32 51 43 43" fill="none" stroke="#2a1a2c" stroke-width="2" stroke-linecap="round"/><ellipse cx="17" cy="58" rx="8" ry="4" fill="#566d36"/><ellipse cx="47" cy="58" rx="8" ry="4" fill="#566d36"/></g></svg></div>
@@ -86,6 +89,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2d6c
 </section>
 <p id="busy" class="meta" role="status" hidden>Opening…</p>
 </main>
+<!-- FF-FOOT --><footer class="ffh-foot"><p><a href="/about/">Hi, I’m Halley. I built this.</a><br>Four Frogs Family is a service of Halley Day L.L.C.</p><a href="/faq/">Help &amp; Contact</a><a href="/privacy/">Privacy notice</a></footer><!-- /FF-FOOT -->
 <script src="/keeper/vendor/supabase-2.45.4.js"></script>
 <script src="/fff-auth.js"></script>
 <script src="/sign-in/sign-in.js?v=f8f3c9b292"></script>

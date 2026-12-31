@@ -53,9 +53,13 @@
   main { display: flex; flex-direction: column; align-items: center; }
   a.home + a.home { margin-top: 12px; }
 </style>
+<link rel="stylesheet" href="/assets/site-header/site-header.css?v=063338652487">
+<script src="/assets/site-header/site-header.js?v=0328f3104d5f"></script>
 </head>
-<body>
-<main>
+<body class="ffh-404">
+<!-- FF-HEADER --><a class="ffh-skip" href="#main">Skip to content</a>
+<header class="ffh ffh-z" id="ffh"><a class="ffh-brand" href="/"><img src="/favicon.svg" alt="" width="30" height="30"><span>Four Frogs Family</span></a><nav id="ffh-nav" aria-label="Main"><ul><li><a href="/mustermann-vandersample/">Example family</a></li><li><a href="/resources/">Helpful guides</a></li><li><a href="/about/">About</a></li><li><a href="/faq/">Help</a></li><li><button type="button" data-ffh="big" aria-pressed="false">Bigger text</button></li></ul></nav><a class="ffh-in" href="/sign-in/">Sign in</a><button type="button" class="ffh-menu" aria-expanded="false" aria-controls="ffh-nav">Menu</button></header><!-- /FF-HEADER -->
+<main id="main" tabindex="-1">
 
 <svg viewBox="0 0 200 150" role="img" aria-label="A frog hopping on a branch">
   <ellipse class="shadow" cx="100" cy="117" rx="26" ry="4" fill="#1a0f1c" opacity=".35"/>
@@ -81,5 +85,6 @@
 <a class="home" href="/your-family/#waitlist">Join the waitlist</a>
 
 </main>
+<!-- FF-FOOT --><footer class="ffh-foot"><p><a href="/about/">Hi, I’m Halley. I built this.</a><br>Four Frogs Family is a service of Halley Day L.L.C.</p><a href="/faq/">Help &amp; Contact</a><a href="/privacy/">Privacy notice</a></footer><!-- /FF-FOOT -->
 </body>
 </html>
