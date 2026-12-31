@@ -120,7 +120,11 @@ const famOf = code => shareName(code) ? 'the ' + shareName(code) : ASK_NAMES[cod
 function backLink() {
   const { codes, sure } = guestCodes(), code = codes[0]; if (!sure || !ASK_NAMES[code]) return;
   let to = HOMES[code];
-  try { const r = new URL(document.referrer); if (r.origin === location.origin && r.pathname.startsWith(to)) to = r.pathname + r.search; } catch {}
+  // Never back to an Add page (30 Dec 2026): add-date.html forwards here, so it is the page we "came from" and the link went in a circle.
+  // A Calendar day says so in the address (from=calendar-day, month, day); anything else goes to the family's home.
+  const q = new URLSearchParams(location.search), m = +q.get('month'), d = +q.get('day');
+  if (q.get('from') === 'calendar-day' && m >= 1 && m <= 12 && Number.isInteger(m) && d >= 1 && d <= 31 && Number.isInteger(d)) to += `calendar.html?d=${m}-${d}#calendar-add-date`;
+  else try { const r = new URL(document.referrer); if (r.origin === location.origin && r.pathname.startsWith(to) && !/\/add(-date)?(\.html)?$/.test(r.pathname)) to = r.pathname + r.search; } catch {}
   const mk = cls => { const a = document.createElement('a'); a.className = cls; a.href = to; a.textContent = `Back to ${famOf(code)}`; return a; };
   $('h1').after(mk('backfam')); $('again').after(mk('btn q'));
 }
