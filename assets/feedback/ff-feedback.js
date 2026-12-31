@@ -428,7 +428,7 @@
     }
     // Company pages (not a family archive, not a full-screen map): at the end of the page when there isn't room beside the text.
     var main = document.querySelector('main');
-    var archive = !!document.querySelector('#ffs,script[src*="nav-shell"],link[href*="brand.css"],script[src*="brand.js"]') || document.documentElement.classList.contains('ffs-wait');
+    var archive = !!document.querySelector('#ffs,script[data-variant="archive"]') || document.documentElement.classList.contains('ffs-wait');
     if (!archive && !fullScreen && main && window.matchMedia) {
       var narrow = window.matchMedia('(max-width: 1199px)');
       var place = function () {
