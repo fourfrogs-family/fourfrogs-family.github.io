@@ -62,7 +62,7 @@ async function guestPut(f, blob) {
   throw Object.assign(new Error(code), { code: code === 'not_stored' ? 'network' : code });  // not_stored: ask again and resend
 }
 const draftKey = () => 'contribution:v2:' + owner;
-const blobKey = id => draftKey() + ':' + D.id + ':' + id;
+const blobKey = id => draftKey() + ':' + (D.blob_id || D.id) + ':' + id;   // blob_id: a draft carrying on with pictures an earlier one couldn't send
 const save = () => !owner || ended || D?.owner !== owner || D.status === 'sent' ? Promise.resolve() :
   FFQ.set(draftKey(), D).catch(() => say('Keep this page open. The browser could not save your draft.', true));
 function stopSession() {
@@ -482,15 +482,19 @@ async function finish() {
   }
   const r = await call('finish', { batch_id: D.batch_id, artifacts: arts, privacy: D.privacy });
   D.status = 'sent'; sending = false; keepAwake(false);
-  const keys = files().map(({f})=>blobKey(f.fid));
+  const keys = files().filter(({f}) => f.state === 'stored').map(({f})=>blobKey(f.fid));
+  // Pictures that didn't arrive stay on this device in a new draft: a photo taken from this page may have no other copy.
+  const old = D, left = D.items.map(it => ({ ...it, cid: uuid(), memory_text: '', difference_note: '', files: it.files.filter(f => f.state !== 'stored').map(f => ({ ...f, state: 'new', why: null, code: null })) })).filter(it => it.files.length);
   let clean = true;
   try {
-    await FFQ.complete(draftKey(), D.id, keys);
+    if (left.length) { D = { ...newDraft(), archive_name: old.archive_name, blob_id: old.blob_id || old.id, items: left, ...(old.profile ? { profile: old.profile } : {}) }; await FFQ.set(draftKey(), D); }
+    await FFQ.complete(draftKey(), old.id, keys);
   } catch { clean = false; }
   urls.forEach(u => URL.revokeObjectURL(u)); urls.clear();
   if (ended) return;
-  D.items = []; D.cur = newItem(''); D.on_behalf_of = null;
+  if (!left.length) { D.items = []; D.cur = newItem(''); D.on_behalf_of = null; }
   receipt(r);
+  if (left.length) $('recSum').textContent += ' What didn’t arrive is still on this device. Press Add more to try again.';
   if (!clean) $('recSum').textContent += ' Your browser could not clear the local copy. Keep this device private.';
 }
 $('retry').addEventListener('click', () => { $('without').hidden = false; run(); });
@@ -505,7 +509,7 @@ function receipt(r) {
   $('recCode').textContent = `Receipt ${r.receipt_code}${r.sent_at ? ', ' + new Date(r.sent_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''}. Nothing is shown to anyone else until your keeper has looked at it.`;
   focusH('recH');
 }
-$('again').addEventListener('click', async () => { if (D.profile) { location.replace(document.body.dataset.archive ? 'add.html' : '/add/'); return; } D = newDraft(); await save(); show('form'); render(); focusH('itemH'); });
+$('again').addEventListener('click', async () => { if (D.profile) { location.replace(document.body.dataset.archive ? 'add.html' : '/add/'); return; } if (D.status !== 'editing' || !allItems().length) D = newDraft(); await save(); arcs(); show('form'); render(); focusH('itemH'); });
 
 // ---------- what you've sent: the server's own receipts, read again (never from this device's memory) ----------
 // accepted is a keeper's decision only; "added to the archive" is said only when the server says it was applied
