@@ -207,13 +207,22 @@ function pendingList() {
 }
 function invitations() {
   view('Invitations and requests', `<div class="grid">
-   <section class="box"><h2>Invitations</h2>${INV.length ? `<ul class="lst">${INV.map(a => `<li class="it2"><b>${esc(a.name)}</b> <span class="mut">${a.fromAsk ? 'The keeper approved your request. ' : ''}Your role will be ${esc(ROLE[a.role] || a.role)}.</span><div class="row"><button type="button" data-acc="${esc(a.id)}">Accept</button></div></li>`).join('')}</ul>` : '<p class="mut">None waiting.</p>'}
+   <section class="box"><h2>Invitations</h2>${INV.length ? `${ACC.adult_attested_at ? '' : '<label class="chk"><input type="checkbox" id="invAdult"> I’m 18 or older</label>'}<ul class="lst">${INV.map(a => `<li class="it2"><b>${esc(a.name)}</b> <span class="mut">${a.fromAsk ? 'The keeper approved your request. ' : ''}Your role will be ${esc(ROLE[a.role] || a.role)}.</span><div class="row"><button type="button" data-acc="${esc(a.id)}">Accept</button></div></li>`).join('')}</ul>` : '<p class="mut">None waiting.</p>'}
      <p><a href="#start">Have a code? Type it here</a></p><p id="invS" class="mut" role="status"></p></section>
    <section class="box"><h2 id="rqH" tabindex="-1">Your requests</h2>${REQS.length || ASKS.length || DECL.length || REQERR ? pendingList().replace(/<li class="it2"><b>Invitation[\s\S]*?<\/li>/g, '') : '<p class="mut">None.</p>'}</section></div>`);
 }
 document.addEventListener('click', async e => {
-  const b = e.target.closest('button[data-acc]'); if (!b) return; b.disabled = true;
-  if (!ACC.adult_attested_at) await sb.rpc('attest_adult');
+  const b = e.target.closest('button[data-acc]'); if (!b) return;
+  // the 18+ confirmation is only ever saved from a tick the person made themselves, never from pressing Accept
+  if (!ACC.adult_attested_at) {
+    const ad = $('invAdult');
+    if (!ad || !ad.checked) { $('invS').textContent = 'Please tick “I’m 18 or older”. Younger family members join with a grown-up’s help.'; if (ad) ad.focus(); return; }
+    b.disabled = true;
+    const { error } = await sb.rpc('attest_adult');
+    if (error) { b.disabled = false; $('invS').textContent = 'That didn’t work. Please try again in a moment.'; return; }
+    ACC.adult_attested_at = 1;
+  }
+  b.disabled = true;
   const { error } = await sb.rpc('accept_invitation', { p_archive: b.dataset.acc });
   if (error) { b.disabled = false; $('invS').textContent = 'That didn’t open. Keepers and co-keepers need 2-step sign-in first (Sign-in and security). Otherwise ask the keeper for a new invitation.'; return; }
   await load(); const a = ARCS.find(x => x.id === b.dataset.acc);
