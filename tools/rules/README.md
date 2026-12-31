@@ -13,10 +13,10 @@ archives and the main site, and a pull request that breaks one turns red.
 | **TEXT** Nothing under 15 px | 26 Dec | standing_rules.js, text_floor_26dec.py | gh 299: 14 px before, none after |
 | **HEAD** No page heading over 20 px; content does not slide down the page | 13 and 14 Dec | standing_rules.js, compact_header_check.js | main site 213: /app/ 22 px before, passes after |
 | **ASK** No questions outside Family Mysteries, hide and seek and Help | 25 Dec | no_questions_25dec.py, standing_rules.js | gh 345 put six back on 30 Dec: fails; the version before it: passes |
-| **ID** No internal numbers or process notes | 12 Dec | visitor_text.py, standing_rules.js | seeded: a record number put on a page fails |
+| **ID** No internal numbers or process notes | 12 Dec | visitor_text.py, standing_rules.js | 31 Dec test: a record number put on Family Mysteries fails |
 | **SAME** The three archives stay the same | 11 Dec | existing_checks.js | gh 364 without its two partners fails; with them, passes |
 | **TAP** 44 px, nothing on top | Bible 09, 06 | standing_rules.js | new breaks only; the older small ones are listed |
-| **SAYS** The pull request says what moves or looks different, and the rule it touches | 30 Dec | existing_checks.js, standing_rules.js | an empty or untrue line fails |
+| **SAYS** The pull request says what moves or looks different, and the rule it touches | 30 Dec | existing_checks.js, standing_rules.js | 31 Dec test: "nothing" fails when something moved, passes when nothing did |
 | Words, links, versions, places, private things | each script's own header | the scripts in each archive's tools/ | |
 
 Every other `tools/` script with `--check` in an archive runs too. If one passes on the live version and not on the change, it is
@@ -45,6 +45,9 @@ Each run prints the measured list, so the line is copied from it, not remembered
 **A new standing rule** is not done until it is here: add it to one of the scripts, run it on the version that broke it (it
 must fail) and on the fix (it must pass), and add the row above. Then move the pinned commit in the three archives'
 `.github/workflows/standing-rules.yml`.
+
+The Wheel is also walked before its fonts arrive, because wider letters must not push it. A page that will not open, a button that
+is gone or a copy that is missing counts as "could not be checked", never as a pass.
 
 **Not measured by a machine:** whether words are compelling, whether a page has a point of view, Safari, Firefox, real phones,
 and screen readers. 06 still looks at those. The logs are public, so nothing here prints page text or anyone's name.

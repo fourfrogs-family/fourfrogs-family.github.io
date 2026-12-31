@@ -32,22 +32,24 @@ const REPO = { gh: 'georgeson-hiam', hl: 'harris-ledford-archive', mv: 'musterma
 const SITE = arg('site', 'gh'), HEAD = arg('head'), BASE = arg('base'), BRAND = arg('brand', path.resolve(__dirname, '../..'));
 const ONLY = arg('only', ''), OUT = arg('json', ''), CONC = +arg('conc', Math.max(2, os.cpus().length));
 if (!HEAD || !(SITE === 'brand' || REPO[SITE])) { console.error('usage: see the top of this file'); process.exit(2); }
+for (const d of [HEAD, BASE, BRAND]) if (d && !fs.existsSync(path.join(d, 'index.html'))) { console.error('could not be checked: no website in ' + d); process.exit(2); }   // a missing copy must never look like a pass
 
 // [name, width, height, bigger text]
 const SIZES = [['computer', 1400, 760, 0], ['small computer', 1024, 768, 0], ['phone', 390, 844, 0], ['computer, Bigger text', 1400, 760, 1], ['small phone, Bigger text', 320, 640, 1]];
+const NOFONTS = ['computer, before the fonts arrive', 1400, 760, 0, 1];   // the Wheel only: wider letters must not push it (06)
 
 // A walk: open a page, then press `next` up to `steps` times. `stage` must not change size or place; no control may move.
-// `open` = pressed first if it is on screen. `ignore` = things that are the content itself. `min` = steps that must really happen, so a renamed button can't pass quietly.
+// `open` = pressed first if it is on screen. `ignore` = things that are the content itself. `on` = the archives that have these buttons (the others are looked at standing still). `min` = steps that must really happen, so a renamed button can't pass quietly.
 const CARD = '#ff-prev,#ff-next';
 const WALKS = [
   { id: 'Wheel, patterns', page: 'wheel.html', open: '#wh-toggle', next: '#lens-next', steps: 9, min: 4, stage: ['#chart-container', '#fan-svg > g'], bar: '#wh-bar' },
   { id: 'Wheel, choices in a pattern', page: 'wheel.html', open: '#wh-toggle', pre: ['#lens-next'], next: '#wh-lens-row .ffp-arr:last-of-type', steps: 4, stage: ['#chart-container', '#fan-svg > g'], bar: '#wh-bar' },
   { id: 'Wheel, depth', page: 'wheel.html', open: '#wh-toggle', next: '#gen-select ~ .arr, .whb-box ~ .arr', steps: 4, stage: ['#chart-container'], bar: '#wh-bar' },
-  { id: 'Map, Show menu', page: 'storymap.html', next: '.mxp-next', steps: 7, min: 3, not: /small phone/, stage: ['#map'], slow: 1, ignore: '.leaflet-pane *, #ov-panel *, [id^="ov-"]' },
+  { id: 'Map, Show menu', page: 'storymap.html', on: /georgeson|harris/, next: '.mxp-next', steps: 7, min: 3, not: /small phone/, stage: ['#map'], slow: 1, ignore: '.leaflet-pane *, #ov-panel *, [id^="ov-"]' },
   { id: 'Discoveries, fun facts', page: 'discoveries.html', next: '#ff-next', steps: 8, min: 5, stage: ['#fr-sur'], ignore: '.ff-ln' },
   { id: 'Mysteries, one at a time', page: 'mysteries.html', next: '[aria-label="Next question"]', steps: 7, min: 3, stage: ['.stg-card'], ignore: '.ff-ln, .my *' },
   { id: 'Photographs, viewer', page: 'discoveries.html?view=album', pre: ['.al-pic'], next: '#v-next', steps: 8, min: 4, stage: ['#viewer .vbox', '#viewer .viewer-frame'], within: '#viewer', ignore: '.ff-ln, .pc *' },
-  { id: 'Across the ocean, journeys', page: 'across.html', next: '#a-next', steps: 5, min: 2, stage: ['.j-mapbox'], ignore: '#a-stops *, .jm *, #a-hist *' },
+  { id: 'Across the ocean, journeys', page: 'across.html', on: /georgeson|harris/, next: '#a-next', steps: 5, min: 2, stage: ['.j-mapbox'], ignore: '#a-stops *, .jm *, #a-hist *' },
   { id: 'Calendar, months', page: 'calendar.html', next: '#next', steps: 5, min: 4, stage: [], ignore: '.day, #day-list *, .adddate *' },
 ];
 // pages looked at once, standing still (walk pages are looked at too)
@@ -69,7 +71,7 @@ function LOOK(o) {
   const boxed = s => (parseFloat(s.borderTopWidth) > 0 && s.borderTopStyle !== 'none' && !/, 0\)$|transparent/.test(s.borderTopColor)) || !/, 0\)$|transparent/.test(s.backgroundColor);
   const out = { stage: {}, ctl: {}, bad: [], y: Math.round(scrollY) };
   for (const s of o.stage || []) { const e = document.querySelector(s); if (e && vis(e)) out.stage[s] = R(e); }
-  const ctl = [...root.querySelectorAll('button,select,input:not([type=hidden]),a[href],[role=button],[role=tab]')].filter(e => vis(e) && !(o.ignore && e.matches(o.ignore)) && !e.closest('.leaflet-pane,svg,[inert],footer,.ffcf') && !scrolls(e));
+  const ctl = [...root.querySelectorAll('button,select,input:not([type=hidden]),a[href],[role=button],[role=tab]')].filter(e => vis(e) && !(o.ignore && e.matches(o.ignore)) && !e.closest('.leaflet-pane,svg,[inert],footer,.ffcf,.fffb:not(.dock)') && !scrolls(e));
   const st = new Map();
   for (const e of ctl) {
     const s = getComputedStyle(e); st.set(e, s);
@@ -125,16 +127,19 @@ function LOOK(o) {
 // ---------- driver ----------
 const TYPES = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.ico': 'image/x-icon' };
 // tree = { brand: dir, archives: { 'georgeson-hiam': dir } }
-async function context(browser, tree, [, w, h, big]) {
+async function context(browser, tree, [, w, h, big, nofonts]) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce', hasTouch: w < 500 });
   await ctx.route(/.*/, r => {
     const u = new URL(r.request().url()); if (u.hostname !== 'fourfrogs.family') return r.fulfill({ status: 404, body: '' });
     const p = decodeURIComponent(u.pathname), seg = p.split('/')[1]; const top = tree.archives[seg] || tree.brand; let f = path.normalize(path.join(top, tree.archives[seg] ? p.slice(seg.length + 2) : p));
     if (!f.startsWith(path.normalize(top))) return r.fulfill({ status: 404, body: '' });
+    if (nofonts && p.endsWith('.woff2')) return r.abort();
     if (p.endsWith('/')) f = path.join(f, 'index.html');
     if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) return r.fulfill({ status: 404, body: '' });
     r.fulfill({ status: 200, body: fs.readFileSync(f), headers: { 'content-type': TYPES[path.extname(f).toLowerCase()] || 'application/octet-stream' } });
   });
+  // the same "random" order every time, so both versions show the same things
+  await ctx.addInitScript(() => { let x = 20261231; Math.random = () => { x = (x * 48271) % 2147483647; return x / 2147483647; }; });
   await ctx.addInitScript(b => { try { if (b) localStorage.setItem('ff-bigger-text', '1'); } catch (e) {} }, big);
   return ctx;
 }
@@ -181,13 +186,15 @@ const nm = k => NAME[k] || k;
     trees = [BASE, HEAD].map(d => d && { brand: path.resolve(d), archives: A });
     const pages = []; (function walk(d, r) { for (const f of fs.readdirSync(d, { withFileTypes: true })) { if (f.name.startsWith('.') || ['tools', 'assets', 'fonts', 'halley', 'how-i-built-this', 'tour', '_site', 'admin', 'account', 'keeper', 'hello', 'join', 'silly-gilly', 'migrations'].includes(f.name)) continue; if (f.isDirectory()) { if (r.split('/').length < 3) walk(path.join(d, f.name), r + f.name + '/'); } else if (f.name === 'index.html' && !/http-equiv=["']?refresh|location\.replace\(/.test(fs.readFileSync(path.join(d, f.name), 'utf8').slice(0, 6000))) pages.push(r); } })(path.resolve(HEAD), '');
     for (const p of pages) for (const s of SIZES) jobs.push({ prefix: '/', page: p, size: s });
-    for (const seg in A) for (const w of WALKS) for (const s of SIZES) if (!(w.not && w.not.test(s[0])) && fs.existsSync(path.join(A[seg], w.page.split('?')[0]))) jobs.push({ prefix: '/' + seg + '/', page: w.page, walk: w, size: s });
+    for (const seg in A) for (const w of WALKS) for (const s of SIZES) if (!(w.not && w.not.test(s[0])) && fs.existsSync(path.join(A[seg], w.page.split('?')[0]))) jobs.push({ prefix: '/' + seg + '/', page: w.page, walk: !w.on || w.on.test(seg) ? w : undefined, size: s });
   } else {
     trees = [BASE, HEAD].map(d => d && { brand: path.resolve(BRAND), archives: { [REPO[SITE]]: path.resolve(d) } });
     const pre = '/' + REPO[SITE] + '/', there = p => fs.existsSync(path.join(HEAD, p.split('?')[0]));
-    for (const s of SIZES) { for (const w of WALKS) if (there(w.page) && !(w.not && w.not.test(s[0]))) jobs.push({ prefix: pre, page: w.page, walk: w, size: s }); for (const p of PAGES) if (there(p)) jobs.push({ prefix: pre, page: p, size: s }); }
+    for (const s of SIZES) { for (const w of WALKS) if (there(w.page) && !(w.not && w.not.test(s[0]))) jobs.push({ prefix: pre, page: w.page, walk: !w.on || w.on.test(pre) ? w : undefined, size: s }); for (const p of PAGES) if (there(p)) jobs.push({ prefix: pre, page: p, size: s }); }
+    if (there(WALKS[0].page)) jobs.push({ prefix: pre, page: WALKS[0].page, walk: WALKS[0], size: NOFONTS });
   }
   const J = jobs.filter(j => (!ONLY || new RegExp(ONLY).test((j.walk ? j.walk.id : '') + ' ' + j.prefix + j.page + ' ' + j.size[0])));
+  if (!J.length) { console.error('COULD NOT CHECK: no page matches' + (ONLY ? ' ' + ONLY : '')); process.exit(2); }   // opening nothing must never look like a pass
   const work = []; J.forEach(j => { if (trees[0]) work.push([j, 'base', trees[0]]); work.push([j, 'head', trees[1]]); });
   const browser = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] }); const broken = [];
   await Promise.all(Array.from({ length: CONC }, async () => { while (work.length) { const [j, side, tree] = work.shift(); for (let go = 0; go < 2; go++) try { j[side] = await visit(browser, tree, j.prefix, j, j.size); break; } catch (e) { if (go) (side === 'head' ? broken : []).push(`${j.prefix}${j.page} (${j.size[0]}): ${String(e.message).split('\n')[0]}`); } } }));
@@ -195,6 +202,7 @@ const nm = k => NAME[k] || k;
   const fresh = [], old = [], diff = [], place = j => (j.walk ? j.walk.id : (j.prefix + j.page)) + ', ' + j.size[0];
   for (const j of J) {
     if (!j.head) continue; if (j.walk && j.walk.min && !j.head.absent && j.head.steps < j.walk.min) broken.push(`${place(j)}: only ${j.head.steps} step(s) worked, expected at least ${j.walk.min}. If the button was renamed, update the walk in tools/rules/standing_rules.js`);
+    if (j.head.absent && j.base && !j.base.absent) broken.push(`${place(j)}: opens on the live version and not on this change`);
     const a = j.base && j.base.first, b = j.head.first;
     for (const [k, v] of j.head.bad) { const [rule, el] = k.split('|'); const f = { rule, where: place(j), el, d: v.d }, was = j.base && j.base.bad.get(k); const same = was && Math.abs(v.n - was.n) <= 2 && v.d.replace(/ after.*|\d+/g, '') === was.d.replace(/ after.*|\d+/g, ''); if (was && !same) f.d += ` (today: ${was.d}; this change touches it, so it has to end up right)`; (same ? old : fresh).push(f); }
     if (a && b) {
