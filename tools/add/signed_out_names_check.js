@@ -14,7 +14,7 @@ const WORDS = sealed({ testfrontdoor: '/georgeson-hiam/', testcard: '/clint/#gib
 (async () => {
   const b = await chromium.launch(); let bad = 0;
   for (const f of ['index.html', 'app/index.html', 'add/add.js']) for (const m of fs.readFileSync(path.join(__dirname, '../..', f), 'utf8').matchAll(/\/(assets\/codeword\/[\w-]+\.js)\?v=(\w+)/g)) {   // rebuilt codewords must be restamped in all three
-    const src = fs.readFileSync(path.join(__dirname, '../..', m[1])), h = ['sha256', 'sha1'].map(t => crypto.createHash(t).update(src).digest('hex').slice(0, 8)); if (!h.includes(m[2])) {   // the homepage builder stamps with sha1 bad++; console.log('FAIL stale stamp in ' + f + ': ' + m[1]); } }
+    const src = fs.readFileSync(path.join(__dirname, '../..', m[1])), h = ['sha256', 'sha1'].map(t => crypto.createHash(t).update(src).digest('hex').slice(0, 8)); if (!h.includes(m[2])) { /* the homepage builder stamps with sha1 */ bad++; console.log('FAIL stale stamp in ' + f + ': ' + m[1]); } }
   const run = async (name, steps, opt = {}) => {
     const { ctx, page } = await H.open(b, { target: 'mock', persona: null, ...opt }), errs = []; page.on('pageerror', e => errs.push(e.message));
     await ctx.route('**/assets/codeword/codewords.js*', r => r.fulfill({ contentType: 'text/javascript', body: WORDS }));
