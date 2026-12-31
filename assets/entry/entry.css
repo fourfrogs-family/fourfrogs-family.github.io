@@ -1,0 +1,33 @@
+/* Sign in and Create an account share this look (Halley, 30 Dec 2026): homepage paper, lettering and frogs; one title, one
+   button, and one line to the other page near the bottom. Loaded last on both pages. Light only, like the homepage. */
+:root:root{color-scheme:light;--bg:var(--ff-paper)}
+body.entry{background:var(--ff-paper);color:var(--ff-ink)}
+body.entry main{max-width:472px;margin:0 auto;padding:22px 16px 36px}
+body.entry main h1{font:800 32px/1.15 var(--ff-font-display);font-variation-settings:"SOFT" 100;color:var(--ff-plum);margin:0}
+body.entry .e-top{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;min-height:66px;border-bottom:5px solid var(--ff-lavender);border-radius:0 0 4px 4px;margin:0 0 6px}
+body.entry .e-top h1{padding:0 0 8px;text-wrap:wrap}
+body.entry .e-frogs{flex:none;margin:0 0 -8px;display:block}
+body.entry .e-intro{font:400 17px/1.45 var(--ff-font-body);color:var(--ff-muted);margin:0 0 6px}
+body.entry main a:not(.btn){color:var(--ff-plum);text-underline-offset:3px}
+body.entry #signin>.card,body.entry #newpw .card,body.entry #mfa .card,body.entry #f,body.entry #sent.plain,body.entry #invite>.box:first-child{border:0;padding:0;margin:0}
+body.entry main label:not(.check,.chk){display:block;font:600 17px/1.35 var(--ff-font-body);margin:14px 0 4px}
+body.entry main input:not([type=checkbox]){width:100%;max-width:none;min-height:50px;padding:10px 12px;border:2px solid var(--ff-lavender);border-radius:12px;background:#fff;color:var(--ff-ink);font:400 17px/1.4 var(--ff-font-body)}
+body.entry .pw,body.entry .pwrow{display:flex;gap:8px;max-width:none}
+body.entry .pw input,body.entry .pwrow input{flex:1 1 0}
+body.entry .pw button,body.entry .pwrow button{flex:none}
+body.entry main button{min-height:50px;padding:0 14px;border:2px solid var(--ff-lavender);border-radius:12px;background:transparent;color:var(--ff-ink);font:600 17px/1.2 var(--ff-font-body)}
+body.entry main button[type=submit]{width:100%;min-height:52px;border-color:var(--ff-plum);border-radius:999px;background:var(--ff-plum);color:#fff;font-size:18px}
+body.entry main :is(button,input,a,summary):focus-visible{outline:3px solid #2d6cdf;outline-offset:2px}
+body.entry .row{margin:14px 0 0}
+body.entry .check,body.entry .chk{display:flex;align-items:center;gap:10px;min-height:44px;margin:8px 0 0;font:400 17px/1.35 var(--ff-font-body)}
+body.entry .check input,body.entry .chk input{flex:none;width:24px;height:24px;margin:0}
+body.entry main .meta,body.entry main .mut{font:400 15px/1.45 var(--ff-font-body);color:var(--ff-muted);margin:0}
+body.entry main .row+.mut,body.entry main .row+.meta,body.entry .e-other+p{margin-top:8px}
+body.entry #recoverBox{margin-top:6px}
+body.entry #recoverBox summary{display:inline-flex;align-items:center;min-height:44px;list-style:none;cursor:pointer;font:600 16px/1.3 var(--ff-font-body);color:var(--ff-plum);text-decoration:underline;text-underline-offset:3px}
+body.entry #recoverBox summary::-webkit-details-marker{display:none}
+body.entry #recoverBox[open]{padding-bottom:14px}
+body.entry main .e-other{font:400 17px/1.4 var(--ff-font-body);color:var(--ff-ink);margin:10px 0 0;border-top:1.5px solid var(--ff-hair);padding-top:12px}
+body.entry .e-other a{padding:11px 0;font-weight:600}
+body.entry .sub{margin:6px 0 0;color:var(--ff-muted)}
+@media (max-width:359px){body.entry main h1{font-size:27px}body.entry .e-frogs{height:64px;width:auto;margin-bottom:-6px}}
