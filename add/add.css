@@ -104,11 +104,7 @@ body.add .backfam{display:inline-flex;align-items:center;min-height:44px;font-we
 #sent > .lst { margin: 0; padding: 0; list-style: none; }
 #sent > .lst > .it2:first-child { border-top: 0; }
 .done li { padding-left: 12px; padding-right: 12px; }
-/* A date (26 Dec 2026): the family's Add a date form, in place under the tiles */
-.pick[hidden],.bar[hidden],.datepane[hidden]{display:none}
-.datepane{margin:4px 0 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
-.datepane iframe{display:block;width:100%;min-height:320px;border:0;background:transparent}
-
+.pick[hidden],.bar[hidden],.off{display:none}
 /* 26 Dec: the picture a note is about, above the form */
 .about-pic{display:flex;gap:12px;align-items:center;margin:0 0 14px}.about-pic img{width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid #e4dccf;flex:none}.about-pic p{margin:0}
 
@@ -134,3 +130,33 @@ body.add .backfam{display:inline-flex;align-items:center;min-height:44px;font-we
 .gone li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:4px 0;border-top:1px solid var(--line)}
 .gone .w{flex:1 1 90px;overflow-wrap:anywhere}
 #limits,#addNote{margin:0}
+
+/* 31 Dec 2026: the six starters, the short date form, and the check of front and back pairs */
+.tiles{grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:600px){.tiles{grid-template-columns:1fr}}
+.cue{gap:12px;padding:8px 12px;min-height:68px;font-weight:400;line-height:1.3}
+.cue svg{flex:none;background:#f8f5ee;border-radius:8px}
+.tile.cue span{flex:1 1 0;font-size:15px;min-width:0}
+.cue b{display:block;font-size:17px;font-weight:600;margin-bottom:2px}
+.tile.else{justify-self:start;min-height:44px;padding:0 4px;border-color:transparent;background:transparent;color:var(--pond);text-decoration:underline}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}
+.chip{min-height:44px;padding:0 10px 0 16px;border:2px solid var(--lav);border-radius:99px;background:var(--card);color:var(--ink);font-weight:600;font-size:15px}
+.chip::after{content:"✓";visibility:hidden;margin-left:6px}
+.chip[aria-pressed=true]{background:var(--rib);border-color:var(--pond)}.chip[aria-pressed=true]::after{visibility:visible}
+.evp[hidden],#pairs[hidden],.evp [hidden],#item label[hidden],.thumbs[hidden]{display:none}
+.evp label{display:block;font-weight:600;margin:10px 0 4px}.evp fieldset{margin:10px 0 0}
+.evp input[type=text],.evp select{width:100%;max-width:none;min-height:44px}
+.ymd{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+.sum{background:var(--rib);padding:10px 12px;border-radius:8px;margin:14px 0 0;overflow-wrap:anywhere}.sum b,.sum span{display:block}
+#pairs h3{font-size:19px;margin:0 0 4px}#pairs h3:focus{outline:0}#pairs p{margin:0 0 10px}#pairs .sum{margin:0 0 12px}#pairs .chips{margin-top:6px}
+.pairs{list-style:none;margin:8px 0 12px;padding:0}
+.pairs li{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.pairs .n{width:26px;flex:none}
+.pairs img,.pairs .doc{width:84px;height:64px;flex:none;object-fit:cover;border:1px solid var(--line);border-radius:4px;display:grid;place-items:center;background:var(--rib)}
+.pairs small{display:block;font-size:15px;color:var(--mut)}
+.pairs .w{flex:1 1 90px;min-width:0;overflow-wrap:anywhere}
+.pairs .x{margin-left:auto;display:flex;gap:4px}
+@media (max-width:600px){.pairs li{flex-wrap:wrap}.pairs .x{flex:1 1 100%;margin:0 0 0 34px}}
+#redo{margin:0 12px 8px}
+.cue,.chip{white-space:normal}
+@media (max-width:360px){.pairs img,.pairs .doc{width:60px;height:48px}.pairs .n{width:18px}.pairs .x{margin-left:26px}}
