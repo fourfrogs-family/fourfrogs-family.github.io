@@ -15,6 +15,10 @@ window.supabase.createClient=(...x)=>{const cl=c0(...x),f=cl.from;Object.assign(
 const LIB = fs.readFileSync(path.join(PT, 'stub-supabase.js'), 'utf8') + ';' + fs.readFileSync(path.join(PT, 'council-fixtures.js'), 'utf8') + AUTH;
 const id = (p, n) => p + '0000000-0000-4000-8000-' + String(n).padStart(12, '0'), KEY = 'fff-admin-next', X = 'e0000000-0000-4000-8000-000000000009';
 let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 'FAIL ') + m); };
+{ // Security R2: the two pages must accept exactly the same page names
+  const pat = f => (fs.readFileSync(path.join(__dirname, '../..', f), 'utf8').match(/\/\^\[a-z\]\+\(.*?\$\/i(?=\.test\()/g) || []);
+  const a = pat('admin/index.html'), b = pat('sign-in/sign-in.js');
+  ok(a.length === 1 && b.length === 1 && a[0] === b[0], 'the admin and the sign-in page use the same page-name pattern'); }
 (async () => {
   const b = await chromium.launch(), errs = [], asked = [];
   const tab = async (w = 1366) => { const c = await b.newContext({ viewport: { width: w, height: 800 } }), p = await c.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => errs.push(p.url() + ' ' + e));
