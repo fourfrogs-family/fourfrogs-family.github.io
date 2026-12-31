@@ -469,6 +469,24 @@ async function dhash(blob, f) {
   } catch { return null; }
 }
 function mimeOf(file) { const t = (file.type || '').toLowerCase(); if (OK_TYPE.test(t)) return t === 'image/jpg' ? 'image/jpeg' : t; const e = (file.name.split('.').pop() || '').toLowerCase(); return EXT_TYPE[e] || t; }
+// Share from Photos (31 Dec 2026): pictures shared to the app from the phone wait in a cache the service worker
+// filled (sw.js). They join this draft like any chosen picture, then the waiting copies are deleted.
+async function takeShared() {
+  if (!('caches' in window) || D.cur.pairs || D.profile) return;   // the copies wait (a day at most) for a form that can take them
+  try {
+    const c = await caches.open('ff-shared-v1'), keys = await c.keys(); if (!keys.length) return;
+    const files = [];
+    for (const k of keys) { const r = await c.match(k); if (!r) continue; const b = await r.blob();
+      let name = 'photo.jpg'; try { name = decodeURIComponent(r.headers.get('X-Name') || name); } catch {}
+      files.push(new File([b], name, { type: r.headers.get('Content-Type') || b.type, lastModified: 0 })); }   // a shared copy does not carry the day it was taken, so none is recorded
+    const before = D.cur.files.length, q = new URLSearchParams(location.search), more = parseInt(q.get('more'), 10);
+    await addFiles(files, 'share');
+    if (D.cur.files.length === before && files.length) return;   // nothing was taken in: keep the copies
+    await Promise.all(keys.map(k => c.delete(k)));
+    if (more > 0) say(`Only the first 50 pictures were added. Share the other ${more} again.`, true);
+    if (q.has('shared')) history.replaceState(null, '', location.pathname + location.hash);
+  } catch {}
+}
 async function addFiles(list, from) {
   const files = [...list]; if (!files.length || D.cur.pairs) return;
   const bad = [], start = D.cur.files.length; addNote('');
@@ -1036,6 +1054,7 @@ async function guestBoot() {
     D.cur.kind = 'date'; seedEvent(); const q = new URLSearchParams(location.search), m = +q.get('month'), d = +q.get('day');
     if (m >= 1 && m <= 12 && Number.isInteger(m)) { D.cur.ev.m = String(m); if (d >= 1 && d <= 31 && Number.isInteger(d)) D.cur.ev.d = String(d); setEvent(D.cur); } }   // old Add a date links
   show('form'); render();
+  takeShared();
   if (D.profile) profileForm(D.profile);
   // things kept from before belong to another family than the one this visit came from: ask, never move them
   if (wanted && kept && !D.profile && !D.batch_id && D.archive_id !== wanted.id) { const s = $('arc'); s.value = wanted.id; s.dispatchEvent(new Event('change')); }
