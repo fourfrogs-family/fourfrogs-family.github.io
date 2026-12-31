@@ -90,6 +90,13 @@ h2{margin:0 0 8px;font-size:var(--t-lead);line-height:1.3;color:var(--purple)}
 .qs details p{margin:0 0 12px;max-width:40em}
 .box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;max-width:38em}
 @media (min-width:760px){.wrap{padding:16px 32px 32px}}
+  /* phones: Tell us steps aside while someone is in the waitlist form, so it never covers the field */
+  @media (max-width:599px){body:has(#wl:focus-within) .fffb{visibility:hidden}}
+.pause-all .link{padding:12px 0}
+.first{margin:0 0 32px;max-width:44em}
+.wl-row{display:flex;flex-wrap:wrap;gap:12px}
+.wl-row input[type=email]{flex:1 1 16em;width:auto}
+@media (max-width:600px){.wl-row .btn{flex:1 1 100%}}
 </style>
 </head>
 <body>
@@ -101,6 +108,17 @@ h2{margin:0 0 8px;font-size:var(--t-lead);line-height:1.3;color:var(--purple)}
 
 <main class="wrap">
 <div class="ph"><h1>Family &amp; Friends &mdash; Free preview</h1></div>
+<section class="first" id="waitlist" aria-labelledby="h-wl">
+ <h2 id="h-wl">Join the waitlist</h2>
+ <form class="wl" id="wl" novalidate>
+  <label for="wl-email">Email address</label>
+  <p class="notice" id="wl-notice">For anyone 18 or older. We&rsquo;ll email a confirmation, then occasional updates, invitations to give feedback, and opening news.</p>
+  <div class="wl-row"><input id="wl-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="wl-notice wl-more wl-msg" /><button class="btn" id="wl-go" type="submit">Join the waitlist</button></div>
+  <p class="wl-msg" id="wl-msg" role="status" aria-live="polite"></p>
+  <p class="notice" id="wl-more">Free to join. Joining doesn&rsquo;t reserve an archive. <a href="/privacy/">Privacy notice</a></p>
+  <div class="wl-trap" aria-hidden="true"><label for="wl-web">Leave this empty</label><input id="wl-web" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
+ </form>
+</section>
 <p class="note pause-all">Online payments for these options are paused. For help with an existing payment or gift code, email <a class="link" href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a>.</p>
 <div class="plans eq">
  <section class="plan" aria-labelledby="h-chip">
@@ -130,18 +148,11 @@ h2{margin:0 0 8px;font-size:var(--t-lead);line-height:1.3;color:var(--purple)}
   <p class="paused">Online payments paused.</p>
  </section>
 
- <section class="plan" aria-labelledby="h-side">
-  <h2 id="h-side">Not ready yet?</h2>
-  <div class="pb"><p>Not ready to be a founding family? Sign up for our waitlist and we&rsquo;ll let you know when Wheels open for everyone.</p></div>
-  <a class="btn" href="/your-family/#waitlist">Join the waitlist</a>
-  <p class="note" aria-hidden="true"></p>
- </section>
- <section class="plan" aria-labelledby="h-sup">
+ <section class="plan wide" aria-labelledby="h-sup">
   <h2 id="h-sup">Support Four Frogs</h2>
-  <div class="pb"><p>Make a voluntary payment to support Four Frogs Family, a for-profit business.</p>
-  <p class="note">This payment gives you no goods, services or archive access. It is not a charitable donation and is not deductible as a charitable contribution.</p></div>
+  <p>Make a voluntary payment to support Four Frogs Family, a for-profit business.</p>
+  <p class="note">This payment gives you no goods, services or archive access. It is not a charitable donation and is not deductible as a charitable contribution.</p>
   <p class="paused">Online payments paused.</p>
-  <p class="note" aria-hidden="true"></p>
  </section>
 </div>
 </main>
@@ -149,7 +160,70 @@ h2{margin:0 0 8px;font-size:var(--t-lead);line-height:1.3;color:var(--purple)}
 <footer class="band">
   <a href="https://fourfrogs.family/"><svg class="frog " width="30" height="29" viewBox="0 0 64 62" style="--c:#cad942;--f:#a9b636" aria-hidden="true"><use href="#frog"/></svg>Four Frogs Family</a>
 </footer>
-
+<script>
+{
+  const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzZMsbOmNNnSDtCRjtGsRC_6VGvuwDC8QGVgD0_32XD6--EgqiXxLul9mFoLI2vjpjt/exec';
+  const f = document.getElementById('wl'), msg = document.getElementById('wl-msg'), go = document.getElementById('wl-go');
+  const email = document.getElementById('wl-email');
+  const say = (t, bad) => { msg.textContent = t; msg.classList.toggle('bad', !!bad); if (bad) email.setAttribute('aria-invalid', 'true'); else email.removeAttribute('aria-invalid'); };
+  email.addEventListener('input', () => { if (msg.classList.contains('bad')) say(''); });
+  const gos = f.querySelectorAll('button[type=submit]');
+  let sending = false;
+  const busy = (on) => { sending = on; gos.forEach(b => { b.disabled = on; b.textContent = on ? 'Joining\u2026' : 'Join the waitlist'; }); };
+  // One POST with a time limit. Joining twice is safe (the endpoint keeps one row per email and sends no second
+  // email), so a lost reply or a busy endpoint can be retried. Returns the endpoint's answer or { ok:false, why }.
+  const post = async (data) => {
+    const ac = window.AbortController ? new AbortController() : null;
+    const timer = ac && setTimeout(() => ac.abort(), 30000);
+    try {
+      const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data), signal: ac ? ac.signal : undefined });
+      if (!r.ok) return { ok: false, why: r.status === 429 || r.status >= 500 ? 'busy' : 'error' };
+      try { return await r.json(); } catch (e) { return { ok: false, why: 'response' }; }
+    } catch (e) {
+      return { ok: false, why: e && e.name === 'AbortError' ? 'timeout' : 'network' };
+    } finally { if (timer) clearTimeout(timer); }
+  };
+  const RETRY = ['busy', 'timeout', 'network', 'response', 'error'];
+  const wait = (ms) => new Promise(r => setTimeout(r, ms));
+  f.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    if (sending) return;
+    const v = email.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { say('Enter a valid email address.', true); email.focus(); return; }
+    if (!ENDPOINT) { say('This trial isn\u2019t connected yet. Please send us an email instead.', true); return; }
+    const data = { email: v, website: f.website.value, page: location.pathname };
+    busy(true); say('');
+    // Up to 3 tries, about 2 s then 5 s apart. The visitor is told while it retries, and never left without an answer.
+    let j = null;
+    for (let i = 0; i < 3; i++) {
+      if (i) { say('Still trying\u2026 please keep this page open.'); await wait(i === 1 ? 2000 : 5000); }
+      j = await post(data);
+      if (j.ok || !RETRY.includes(j.why)) break;
+    }
+    if (j.ok) {
+      // 'sent' covers a new signup whose email was accepted for delivery and a repeat signup, so the page never
+      // reveals who is already on the list. 'failed' means the signup is saved but the confirmation couldn't be sent.
+      const done = document.createElement('div');
+      done.className = 'wl-done'; done.setAttribute('role', 'status'); done.tabIndex = -1;
+      const h = document.createElement('h2'); h.textContent = 'You\u2019re on the list.';
+      const p1 = document.createElement('p'); p1.textContent = 'Thanks for being interested in what we\u2019re building.';
+      const p2 = document.createElement('p');
+      // No mail field = an endpoint version without confirmation emails: say nothing about email.
+      p2.textContent = !j.mail ? 'We\u2019ll be in touch from time to time with updates.' : j.mail === 'failed'
+        ? 'Your signup is saved, but we couldn\u2019t send your confirmation email just now. You don\u2019t need to do anything else.'
+        : 'If this is your first time joining, check your email for a confirmation from Four Frogs Family. If you don\u2019t see it in a few minutes, check your spam or junk folder.';
+      const p3 = document.createElement('p'); const a = document.createElement('a'); a.href = '/'; a.textContent = 'Return to the homepage'; p3.append(a);
+      done.append(h, p1, p2, p3);
+      f.replaceWith(done); done.focus();
+      return;
+    }
+    say(j.why === 'email' ? 'Enter a valid email address.'
+      : 'We couldn\u2019t confirm your signup just now. Please try again in a few minutes (you won\u2019t be added twice), or email ribbit@fourfrogs.family and we\u2019ll add you.', true);
+    busy(false);
+    email.focus();
+  });
+}
+</script>
 <script src="/assets/engine/v1.9.0/ff-footer.js" defer></script>
 </body>
 </html>
