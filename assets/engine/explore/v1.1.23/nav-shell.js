@@ -99,8 +99,8 @@
   var TABS = MAIN.filter(function (m) { return m.k !== 'finds'; });
   var COLL_VIEWS = { all: 1, album: 1, photos: 1, records: 1, stories: 1, papers: 1, newspapers: 1 };
   var MORE = [
-    { k: 'timeline', t: 'Timeline', d: 'Every event in order', href: 'storymap.html?view=timeline' },
-    { k: 'calendar', t: 'Calendar', d: 'Birthdays and anniversaries by day', href: 'calendar.html' },
+    { k: 'timeline', t: 'Timeline', d: 'Places, moves and stories in order', href: 'storymap.html?view=timeline' },
+    { k: 'calendar', t: 'Calendar', d: 'Family dates by day or by year', href: 'calendar.html' },
     { k: 'mysteries', t: 'Mysteries', d: 'Questions the family can help answer', href: 'mysteries.html' }
   ];
   // v1.1.8 (Halley 19 Dec: "pick a lane! I think both should live under account"): Add something and Add a date sit at the
