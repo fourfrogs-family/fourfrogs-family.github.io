@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#351f38">
-<title>Four Frogs Family</title>
+<title>Open your family | Four Frogs Family</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -15,7 +15,10 @@
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="/account/account.css">
 <link rel="stylesheet" href="/app/app.css">
-<script src="/app/app.js" defer></script>
+<link rel="stylesheet" href="/assets/codeword/ff-codeword.css?v=0ccef710">
+<script src="/app/app.js?v=4db77112" defer></script>
+<script src="/assets/codeword/codewords.js?v=994486a5" defer></script>
+<script src="/assets/codeword/ff-codeword.js?v=a534c2f2" defer></script>
 </head>
 <body class="app">
 <a class="skip" href="#main">Skip to content</a>
@@ -27,8 +30,15 @@
 <main id="main" tabindex="-1">
   <p id="opening" class="box" role="status">Opening your family…</p>
   <section id="choose" class="box" hidden aria-labelledby="chooseH">
-    <h1 id="chooseH" tabindex="-1">Choose a family</h1>
-    <ul class="fams" id="fams"></ul>
+    <h1 id="chooseH" tabindex="-1">Open your family</h1>
+    <ul class="fams" id="fams" hidden></ul>
+    <p>Open the link your family shared or scan their card. Or type your family codeword here.</p>
+    <form class="cw" id="cw-form" data-then="app" autocomplete="off" novalidate>
+      <label for="cw-word">Family codeword</label>
+      <div class="cw-row"><input id="cw-word" name="cw" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="cw-msg"><button id="cw-go" type="submit">Find our family</button></div>
+      <p class="cw-msg" id="cw-msg" role="status" aria-live="polite"></p>
+    </form>
+    <div class="row"><a class="btn q" href="/sign-in/">I have an account: sign in</a><a class="btn q" href="/mustermann-vandersample/">Look around the example family</a></div>
   </section>
 </main>
 </body>

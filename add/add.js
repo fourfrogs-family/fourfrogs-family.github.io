@@ -615,7 +615,9 @@ function photoForm(ctx) {
 const CODE_OF = { 'georgeson-hiam': 'GH', 'harris-ledford-archive': 'HLA' };
 // Which family? Only from where this visit came from: a Wheel card link (?archive=GH), the page that sent them here
 // (same-site referrer path) or the family card they arrived by (ff-entry). Otherwise they choose; never a silent default.
+// A family this device has already opened or sent something to. Signed-out visitors are never shown any other family (31 Dec 2026).
 const GUEST_FAMILIES = ['GH', 'HLA'];
+const openedHere = c => { try { return !!localStorage.getItem(GSTORE(c)) || localStorage.getItem('ff-app-family') === HOMES[c] || [localStorage, sessionStorage].some(s => Object.keys(s).some(k => k.includes(':' + HOMES[c]))); } catch { return false; } };
 const PRACTICE = { 'mustermann-vandersample': '/mustermann-vandersample/share.html' };
 function guestCodes() {
   // a family archive's own add.html (26 Dec 2026) says which family it is: that settles it
@@ -631,7 +633,7 @@ function guestCodes() {
   // from an earlier card, let the person choose (06 L-g3-a, 20 Dec).
   let sawPractice = false; try { sawPractice = Object.keys(localStorage).some(k => Object.keys(PRACTICE).some(d => k.includes('/' + d + '/'))); } catch {}
   const hint = sawPractice ? '' : askHint(); if (hint) return { codes: [hint], sure: true };
-  return { codes: GUEST_FAMILIES, sure: false };
+  return { codes: GUEST_FAMILIES.filter(openedHere), sure: false };
 }
 function practiceStop(practice) {  // stop before any personal question; send them to the example's own practice form
     const out = $('out'); out.querySelector('h2').textContent = 'This is the example family';
@@ -657,9 +659,26 @@ function chooseFamily(code) {
   TARGETS.forEach(a => btn('/add/?archive=' + encodeURIComponent(a.code), code ? `Add to the ${arcLabel(a.name)} instead` : `The ${arcLabel(a.name)}`, code ? 'btn q' : 'btn'));
   h2.tabIndex = -1; show('out'); h2.focus({ preventScroll: true });
 }
+// Nothing says which family: ask for the family's own link, card or codeword. No family is named or counted here.
+function askCodeword() {
+  const out = $('out'), h2 = out.querySelector('h2'), row = out.querySelector('.row');
+  h2.textContent = 'Which family is this for?';
+  out.querySelector('p').textContent = 'Open the link your family shared or scan their card. Or type your family codeword here. You don’t need an account.';
+  out.querySelector('p.mut').hidden = true; row.hidden = false; row.className = 'row gform';
+  row.innerHTML = '<form class="cw" id="cw-form" autocomplete="off" novalidate><label for="cw-word">Family codeword</label>' +
+    '<div class="cw-row"><input id="cw-word" name="cw" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="cw-msg"><button id="cw-go" type="submit">Find our family</button></div>' +
+    '<p class="cw-msg" id="cw-msg" role="status" aria-live="polite"></p></form>' +
+    '<a class="btn q" href="/sign-in/?next=%2Fadd%2F">I have an account: sign in</a><a class="btn q" href="' + PRACTICE['mustermann-vandersample'] + '">Try it with the example family</a>';
+  show('out');
+  // an archive's front door goes to its Add something page; a card address passes it on (assets/entry/ff-entry.js)
+  window.FF_CODEWORD_GO = path => { const [base, at] = path.split('#'); return Object.values(HOMES).includes(base) ? base + 'add.html' : base + '?to=add' + (at ? '#' + at : ''); };
+  for (const src of CODEWORD_JS) { const s = document.createElement('script'); s.src = src; s.async = false; document.body.append(s); }
+}
+const CODEWORD_JS = ['/assets/codeword/codewords.js?v=994486a5', '/assets/codeword/ff-codeword.js?v=a534c2f2'];
 async function guestBoot() {
   const { codes, sure, practice } = guestCodes();
   if (practice) return practiceStop(practice);
+  if (!codes.length) { askCodeword(); return false; }
   // a returning guest carries on with the family they chose before, but only when this visit points at it too
   if (sure) { const g = guestGet(codes[0]); if (g) { GUEST = g; owner = 'guest:' + codes[0] + ':' + g.key.slice(4, 16); return true; } }
   const out = $('out'), h2 = out.querySelector('h2'), p = out.querySelector('p'), row = out.querySelector('.row'), mut = out.querySelector('p.mut');
@@ -668,13 +687,14 @@ async function guestBoot() {
   h2.textContent = sure && ASK_NAMES[codes[0]] ? `Add something for ${famOf(codes[0])}` : 'Add something, no account needed';
   p.textContent = 'Share a photo, a document or a memory with the family keeper. You’ll get a reference number when it arrives.';
   mut.hidden = true; row.hidden = false;
-  row.innerHTML = (!sure ? '<fieldset class="gfam"><legend>Which family is this for?</legend>' + codes.map(c => `<label class="chk"><input type="radio" name="gfam" value="${esc(c)}"> ${esc(famName(c))}</label>`).join('') + '</fieldset>' : '') +
+  row.innerHTML = (!sure ? '<fieldset class="gfam"><legend>Which family is this for?</legend>' + codes.map(c => `<label class="chk"><input type="radio" name="gfam" value="${esc(c)}"> ${esc(famName(c))}</label>`).join('') + '<button type="button" class="q" id="gOther">Another family</button></fieldset>' : '') +
     '<label for="gName">Your name</label><input id="gName" autocomplete="name" maxlength="120" required aria-describedby="gNameH"><p id="gNameH" class="mut">So the keeper knows who sent it.</p>' +
     '<label for="gRel">How are you related? <span class="mut">(optional)</span></label><input id="gRel" maxlength="80" autocomplete="off" placeholder="For example, a cousin">' +
     '<label class="chk"><input type="checkbox" id="gMine"> These are mine to share, or I have permission</label>' +
     '<label class="chk"><input type="checkbox" id="gAdult"> I’m 18 or older</label>' +
     '<button type="button" id="gGo">Start adding</button><a class="btn q" href="/sign-in/?next=' + encodeURIComponent(returnTo()) + '">I have an account: sign in</a><p id="gS" class="mut" role="status"></p>';
   show('out');
+  $('gOther')?.addEventListener('click', () => { askCodeword(); $('cw-word').focus(); });
   return new Promise(resolve => {
     $('gGo').addEventListener('click', async () => {
       const code = sure ? codes[0] : document.querySelector('input[name=gfam]:checked')?.value;

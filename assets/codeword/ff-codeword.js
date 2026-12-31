@@ -2,6 +2,8 @@
    front door; it is not a sign-in and grants nothing (RC03). The archive keeps its own rules.
    - Every wrong codeword gets the same answer, after the same amount of work.
    - Nothing typed is stored, logged or sent anywhere: the check runs in this browser.
+   - The same box is on /app/ (data-then="app": this phone opens that family next time) and on /add/ (add.js sets
+     FF_CODEWORD_GO, which goes straight to that family's Add something page). Signed-out visitors see no family names there (31 Dec 2026).
    - After 5 misses the box asks for a 30-second pause (a speed bump only; the real
      protection is that a match reveals nothing beyond a page that is already public). */
 (function () {
@@ -45,7 +47,12 @@
     var left = 600 - (Date.now() - t0);   // every answer takes at least the same time
     if (left > 0) await new Promise(function (r) { setTimeout(r, left); });
     busy = false; btn.disabled = false;
-    if (path) { inp.value = ''; say('Found it. Opening your family…'); location.assign(path); return; }
+    if (path) {
+      inp.value = ''; say('Found it. Opening your family…');
+      var then = f.getAttribute('data-then');
+      if (then === 'app') { try { localStorage.setItem('ff-app-family', path.split('#')[0]); } catch (e2) { /* storage off */ } location.replace(path); return; }
+      location.assign(typeof window.FF_CODEWORD_GO === 'function' ? window.FF_CODEWORD_GO(path) : path); return;
+    }
     misses++;
     if (misses >= 5) { waitUntil = Date.now() + 30000; misses = 0; }
     say(NO, true); inp.select();

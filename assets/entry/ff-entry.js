@@ -6,7 +6,10 @@
    - "#all" or "#<branch>" after a route picks another starting view on the same Wheel (used by homepage words);
      only branches that the archive already shows are accepted.
    - The starting view lasts for this visit only: it goes in sessionStorage (this tab), so a scan never
-     overwrites the choice someone saved on an earlier visit (engine explore v1.1.5 reads the visit copy first). */
+     overwrites the choice someone saved on an earlier visit (engine explore v1.1.5 reads the visit copy first).
+   - The only thing kept for later is which archive was opened last ("ff-app-family", the address alone), so the phone
+     app's start page can open it again without listing any family by name (31 Dec 2026).
+   - "?to=add" (the codeword box on /add/) goes on to that archive's Add something page. */
 (function () {
   'use strict';
   var ROUTES = {
@@ -36,9 +39,10 @@
   var h = (location.hash || '').slice(1).toLowerCase(), focus = r.focus, label = r.label;
   if (h === 'all') { focus = []; label = ''; }
   else if (r.all.indexOf(h) >= 0) { focus = [h]; label = CAP(h); }
-  var base = '/' + r.a + '/';
+  var base = '/' + r.a + '/', add = /[?&]to=add\b/.test(location.search);
+  try { localStorage.setItem('ff-app-family', base); } catch (e) { /* storage off */ }
   // A route with its own page opens that page as it is (no Wheel starting view to set); "#all"/"#<branch>" still open the Wheel.
-  if (r.page && !h) {
+  if (r.page && !h && !add) {
     // a postcard arrival: the Wheel opens on its full depth, also on a phone (no other view state to set)
     try { sessionStorage.setItem('ff-arrival:' + base, '/' + name + '/'); sessionStorage.removeItem('ff-wheel-depth'); } catch (e) { /* storage off */ }
     location.replace(base + r.page); return;
@@ -54,5 +58,5 @@
     sessionStorage.removeItem('ff-wheel-depth');   // the card decides the starting depth, not a depth picked earlier in this tab
     sessionStorage.setItem('ff-entry:' + base, JSON.stringify({ route: '/' + name + '/' + (location.hash || ''), focus: focus, label: label }));
   } catch (e) { /* storage off: the address alone still opens the right view */ }
-  location.replace(dest);
+  location.replace(add ? base + 'add.html' : dest);
 })();
