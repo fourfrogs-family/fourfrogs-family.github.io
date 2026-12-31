@@ -1,5 +1,6 @@
 /* Archive pages (Council 10, 31 Dec 2026): every page has its own browser-tab title, "Skip to content" is the first Tab
-   stop and reaches the page, and Bigger text keeps the main words in the computer menu. Not served (tools/).
+   stop and reaches the page, and Bigger text keeps the main words in the computer menu,
+   and the word Account shows at every size (Halley, 14 Dec 2026). Not served (tools/).
      NODE_PATH=$(npm root -g) FF_ARCHIVES=/home/user node tools/archive_titles_check.js [--shots DIR] */
 const { chromium } = require('playwright'), H = require('./add/harness'), fs = require('fs'), path = require('path');
 const DIR = process.env.FF_ARCHIVES || path.resolve(__dirname, '..', '..'), si = process.argv.indexOf('--shots'), SH = si > 0 ? process.argv[si + 1] : '';
@@ -8,7 +9,7 @@ let menu = [];
 for (const a of A) {
   for (const f of fs.readdirSync(path.join(DIR, a)).filter(f => /\.html$/.test(f) && !/^wheel-|trial|^404/.test(f))) jobs.push(['t', a, f]);
   for (const q of ['discoveries.html?view=numbers', 'discoveries.html?view=all', 'discoveries.html?view=stories', 'storymap.html?view=timeline']) jobs.push(['t', a, q]);
-  for (const w of [1920, 1440, 1366, 1200, 1024, 900]) for (const g of [0, 1]) jobs.push(['m', a, 'wheel.html', w, g], ['m', a, 'index.html', w, g]);
+  for (const w of [1920, 1440, 1366, 1200, 1024, 900, 800, 390, 320]) for (const g of [0, 1]) jobs.push(['m', a, 'wheel.html', w, g], ['m', a, 'index.html', w, g]);
 }
 (async () => {
   const b = await chromium.launch();
@@ -27,9 +28,9 @@ for (const a of A) {
         if (one[0] !== 'Skip to content' || to[0] !== 'MAIN' || !to[1] || !to[2] || page.url() !== u) bad.push(L + ' skip ' + JSON.stringify([one, to]));
       } else {
         const m = await page.evaluate(() => { const R = e => e.getBoundingClientRect(), v = [...document.querySelectorAll('.ffs-nav > a')].filter(e => R(e).width).map(e => e.textContent), row = document.querySelector('.ffs-row'), n = document.querySelector('.ffs-brand b'), btn = [...document.querySelectorAll('.ffs-nav > a,.ffs-nav .ffs-more-b,.ffs-end button')].filter(e => R(e).width && !e.closest('[hidden]') && !e.classList.contains('fffb-min')).sort((x, y) => R(x).left - R(y).left);
-          return { v, over: row.scrollWidth - row.clientWidth, cut: n.scrollHeight > n.clientHeight + 1, hit: btn.filter((e, i) => i && R(e).left < R(btn[i - 1]).right - .5).length, small: btn.filter(e => R(e).width < 43.5 || R(e).height < 43.5).length, name: Math.round(R(n).width) }; });
-        menu.push([L, m.v.join(' ')]);
-        if (m.over > 1 || m.cut || m.hit || m.small || (w >= 1200 && m.v.length !== 5)) bad.push(L + ' menu ' + JSON.stringify(m));
+          return { v, over: row.scrollWidth - row.clientWidth, cut: n.scrollHeight > n.clientHeight + 2 || n.scrollWidth > n.clientWidth + 1, says: n.textContent, high: Math.round(row.getBoundingClientRect().height), hit: btn.filter((e, i) => i && R(e).left < R(btn[i - 1]).right - .5).length, small: btn.filter(e => R(e).width < 43.5 || R(e).height < 43.5).length, name: Math.round(R(n).width), acct: (() => { const q = document.querySelector('#ffs .ff-acct'), e = q.querySelector('.w'), t = document.createRange(); t.selectNodeContents(e); const x = t.getBoundingClientRect(), y = R(q); return e.textContent.trim() === 'Account' && x.width > 40 && parseFloat(getComputedStyle(e).fontSize) * (document.documentElement.classList.contains('ff-big') ? 1.25 : 1) >= 15 && x.left >= y.left - .5 && x.right <= y.right + .5 && x.top >= y.top - .5 && x.bottom <= y.bottom + 1 && getComputedStyle(e).clip === 'auto'; })() }; });
+        menu.push([L, m.v.join(' ') + ' | ' + m.says + ' | row ' + m.high]);
+        if (m.over > 1 || m.cut || m.hit || m.small || !m.acct || (w >= 1200 && m.v.length !== 5)) bad.push(L + ' menu ' + JSON.stringify(m));
         if (SH && f === 'wheel.html') await page.screenshot({ path: `${SH}/menu-${a.slice(0, 2)}-${w}-${g}.png`, clip: { x: 0, y: 0, width: w, height: 80 } });
       }
     } catch (e) { bad.push(L + ' ERR ' + e.message.split('\n')[0]); } finally { await ctx.close(); }

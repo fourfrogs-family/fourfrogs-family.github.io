@@ -54,8 +54,8 @@
      - every control keeps its place and size on every page: "More" always says More (it is dark when you are on one of
        its pages, which the open menu marks), and the window always keeps room for a scrollbar, so a short page and a
        long page put the header in the same place;
-     - Account is a pill like Bigger text (person icon + "Account" in one line), an icon-only circle where Bigger text
-       is "AA" (1180 px and narrower). It used to stack the icon over the word inside a 44 px circle and spill out.
+     - Account is a pill like Bigger text (person icon + "Account" in one line), the word under the picture where Bigger
+       text is "AA" (1180 px and narrower; icon only from v1.1.3 to 31 Dec 2026). It used to stack the icon over the word inside a 44 px circle and spill out.
    v1.1.2 = v1.1.1; explore.js keeps the Family lines picks per archive (C7 L-fl-1).
    v1.1.1 = v1.1.0 with the tab named "Discoveries" again ("Discover" on a phone), not "Finds" (Halley, 14 Dec 2026).
    Council withdrew its preference for a fixed bottom bar: with Bigger text or 200-400% zoom a header, a family line and a
@@ -147,10 +147,10 @@
     + '#ffs .ffx-done{color:#fff!important}'
     + '.ffs{--ink:#2a1a2c;--hair:#e4dccf;--paper:#fbf8f2;font:400 15px/1.35 Inter,system-ui,sans-serif;color:var(--ink);background:var(--paper);border-bottom:1px solid var(--hair);position:relative;z-index:1100;flex:none}'
     + '.ffs-skip{position:fixed;left:8px;top:-80px;z-index:2000;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#2a1a2c;color:#fff!important;font:600 16px Inter,system-ui,sans-serif;text-decoration:none}.ffs-skip:focus{top:8px;outline:3px solid #cad942;outline-offset:2px}'
-    // when the row is full: closer words, then the end buttons keep only their pictures; menu words fold into More after that
+    // when the row is full: closer words, then Bigger text and Tell us keep only their pictures and Account puts its word under the picture; menu words fold into More after that
     + '@media (min-width:900px){#ffs.ffs-t1 .ffs-row{gap:8px}#ffs.ffs-t1 .ffs-nav{gap:0}#ffs.ffs-t1 .ffs-nav a,#ffs.ffs-t1 .ffs-nav button.ffs-more-b{padding:0 9px}'
     + '#ffs.ffs-t2 .ff-textsize{padding:0 10px!important;font-size:0!important;gap:0!important}#ffs.ffs-t2 .ff-textsize .aa{font-size:16px!important}'
-    + '#ffs.ffs-t3 .ff-acct{width:44px!important;padding:0!important}#ffs.ffs-t3 .ff-acct .w{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap}'
+    + '#ffs.ffs-t3 .ff-acct{flex-direction:column!important;gap:0!important;width:auto!important;padding:0 4px!important;border-radius:14px!important}#ffs.ffs-t3 .ff-acct .w{font-size:15px!important;line-height:1!important}#ffs.ffs-t3 .ff-acct svg{width:20px!important;height:20px!important}'
     + '#ffs.ffs-t4 .fffb.dock .fffb-word{display:none!important}#ffs.ffs-t4 .fffb.dock .fffb-open{width:44px!important;padding:0!important;justify-content:center!important}'
     + '#ffs.ffs-t5 .ffs-brand b{font-size:15px;line-height:1.05;-webkit-line-clamp:3;line-clamp:3}}'
     + '.ffs a,.ffs button{color:inherit}.ffs :focus-visible{outline:3px solid var(--ink);outline-offset:2px}'
@@ -217,7 +217,11 @@
     + '#ffs .ff-acct svg{width:18px!important;height:18px!important}#ffs .ff-acct:hover{background:#f1ebe0!important}'
     + '#ffs .ff-acct[aria-expanded="true"]{background:var(--ink)!important;border-color:var(--ink)!important;color:#fff!important}'
     + '#ffs .ff-acct .w{position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip:auto!important;font:inherit!important}'
-    + '@media (max-width:1180px){#ffs .ff-acct{width:44px!important;padding:0!important}#ffs .ff-acct .w{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap}}';
+    // 31 Dec 2026: Halley's pick of 14 Dec, the word Account at every size: under the picture where the one-line button doesn't fit
+    + '@media (max-width:1180px){#ffs .ff-acct{flex-direction:column!important;gap:0!important;width:auto!important;padding:0 4px!important;border-radius:14px!important}#ffs .ff-acct .w{font-size:15px!important;line-height:1!important}#ffs .ff-acct svg{width:20px!important;height:20px!important}}'
+    // Bigger text shows 12.5 px as 15.6: the word stays whole and leaves the family's name its room
+    + '@media (max-width:1180px){html.ff-big #ffs .ff-acct .w{font-size:12.5px!important}}html.ff-big #ffs.ffs-t3 .ff-acct .w{font-size:12.5px!important}'
+    + '@media (max-width:480px){#ffs .ffs-row{gap:6px}#ffs .ffs-end{gap:4px}#ffs .ff-acct{padding:0 2px!important}html.ff-big #ffs .ff-textsize{min-width:36px;padding:0 5px!important}}';
 
   function build() {
     if (document.getElementById('ffs')) return;
@@ -319,6 +323,8 @@
       if (innerWidth > 760 || !nameB.getClientRects().length) return;
       var cut = function () { return nameB.scrollHeight > nameB.clientHeight + 2 || nameB.scrollWidth > nameB.clientWidth + 1; };
       var small = document.documentElement.classList.contains('ff-big') ? '13px' : '';   // Bigger text shows 13 px as 16
+      // 31 Dec 2026: the word Account takes some of the name's room, so the logo gives up a little before any surname goes
+      if (cut() && logo) { logo.style.width = logo.style.height = '28px'; logo.parentNode.style.gap = '4px'; }
       if (cut()) set(NAMES);
       if (cut() && small) set(NAMES, small);
       for (var n = SURN.length - 1; n > 0 && cut(); n--) set(SURN.slice(0, n).join(', ') + ' & more', small);
@@ -367,7 +373,11 @@
       if (inMore) more.setAttribute('aria-describedby', 'ffx-view'); else more.removeAttribute('aria-describedby');
       identify();
     }
-    fit(); if (window.ResizeObserver) { var fitRO = new ResizeObserver(fit); fitRO.observe(el); if (nameB) fitRO.observe(nameB); }   // v1.1.9: also when the page's own styles squeeze the name (06 F-cl-b)
+    // 31 Dec 2026: fitting the name changes the name's size, which asked for another fit, without end: on a 320 px phone with Bigger text
+    // it flipped between two forms about 50 times a second. Only a change in the room it has asks for a new fit.
+    var fitted = '', sizes = function () { var a = el.querySelector('.ffs-brand'); return [el.clientWidth, a ? Math.round(a.getBoundingClientRect().width) : 0].join(); };
+    var fitOnce = fit; fit = function () { fitOnce(); fitted = sizes(); };
+    fit(); if (window.ResizeObserver) { var fitRO = new ResizeObserver(function () { if (sizes() !== fitted) fit(); }); fitRO.observe(el); if (nameB) fitRO.observe(nameB); }   // v1.1.9: also when the page's own styles squeeze the name (06 F-cl-b)
     addEventListener('resize', fit);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fit);   // v1.1.19: Safari says "ready" before the name's typeface has arrived
