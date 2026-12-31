@@ -398,6 +398,7 @@ window.FFPond = (() => {
       Object.assign(x, now);
       const items = inOrder(detail(), STEP.batch), i = items.indexOf(x), saved = message ? 'ask-' + id : null;
       if (action === 'reopen') { STEP.at = id; STEP.last = null; STEP.group = 'awaiting_review'; }
+      else if (action === 'accept' && x.suggestion_kind === 'add_relative') STEP.last = null;   // stays: “Add to Wheel” is the next step here
       else { const next = g => [...items.slice(i + 1), ...items.slice(0, i)].find(y => stateOf(y) === g); STEP.last = id; STEP.at = (next(STEP.group) || next('awaiting_review') || {}).id || 'all'; }
       const said = action === 'reopen' ? 'Undone.' : '';
       STEP.from = Date.now() + 500;
