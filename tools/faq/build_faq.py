@@ -148,6 +148,7 @@ def back(href, label, printable=False):
         s += '<button type="button" class="print" hidden>Print this guide</button>'
     return s
 
+import sys; sys.dont_write_bytecode = True   # no __pycache__: the site copy publish loop stops on any unexpected file
 import sys as _sys; _sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'tools')); import site_header
 def write(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
