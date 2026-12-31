@@ -20,13 +20,29 @@ $('pwForm').addEventListener('submit', async e => {
   const sb = FFF.setStay($('stay').checked); say('msg', 'Checking…');
   const { error } = await sb.auth.signInWithPassword({ email, password });
   $('pw').value = '';
-  if (error) { say('msg', 'That email and password didn’t match.', 'bad'); return; }
-  say('msg', ''); route();
+  if (error) { 
+    // one answer for every reason, so the page never says whether an account exists or is waiting to be confirmed
+    if (error.status === 429) { say('msg', 'Too many tries just now. Please wait a few minutes and try again.', 'bad'); return; }
+    if (!error.status || error.status >= 500) { say('msg', 'We couldn’t reach the sign-in service. Check your connection and try again.', 'bad'); return; }
+    say('msg', 'We couldn’t sign you in. Check your email and password. If you just made your account, open the link in the confirmation email first.', 'bad');
+    $('againS').textContent = ''; $('again').hidden = false; return;
+  }
+  say('msg', ''); $('again').hidden = true; route();
+});
+$('againGo').addEventListener('click', async () => {
+  const email = $('email').value.trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { $('againS').textContent = 'Please type your email address above first.'; $('email').focus(); return; }
+  $('againGo').disabled = true; $('againS').textContent = 'Asking for a new link…';
+  let error; try { ({ error } = await FFF.sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: location.origin + '/sign-in/?confirmed=1' + (next !== '/account/' ? '&next=' + encodeURIComponent(next) : '') } })); } catch { error = {}; }
+  $('againGo').disabled = false;
+  $('againS').textContent = error && error.status === 429 ? 'Please wait a few minutes before asking for another link.'
+    : error && (!error.status || error.status >= 500) ? 'We couldn’t ask for a new link. Check your connection and try again.'
+    : 'If that email has an account waiting to be confirmed, a new link is on its way. Check your inbox and spam folder, and use the newest one.';
 });
 $('npForm').addEventListener('submit', async e => {
   e.preventDefault();
   const a = $('np1').value, b = $('np2').value;
-  if (a.length < 10) { say('npMsg', 'Please use at least 10 characters.', 'bad'); return; }
+  if (a.length < 10 || !/[A-Za-z]/.test(a) || !/\d/.test(a)) { say('npMsg', 'Please use at least 10 characters, with letters and numbers.', 'bad'); return; }
   if (a !== b) { say('npMsg', 'The two passwords don’t match.', 'bad'); return; }
   const { error } = await FFF.sb.auth.updateUser({ password: a, data: { temp_password: false } });
   $('np1').value = $('np2').value = '';

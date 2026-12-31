@@ -19,6 +19,7 @@ $('askJoin').href = 'mailto:ribbit@fourfrogs.family?subject=' + encodeURICompone
   $('invite').hidden = true; $('f').hidden = false;
   $('showPw').addEventListener('click', () => { const on = $('pw').type === 'password'; $('pw').type = on ? 'text' : 'password'; $('showPw').setAttribute('aria-pressed', String(on)); $('showPw').textContent = on ? 'Hide' : 'Show'; });
   const err = (t, id) => { $('err').textContent = t; $('err').hidden = false; (id ? $(id) : $('err')).focus(); };
+  const BACK = location.origin + '/sign-in/?confirmed=1' + (NEXT ? '&next=' + encodeURIComponent(NEXT) : '');
   $('f').addEventListener('submit', async e => {
     e.preventDefault(); $('err').hidden = true;
     const name = $('name').value.trim(), email = $('email').value.trim().toLowerCase(), password = $('pw').value;
@@ -27,13 +28,23 @@ $('askJoin').href = 'mailto:ribbit@fourfrogs.family?subject=' + encodeURICompone
     if (password.length < 10 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) return err('Your password needs at least 10 characters, with letters and numbers.', 'pw');
     if (!$('adult').checked) return err('Please tick “I’m 18 or older”. Younger family members join with a grown-up’s help.', 'adult');
     $('go').disabled = true;
-    const { error } = await FFF.sb.auth.signUp({ email, password, options: { data: { display_name: name }, emailRedirectTo: location.origin + '/sign-in/?confirmed=1' + (NEXT ? '&next=' + encodeURIComponent(NEXT) : '') } });
+    const { error } = await FFF.sb.auth.signUp({ email, password, options: { data: { display_name: name }, emailRedirectTo: BACK } });
     $('go').disabled = false; $('pw').value = '';
     // the same answer whether or not the email already has an account (no enumeration)
     // sign-ups still switched off in the database's Auth settings: show the other ways in instead of a dead end
     if (error && (error.code === 'signup_disabled' || /signups? not allowed/i.test(error.message || ''))) { $('f').hidden = true; $('invite').hidden = false; return; }
     if (error && !/registered|exists/i.test(error.message || '')) return err('That didn’t work just now. Please try again in a few minutes.');
-    $('f').hidden = true; $('sentTo').textContent = email; $('sent').hidden = false;
+    $('f').hidden = true; $('sentTo').textContent = email; $('againS').textContent = ''; $('sent').hidden = false; $('sentH').focus();
   });
+  // the same words whether or not the email has an account (no enumeration); only a limit or a lost connection says otherwise
+  $('again').addEventListener('click', async () => {
+    $('again').disabled = true; $('againS').textContent = 'Asking for a new link…';
+    let error; try { ({ error } = await FFF.sb.auth.resend({ type: 'signup', email: $('sentTo').textContent, options: { emailRedirectTo: BACK } })); } catch { error = {}; }
+    $('again').disabled = false;
+    $('againS').textContent = error && error.status === 429 ? 'Please wait a few minutes before asking for another link.'
+      : error && (!error.status || error.status >= 500) ? 'We couldn’t ask for a new link. Check your connection and try again.'
+      : 'If a new link can be sent, it’s on its way. Use the newest one.';
+  });
+  $('change').addEventListener('click', () => { $('sent').hidden = true; $('f').hidden = false; $('email').focus(); $('email').select(); });
 })();
 }

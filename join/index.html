@@ -18,14 +18,16 @@
 <main id="main" tabindex="-1">
   <div class="head"><h1>Join your family archive</h1></div>
   <form id="f" class="box" novalidate hidden>
+    <p id="what">You can add photos, recipes and memories. This link doesn’t open the archive itself.</p>
+    <p class="mut" id="before">Before you start: <a href="/privacy/">Privacy notice</a>. Need help? Email <a href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a>.</p>
     <label for="name">Your name</label><input id="name" type="text" autocomplete="name" maxlength="120">
     <label for="email">Your email <span class="mut">(the one your keeper used)</span></label><input id="email" type="email" autocomplete="username" inputmode="email" maxlength="254">
     <label for="pw">Choose a password</label>
     <p class="mut" id="pwRule">At least 10 characters, with letters and numbers. A sentence works well, like “Grandma baked 2 pies”.</p>
     <div class="pwrow"><input id="pw" type="password" autocomplete="new-password" aria-describedby="pwRule" maxlength="200"><button type="button" class="q" id="showPw" aria-pressed="false">Show</button></div>
     <label class="chk"><input type="checkbox" id="adult"> I’m 18 or older</label>
-    <label class="chk"><input type="checkbox" id="stay" checked> Keep me signed in on this phone or computer</label>
-    <p class="mut">Untick that on a shared or public computer.</p>
+    <label class="chk"><input type="checkbox" id="stay"> Keep me signed in on this phone or computer</label>
+    <p class="mut">Leave this unticked on a shared or public computer.</p>
     <p class="err" id="err" role="alert" tabindex="-1" hidden></p>
     <div class="row"><button type="submit" id="go">Join and start adding</button></div>
   </form>
@@ -37,6 +39,6 @@
 <noscript><p class="gate">Joining needs JavaScript switched on in your browser.</p></noscript>
 <script src="/keeper/vendor/supabase-2.45.4.js"></script>
 <script src="/fff-auth.js"></script>
-<script src="/join/join.js?v=reset16"></script>
+<script src="/join/join.js?v=dbc08b3cd5"></script>
 </body>
 </html>

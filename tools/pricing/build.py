@@ -301,11 +301,11 @@ preview = re.sub(r'(<section class="plan" aria-labelledby="h-[a-z]+">\s*<h2[^>]*
 if FAMILY_PREVIEW:
     pricing = preview
 
+# Council 30 Dec 2026: anyone can open this address, so it never says a payment was made or received.
 thanks = """<div class="box" role="status" tabindex="-1" id="ok">
- <h1>Thank you.</h1>
- <p>If you&rsquo;ve just paid, Stripe will email you a receipt.</p>
- <p>We&rsquo;ll email you within a few days to talk about what you&rsquo;d like in your archive and how to send it to us. Your membership doesn&rsquo;t start until your archive is ready.</p>
- <p class="note">Questions? Email <a class="link" href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a>.</p>
+ <h1>Checking a payment?</h1>
+ <p>This page can&rsquo;t tell whether a payment went through. If it did, Stripe emails a receipt to the address used to pay.</p>
+ <p>No receipt? Please don&rsquo;t pay again. Email <a class="link" href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a> and a person will check. Leave out card numbers, passwords and gift codes.</p>
  <p><a class="link" style="display:inline-flex;align-items:center;min-height:44px" href="/">Return to the homepage</a></p>
 </div>"""
 
@@ -318,21 +318,25 @@ ff = f"""<section class="box" aria-labelledby="wl-h">
  <form class="wl" id="wl" novalidate>
   <label for="wl-email">Email address</label>
   <input id="wl-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="wl-notice wl-msg" />
-  <button class="btn" id="wl-go" type="submit">Join the family and friends waitlist</button>
-  <p class="notice" id="wl-notice">Free to join. For adults 18 and over. Joining doesn&rsquo;t reserve or buy an archive. We send one email to confirm. You don&rsquo;t need to tell us who shared their archive with you. <a href="/privacy/">Privacy notice</a></p>
+  <p class="notice" id="wl-notice">Free, for adults 18 and over. We send one email to confirm. Joining doesn&rsquo;t reserve or buy an archive. You don&rsquo;t need to tell us who shared theirs. <a href="/privacy/">Privacy notice</a></p>
+  <button class="btn" id="wl-go" type="submit">Join the waitlist</button>
   <p class="wl-msg" id="wl-msg" role="status" aria-live="polite"></p>
   <div class="wl-trap" aria-hidden="true"><label for="wl-web">Leave this empty</label><input id="wl-web" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
  </form>
 </section>"""
 
-# The form script is the waitlist page's own, unchanged except the button label. It posts page=/family-and-friends/,
+# The form script is the waitlist page's own, unchanged except the no-email line below. It posts page=/family-and-friends/,
 # which the waitlist sheet already stores (column J), so these signups are told apart with no Apps Script change.
 s0 = SRC.index('<script>\n{\n  const ENDPOINT')
-FORM_JS = SRC[s0:SRC.index('</script>', s0) + 9].replace("'Join the waitlist'", "'Join the family and friends waitlist'")
+FORM_JS = SRC[s0:SRC.index('</script>', s0) + 9]
 # 06 L-91a: mark a bad email as invalid for assistive tech, and clear it when the visitor edits.
 FORM_JS = FORM_JS.replace("const say = (t, bad) => { msg.textContent = t; msg.classList.toggle('bad', !!bad); };",
                           "const say = (t, bad) => { msg.textContent = t; msg.classList.toggle('bad', !!bad); if (bad) email.setAttribute('aria-invalid', 'true'); else email.removeAttribute('aria-invalid'); };")
 assert 'aria-invalid' in FORM_JS
+# This page promises one confirmation email and nothing else, so it never mentions updates.
+UPD = "We\\u2019ll be in touch from time to time with updates."
+assert UPD in FORM_JS
+FORM_JS = FORM_JS.replace(UPD, "You don\\u2019t need to do anything else.")
 assert ENDPOINT in FORM_JS
 
 # Founder 15 Dec 2026: gift codes are ready-made and handled by hand (no code system yet). This page is where a
@@ -340,12 +344,13 @@ assert ENDPOINT in FORM_JS
 # never opens an archive; we start their Wheel or apply the credit by hand.
 gift = """<section class="box" aria-labelledby="g-h">
  <h1 id="g-h">Use a gift code</h1>
- <p class="form-line">Got a Four Frogs Family gift? Type your code and we&rsquo;ll take it from there.</p>
+ <p class="form-line">Got a Four Frogs Family gift? Type your code to write us an email with it.</p>
  <form class="wl" id="gc" novalidate>
   <label for="gc-code">Gift code</label>
   <input id="gc-code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required aria-describedby="gc-notice gc-msg" />
-  <button class="btn" type="submit">Email us my code</button>
-  <p class="notice" id="gc-notice">This opens an email to <a href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a> with your code. For a Wheel, tell us whose family it&rsquo;s for.</p>
+  <button class="btn" type="submit">Write the email</button>
+  <p class="notice" id="gc-notice">This opens a draft in your email app. We don&rsquo;t get your code until you press Send there. For a Wheel, tell us whose family it&rsquo;s for.</p>
+  <p class="notice">Need help? Email <a href="mailto:ribbit@fourfrogs.family">ribbit@fourfrogs.family</a> and leave out the code.</p>
   <p class="notice">Use a Wheel code to request a build, or use a gift card code for Four Frogs Family credit. Your gift card balance does not expire and has no fees. Paying or using a code doesn&rsquo;t give anyone access to an archive. Four Frogs Family is operated by Halley Day LLC. We issue Four Frogs Family gift cards.</p>
   <p class="wl-msg" id="gc-msg" role="status" aria-live="polite"></p>
  </form>
@@ -355,13 +360,15 @@ GIFT_JS = """<script>
   const f = document.getElementById('gc'), c = document.getElementById('gc-code'), m = document.getElementById('gc-msg');
   f.addEventListener('submit', e => {
     e.preventDefault();
-    const code = c.value.trim().toUpperCase();
-    if (!/^(WHEEL|GIFT)-[A-Z0-9]{4}(-[A-Z0-9]{4}){3}$/.test(code)) {
-      m.textContent = 'Please type the code just as it appears, for example WHEEL-AB23-CD45-EF67-GH89.';
+    // Dashes and spaces are optional when typing; the email always carries the code in its printed form.
+    const k = /^(WHEEL|GIFT)([A-Z0-9]{16})$/.exec(c.value.toUpperCase().replace(/[^A-Z0-9]/g, ''));
+    const code = k && k[1] + '-' + k[2].match(/.{4}/g).join('-');
+    if (!code) {
+      m.textContent = 'That doesn\\u2019t look like a gift code. It starts with WHEEL or GIFT, for example WHEEL-AB23-CD45-EF67-GH89.';
       m.classList.add('bad'); c.setAttribute('aria-invalid', 'true'); c.focus(); return;
     }
     m.classList.remove('bad'); c.removeAttribute('aria-invalid');
-    m.textContent = 'Opening your email. If nothing opens, email ribbit@fourfrogs.family with your code.';
+    m.textContent = 'A draft should open in your email app. Nothing has been sent yet: press Send there. If no draft opens, email ribbit@fourfrogs.family for help.';
     location.href = 'mailto:ribbit@fourfrogs.family?subject=' + encodeURIComponent('My gift code ' + code)
       + '&body=' + encodeURIComponent('My gift code is ' + code + '.\\n\\nMy name: \\nWhose family (for a Wheel): \\n');
   });
@@ -371,12 +378,15 @@ GIFT_JS = """<script>
 
 thanks_js = "<script>document.getElementById('ok').focus();</script>"
 
+# The floating Tell us button steps aside while the form is in use on a small screen (same rule as PR 234).
+# These three pages sit on the page with no boxed card, like Prices (Design Bible 04 section 10).
+FFFB = '<style>main .box,main .box:focus{background:none;border:0;box-shadow:none;outline:0;padding:0}@media(max-width:599px){body:has(form.wl:focus-within) .fffb{visibility:hidden}}</style>\n'
 out = {
     'pricing/index.html': page('/pricing/', 'Prices', 'What a Four Frogs Family archive costs.', pricing),
-    'pricing/thank-you/index.html': page('/pricing/thank-you/', 'Thank you', 'Thank you for your order.', thanks, thanks_js),
-    'gift/index.html': page('/gift/', 'Use a gift code', 'Use a Four Frogs Family gift code.', gift, GIFT_JS),
+    'pricing/thank-you/index.html': page('/pricing/thank-you/', 'Checking a payment', 'Help with a Four Frogs Family payment.', thanks, FFFB + thanks_js),
+    'gift/index.html': page('/gift/', 'Use a gift code', 'Use a Four Frogs Family gift code.', gift, FFFB + GIFT_JS),
     'family-and-friends/index.html': page('/family-and-friends/', 'Family and friends waitlist',
-                                          'Join the Four Frogs Family family and friends waitlist.', ff, FORM_JS),
+                                          'Join the Four Frogs Family family and friends waitlist.', ff, FFFB + FORM_JS),
 }
 assert STATUS_TEST or not any('/test_' in v for v in CHECKOUT.values()), 'test link with STATUS_TEST off'
 # Guard (founder correction 14 Dec 2026): no lede, hero or subtitle under a page heading on these pages.
