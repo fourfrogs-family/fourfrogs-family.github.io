@@ -35,7 +35,11 @@ const serve = async route => { const u = new URL(route.request().url()); if (u.o
     ['bad day in the address', a, vp, 'calendar.html', 'go:add-date.html?from=calendar-day&month=99&day=1.5', HOME],
     ['Add opened from Add', a, vp, 'add.html', 'go:add.html', HOME],
     ['Wheel, add something', a, vp, 'wheel.html', 'go:add.html', /^wheel\.html$/],
-    ['Mysteries, add something', a, vp, 'mysteries.html?open=x', 'go:add.html', /^mysteries\.html\?open=/]);
+    ['Mysteries, add something', a, vp, 'mysteries.html?open=x', 'go:add.html', /^mysteries\.html\?open=/],
+    // the older share page forwards to add.html (archives' tools/share_to_add_31dec.py) and never sends anyone back to itself
+    ['Wheel, older share page', a, vp, 'wheel.html', 'go:share.html?kind=photo', /^wheel\.html$/],
+    ['Home, older share page', a, vp, '', 'a[href="share.html"]:visible', HOME],
+    ['older share page, typed', a, vp, 'add.html', 'go:share.html', HOME]);
   for (const [a, k] of [[ARCH[0], 'hiam,berg'], [ARCH[1], 'harris,ledford']]) for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) jobs.push(
     ['share link, Calendar', a, vp, 'calendar.html?d=12-31&share=' + k, '#calendar-add-date', new RegExp('^calendar\\.html\\?d=12-31&share=' + k + '#calendar-add-date$')],
     ['share link, Home', a, vp, 'index.html?share=' + k, 'a[href*="add-date.html"]:visible', new RegExp('^(index\\.html)?\\?share=' + k + '$')],

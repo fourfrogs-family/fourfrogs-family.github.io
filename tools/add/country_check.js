@@ -56,6 +56,18 @@ const KEY = 'ffg_' + 'a'.repeat(43);
   jobs.push(run('signed in', async ({ page, ok }) => { await page.goto(B + '/add/?archive=GH'); await page.waitForSelector('#cWhere'); await page.selectOption('#cWhere', 'US'); await page.click('#cGo'); await page.waitForSelector('#form:not([hidden])'); ok('opens after answering', true); }, { state: 'needed', open: { persona: 'fern' } }));
   jobs.push(run('approved already', async ({ page, ok }) => { await back(page); await page.goto(B + '/add/?archive=GH'); await page.waitForSelector('#form:not([hidden])'); ok('not asked', await page.isHidden('#out')); }, { state: 'ok' }));
   jobs.push(run('older archive function', async ({ page, ok }) => { await back(page); await page.goto(B + '/add/?archive=GH'); await page.waitForSelector('#form:not([hidden])'); ok('works as before', await page.isHidden('#out')); }));
+  // the older share page in a family archive (needs the sibling archive checkouts): same question, and nothing goes to the Google script
+  const PAGES = { 'georgeson-hiam': ['P010', 'Walter Reinhold Rosenow'], 'harris-ledford-archive': ['P002', 'John Clinton Harris'] };
+  for (const a of Object.keys(PAGES)) for (const w of [390, 1280]) jobs.push(run(`older share page, ${a} ${w}`, async ({ page, ok, shot, calls }) => {
+    const [id, name] = PAGES[a], at = `${B}/${a}/`, out = []; page.on('request', r => { if (/script\.google/.test(r.url())) out.push(r.url()); });
+    const land = async q => { await page.goto(at + 'share.html' + q, { waitUntil: 'commit' }).catch(() => {}); await page.waitForURL(/add\.html/); await page.waitForSelector('#gWhere'); return page.url().replace(at, ''); };
+    const code = a === 'georgeson-hiam' ? 'GH' : 'HLA', want = k => `add.html?kind=${k}&archive=${code}&person=${id}`;
+    let u = await land('?kind=photo&person=' + id); ok('a card link keeps the person', u === want('memory'), u);
+    u = await land('?kind=fix&person=' + encodeURIComponent(name)); ok('a name becomes the person', u === want('fix'), u);
+    u = await land('?kind=memory&person=Nobody%20Here'); ok('an unknown name is dropped, not repeated', u === 'add.html', u);
+    ok('asks the country', await page.isVisible('#gWhere')); if (shots) await page.waitForTimeout(1500); await shot('4-older-page-' + a.split('-')[0] + '-' + w);
+    ok('nothing sent anywhere', !calls.length && !out.length, [calls, out]);
+  }, { open: { viewport: { width: w, height: 900 } } }));
   jobs.push(run('switched on while a page was open', async ({ page, ok, S, calls }) => {
     await back(page); await page.goto(B + '/add/?archive=GH'); await page.waitForSelector('#form:not([hidden])');
     await page.evaluate(() => { document.getElementById('more').open = true; }); await page.fill('#fMem', 'She sang while she cooked.'); await page.waitForTimeout(900);
