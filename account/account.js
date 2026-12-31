@@ -13,6 +13,7 @@ const ROLE = { owner: 'Keeper', editor: 'Co-keeper', contributor: 'Contributor',
 const SITE = { GH: '/georgeson-hiam/', HLA: '/harris-ledford-archive/', MV: '/mustermann-vandersample/' }; // archive code -> its pages on this site
 const WHEEL = c => SITE[c] ? SITE[c] + 'wheel.html' : '';
 const HELP = 'ribbit@fourfrogs.family';
+document.documentElement.classList.toggle('ff-big', curPrefs().big); // Bigger text chosen on this device: from the first moment, before the account answers
 // where the person came from (account menu "My account", 15 Dec 2026): a path on this site only, kept for this tab
 const FROM = (() => { const ok = n => n && n.length < 400 && /^\/(?![\/\\])[\w\-.\/%?=&#~]*$/.test(n) && !/^\/(account|sign-in)\//.test(n);
   const n = new URLSearchParams(location.search).get('from'); if (location.search) history.replaceState(null, '', location.pathname + location.hash);
