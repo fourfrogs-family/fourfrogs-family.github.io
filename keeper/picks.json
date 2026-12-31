@@ -299,6 +299,1068 @@
       "where": "graveyards page",
       "excerpt": "Where the family is buried. This picture would head the Spring Grove Cemetery entry for Leonard B. Harris."
      }
+    },
+    {
+     "id": "saw-queen-victoria",
+     "label": "He saw Queen Victoria (1844)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "John W. Stenson",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "John himself, many years later.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-tnct7mgpvv.jpg",
+       "full": "/harris-ledford-archive/images/img-tnct7mgpvv.jpg",
+       "whole": true
+      },
+      {
+       "id": "c2",
+       "title": "The Stenson shoemakers of Nottingham, 1848",
+       "credit": "Lascelles and Hagar's Commercial Directory of Nottingham, 1848, page 70; image from the University of Leicester Special Collections (CC BY-NC)",
+       "licence": "",
+       "source": "",
+       "note": "The city directory, a few years after the royal visit.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-8brmsfzyuz.jpg",
+       "full": "/harris-ledford-archive/images/img-8brmsfzyuz.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "He saw Queen Victoria",
+      "when": "1844",
+      "place": "Nottingham, England",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=1",
+      "where": "Bookshelf",
+      "excerpt": "In December 1843, Queen Victoria and Prince Albert passed through Nottingham on their way to visit the Duke of Rutland at Belvoir Castle. John William Stenson saw them as a teenager."
+     }
+    },
+    {
+     "id": "kept-his-word",
+     "label": "He kept his word (1849)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "Emigrants on the road to California",
+       "credit": "Engraving, 1850, Library of Congress",
+       "licence": "No known restrictions",
+       "source": "https://commons.wikimedia.org/wiki/File:Emigrant_party_on_the_road_to_California_LCCN2002716775.jpg",
+       "note": "An ox-team company of the kind John nearly joined.",
+       "img": "img/kept-his-word-c1-t.jpg",
+       "full": "img/kept-his-word-c1-f.jpg",
+       "tag": "General picture"
+      },
+      {
+       "id": "c2",
+       "title": "John W. Stenson",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "John himself, many years later.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-tnct7mgpvv.jpg",
+       "full": "/harris-ledford-archive/images/img-tnct7mgpvv.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "He kept his word",
+      "when": "1849",
+      "place": "Canton, Illinois",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=4",
+      "where": "Bookshelf",
+      "excerpt": "In 1849 the California gold fever reached John William Stenson. Ox teams were being fitted out all over the West, and he put his name down for a place in one of the companies if anyone dropped out."
+     }
+    },
+    {
+     "id": "father-never-arrived",
+     "label": "The father who never arrived (1850)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "The Stenson shoemakers of Nottingham, 1848",
+       "credit": "Lascelles and Hagar's Commercial Directory of Nottingham, 1848, page 70; image from the University of Leicester Special Collections (CC BY-NC)",
+       "licence": "",
+       "source": "",
+       "note": "Lists two John Stensons, two years before the crossing.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-8brmsfzyuz.jpg",
+       "full": "/harris-ledford-archive/images/img-8brmsfzyuz.jpg",
+       "whole": true
+      },
+      {
+       "id": "c2",
+       "title": "John W. Stenson",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "The son, many years later.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-tnct7mgpvv.jpg",
+       "full": "/harris-ledford-archive/images/img-tnct7mgpvv.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "The father who never arrived",
+      "when": "1850",
+      "place": "Niagara Falls, New York",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=6",
+      "where": "Bookshelf",
+      "excerpt": "John William Stenson and his brother and sister were pooling their wages to bring the rest of the family over from England when letters came saying their father had sailed. They were waiting for him."
+     }
+    },
+    {
+     "id": "deborah-home-place",
+     "label": "Deborah buys the home place (1853)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "Leonard B. Harris",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "Deborah’s husband, who farmed the land.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-29nzwfs5c6.jpg",
+       "full": "/harris-ledford-archive/images/img-29nzwfs5c6.jpg",
+       "whole": true
+      },
+      {
+       "id": "c2",
+       "title": "A portrait kept as Deborah",
+       "credit": "Shared on Ancestry by an Ancestry member, 2018; saved to John Carl Harris's family tree",
+       "licence": "",
+       "source": "",
+       "note": "The family tree names Deborah, who died at 37. This woman looks older, so it may be someone else.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-ig9q8gp7gx.jpg",
+       "full": "/harris-ledford-archive/images/img-ig9q8gp7gx.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "Deborah buys the home place",
+      "when": "1853",
+      "place": "College Hill, Ohio",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=7",
+      "where": "Bookshelf",
+      "excerpt": "The North Bend Road land came into the family by a deed of 15 June 1853, from John L. Scott to Deborah Harris. Years later a lawyer traced its ownership back for Deborah's grandson, Leonard Stenson Harris."
+     }
+    },
+    {
+     "id": "eleven-days",
+     "label": "Eleven days (1859)",
+     "context": "A sad story, so the caption will be gentle.",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "Leonard B. Harris",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "Deborah’s husband, left with four children.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-29nzwfs5c6.jpg",
+       "full": "/harris-ledford-archive/images/img-29nzwfs5c6.jpg",
+       "whole": true
+      },
+      {
+       "id": "c2",
+       "title": "The family in the 1860 census",
+       "credit": "1860 U.S. census, Mill Creek Township, Hamilton County, Ohio, page 87 (roll M653_980). National Archives; image from the Internet Archive",
+       "licence": "",
+       "source": "",
+       "note": "Leonard and the children, the next summer.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-637nw7q3w9.jpg",
+       "full": "/harris-ledford-archive/images/img-637nw7q3w9.jpg",
+       "whole": true
+      },
+      {
+       "id": "c3",
+       "title": "The 1860 record of deaths",
+       "credit": "1860 U.S. census mortality schedule, Mill Creek Township, Hamilton County, Ohio, line 15. National Archives; image from Ancestry",
+       "licence": "",
+       "source": "",
+       "note": "The page that says eleven days.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-kw6i78fsv6.jpg",
+       "full": "/harris-ledford-archive/images/img-kw6i78fsv6.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "Eleven days",
+      "when": "1859",
+      "place": "Mill Creek Township, Ohio",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=8",
+      "where": "Bookshelf",
+      "excerpt": "Deborah Harris was 37 when she died of an infection after giving birth in December 1859. The 1860 census record of deaths in Mill Creek Township says she was ill for eleven days."
+     }
+    },
+    {
+     "id": "draft-club",
+     "label": "The draft club (1861)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "John W. Stenson",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "John himself, who told the story.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-tnct7mgpvv.jpg",
+       "full": "/harris-ledford-archive/images/img-tnct7mgpvv.jpg",
+       "whole": true
+      },
+      {
+       "id": "c2",
+       "title": "The Stensons in the 1870 census",
+       "credit": "1870 U.S. census, household of John Stinson, dwelling 112, family 114. National Archives; image from Ancestry",
+       "licence": "",
+       "source": "",
+       "note": "The family a few years after the war.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-yey7ac7ytm.jpg",
+       "full": "/harris-ledford-archive/images/img-yey7ac7ytm.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "The draft club",
+      "when": "1861",
+      "place": "DeKalb County, Illinois",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=9",
+      "where": "Bookshelf",
+      "excerpt": "During the Civil War, John William Stenson and about fifty neighbours near DeKalb pooled $2,500 in a club in case any of them were drafted."
+     }
+    },
+    {
+     "id": "barbed-wire-again",
+     "label": "The barbed-wire chance (1874)",
+     "context": "The patent drawing was turned down on 14 December, so here is another choice.",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "John W. Stenson",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "John himself, who told the story.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-tnct7mgpvv.jpg",
+       "full": "/harris-ledford-archive/images/img-tnct7mgpvv.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "The barbed-wire chance",
+      "when": "1874",
+      "place": "DeKalb, Illinois",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=10",
+      "where": "Bookshelf",
+      "excerpt": "John William Stenson called it the one great chance of his life."
+     }
+    },
+    {
+     "id": "grasshopper-picnic",
+     "label": "A grasshopper picnic (1876)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "Farmers against grasshoppers",
+       "credit": "Henry Worrall, 1874–75",
+       "licence": "Public domain",
+       "source": "https://commons.wikimedia.org/wiki/File:Grangers_vs_Hoppers.jpg",
+       "note": "A drawing that suits John’s joking.",
+       "img": "img/grasshopper-picnic-c1-t.jpg",
+       "full": "img/grasshopper-picnic-c1-f.jpg",
+       "tag": "General picture"
+      },
+      {
+       "id": "c2",
+       "title": "The Rocky Mountain locust",
+       "credit": "Julius Bien, 1902",
+       "licence": "Public domain",
+       "source": "https://commons.wikimedia.org/wiki/File:Rocky_Mountain_locust.jpg",
+       "note": "The insect that ate the crops.",
+       "img": "img/grasshopper-picnic-c2-t.jpg",
+       "full": "img/grasshopper-picnic-c2-f.jpg",
+       "tag": "General picture",
+       "whole": true
+      },
+      {
+       "id": "c3",
+       "title": "John W. Stenson",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "John himself, who told the story.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-tnct7mgpvv.jpg",
+       "full": "/harris-ledford-archive/images/img-tnct7mgpvv.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "A grasshopper picnic",
+      "when": "1876",
+      "place": "Americus, Kansas",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=11",
+      "where": "Bookshelf",
+      "excerpt": "In July 1876 John William Stenson traded his town property for a farm near Americus, Kansas, and moved there with about $3,000 in cash. Then the grasshoppers came."
+     }
+    },
+    {
+     "id": "promised-dance",
+     "label": "A cabin and a promised dance (1889)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "Joseph and Dolly Brewer in the 1900 census",
+       "credit": "1900 U.S. census, Magisterial District 1, Jackson County, Kentucky, enumeration district 56, sheet 3B, household of Joseph Brewer, dwelling 43 (roll 527). National Archives; image from the Internet Archive",
+       "licence": "",
+       "source": "",
+       "note": "The family eleven years on, with Lucy, 9.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-c9gptndecf.jpg",
+       "full": "/harris-ledford-archive/images/img-c9gptndecf.jpg",
+       "whole": true
+      },
+      {
+       "id": "c2",
+       "title": "Joseph at 16, 1880 census",
+       "credit": "1880 U.S. census, Kentucky, household of Howel T. Brewer. National Archives; image from Ancestry",
+       "licence": "",
+       "source": "",
+       "note": "Joseph with his parents, nine years before the wedding.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-vgc44w54sh.jpg",
+       "full": "/harris-ledford-archive/images/img-vgc44w54sh.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "A cabin and a promised dance",
+      "when": "1889",
+      "place": "Sand Lick, Kentucky",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=14",
+      "where": "Bookshelf",
+      "excerpt": "Joseph and Dolly Brewer married in 1889 and began married life in a one-room log cabin, with a kitchen built onto one side, at Sand Lick, a few miles north of McKee, Kentucky."
+     }
+    },
+    {
+     "id": "college-bargain",
+     "label": "The college bargain (1897)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "Leonard B. Harris",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "The father who made the bargain.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-29nzwfs5c6.jpg",
+       "full": "/harris-ledford-archive/images/img-29nzwfs5c6.jpg",
+       "whole": true
+      },
+      {
+       "id": "c2",
+       "title": "Edith’s marriage record, 1908",
+       "credit": "Hamilton County, Ohio, Probate Court marriage records, 1908; image from Ancestry",
+       "licence": "",
+       "source": "",
+       "note": "Edith’s own record, eleven years later.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-cqipkpjy2q.jpg",
+       "full": "/harris-ledford-archive/images/img-cqipkpjy2q.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "The college bargain",
+      "when": "1897",
+      "place": "Cincinnati, Ohio",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=16",
+      "where": "Bookshelf",
+      "excerpt": "Edith Harris, a daughter of Leonard B. Harris's second marriage, was 18 and wanted to go to the University of Cincinnati. John Carl Harris's notes tell the bargain."
+     }
+    },
+    {
+     "id": "hoe-cakes",
+     "label": "Hoe-cakes at seven (1898)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "John and Lucy Lunsford",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "Lucy in later life, with John.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-9zjim5bvf4.jpg",
+       "full": "/harris-ledford-archive/images/img-9zjim5bvf4.jpg",
+       "whole": true
+      },
+      {
+       "id": "c2",
+       "title": "Lucy, 9, in the 1900 census",
+       "credit": "1900 U.S. census, Magisterial District 1, Jackson County, Kentucky, enumeration district 56, sheet 3B, household of Joseph Brewer, dwelling 43 (roll 527). National Archives; image from the Internet Archive",
+       "licence": "",
+       "source": "",
+       "note": "The family two years after the hoe-cakes.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-c9gptndecf.jpg",
+       "full": "/harris-ledford-archive/images/img-c9gptndecf.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "Hoe-cakes at seven",
+      "when": "1898",
+      "place": "Sand Lick, Kentucky",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=17",
+      "where": "Bookshelf",
+      "excerpt": "Her parents were out gathering corn, so seven-year-old Lucy Brewer took charge of dinner and made hoe-cakes on the fire."
+     }
+    },
+    {
+     "id": "four-sisters",
+     "label": "Four sisters come home to a surprise (1899)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "The Brewers in the 1900 census",
+       "credit": "1900 U.S. census, Magisterial District 1, Jackson County, Kentucky, enumeration district 56, sheet 3B, household of Joseph Brewer, dwelling 43 (roll 527). National Archives; image from the Internet Archive",
+       "licence": "",
+       "source": "",
+       "note": "The parents and five children, the next year.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-c9gptndecf.jpg",
+       "full": "/harris-ledford-archive/images/img-c9gptndecf.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "Four sisters come home to a surprise",
+      "when": "1899",
+      "place": "Kentucky",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=50",
+      "where": "Bookshelf",
+      "excerpt": "The Brewer children went to stay with Uncle John Sandlin. When they came home, their father was holding a baby with a head full of dark hair. Lucy remembered how pleased everyone was."
+     }
+    },
+    {
+     "id": "with-the-sopranos",
+     "label": "Singing with the sopranos (1900)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "John and Lucy Lunsford",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "Lucy in later life, with John.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-9zjim5bvf4.jpg",
+       "full": "/harris-ledford-archive/images/img-9zjim5bvf4.jpg",
+       "whole": true
+      },
+      {
+       "id": "c2",
+       "title": "Joseph and Lucy in the 1900 census",
+       "credit": "1900 U.S. census, Magisterial District 1, Jackson County, Kentucky, enumeration district 56, sheet 3B, household of Joseph Brewer, dwelling 43 (roll 527). National Archives; image from the Internet Archive",
+       "licence": "",
+       "source": "",
+       "note": "The same year as the story.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-c9gptndecf.jpg",
+       "full": "/harris-ledford-archive/images/img-c9gptndecf.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "Singing with the sopranos",
+      "when": "1900",
+      "place": "Sand Lick, Kentucky",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=19",
+      "where": "Bookshelf",
+      "excerpt": "Joseph Brewer was an ordained Baptist minister. He taught people to sing in parts and kept the pitch with a tuning fork."
+     }
+    },
+    {
+     "id": "jailer-of-mckee",
+     "label": "The jailer of McKee (1901)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "William Lunsford’s marriage bond, 1874",
+       "credit": "Jackson County, Kentucky, marriage bonds, 1874; image from Ancestry",
+       "licence": "",
+       "source": "",
+       "note": "William’s own record, from 27 years earlier.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-d654c7n9dq.jpg",
+       "full": "/harris-ledford-archive/images/img-d654c7n9dq.jpg",
+       "whole": true
+      },
+      {
+       "id": "c2",
+       "title": "Susan Lunsford in the 1925 directory",
+       "credit": "Hamilton, Ohio, city directory, 1925, page 377; image from Ancestry",
+       "licence": "",
+       "source": "",
+       "note": "Lists his wife as William’s widow.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-s8sf2izb2q.jpg",
+       "full": "/harris-ledford-archive/images/img-s8sf2izb2q.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "The jailer of McKee",
+      "when": "1901",
+      "place": "McKee, Kentucky",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=20",
+      "where": "Bookshelf",
+      "excerpt": "Lucy Brewer Lunsford's story says her father-in-law, William Buckner Lunsford, was the jailer at McKee, the county seat of Jackson County, Kentucky. He was re-elected for a second term on a Saturday."
+     }
+    },
+    {
+     "id": "twelve-and-working",
+     "label": "Twelve and already working (1903)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "John and Lucy Lunsford",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "Lucy in later life, with John.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-9zjim5bvf4.jpg",
+       "full": "/harris-ledford-archive/images/img-9zjim5bvf4.jpg",
+       "whole": true
+      },
+      {
+       "id": "c2",
+       "title": "Lucy, 9, in the 1900 census",
+       "credit": "1900 U.S. census, Magisterial District 1, Jackson County, Kentucky, enumeration district 56, sheet 3B, household of Joseph Brewer, dwelling 43 (roll 527). National Archives; image from the Internet Archive",
+       "licence": "",
+       "source": "",
+       "note": "Three years before the story.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-c9gptndecf.jpg",
+       "full": "/harris-ledford-archive/images/img-c9gptndecf.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "Twelve and already working",
+      "when": "1903",
+      "place": "Jackson County, Kentucky",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=23",
+      "where": "Bookshelf",
+      "excerpt": "From girlhood Lucy Brewer was sent to help neighbours and relatives when a baby came or someone was sick."
+     }
+    },
+    {
+     "id": "came-for-the-sale",
+     "label": "He came for the sale and stayed (1904)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "Leonard Stenson Harris, 1930s",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "Leonard on that land, about thirty years later.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-73xhu9tain.jpg",
+       "full": "/harris-ledford-archive/images/img-73xhu9tain.jpg",
+       "whole": true
+      },
+      {
+       "id": "c2",
+       "title": "Leonard as a boy",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "A much earlier portrait.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-bu9shc7jr3.jpg",
+       "full": "/harris-ledford-archive/images/img-bu9shc7jr3.jpg",
+       "whole": true
+      },
+      {
+       "id": "c3",
+       "title": "Leonard’s marriage licence, 1905",
+       "credit": "Hamilton County, Ohio, Probate Court marriage records, licence No. 103, 1905; image from Ancestry",
+       "licence": "",
+       "source": "",
+       "note": "A year after the sale, with College Hill as home.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-jicmghcgr6.jpg",
+       "full": "/harris-ledford-archive/images/img-jicmghcgr6.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "He came for the sale and stayed",
+      "when": "1904",
+      "place": "College Hill, Ohio",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=24",
+      "where": "Bookshelf",
+      "excerpt": "In 1902 Janet Rogler, a daughter of Leonard B. Harris, asked the court to divide the old home place on North Bend Road. Nobody bid at $6,750. Nobody bid at $5,000."
+     }
+    },
+    {
+     "id": "seven-generations",
+     "label": "Seven generations (1905)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "John W. Stenson",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "John himself, who counted the generations.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-tnct7mgpvv.jpg",
+       "full": "/harris-ledford-archive/images/img-tnct7mgpvv.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "Seven generations",
+      "when": "1905",
+      "place": "Surprise, Nebraska",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=25",
+      "where": "Bookshelf",
+      "excerpt": "Early in 1905, visiting the village of Surprise, Nebraska, John William Stenson met his daughter Annie's two-year-old grandson, \"smart as a whip\"."
+     }
+    },
+    {
+     "id": "licence-in-lewistown",
+     "label": "A licence in Lewistown (1906)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "John W. Stenson",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "John himself.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-tnct7mgpvv.jpg",
+       "full": "/harris-ledford-archive/images/img-tnct7mgpvv.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "A licence in Lewistown",
+      "when": "1906",
+      "place": "Vermont, Illinois",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=26",
+      "where": "Bookshelf",
+      "excerpt": "John William Stenson fell for a widow, Eliza Sexton, and wrote to ask for her hand. She said no. A few months later she said yes."
+     }
+    },
+    {
+     "id": "black-snake-john",
+     "label": "Black Snake John (1906)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "John and Lucy Lunsford",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "Lucy in later life, with John.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-9zjim5bvf4.jpg",
+       "full": "/harris-ledford-archive/images/img-9zjim5bvf4.jpg",
+       "whole": true
+      },
+      {
+       "id": "c2",
+       "title": "Joseph and Lucy in the 1900 census",
+       "credit": "1900 U.S. census, Magisterial District 1, Jackson County, Kentucky, enumeration district 56, sheet 3B, household of Joseph Brewer, dwelling 43 (roll 527). National Archives; image from the Internet Archive",
+       "licence": "",
+       "source": "",
+       "note": "Six years before the ride.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-c9gptndecf.jpg",
+       "full": "/harris-ledford-archive/images/img-c9gptndecf.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "Black Snake John",
+      "when": "1906",
+      "place": "Rockcastle County, Kentucky",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=27",
+      "where": "Bookshelf",
+      "excerpt": "Lucy Brewer, about fifteen, rode behind her father, Joseph Brewer, on his horse to a Baptist association meeting, a yearly gathering of the district's Baptist churches."
+     }
+    },
+    {
+     "id": "there-goes-my-husband",
+     "label": "\"There goes my husband\" (1908)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "John and Lucy Lunsford",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "The two of them, many years later.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-9zjim5bvf4.jpg",
+       "full": "/harris-ledford-archive/images/img-9zjim5bvf4.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "\"There goes my husband\"",
+      "when": "1908",
+      "place": "Sand Lick, Kentucky",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=29",
+      "where": "Bookshelf",
+      "excerpt": "Lucy Brewer and her sister Delia were walking to a singing school on Sand Lick when they saw Johnny Lunsford. Lucy said, \"There goes my husband if I never get him.\" That night they stayed with his sister Betty."
+     }
+    },
+    {
+     "id": "armildas-farm",
+     "label": "Armilda’s farm, ten years apart (1910)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "A Ledford family group",
+       "credit": "Shared on Ancestry by an Ancestry member, 2013; saved to John Carl Harris's family tree",
+       "licence": "",
+       "source": "",
+       "note": "Kept with Taylor’s pictures. The names aren’t known.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-2ww9wgy2d4.jpg",
+       "full": "/harris-ledford-archive/images/img-2ww9wgy2d4.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "Armilda’s farm, ten years apart",
+      "when": "1910",
+      "place": "Big Creek, Kentucky",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=51",
+      "where": "Bookshelf",
+      "excerpt": "In 1900 Taylor and Armilda Ledford lived on a rented farm with their little boy Loyd. Ten years later, Loyd was eleven and one of six children at home. This time the census listed Armilda first."
+     }
+    },
+    {
+     "id": "al-brought-father-home",
+     "label": "Al brought his father home (1910)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "John W. Stenson",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "The father Al went to fetch.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-tnct7mgpvv.jpg",
+       "full": "/harris-ledford-archive/images/img-tnct7mgpvv.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "Al brought his father home",
+      "when": "1910",
+      "place": "Fairfield and Rosalia, Washington",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=55",
+      "where": "Bookshelf",
+      "excerpt": "Al Stenson traveled east to bring his father home, hoping the change would help him feel better. The Fairfield correspondent reported that the funeral took place at Al’s home. The date comes from a small clue."
+     }
+    },
+    {
+     "id": "everything-came-out-red",
+     "label": "Everything came out red (1912)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "John and Lucy Lunsford",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "The two of them, many years later.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-9zjim5bvf4.jpg",
+       "full": "/harris-ledford-archive/images/img-9zjim5bvf4.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "Everything came out red",
+      "when": "1912",
+      "place": "Hamilton, Ohio",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=30",
+      "where": "Bookshelf",
+      "excerpt": "Two days after their wedding in 1912, a jolt wagon, a farm wagon with no springs, took Lucy Brewer and Johnny Lunsford to the train at Berea, Kentucky. It rained the whole way. They missed the train."
+     }
+    },
+    {
+     "id": "banana-leaves",
+     "label": "Washing the banana leaves (1926)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "Bud Harris as a young man, 1930s",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "Bud with a pail beside a truck.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-hzfv94ae4w.jpg",
+       "full": "/harris-ledford-archive/images/img-hzfv94ae4w.jpg",
+       "whole": true
+      },
+      {
+       "id": "c2",
+       "title": "Bud with his friend Harry Barnett, 1930s",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "Two young men in work clothes.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-wb9qeav52j.jpg",
+       "full": "/harris-ledford-archive/images/img-wb9qeav52j.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "Washing the banana leaves",
+      "when": "1926",
+      "place": "College Hill, Ohio",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=33",
+      "where": "Bookshelf",
+      "excerpt": "Bud Harris went home at Christmas in the seventh grade and never went back to school. He milked cows on his father's dairy and hauled the milk to Coors Dairy."
+     }
+    },
+    {
+     "id": "nursing-outpost",
+     "label": "Building the nursing outpost (1929)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "Taylor G. Ledford at the outpost",
+       "credit": "Shared on Ancestry by an Ancestry member, 2011; saved to John Carl Harris's family tree",
+       "licence": "",
+       "source": "",
+       "note": "The photo the story is about.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-43yh9yxwk2.jpg",
+       "full": "/harris-ledford-archive/images/img-43yh9yxwk2.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "Building the nursing outpost",
+      "when": "1929",
+      "place": "Red Bird, Clay County, Kentucky",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=34",
+      "where": "Bookshelf",
+      "excerpt": "A family photo shows Taylor G. Ledford at the Frontier Nursing Service outpost on Red Bird, in Clay County, and its caption says he helped build it."
+     }
+    },
+    {
+     "id": "thirteen-children",
+     "label": "Thirteen children (1934)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "Bertha and Tommy Ledford",
+       "credit": "Shared on Ancestry by an Ancestry member, 2011; saved to John Carl Harris's family tree",
+       "licence": "",
+       "source": "",
+       "note": "The parents, in their yard, in later years.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-zhpv2yf5gk.jpg",
+       "full": "/harris-ledford-archive/images/img-zhpv2yf5gk.jpg",
+       "whole": true
+      },
+      {
+       "id": "c2",
+       "title": "Tommy and Bertha in the 1930 census",
+       "credit": "1930 U.S. census, District 7, Clay County, Kentucky, enumeration district 26-15, sheet 2B (roll 741). National Archives; image from the Internet Archive",
+       "licence": "",
+       "source": "",
+       "note": "The young family, four years earlier.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-38zjk5c2ce.jpg",
+       "full": "/harris-ledford-archive/images/img-38zjk5c2ce.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "Thirteen children",
+      "when": "1934",
+      "place": "Big Creek, Kentucky",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=35",
+      "where": "Bookshelf",
+      "excerpt": "Tommy and Bertha Ledford raised thirteen children in Clay County, Kentucky: eight sons and five daughters. Tommy was a carpenter."
+     }
+    },
+    {
+     "id": "hauling-fish",
+     "label": "Hauling fish (1939)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "Bud Harris as a young man, 1930s",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "Beside a truck, a few years before the fish.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-hzfv94ae4w.jpg",
+       "full": "/harris-ledford-archive/images/img-hzfv94ae4w.jpg",
+       "whole": true
+      },
+      {
+       "id": "c2",
+       "title": "Bud with his friend Harry Barnett, 1930s",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "Two young men in work clothes.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-wb9qeav52j.jpg",
+       "full": "/harris-ledford-archive/images/img-wb9qeav52j.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "Hauling fish",
+      "when": "1939",
+      "place": "Hamilton, Ohio",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=36",
+      "where": "Bookshelf",
+      "excerpt": "Bud Harris built two fishing lakes: Sunburg Lake, later called Lake Nina, and then Tanglewood Lake on his farm on the Hamilton-Cleves Road."
+     }
+    },
+    {
+     "id": "checkers",
+     "label": "Checkers till milking time (1950)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "John and Lucy Lunsford",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "The visiting aunt and uncle.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-9zjim5bvf4.jpg",
+       "full": "/harris-ledford-archive/images/img-9zjim5bvf4.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "Checkers till milking time",
+      "when": "1950",
+      "place": "Sand Lick, Kentucky",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=38",
+      "where": "Bookshelf",
+      "excerpt": "A niece remembered the visits. When her aunt and uncle, Lucy and Johnnie Lunsford, came down from Ohio, Johnnie and her father, Sam Brewer, would sit up all night playing checkers."
+     }
+    },
+    {
+     "id": "over-the-road",
+     "label": "Over the road, and coon hunting (1955)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "Carl Ledford",
+       "credit": "Shared on Ancestry by an Ancestry member, 2013; saved to John Carl Harris's family tree",
+       "licence": "",
+       "source": "",
+       "note": "Carl smiling in sunglasses. Small picture.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-yin35dkfjx.jpg",
+       "full": "/harris-ledford-archive/images/img-yin35dkfjx.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "Over the road, and coon hunting",
+      "when": "1955",
+      "place": "Manchester, Kentucky",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=40",
+      "where": "Bookshelf",
+      "excerpt": "Carl Ledford, born in Clay County in 1934, married Mildred Gibson in Manchester, Kentucky, on 27 August 1955. He drove a long-distance truck for most of his working life."
+     }
     }
    ]
   },
