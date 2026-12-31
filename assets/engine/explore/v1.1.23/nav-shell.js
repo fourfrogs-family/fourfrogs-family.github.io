@@ -145,6 +145,7 @@
     + '#ffs .ff-textsize,#ffs .ff-acct-w,#ffs .ff-acct{position:relative!important;left:auto!important;right:auto!important;top:auto!important;margin:0!important;transform:none!important;order:0!important}'
     + '#ffs .ff-textsize{width:auto!important;min-width:44px;height:44px!important}'
     + '#ffs .ffx-done{color:#fff!important}'
+    + '#ffs.ffs-fitting,#ffs.ffs-fitting *{transition:none!important}'
     + '.ffs{--ink:#2a1a2c;--hair:#e4dccf;--paper:#fbf8f2;font:400 15px/1.35 Inter,system-ui,sans-serif;color:var(--ink);background:var(--paper);border-bottom:1px solid var(--hair);position:relative;z-index:1100;flex:none}'
     + '.ffs-skip{position:fixed;left:8px;top:-80px;z-index:2000;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#2a1a2c;color:#fff!important;font:600 16px Inter,system-ui,sans-serif;text-decoration:none}.ffs-skip:focus{top:8px;outline:3px solid #cad942;outline-offset:2px}'
     // when the row is full: closer words, then Bigger text and Tell us keep only their pictures and Account puts its word under the picture; menu words fold into More after that
@@ -376,7 +377,9 @@
     // 31 Dec 2026: fitting the name changes the name's size, which asked for another fit, without end: on a 320 px phone with Bigger text
     // it flipped between two forms about 50 times a second. Only a change in the room it has asks for a new fit.
     var fitted = '', sizes = function () { var a = el.querySelector('.ffs-brand'); return [el.clientWidth, a ? Math.round(a.getBoundingClientRect().width) : 0].join(); };
-    var fitOnce = fit; fit = function () { fitOnce(); fitted = sizes(); };
+    // With Less motion on, every size change lands a moment late (its 0.01 ms transition), so each try measured the one before it and the
+    // menu flipped between two layouts (1440 px + Bigger text). Nothing in the bar changes gradually while it is being measured.
+    var fitOnce = fit; fit = function () { el.classList.add('ffs-fitting'); fitOnce(); fitted = sizes(); el.classList.remove('ffs-fitting'); };
     fit(); if (window.ResizeObserver) { var fitRO = new ResizeObserver(function () { if (sizes() !== fitted) fit(); }); fitRO.observe(el); if (nameB) fitRO.observe(nameB); }   // v1.1.9: also when the page's own styles squeeze the name (06 F-cl-b)
     addEventListener('resize', fit);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);

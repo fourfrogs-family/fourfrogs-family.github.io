@@ -50,6 +50,7 @@
     '.fffb.full .fffb-open{min-height:40px;height:40px;border-color:#8a6a8d;box-shadow:none;font-size:15px}' +
     '.fffb.full .fffb-min{display:none}' +
     '.fffb.inbar{position:absolute}' +
+    '.fffb{transition:none!important}' +   /* its place is measured as it is set: with Less motion on, a 0.01 ms transition gave the old place, and the button landed on the map (31 Dec 2026) */
     '.fffb button{cursor:pointer;font:inherit}' +
     '.fffb-open{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 18px 0 14px;border:2px solid #fbf6ea;border-radius:999px;' +
       'background:#351f38;color:#fbf6ea;box-shadow:0 4px 14px rgba(26,22,27,.35)}' +
