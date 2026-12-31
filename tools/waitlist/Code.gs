@@ -52,6 +52,7 @@ function doPost(e) {
             for (var k = 0; k < fill.length; k++) if (!cur[2 + k] && fill[k]) cur[2 + k] = fill[k];
             cur[7] = Number(cur[7] || 1) + 1;
             cur[8] = now;
+            cur[9] = pages_(cur[9], row.page);   // joined the other waitlist too: keep both pages
             sh.getRange(r, 1, 1, 10).setValues([cur]);
             // Same answer as a new signup would get right now, so the reply never reveals who is on the list: 'sent'
             // while today's confirmation cap has room, 'failed' once it is used up. No second email either way.
@@ -75,7 +76,7 @@ function doPost(e) {
     var mail = 'sent';
     try {
       if (MailApp.getRemainingDailyQuota() < 5) throw new Error('quota');
-      var m = confirmation_();
+      var m = confirmation_(friends_(row.page));
       MailApp.sendEmail({ to: email, subject: m.subject, body: m.text, htmlBody: m.html,
         name: 'Four Frogs Family', replyTo: 'ribbit@fourfrogs.family' });
       note_(sh, newRow, email, 'sent ' + Utilities.formatDate(new Date(), 'America/Los_Angeles', 'yyyy-MM-dd HH:mm'));
@@ -87,6 +88,16 @@ function doPost(e) {
   } catch (err) {
     return reply_({ ok: false, why: 'error' });
   }
+}
+
+/** The family and friends page promises one email to confirm and no updates, so it has its own confirmation. */
+function friends_(page) { return /^\/family-and-friends(\/|$)/.test(String(page || '')); }
+
+/** Column J for someone who joins again: adds the new page only when it is the other waitlist ("a + b"), once. */
+function pages_(cur, page) {
+  var had = String(cur || '').split(' + ');
+  for (var i = 0; i < had.length; i++) if (friends_(had[i]) === friends_(page)) return cur;
+  return had.concat(page).join(' + ');
 }
 
 /** True once today's confirmation-email cap is used up (Los Angeles day). */
@@ -124,7 +135,7 @@ function reply_(o) {
  * inline styles, so it reads the same in Gmail, Apple Mail and Outlook; no images, no tracking pixel, no external
  * fonts; works with images off and in dark mode (colours are set on every cell). The plain-text part says the same.
  */
-function confirmation_() {
+function confirmation_(friends) {
   var subject = "You're on the Four Frogs Family waitlist";
   var paras = [
     "You're on the list. Thanks for being interested in what we're building.",
@@ -132,8 +143,17 @@ function confirmation_() {
     "We'll be in touch from time to time with updates, opportunities to give feedback and news about when we're opening to customers.",
     "In the meantime, if there's something you'd love to see us build, we'd be interested to hear about it. Just reply to this email."
   ];
-  var why = "You're getting this email because this address was used to join the Four Frogs Family waitlist at fourfrogs.family. If that wasn't you, you can ignore it, or reply and we'll remove the address.";
-  var stop = "To stop hearing from us or to have your email deleted, reply to this email or write to ribbit@fourfrogs.family.";
+  var list = friends ? 'Four Frogs family and friends waitlist' : 'Four Frogs Family waitlist';
+  if (friends) {
+    subject = "You're on the family and friends waitlist";
+    paras = [
+      "Thanks for joining the Four Frogs family and friends waitlist.",
+      "This email confirms it. Joining is free, and it doesn't reserve or buy an archive. There's nothing else you need to do.",
+      "If you have a question, just reply to this email."
+    ];
+  }
+  var why = "You're getting this email because this address was used to join the " + list + " at fourfrogs.family. If that wasn't you, you can ignore it, or reply and we'll remove the address.";
+  var stop = (friends ? "To leave the list or" : "To stop hearing from us or") + " to have your email deleted, reply to this email or write to ribbit@fourfrogs.family.";
   var text = paras.join('\n\n') + '\n\nHalley\nFour Frogs Family\n\nVisit Four Frogs Family: https://fourfrogs.family/\n\n' +
     '--\n' + why + '\n' + stop + '\nPrivacy notice: https://fourfrogs.family/privacy/\n\nMade with every generation in mind.';
   var P = '#351f38', CREAM = '#f8f5ee', INK = '#2a1a2c', MUTED = '#4a4250', LIME = '#cad942', LINE = '#e4dccf';
@@ -143,14 +163,14 @@ function confirmation_() {
   var html = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>' + subject + '</title></head>' +
     '<body style="margin:0;padding:0;background:' + CREAM + ';">' +
-    '<div style="display:none;max-height:0;overflow:hidden;">Thanks for joining. Here is what happens next.</div>' +
+    '<div style="display:none;max-height:0;overflow:hidden;">Thanks for joining. ' + (friends ? 'There is nothing else you need to do.' : 'Here is what happens next.') + '</div>' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:' + CREAM + ';"><tr><td align="center" style="padding:24px 12px;">' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background:#ffffff;border:1px solid ' + LINE + ';border-radius:12px;">' +
     '<tr><td style="background:' + P + ';border-radius:12px 12px 0 0;padding:20px 28px;">' +
       '<p style="margin:0;' + sans + 'font-size:22px;font-weight:bold;letter-spacing:1px;color:#f1e7cf;">Four Frogs Family</p></td></tr>' +
     '<tr><td style="padding:28px 28px 8px;">' +
       '<h1 style="margin:0 0 16px;' + font + 'font-size:26px;line-height:1.25;color:' + P + ';">You&rsquo;re on the list</h1>' +
-      p('Thanks for being interested in what we&rsquo;re building.') +
+      p(friends ? paras[0] : 'Thanks for being interested in what we&rsquo;re building.') +
       paras.slice(1).map(function (t) { return p(t.replace(/'/g, '&rsquo;')); }).join('') +
       '<p style="margin:8px 0 24px;' + font + 'font-size:18px;line-height:1.5;color:' + INK + ';">Halley<br>Four Frogs Family</p>' +
       '<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="background:' + LIME + ';border:2px solid ' + P + ';border-radius:999px;">' +
