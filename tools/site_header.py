@@ -13,7 +13,7 @@ import glob, hashlib, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FULL = ['index.html', '404.html', 'about/index.html', 'pricing/index.html', 'pricing/thank-you/index.html', 'gift/index.html',
         'our-philosophy/index.html', 'resources/index.html', 'your-family/index.html', 'family-and-friends/index.html',
-        'privacy/index.html', 'family-stories/index.html', 'hello/index.html']
+        'privacy/index.html', 'family-stories/index.html', 'hello/index.html', 'account/delete/index.html']
 NAV = [('Example family', '/mustermann-vandersample/', None), ('Helpful guides', '/resources/', 'resources/'), ('About', '/about/', 'about/'), ('Help', '/faq/', 'faq/')]
 BIG = '<button type="button" data-ffh="big" aria-pressed="false">Bigger text</button>'
 HELP = '<a href="/faq/">Help</a>'
