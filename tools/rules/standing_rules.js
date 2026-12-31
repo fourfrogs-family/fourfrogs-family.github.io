@@ -95,11 +95,13 @@ function LOOK(o) {
     const f = { height: e => Math.round(e.getBoundingClientRect().height), corner: e => st.get(e).borderTopLeftRadius, 'text size': e => st.get(e).fontSize, edge: e => boxed(st.get(e)) ? 'box' : 'plain' };
     for (const k in f) { const v = row.map(f[k]); if (k === 'height' ? Math.max(...v) - Math.min(...v) > 1.5 : new Set(v).size > 1) { if (row.every((e, i) => !i || Math.abs(e.getBoundingClientRect().left - row[i - 1].getBoundingClientRect().right) < 2)) continue; add('ROW', p.id || cls(p).length ? key(p) : row[0], 'different ' + k + ': ' + [...new Set(v)].join(' / ')); break; } }
   }
-  const floats = e => { for (let x = e; x; x = x.parentElement) if (/fixed|sticky/.test(getComputedStyle(x).position)) return true; return false; };   // a bar that stays while the page scrolls under it
+    // scrolled out of its own strip (the number chips behind the strip's arrow): it is reached by scrolling, not covered
+    const away = (e, x, y) => { for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) { const o = getComputedStyle(p); if (!/auto|scroll/.test(o.overflowX + o.overflowY)) continue; const r = p.getBoundingClientRect(); if (x > r.right || x < r.left || y > r.bottom || y < r.top) return true; } return false; };
+    const floats = e => { for (let x = e; x; x = x.parentElement) if (/fixed|sticky/.test(getComputedStyle(x).position)) return true; return false; };   // a bar that stays while the page scrolls under it
   // TAP: big enough to press, and nothing lying on top of it
   for (const e of ctl) { if (st.get(e).display === 'inline' && e.tagName === 'A') continue; const b = e.getBoundingClientRect(); if (/checkbox|radio/.test(e.type || '')) continue;
     if (b.height < 43.5 && !e.closest('.ff-linked,p,li p')) add('TAP', e, Math.round(b.height) + ' px tall, under 44');
-    const x = b.left + b.width / 2, y = b.top + b.height / 2; if (x > 0 && y > 0 && x < document.documentElement.clientWidth && y < innerHeight) { const t = document.elementFromPoint(x, y); if (t && !e.contains(t) && !t.contains(e) && !floats(t) && !(t.closest('label') && t.closest('label').contains(e)) && !e.closest('label')) { let q = t; while (q && q !== document.body && !q.id && !cls(q).length) q = q.parentElement; add('TAP', e, 'covered by ' + (q && q !== document.body ? (q.id ? '#' + q.id : '.' + cls(q)[0]) + ' ' : '') + t.tagName.toLowerCase()); } } }
+    const x = b.left + b.width / 2, y = b.top + b.height / 2; if (x > 0 && y > 0 && x < document.documentElement.clientWidth && y < innerHeight) { const t = document.elementFromPoint(x, y); if (t && !away(e, x, y) && !e.contains(t) && !t.contains(e) && !floats(t) && !(t.closest('label') && t.closest('label').contains(e)) && !e.closest('label')) { let q = t; while (q && q !== document.body && !q.id && !cls(q).length) q = q.parentElement; add('TAP', e, 'covered by ' + (q && q !== document.body ? (q.id ? '#' + q.id : '.' + cls(q)[0]) + ' ' : '') + t.tagName.toLowerCase()); } } }
   // text
   const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const seen = new Set();
   const bar = o.bar && document.querySelector(o.bar), shown = [];
