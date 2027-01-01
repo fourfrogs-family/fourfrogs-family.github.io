@@ -48,15 +48,59 @@ let owner = '', ended = false;
 // for that one archive, and reads back nothing but this device's own reference numbers.
 let GUEST = null;
 const GSTORE = c => 'ff-guest:' + c;
-function guestGet(c) { try { const g = JSON.parse(localStorage.getItem(GSTORE(c)) || 'null'); return g && /^ffg_[A-Za-z0-9_-]{43}$/.test(g.key) ? { code: c, key: g.key, name: String(g.name || '').slice(0, 120), relation: String(g.relation || '').slice(0, 80) } : null; } catch { return null; } }
+const guestOk = (c, g) => g && /^ffg_[A-Za-z0-9_-]{43}$/.test(g.key) ? { code: c, key: g.key, name: String(g.name || '').slice(0, 120), relation: String(g.relation || '').slice(0, 80), t: +g.t || Date.now(), dead: !!g.dead } : null;
+// A phone is often shared (Council, 31 Dec 2026). GSTORE keeps the person who used it last, GMORE everyone before them.
+// Being remembered here opens nothing by itself: only this visit (GME, this tab, gone after half an hour unused) or
+// typing the same name again opens someone's draft. Nobody else's name, pictures or words are shown.
+const GMORE = c => 'ff-guest-more:' + c, GME = c => 'ff-guest-me:' + c, GIDLE = 30 * 60 * 1000;
+const guestId = g => g.key.slice(4, 16);
+function guestList(c) {
+  const read = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } }, more = read(GMORE(c));
+  return [read(GSTORE(c)), ...(Array.isArray(more) ? more : [])].map(g => guestOk(c, g)).filter(Boolean);
+}
+const guestAll = c => guestList(c).filter(g => !g.dead);   // dead = the archive no longer takes this key; its draft waits for the same name (guestStart)
+const guestHas = g => guestAll(g.code).some(x => x.key === g.key);
+function guestKeep(c, list) {   // an empty list keeps which family, and no key
+  const [a, ...more] = list.map(g => ({ key: g.key, name: g.name, relation: g.relation, t: g.t, ...(g.dead ? { dead: 1 } : {}) }));
+  try { localStorage.setItem(GSTORE(c), JSON.stringify(a || { key: null })); if (more.length) localStorage.setItem(GMORE(c), JSON.stringify(more)); else localStorage.removeItem(GMORE(c)); } catch {}
+}
+const guestDrop = g => { guestKeep(g.code, guestList(g.code).filter(x => x.key !== g.key)); try { if ((sessionStorage.getItem(GME(g.code)) || '').includes(guestId(g))) sessionStorage.removeItem(GME(g.code)); } catch {} };   // this visit's mark goes only if it is theirs
+const guestRefused = g => guestKeep(g.code, guestList(g.code).map(x => x.key === g.key ? { ...x, dead: true } : x));
+const guestStamp = () => { if (GUEST && !ended) try { sessionStorage.setItem(GME(GUEST.code), JSON.stringify({ id: guestId(GUEST), t: Date.now() })); } catch {} };
+function guestMe(c) { try { const m = JSON.parse(sessionStorage.getItem(GME(c)) || 'null'); return m && Date.now() - m.t < GIDLE && guestAll(c).find(g => guestId(g) === m.id) || null; } catch { return null; } }
+const sameName = s => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const guestNamed = (c, name, list = guestAll(c)) => sameName(name) && list.find(g => sameName(g.name) === sameName(name)) || null;
+const guestLost = (c, name) => guestNamed(c, name, guestList(c).filter(g => g.dead));
+function guestUse(g) {   // this person, in this tab, from now on
+  guestKeep(g.code, [{ ...g, t: Date.now() }, ...guestList(g.code).filter(x => x.key !== g.key)]);
+  GUEST = guestAll(g.code).find(x => x.key === g.key) || null; if (!GUEST) return false;
+  owner = 'guest:' + g.code + ':' + guestId(g); guestStamp(); return true;
+}
+// Nothing waits here for ever (Security, 31 Dec 2026): 30 days unused, or more than ten people for one family, and the
+// one unused longest goes with their draft and pictures. The key goes only once the pictures have.
+const GDAYS = 30 * 24 * 60 * 60 * 1000, GMOST = 10, guestDraft = g => 'contribution:v2:guest:' + g.code + ':' + guestId(g);
+async function guestSweep(c) {
+  const all = guestList(c); if (!all.length) return;
+  guestKeep(c, all);   // an entry from before this rule starts its thirty days now
+  const keep = new Set(all.filter(g => Date.now() - g.t < GDAYS).sort((a, b) => b.t - a.t).slice(0, GMOST).map(g => g.key));
+  for (const g of all) if (!keep.has(g.key)) try { await FFQ.wipe(guestDraft(g)); guestDrop(g); } catch {}
+}
+// The same person with a new key: their draft and pictures move to it. What the old key had begun to send starts again.
+async function guestCarry(from, to) {
+  await FFQ.move(guestDraft(from), guestDraft(to), d => {
+    const again = f => ({ ...f, state: 'new', why: null, code: null, tried: false }), it = x => ({ ...x, files: x.files.map(again) });
+    return { ...d, owner: 'guest:' + to.code + ':' + guestId(to), id: uuid(), blob_id: d.blob_id || d.id, status: 'editing', batch_id: null, items: d.items.map(it), cur: it(d.cur) };
+  });
+  guestDrop(from);
+}
 async function cfn(body, opts) {
   if (!GUEST) return FFF.fn('contribute', body, { expectedUser: owner, ...(opts || {}) });
-  if (guestGet(GUEST.code)?.key !== GUEST.key) return { ok: false, status: 401, data: { error: 'not_signed_in' } };
+  if (!guestHas(GUEST)) return { ok: false, status: 401, data: { error: 'not_signed_in' } };
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), (opts && opts.timeout) || 30000);
   try {
     const r = await fetch(FFF.url + '/functions/v1/contribute', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: FFF.key, 'X-FF-Guest': GUEST.key }, body: JSON.stringify(body || {}), signal: ctl.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
     let data = null; try { data = await r.json(); } catch {}
-    if (r.status === 401) { try { localStorage.setItem(GSTORE(GUEST.code), JSON.stringify({ key: null })); } catch {} }  // keeps which family, drops the key
+    if (r.status === 401 && data?.error === 'not_signed_in') guestRefused(GUEST);   // a clear no, not a passing fault
     return { ok: r.ok, status: r.status, data: data || {} };
   } catch { return { ok: false, status: 0, data: { error: 'network' } }; } finally { clearTimeout(t); }
 }
@@ -73,13 +117,13 @@ async function guestPut(f, blob) {
   await sameSession();
   if (r.ok) return;
   let code = 'server'; try { code = (await r.json()).error || code; } catch {}
-  if (r.status === 401) { try { localStorage.setItem(GSTORE(GUEST.code), JSON.stringify({ key: null })); } catch {} }
+  if (r.status === 401 && code === 'not_signed_in') guestRefused(GUEST);
   throw Object.assign(new Error(code), { code: code === 'not_stored' ? 'network' : code });  // not_stored: ask again and resend
 }
 const draftKey = () => 'contribution:v2:' + owner;
 const blobKey = id => draftKey() + ':' + (D.blob_id || D.id) + ':' + id;   // blob_id: a draft carrying on with pictures an earlier one couldn't send
-const save = () => !owner || ended || D?.owner !== owner || D.status === 'sent' ? Promise.resolve() :
-  FFQ.set(draftKey(), D).catch(() => say('Keep this page open. The browser could not save your draft.', true));
+const save = () => (guestStamp(), !owner || ended || D?.owner !== owner || D.status === 'sent' ? Promise.resolve() :
+  FFQ.set(draftKey(), D).catch(() => say('Keep this page open. The browser could not save your draft.', true)));
 function stopSession() {
   if (ended) return;
   ended = true; document.body.hidden = true;
@@ -87,7 +131,7 @@ function stopSession() {
   location.reload();
 }
 async function sameSession() {
-  if (GUEST) { if (ended || guestGet(GUEST.code)?.key !== GUEST.key) { stopSession(); throw Object.assign(new Error('Session changed'), {code:'not_signed_in'}); } return; }
+  if (GUEST) { if (ended || !guestHas(GUEST)) { stopSession(); throw Object.assign(new Error('Session changed'), {code:'not_signed_in'}); } return; }
   const session = (await sb.auth.getSession()).data.session;
   if (ended || !owner || session?.user?.id !== owner) {
     stopSession(); throw Object.assign(new Error('Session changed'), {code:'not_signed_in'});
@@ -135,7 +179,7 @@ const kindName = k => NAMES[k] || 'Thing';
 const plural = (n, a, b) => `${n} ${n === 1 ? a : (b || a + 's')}`;
 
 // ---------- page states ----------
-function show(id) { for (const s of ['gate', 'out', 'held', 'form', 'before', 'sending', 'receipt']) $(s).hidden = s !== id; barOn(); }
+function show(id) { for (const s of ['gate', 'out', 'held', 'form', 'before', 'sending', 'receipt']) $(s).hidden = s !== id; if (CLEARS.includes(id)) $(id).append(clearBox()); barOn(); }
 // Next thing / Send, Back / Send now and Send the rest / Try again share two fixed places at the foot of the screen (Halley: buttons never move)
 function barOn() { document.documentElement.classList.toggle('ff-bar-on', !$('form').hidden && !$('bar').hidden || !$('before').hidden || !$('sending').hidden && !$('failRow').hidden); }
 // a field reached with Tab is never left behind the bar
@@ -168,7 +212,10 @@ function backLink() {
   const share = sep => { if (!shareName(code)) return ''; try { const k = sessionStorage.getItem('ff-share:' + HOMES[code]).split(',').filter(x => Object.hasOwn(SHARE_NAMES[code], x)); return sep + 'share=' + k.join(','); } catch { return ''; } };
   const q = new URLSearchParams(location.search), m = +q.get('month'), d = +q.get('day');
   if (q.get('from') === 'calendar-day' && m >= 1 && m <= 12 && Number.isInteger(m) && d >= 1 && d <= 31 && Number.isInteger(d)) to += `calendar.html?d=${m}-${d}${share('&')}#calendar-add-date`;
-  else try { const r = new URL(document.referrer); if (r.origin === location.origin && r.pathname.startsWith(to) && !/\/add(-date)?(\.html)?$/.test(r.pathname)) to = r.pathname + r.search; else to += share('?'); } catch { to += share('?'); }
+  else try { let r = new URL(document.referrer);
+    // the older share page forwards here too, and keeps the page before it for us (31 Dec 2026)
+    if (r.origin === location.origin && /\/share(\.html)?$/.test(r.pathname)) r = new URL(sessionStorage.getItem('ff-add-from') || to, location.origin);
+    if (r.origin === location.origin && r.pathname.startsWith(to) && !/\/(add(-date)?|share)(\.html)?$/.test(r.pathname)) to = r.pathname + r.search; else to += share('?'); } catch { to += share('?'); }
   const mk = cls => { const a = document.createElement('a'); a.className = cls; a.href = to; a.textContent = `Back to ${famOf(code)}`; return a; };
   $('h1').after(mk('backfam')); $('again').after(mk('btn q'));
 }
@@ -471,10 +518,22 @@ async function dhash(blob, f) {
 function mimeOf(file) { const t = (file.type || '').toLowerCase(); if (OK_TYPE.test(t)) return t === 'image/jpg' ? 'image/jpeg' : t; const e = (file.name.split('.').pop() || '').toLowerCase(); return EXT_TYPE[e] || t; }
 // Share from Photos (31 Dec 2026): pictures shared to the app from the phone wait in a cache the service worker
 // filled (sw.js). They join this draft like any chosen picture, then the waiting copies are deleted.
+// Only pictures shared by this person: the share opened this page in this tab, moments ago. Copies someone else left
+// waiting are never given to the next person; the service worker deletes them after a day.
+const GSHARE = 'ff-shared-from', shareT = k => +(new URL(k.url).searchParams.get('t') || 0);
+const sharedHere = (async () => {
+  if (!('caches' in window) || !new URLSearchParams(location.search).has('shared')) return;
+  try {
+    const t = Math.max(0, ...(await (await caches.open('ff-shared-v1')).keys()).map(shareT)), had = +sessionStorage.getItem(GSHARE) || 0;
+    if (Date.now() - t < 5 * 60 * 1000 && !(had && Date.now() - had < GIDLE)) sessionStorage.setItem(GSHARE, String(t - 5000));   // one share's pictures can differ by a moment
+  } catch {}
+})();
 async function takeShared() {
   if (!('caches' in window) || D.cur.pairs || D.profile) return;   // the copies wait (a day at most) for a form that can take them
   try {
-    const c = await caches.open('ff-shared-v1'), keys = await c.keys(); if (!keys.length) return;
+    await sharedHere;
+    const mine = +sessionStorage.getItem(GSHARE) || 0; if (!mine || Date.now() - mine > GIDLE) return;
+    const c = await caches.open('ff-shared-v1'), keys = (await c.keys()).filter(k => shareT(k) >= mine); if (!keys.length) return;
     const files = [];
     for (const k of keys) { const r = await c.match(k); if (!r) continue; const b = await r.blob();
       let name = 'photo.jpg'; try { name = decodeURIComponent(r.headers.get('X-Name') || name); } catch {}
@@ -482,7 +541,7 @@ async function takeShared() {
     const before = D.cur.files.length, q = new URLSearchParams(location.search), more = parseInt(q.get('more'), 10);
     await addFiles(files, 'share');
     if (D.cur.files.length === before && files.length) return;   // nothing was taken in: keep the copies
-    await Promise.all(keys.map(k => c.delete(k)));
+    await Promise.all(keys.map(k => c.delete(k))); sessionStorage.removeItem(GSHARE);
     if (more > 0) say(`Only the first 50 pictures were added. Share the other ${more} again.`, true);
     if (q.has('shared')) history.replaceState(null, '', location.pathname + location.hash);
   } catch {}
@@ -626,7 +685,7 @@ $('go').addEventListener('click', async () => {
 // ---------- sending: start → file/upload/confirm per picture → finish ----------
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const online = () => navigator.onLine ? Promise.resolve() : new Promise(r => window.addEventListener('online', r, { once: true }));
-const PERM = new Set(['not_allowed', 'bad_type', 'too_big', 'batch_closed', 'bad_request']);
+const PERM = new Set(['country_needed', 'country_held', 'not_allowed', 'bad_type', 'too_big', 'batch_closed', 'bad_request']);
 async function call(op, body) {
   for (let i = 0; ; i++) {
     await online();
@@ -704,6 +763,10 @@ async function run() {
     await finish();
   } catch (e) {
     sending = false; keepAwake(false);
+    if (e.code === 'country_needed' || e.code === 'country_held') {   // reload: the page asks, then this carries on. Once only, so it can never go round in circles
+      let again = true; try { again = !!sessionStorage.getItem('ff-country-reload'); sessionStorage.setItem('ff-country-reload', '1'); } catch {}
+      if (!again) { await save(); location.reload(); return; }
+    }
     if (e.code === 'not_allowed') { const t = await cfn({ op: 'targets' }); if (t.ok) { TARGETS = (t.data.archives || []); if (!TARGETS.some(a => a.id === D.archive_id)) { D.status = 'editing'; await save(); held(); return; } } }
     $('prog').textContent = e.code === 'not_allowed' ? 'This account can’t add to this family archive. Please ask your keeper.' : e.code === 'rate_limited' ? 'That’s all that can go for now. Everything is still on this device. Try again in an hour.' : e.code === 'not_signed_in' ? 'You were signed out. Sign in again and this carries on where it stopped.' : 'Couldn’t reach the archive. Check your connection, then try again.';
     $('failRow').hidden = false; $('without').hidden = true; barOn(); $('retry').focus(); return;
@@ -736,6 +799,7 @@ async function finish() {
   }
   const r = await call('finish', { batch_id: D.batch_id, artifacts: arts, privacy: D.privacy });
   D.status = 'sent'; sending = false; keepAwake(false);
+  try { sessionStorage.removeItem('ff-country-reload'); } catch {}
   const keys = D.items.flatMap(it => it.files.filter(f => f.state === 'stored' && whole(it)))
     .concat([...(D.gone || []).flatMap(g => [...g.it.files, ...(g.it.gone || []).map(x => x.f)]), ...D.items.concat(D.cur).flatMap(it => (it.gone || []).map(g => g.f))]).map(f => blobKey(f.fid));
   // Pictures that didn't arrive stay on this device in a new draft: a photo taken from this page may have no other copy.
@@ -772,6 +836,46 @@ function receipt(r, half = 0, halfFiles = 0) {
   focusH('recH');
 }
 $('again').addEventListener('click', async () => { if (D.profile) { location.replace(document.body.dataset.archive ? 'add.html' : '/add/'); return; } if (D.status !== 'editing' || !allItems().length) D = newDraft(); await save(); arcs(); show('form'); render(); focusH('itemH'); });
+
+// ---------- someone else's phone (31 Dec 2026): leave nothing of yours on this device ----------
+const CLEARS = ['form', 'sending', 'receipt'];
+function clearBox() {
+  let d = $('clearW');
+  if (!d) {
+    d = document.createElement('details'); d.id = 'clearW'; d.className = 'donew clearw';
+    d.innerHTML = '<summary>Using someone else’s phone or computer?</summary><div><p id="clearP"></p><button type="button" class="q" id="clearGo"></button><p id="clearS" class="err" role="alert" hidden></p></div>';
+    d.lastChild.style.padding = '0 12px 12px'; d.querySelector('#clearP').style.margin = '0 0 8px';
+    d.addEventListener('toggle', clearWords); d.querySelector('#clearGo').addEventListener('click', clearMine);
+  }
+  d.open = false; return d;
+}
+function clearWords() {
+  const n = D && D.status !== 'sent' ? allItems().length : 0;
+  const it = n === 1 ? 'it' : 'them';
+  $('clearP').textContent = (n ? `${plural(n, 'thing')} here ${n === 1 ? 'hasn’t' : 'haven’t'} been sent. ` + (GUEST ? `Deleting removes ${it} and your name for good. Until then, anyone here who types your name can open ${it}.` : `Deleting removes ${it} for good and signs you out.`)
+    : 'Nothing here is waiting to be sent. ' + (GUEST ? 'Deleting removes your name from this device.' : 'This signs you out.')) + ' Anything you already sent is safe with the keeper.';
+  $('clearGo').textContent = GUEST ? 'Delete my things from this device' : 'Delete my things and sign out';
+}
+async function clearMine() {
+  const key = draftKey(), g = GUEST; $('clearGo').disabled = true;
+  ended = true;   // nothing may write the draft again while it is being deleted
+  try {
+    await FFQ.wipe(key);
+    if ('caches' in window) { const from = +sessionStorage.getItem(GSHARE) || 0, c = await caches.open('ff-shared-v1'); if (from) await Promise.all((await c.keys()).filter(k => shareT(k) >= from).map(k => c.delete(k))); }
+    sessionStorage.removeItem(GSHARE);
+    if (g) { guestDrop(g); if (guestHas(g)) throw new Error('kept'); } else await FFF.signOut();
+  } catch { ended = false; $('clearGo').disabled = false; $('clearS').hidden = false; $('clearS').textContent = 'This browser couldn’t delete everything. Please try again.'; return; }
+  try { sessionStorage.setItem('ff-add-cleared', g ? 'guest' : 'account'); } catch {}
+  location.replace(document.body.dataset.archive ? 'add.html' : '/add/');   // a new page, so nothing is left in this one either
+}
+function cleared() {   // once, straight after clearMine
+  let was = ''; try { was = sessionStorage.getItem('ff-add-cleared') || ''; sessionStorage.removeItem('ff-add-cleared'); } catch {}
+  if (!was) return false;
+  const out = $('out'), h2 = out.querySelector('h2'), row = out.querySelector('.row'); h2.textContent = 'Your things are gone from this device'; h2.tabIndex = -1;
+  out.querySelector('p').textContent = `${was === 'guest' ? 'Your name, your unfinished things and their pictures were deleted.' : 'Your unfinished things and their pictures were deleted, and you are signed out.'} Photos you took may still be in this device’s own photo album, and the pages you opened are still in the browser’s history.`;
+  out.querySelector('p.mut').hidden = true; row.hidden = false; row.innerHTML = `<a class="btn" href="${document.body.dataset.archive ? 'index.html' : '/'}">Done</a>`;
+  show('out'); h2.focus(); return true;
+}
 
 // ---------- what you've sent: the server's own receipts, read again (never from this device's memory) ----------
 // accepted is a keeper's decision only; "added to the archive" is said only when the server says it was applied
@@ -877,6 +981,49 @@ function photoForm(ctx) {
   $('limits').before($('more'));
   $('arc').disabled = true;
 }
+// ---------- the country they live in (platform 0061/0062) ----------
+// The person's own answer decides, never where they connect from. This page doesn't know which countries are open: the
+// archive says so, and keeps no answer from one that isn't. Codes = ISO 3166-1, the same 249 the archive has.
+const COUNTRY_CODES = 'ADAEAFAGAIALAMAOAQARASATAUAWAXAZBABBBDBEBFBGBHBIBJBLBMBNBOBQBRBSBTBVBWBYBZCACCCDCFCGCHCICKCLCMCNCOCRCUCVCWCXCYCZDEDJDKDMDODZECEEEGEHERESETFIFJFKFMFOFRGAGBGDGEGFGGGHGIGLGMGNGPGQGRGSGTGUGWGYHKHMHNHRHTHUIDIEILIMINIOIQIRISITJEJMJOJPKEKGKHKIKMKNKPKRKWKYKZLALBLCLILKLRLSLTLULVLYMAMCMDMEMFMGMHMKMLMMMNMOMPMQMRMSMTMUMVMWMXMYMZNANCNENFNGNINLNONPNRNUNZOMPAPEPFPGPHPKPLPMPNPRPSPTPWPYQARERORSRURWSASBSCSDSESGSHSISJSKSLSMSNSOSRSSSTSVSXSYSZTCTDTFTGTHTJTKTLTMTNTOTRTTTVTWTZUAUGUMUSUYUZVAVCVEVGVIVNVUWFWSYEYTZAZMZW'.match(/../g);
+function countryField(id) {
+  let nm = c => c; try { const n = new Intl.DisplayNames(['en'], { type: 'region' }); nm = c => n.of(c) || c; } catch {}
+  const o = c => `<option value="${c}">${esc(nm(c))}</option>`, rest = COUNTRY_CODES.filter(c => c !== 'US').sort((a, b) => nm(a).localeCompare(nm(b), 'en'));
+  return `<label for="${id}">The country you live in</label><select id="${id}" autocomplete="country" aria-describedby="${id}H"><option value="">Choose a country</option>${o('US')}${rest.map(o).join('')}</select><p id="${id}H" class="mut">We can’t take things from every country yet.</p>`;
+}
+// Not from there yet: said before anything is sent, with a way back for a wrong choice.
+function countryHeld(name, kept, back) {
+  const out = $('out'), h2 = out.querySelector('h2'), row = out.querySelector('.row');
+  h2.textContent = 'We can’t take things from your country yet'; h2.tabIndex = -1;
+  out.querySelector('p').textContent = `You chose ${name}. Nothing was sent, and we didn’t keep your answer.${kept ? ' What you started is still on this device.' : ''} You can still look around your family’s Wheel.`;
+  out.querySelector('p.mut').hidden = true; row.hidden = false; row.className = 'row'; row.innerHTML = '<button type="button" class="q" id="cBack">Choose a different country</button>';
+  show('out'); h2.focus({ preventScroll: true }); $('cBack').addEventListener('click', back);
+}
+const picked = s => s.options[s.selectedIndex].textContent;
+// Someone who can already add here but hasn't said where they live. Resolves once the archive has a country it can take things from.
+function askCountry() {
+  return new Promise(resolve => {
+    const ask = async () => {
+      const out = $('out'), h2 = out.querySelector('h2'), row = out.querySelector('.row');
+      const d = await FFQ.get(draftKey()).catch(() => null), kept = !!d && d.owner === owner && d.status !== 'sent' && (d.items?.length || hasContent(d.cur));
+      h2.textContent = 'One thing first'; h2.tabIndex = -1;
+      out.querySelector('p').textContent = 'We ask everyone this once.' + (kept ? ' What you started is still on this device.' : '');
+      out.querySelector('p.mut').hidden = true; row.hidden = false; row.className = 'row gform';
+      row.innerHTML = countryField('cWhere') + '<button type="button" id="cGo">Continue</button><p id="cS" class="mut" role="status"></p>';
+      show('out'); h2.focus({ preventScroll: true });
+      $('cGo').addEventListener('click', async () => {
+        const s = $('cWhere'), name = picked(s);
+        if (!s.value) { $('cS').textContent = 'Please choose the country you live in.'; s.focus(); return; }
+        $('cGo').disabled = true; $('cS').textContent = 'One moment…';
+        const r = await cfn({ op: 'country', country: s.value }); await sameSession();
+        if (r.ok) { $('gate').textContent = 'Opening…'; show('gate'); resolve(); return; }
+        if (r.data.error === 'country_held') { countryHeld(name, kept, ask); return; }
+        $('cGo').disabled = false; $('cS').textContent = 'That didn’t work. Check your connection and try again.';
+      });
+    };
+    ask();
+  });
+}
+
 // ---------- no account: which family, then a guest key ----------
 const CODE_OF = { 'georgeson-hiam': 'GH', 'harris-ledford-archive': 'HLA' };
 // Which family? Only from where this visit came from: a Wheel card link (?archive=GH), the page that sent them here
@@ -941,12 +1088,31 @@ function askCodeword() {
   for (const src of CODEWORD_JS) { const s = document.createElement('script'); s.src = src; s.async = false; document.body.append(s); }
 }
 const CODEWORD_JS = ['/assets/codeword/codewords.js?v=994486a5', '/assets/codeword/ff-codeword.js?v=a534c2f2'];
+// Someone added things from this device before, perhaps someone else. Say so, name nobody, and let them say who they are.
+function whoIsHere(code) {
+  const out = $('out'), h2 = out.querySelector('h2'), row = out.querySelector('.row');
+  h2.textContent = ASK_NAMES[code] ? `Add something for ${famOf(code)}` : 'Add something'; h2.tabIndex = -1;
+  out.querySelector('p').textContent = 'Someone has added things from this device before. If it was you, type your name the same way to carry on. If not, type yours to start your own.';
+  out.querySelector('p.mut').hidden = true; row.hidden = false; row.className = 'row gform';
+  row.innerHTML = '<label for="wName">Your name</label><input id="wName" autocomplete="off" maxlength="120" aria-describedby="wS"><p id="wS" class="mut" role="alert"></p><button type="button" id="wGo">Continue</button><a class="btn q" href="/sign-in/?next=' + encodeURIComponent(returnTo()) + '">I have an account: sign in</a>';
+  show('out'); h2.focus({ preventScroll: true });
+  return new Promise(resolve => {
+    const go = () => { const name = $('wName').value.trim(); if (!name) { $('wS').textContent = 'Please type your name.'; $('wName').focus(); return; }
+      $('gate').textContent = 'Opening…'; const g = guestNamed(code, name); if (g) show('gate'); resolve(g || { name }); };
+    $('wGo').addEventListener('click', go); $('wName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+  });
+}
 async function guestBoot() {
   const { codes, sure, practice } = guestCodes();
   if (practice) return practiceStop(practice);
   if (!codes.length) { askCodeword(); return false; }
   // a returning guest carries on with the family they chose before, but only when this visit points at it too
-  if (sure) { const g = guestGet(codes[0]); if (g) { GUEST = g; owner = 'guest:' + codes[0] + ':' + g.key.slice(4, 16); return true; } }
+  let typed = '';
+  for (const c of codes) await guestSweep(c);
+  if (sure) {
+    const me = guestMe(codes[0]); if (me) return guestUse(me);
+    if (guestList(codes[0]).length) { const g = await whoIsHere(codes[0]); if (g.key) return guestUse(g); typed = g.name; }
+  }
   const out = $('out'), h2 = out.querySelector('h2'), p = out.querySelector('p'), row = out.querySelector('.row'), mut = out.querySelector('p.mut');
   row.classList.add('gform');
   const famName = c => ASK_NAMES[c] ? famOf(c).replace(/^the /, 'The ') : c;
@@ -955,35 +1121,38 @@ async function guestBoot() {
   mut.hidden = true; row.hidden = false;
   row.innerHTML = (!sure ? '<fieldset class="gfam"><legend>Which family is this for?</legend>' + codes.map(c => `<label class="chk"><input type="radio" name="gfam" value="${esc(c)}"> ${esc(famName(c))}</label>`).join('') + '<button type="button" class="q" id="gOther">Another family</button></fieldset>' : '') +
     '<label for="gName">Your name</label><input id="gName" autocomplete="name" maxlength="120" required aria-describedby="gNameH"><p id="gNameH" class="mut">So the keeper knows who sent it.</p>' +
-    '<label for="gRel">How are you related? <span class="mut">(optional)</span></label><input id="gRel" maxlength="80" autocomplete="off" placeholder="For example, a cousin">' +
+    '<label for="gRel">How are you related? <span class="mut">(optional)</span></label><input id="gRel" maxlength="80" autocomplete="off" placeholder="For example, a cousin">' + countryField('gWhere') +
     '<label class="chk"><input type="checkbox" id="gMine"> These are mine to share, or I have permission</label>' +
     '<label class="chk"><input type="checkbox" id="gAdult"> I’m 18 or older</label>' +
     '<button type="button" id="gGo">Start adding</button><a class="btn q" href="/sign-in/?next=' + encodeURIComponent(returnTo()) + '">I have an account: sign in</a><p id="gS" class="mut" role="status"></p>';
   show('out');
+  if (typed) { $('gName').value = typed; $('gNameH').textContent = guestLost(codes[0], typed) ? 'What you started is still here. Please fill this in once more to carry on.' : 'Nothing is waiting under this name on this device. If you started something here before, try your name the way you typed it then.'; h2.tabIndex = -1; h2.focus({ preventScroll: true }); }
   $('gOther')?.addEventListener('click', () => { askCodeword(); $('cw-word').focus(); });
   return new Promise(resolve => {
     $('gGo').addEventListener('click', async () => {
       const code = sure ? codes[0] : document.querySelector('input[name=gfam]:checked')?.value;
       if (!code) { $('gS').textContent = 'Please choose which family this is for.'; document.querySelector('input[name=gfam]').focus(); return; }
-      const prev = guestGet(code);  // this device already sends to that family: carry on, no new key
-      if (prev) { GUEST = prev; owner = 'guest:' + code + ':' + prev.key.slice(4, 16); $('gate').textContent = 'Opening…'; show('gate'); resolve(true); return; }
+      const prev = guestNamed(code, $('gName').value);  // the same name has sent from this device: carry on, no new key
+      if (prev) { guestUse(prev); $('gate').textContent = 'Opening…'; show('gate'); resolve(true); return; }
       if (!$('gName').value.trim()) { $('gS').textContent = 'Please type your name, so the keeper knows who sent it.'; $('gName').focus(); return; }
+      const at = $('gWhere');
+      if (!at.value) { $('gS').textContent = 'Please choose the country you live in.'; at.focus(); return; }
       if (!$('gMine').checked) { $('gS').textContent = 'Please tick that these are yours to share, or that you have permission.'; $('gMine').focus(); return; }
       if (!$('gAdult').checked) { $('gS').textContent = 'Please tick “I’m 18 or older”. Younger family members add things with a grown-up’s help.'; $('gAdult').focus(); return; }
       $('gGo').disabled = true; $('gS').textContent = 'One moment…';
       let r = null;
-      try { r = await fetch(FFF.url + '/functions/v1/contribute', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: FFF.key }, body: JSON.stringify({ op: 'guest_start', archive_code: code, adult: true, mine_to_share: true }), credentials: 'omit', referrerPolicy: 'no-referrer' }); } catch {}
+      try { r = await fetch(FFF.url + '/functions/v1/contribute', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: FFF.key }, body: JSON.stringify({ op: 'guest_start', archive_code: code, adult: true, mine_to_share: true, country: at.value }), credentials: 'omit', referrerPolicy: 'no-referrer' }); } catch {}
       const d = r ? await r.json().catch(() => ({})) : {};
+      if (d.error === 'country_held') { countryHeld(picked(at), false, () => { row.className = 'row'; guestBoot().then(resolve); }); return; }
       if (!r || !r.ok || !d.guest_key) {
         $('gGo').disabled = false;
         $('gS').textContent = r && r.status === 429 ? 'Lots of people are adding right now. Please try again in a few minutes.' :
           r && r.status === 403 ? 'This family isn’t taking things without an account. Please sign in, or ask your keeper.' : 'Couldn’t reach the family archive. Check your connection and try again.';
         return;
       }
-      try { localStorage.setItem(GSTORE(code), JSON.stringify({ key: d.guest_key, name: $('gName').value.trim().slice(0, 120), relation: $('gRel').value.trim().slice(0, 80) })); } catch {}
-      GUEST = guestGet(code); if (GUEST) GUEST.code = code;
+      guestUse({ code, key: d.guest_key, name: $('gName').value.trim().slice(0, 120), relation: $('gRel').value.trim().slice(0, 80) });
+      const lost = GUEST && guestLost(code, GUEST.name); if (lost) try { await guestCarry(lost, GUEST); } catch {}   // not moved: it waits under the same name
       if (!GUEST) { $('gGo').disabled = false; $('gS').textContent = 'This browser won’t keep your place. Please allow site storage, or sign in.'; return; }
-      owner = 'guest:' + code + ':' + GUEST.key.slice(4, 16);
       $('gate').textContent = 'Opening…'; show('gate');
       resolve(true);
     });
@@ -992,6 +1161,7 @@ async function guestBoot() {
 // ---------- start ----------
 (async () => {
   backLink();
+  if (cleared()) return;
   const w = await FFF.where();
   sb = FFF.sb;
   if (w === 'signin') { if (!await guestBoot()) return; }
@@ -1020,6 +1190,7 @@ async function guestBoot() {
   // the draft's archive is no longer open to this account: keep the draft here, say so (never move it silently)
   if (D && D.owner === owner && D.status !== 'sent' && !TARGETS.some(a=>a.id===D.archive_id) && keptN()) { held(); return; }
   if (!TARGETS.length) { await nothingYet(); return; }
+  if (t.data.country && t.data.country !== 'ok') { await askCountry(); await sameSession(); }   // an older archive function doesn't say: carry on
   // the family this visit points at (card link, the page it came from, or the family card it arrived by)
   const from = GUEST ? { codes: [], sure: false } : guestCodes(), want = from.sure ? from.codes[0] : from.practice && TARGETS.some(a => a.code === 'MV') ? 'MV' : '';
   const wanted = want && TARGETS.find(a => a.code === want), sending = !!D && D.status === 'sending', kept = !!D && D.status === 'editing' && keptN() > 0;
