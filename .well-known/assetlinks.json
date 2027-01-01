@@ -5,7 +5,8 @@
       "namespace": "android_app",
       "package_name": "family.fourfrogs.app",
       "sha256_cert_fingerprints": [
-        "3C:52:65:B5:3F:7C:16:D5:C6:55:29:9F:47:B1:B8:A1:5C:8C:A3:8B:52:5D:5A:3D:38:06:61:19:2E:C1:BE:74"
+        "3C:52:65:B5:3F:7C:16:D5:C6:55:29:9F:47:B1:B8:A1:5C:8C:A3:8B:52:5D:5A:3D:38:06:61:19:2E:C1:BE:74",
+        "F8:E8:F3:AD:3E:F9:88:C6:53:F0:BB:27:96:23:E7:04:76:2A:F0:0F:4A:68:6C:D1:28:13:B7:65:29:67:E0:9B"
       ]
     }
   }

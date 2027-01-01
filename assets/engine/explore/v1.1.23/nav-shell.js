@@ -281,7 +281,8 @@
       var now = section(); if (now === here) return;
       here = now; hereMore = MORE.filter(function (m) { return m.k === here; })[0] || null;
       el.querySelectorAll('.ffs-nav > a, .ffs-tabs > a, .ffs-mpan a').forEach(function (a) { a.removeAttribute('aria-current'); });
-      el.querySelectorAll('.ffs-nav > a, .ffs-tabs > a').forEach(function (a, i) { var list = a.parentNode.classList.contains('ffs-tabs') ? TABS : MAIN; if (list[i] && list[i].k === here) a.setAttribute('aria-current', 'page'); });
+      // each row counted from its own first word: counted as one list, the phone's tabs were never marked (31 Dec 2026)
+      [['.ffs-nav > a', MAIN], ['.ffs-tabs > a', TABS]].forEach(function (row) { el.querySelectorAll(row[0]).forEach(function (a, i) { if (row[1][i] && row[1][i].k === here) a.setAttribute('aria-current', 'page'); }); });
       el.querySelectorAll('.ffs-mpan li[data-k] > a').forEach(function (a) { if (a.parentNode.getAttribute('data-k') === here) a.setAttribute('aria-current', 'page'); });
       var pb = tabs.querySelector('.ffs-more-b'); pb.toggleAttribute('data-contains-current', !!hereMore || here === 'finds');
       fit();
