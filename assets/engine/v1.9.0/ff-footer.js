@@ -76,8 +76,8 @@
   if (!archive) EXPLORE.push(['Helpful guides', 'https://fourfrogs.family/resources/']);   // was linked only from the homepage (Council navigation review, 31 Dec 2026)
   // No Prices link here or in the main navigation: prices are behind "Get one for your family" (founder, 1 Jan 2027), so the two waitlist
   // pages these links open, /family-and-friends/ and /your-family/, each carry "See the prices". Keep that link if either page changes.
-  var COMPANY = archive ? [['Join the waitlist', 'https://fourfrogs.family/your-family/#waitlist'], ['Help & Contact', 'https://fourfrogs.family/contact/'], ['Privacy notice', 'https://fourfrogs.family/privacy/']]   // waitlist: founder, 6 Dec, 2:56 am; About us removed (founder, 7 Dec 2026, 8:20 pm: page taken off the site)
-    : [['Join the waitlist', 'https://fourfrogs.family/your-family/#waitlist'], ['Help & Contact', 'https://fourfrogs.family/contact/'], ['Privacy notice', 'https://fourfrogs.family/privacy/']];
+  var COMPANY = archive ? [['Join the waitlist', 'https://fourfrogs.family/your-family/#waitlist'], ['Help & Contact', 'https://fourfrogs.family/contact/'], ['Privacy notice', 'https://fourfrogs.family/privacy/'], ['Terms', 'https://fourfrogs.family/terms/']]   // waitlist: founder, 6 Dec, 2:56 am; About us removed (founder, 7 Dec 2026, 8:20 pm: page taken off the site)
+    : [['Join the waitlist', 'https://fourfrogs.family/your-family/#waitlist'], ['Help & Contact', 'https://fourfrogs.family/contact/'], ['Privacy notice', 'https://fourfrogs.family/privacy/'], ['Terms', 'https://fourfrogs.family/terms/']];
   // A real family's archive (not the fictional example): relatives it was shared with are pointed to the family and
   // friends waitlist instead of the general one (founder, 13 Dec 2026: "point her to a special family waitlist").
   if (archive && !/^\/mustermann-vandersample(\/|$)/.test(location.pathname)) COMPANY[0] = ['Get one for your family', 'https://fourfrogs.family/family-and-friends/'];
