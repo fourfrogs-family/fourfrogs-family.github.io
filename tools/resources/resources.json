@@ -205,7 +205,7 @@
     },
     {
      "rec": 21,
-     "title": "Sound recordings and cassettes",
+     "title": "Old sound recordings",
      "by": "US National Archives",
      "text": "Why old recordings are usually a job for a copying service, and what to ask for.",
      "links": [
@@ -295,7 +295,7 @@
    "keywords": "record records genealogy ancestor ancestors ancestry census name names family tree research birth certificate death marriage military cemetery grave newspaper immigration ship passenger adoption",
    "open": [
     "Keep the name your family uses beside the name in the record.",
-    "Leave letters you can’t read blank. A blank is better than a guess."
+    "Mark a word you can’t read as [unclear]. That’s better than a guess."
    ],
    "help": [
     {
