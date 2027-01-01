@@ -29,6 +29,18 @@ window.FFF = (() => {
     setStay(v) { try { localStorage.setItem(STAY, v ? '1' : '0'); } catch {} sb = client(v); return sb; },
     stay,
     async signOut(scope) { try { await sb.auth.signOut({ scope: scope || 'local' }); } catch {} try { sessionStorage.removeItem(STORE); localStorage.removeItem(STORE); } catch {} },
+    // Terms of Use: the version this person still has to agree to, or '' when there is nothing to ask. Agreement ticked on
+    // Create an account is recorded here at the first sign-in (there is no signed-in person before that). A failed check asks
+    // nothing and is tried again next time, so a fault never keeps anyone out of their account.
+    async terms() {
+      try {
+        const { data, error } = await sb.rpc('terms_mine'), t = Array.isArray(data) ? data[0] : data;
+        if (error || !t || !t.current || t.agreed === t.current) return '';
+        const { data: { session } } = await sb.auth.getSession();
+        if (session?.user.user_metadata?.terms_version === t.current && !(await sb.rpc('terms_agree', { p_version: t.current, p_page: '/create-account/' })).error) return '';
+        return t.current;
+      } catch { return ''; }
+    },
     // where a signed-in person goes: 'newpw' | 'mfa' | 'admin' | 'account'
     async where() {
       const { data: { session } } = await sb.auth.getSession();

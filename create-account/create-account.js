@@ -5,6 +5,7 @@
 // mail sender): Supabase then emails a confirmation link. The new account opens nothing: archive access only ever comes
 // from a keeper (membership) or an invitation (use_code / invite-signup).
 {
+const TERMS = '2027-01-01';   // the version of /terms/ this page shows; must match the database's current version
 const OPEN = true;   // founder pick 15 Dec 2026, 12:23 pm PT: "Yes, open sign-ups with email check"
 const $ = id => document.getElementById(id);
 const ok = n => n && n.length < 400 && /^\/(?![\/\\])[\w\-.\/%?=&#~]*$/.test(n) && !/^\/(sign-in|create-account)\//.test(n);
@@ -27,8 +28,9 @@ $('askJoin').href = 'mailto:ribbit@fourfrogs.family?subject=' + encodeURICompone
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return err('Please type your email address, like name@example.com.', 'email');
     if (password.length < 10 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) return err('Your password needs at least 10 characters, with letters and numbers.', 'pw');
     if (!$('adult').checked) return err('Please tick “I’m 18 or older”. Younger family members join with a grown-up’s help.', 'adult');
+    if (!$('terms').checked) return err('Please read the Terms of Use and tick the box to agree.', 'terms');
     $('go').disabled = true;
-    const { error } = await FFF.sb.auth.signUp({ email, password, options: { data: { display_name: name }, emailRedirectTo: BACK } });
+    const { error } = await FFF.sb.auth.signUp({ email, password, options: { data: { display_name: name, terms_version: TERMS }, emailRedirectTo: BACK } });
     $('go').disabled = false; $('pw').value = '';
     // the same answer whether or not the email already has an account (no enumeration)
     // sign-ups still switched off in the database's Auth settings: show the other ways in instead of a dead end
