@@ -41,7 +41,9 @@ css = """
 .topics a{display:block;height:100%;min-height:44px;padding:11px 0 12px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;line-height:1.4}
 .topics b{font-size:18px;margin-bottom:2px}
 .hg a:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
-.say{margin:0 0 8px;max-width:42em}
+/* the first steps are the page's own content, straight under the heading row, not an intro line */
+.steps{margin:0;padding:0 0 0 1.2em;max-width:42em;display:grid;gap:8px}
+.steps li::marker{color:var(--ff-rust,#a8412b)}
 .hg h2{margin:22px 0 0;padding:0 0 6px;border-bottom:1px solid var(--line);font:600 17px/1.3 Inter,system-ui,sans-serif;color:var(--purple)}
 .ours{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(17em,100%),1fr));gap:0 28px}
 .ours a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--deep)}
@@ -89,7 +91,7 @@ for t in topics:
     for h in t['legacy']:
         moved[h] = url
     index.append({'t': t['title'], 's': t['step'], 'u': url, 'k': t['keywords'], 'b': 0})
-    m = f'<div class="ph"><a href="/resources/">All topics</a><h1>{e(t["title"])}</h1></div>\n' + ''.join(f'<p class="say">{e(p)}</p>\n' for p in t['open'])
+    m = f'<div class="ph"><a href="/resources/">All topics</a><h1>{e(t["title"])}</h1></div>\n' + '<ul class="steps">\n' + ''.join(f'<li>{e(p)}</li>\n' for p in t['open']) + '</ul>\n'
     ours = [(h['label'], h['href'], '', h['keywords']) for h in t['help']] + [tuple(o) for o in t.get('own', [])]
     if ours:
         m += '<h2>From us</h2>\n<ul class="ours">' + ''.join(f'<li><a href="{u}">{e(l)}</a></li>' for l, u, _, _ in ours) + '</ul>\n'
