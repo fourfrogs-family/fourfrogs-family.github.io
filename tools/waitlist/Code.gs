@@ -33,6 +33,8 @@ function doPost(e) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return reply_({ ok: false, why: 'email' });
     // Email only since 7 Dec 2026 (Secret Counsel, founder brief): extra fields sent to the endpoint are ignored, not stored.
     var row = { name: '', who: '', relative: '', heard: '', note: '', page: clean_(d.page, MAX.page) };
+    // Family and friends only (Counsel, 1 Jan 2027): the separate, unticked box "Email me once if a family and friends place opens."
+    var friends = friends_(row.page), openYes = friends && d.open === true;
     if (WHO.indexOf(row.who) < 0) row.who = '';
 
     var newRow = 0;
@@ -54,6 +56,7 @@ function doPost(e) {
             cur[8] = now;
             cur[9] = pages_(cur[9], row.page);   // joined the other waitlist too: keep both pages
             sh.getRange(r, 1, 1, 10).setValues([cur]);
+            if (friends) open_(sh, r, openYes, now);
             // Same answer as a new signup would get right now, so the reply never reveals who is on the list: 'sent'
             // while today's confirmation cap has room, 'failed' once it is used up. No second email either way.
             return reply_({ ok: true, mail: capFull_() ? 'failed' : 'sent' });
@@ -62,6 +65,7 @@ function doPost(e) {
       }
       sh.appendRow([now, email, row.name, row.who, row.relative, row.heard, row.note, 1, now, row.page, 'sending']);
       newRow = sh.getLastRow();
+      if (friends) open_(sh, newRow, openYes, now);
       // Count this confirmation against today's cap (inside the lock, so two signups can't both take the last slot).
       var props = PropertiesService.getScriptProperties();
       var today = Utilities.formatDate(now, 'America/Los_Angeles', 'yyyy-MM-dd');
@@ -76,7 +80,7 @@ function doPost(e) {
     var mail = 'sent';
     try {
       if (MailApp.getRemainingDailyQuota() < 5) throw new Error('quota');
-      var m = confirmation_(friends_(row.page));
+      var m = confirmation_(friends);
       MailApp.sendEmail({ to: email, subject: m.subject, body: m.text, htmlBody: m.html,
         name: 'Four Frogs Family', replyTo: 'ribbit@fourfrogs.family' });
       note_(sh, newRow, email, 'sent ' + Utilities.formatDate(new Date(), 'America/Los_Angeles', 'yyyy-MM-dd HH:mm'));
@@ -98,6 +102,17 @@ function pages_(cur, page) {
   var had = String(cur || '(no page)').split(' + ');   // a blank cell is an older general signup: say so, never lose it
   for (var i = 0; i < had.length; i++) if (friends_(had[i]) === friends_(page)) return cur;
   return had.concat(page).join(' + ');
+}
+
+/**
+ * Column L, "Email once when a place opens": yes or no, with the date chosen. Blank = never asked, which means no.
+ * Joining again without the tick never undoes an earlier yes; leaving the list is by reply, handled by a person.
+ */
+function open_(sh, r, yes, now) {
+  if (sh.getRange(1, 12).getValue() === '') sh.getRange(1, 12).setValue('Email once when a place opens');
+  var cell = sh.getRange(r, 12), had = String(cell.getValue() || '');
+  if (/^yes/.test(had) || (had && !yes)) return;
+  cell.setValue((yes ? 'yes, ' : 'no, ') + Utilities.formatDate(now, 'America/Los_Angeles', 'yyyy-MM-dd HH:mm'));
 }
 
 /** True once today's confirmation-email cap is used up (Los Angeles day). */
@@ -143,19 +158,24 @@ function confirmation_(friends) {
     "We'll be in touch from time to time with updates, opportunities to give feedback and news about when we're opening to customers.",
     "In the meantime, if there's something you'd love to see us build, we'd be interested to hear about it. Just reply to this email."
   ];
-  var list = friends ? 'Four Frogs family and friends waitlist' : 'Four Frogs Family waitlist';
   if (friends) {
     subject = "You're on the family and friends waitlist";
     paras = [
-      "Thanks for joining the Four Frogs family and friends waitlist.",
+      "Thanks for joining the family and friends waitlist at Four Frogs Family.",
       "This email confirms it. Joining is free, and it doesn't reserve or buy an archive. There's nothing else you need to do.",
       "If you have a question, just reply to this email."
     ];
   }
-  var why = "You're getting this email because this address was used to join the " + list + " at fourfrogs.family. If that wasn't you, you can ignore it, or reply and we'll remove the address.";
-  var stop = (friends ? "To leave the list or" : "To stop hearing from us or") + " to have your email deleted, reply to this email or write to ribbit@fourfrogs.family.";
+  var why = "You're getting this email because this address was used to join the Four Frogs Family waitlist at fourfrogs.family. If that wasn't you, you can ignore it, or reply and we'll remove the address.";
+  var stop = "To stop hearing from us or to have your email deleted, reply to this email or write to ribbit@fourfrogs.family.";
+  var privacy = 'Privacy notice: https://fourfrogs.family/privacy/';
+  if (friends) {   // Counsel's small print, 1 Jan 2027, with our one name for the list
+    why = "This address was used to join the family and friends waitlist at Four Frogs Family, fourfrogs.family.";
+    stop = "If that wasn't you, or if you want to leave the list or ask us to delete your email address, reply here or write to ribbit@fourfrogs.family.";
+    privacy = 'See our Privacy Notice at https://fourfrogs.family/privacy/.';
+  }
   var text = paras.join('\n\n') + '\n\nHalley\nFour Frogs Family\n\nVisit Four Frogs Family: https://fourfrogs.family/\n\n' +
-    '--\n' + why + '\n' + stop + '\nPrivacy notice: https://fourfrogs.family/privacy/\n\nMade with every generation in mind.';
+    '--\n' + why + '\n' + stop + '\n' + privacy + '\n\nMade with every generation in mind.';
   var P = '#351f38', CREAM = '#f8f5ee', INK = '#2a1a2c', MUTED = '#4a4250', LIME = '#cad942', LINE = '#e4dccf';
   var font = "font-family:Georgia,'Times New Roman',serif;";
   var sans = "font-family:Arial,Helvetica,sans-serif;";
@@ -178,8 +198,8 @@ function confirmation_(friends) {
     '</td></tr>' +
     '<tr><td style="padding:24px 28px 28px;border-top:1px solid ' + LINE + ';">' +
       '<p style="margin:0 0 10px;' + sans + 'font-size:15px;line-height:1.5;color:' + MUTED + ';">' + why.replace(/'/g, '&rsquo;') + '</p>' +
-      '<p style="margin:0 0 10px;' + sans + 'font-size:15px;line-height:1.5;color:' + MUTED + ';">' + stop.replace('ribbit@fourfrogs.family', '<a href="mailto:ribbit@fourfrogs.family" style="color:' + P + ';">ribbit@fourfrogs.family</a>') + '</p>' +
-      '<p style="margin:0 0 10px;' + sans + 'font-size:15px;line-height:1.5;color:' + MUTED + ';"><a href="https://fourfrogs.family/privacy/" style="color:' + P + ';">Privacy notice</a></p>' +
+      '<p style="margin:0 0 10px;' + sans + 'font-size:15px;line-height:1.5;color:' + MUTED + ';">' + stop.replace(/'/g, '&rsquo;').replace('ribbit@fourfrogs.family', '<a href="mailto:ribbit@fourfrogs.family" style="color:' + P + ';">ribbit@fourfrogs.family</a>') + '</p>' +
+      '<p style="margin:0 0 10px;' + sans + 'font-size:15px;line-height:1.5;color:' + MUTED + ';">' + (friends ? 'See our ' : '') + '<a href="https://fourfrogs.family/privacy/" style="color:' + P + ';">' + (friends ? 'Privacy Notice' : 'Privacy notice') + '</a>' + (friends ? ' at fourfrogs.family/privacy/.' : '') + '</p>' +
       '<p style="margin:0;' + sans + 'font-size:15px;line-height:1.5;color:' + MUTED + ';">Made with every generation in mind.</p>' +
     '</td></tr></table></td></tr></table></body></html>';
   return { subject: subject, text: text, html: html };
