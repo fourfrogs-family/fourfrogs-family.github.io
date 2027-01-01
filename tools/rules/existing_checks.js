@@ -63,18 +63,19 @@ function says() {
       If nothing on screen changes, write "nothing" on each. What this change really moves is listed at the end of The Wheel, Map and stories, and Every page.`);
 }
 // Teach Us (Halley, 1 Jan 2027: "Show it when a change is affected"). A change to how names, dates, places or sharing work says, in the
-// pull request, what a family elsewhere could lose. Code only: not data files, tools, version stamps or very long lines.
+// pull request, what a family elsewhere could lose. Code only: not comments, sentences, data files,
+// tools, version stamps or very long lines.
 const ELSEWHERE = [
-  ['names', /\.given\b|\bgiven\s*[=:]|\b(surname|maiden|goesBy|otherNames|full_name|fullName|ffNameChoices|ffFirst\w*|nameScore|nmNorm)\b|\.normalize\(/],
+  ['names', /\.given\b|\bgiven\s*[=:]|[.'"]surname\b|\bsurname\s*[=:]|\b(goesBy|otherNames|full_name|fullName|ffNameChoices|ffFirst\w*|nameScore|nmNorm)\b|\.normalize\(/],
   ['dates', /\b(birthDate|deathDate|dateText|date_text|toLocaleDateString)\b|\bIntl\./],
   ['places', /\b(placeName|place_name|placeLabel|countryDisplay)\b/],
-  ['sharing', /\b(shareLink|shareBranch\w*|visibleTo|isLiving|isPrivate|consent)\b/]];
+  ['sharing', /\b(shareLink|shareBranch\w*|visibleTo|isLiving|isPrivate)\b|[.'"]consent\b|\bconsent\s*=/]];
 function elsewhere() {
   if (!PR.given || PR.elsewhere.replace(/[^\p{L}]/gu, '').length >= 4) return;
   const g = (d, ...a) => execFileSync('git', ['-C', d, ...a], { encoding: 'utf8', maxBuffer: 1 << 28 }), was = new Set(), now = new Set();
   for (const l of g(HEAD, 'diff', '-U0', g(BASE, 'rev-parse', 'HEAD').trim(), 'HEAD', '--', '*.html', '*.js', ':!tools', ':!*data*.js').split('\n')) {
     if (/^(\+\+\+|---)/.test(l) || !/^[+-]/.test(l) || l.length > 1500) continue;
-    (l[0] === '+' ? now : was).add(l.slice(1).replace(/\?v=[\w.-]+/g, '').trim());
+    (l[0] === '+' ? now : was).add(l.slice(1).replace(/\?v=[\w.-]+/g, '').replace(/<!--.*?(-->|$)|\/\*.*?(\*\/|$)|(^|\s)\/\/.*$/g, '').trim());
   }
   const lines = [...now].filter(l => !was.has(l)).concat([...was].filter(l => !now.has(l))), hit = ELSEWHERE.filter(([, re]) => lines.some(l => re.test(l))).map(([w]) => w);
   if (hit.length) fails.push(`ELSEWHERE  this changes how ${hit.join(' and ')} work. Add this line to the pull request's own text (edit its description, no new commit needed):
