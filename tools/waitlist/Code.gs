@@ -34,7 +34,7 @@ function doPost(e) {
     // Email only since 7 Dec 2026 (Secret Counsel, founder brief): extra fields sent to the endpoint are ignored, not stored.
     var row = { name: '', who: '', relative: '', heard: '', note: '', page: clean_(d.page, MAX.page) };
     // Family and friends only (Counsel, 1 Jan 2027): the separate, unticked box "Email me once if a family and friends place opens."
-    var friends = friends_(row.page), openYes = friends && d.open === true;
+    var friends = friends_(row.page), asked = friends && typeof d.open === 'boolean', openYes = asked && d.open;
     if (WHO.indexOf(row.who) < 0) row.who = '';
 
     var newRow = 0;
@@ -56,7 +56,7 @@ function doPost(e) {
             cur[8] = now;
             cur[9] = pages_(cur[9], row.page);   // joined the other waitlist too: keep both pages
             sh.getRange(r, 1, 1, 10).setValues([cur]);
-            if (friends) open_(sh, r, openYes, now);
+            if (asked) open_(sh, r, openYes, now);
             // Same answer as a new signup would get right now, so the reply never reveals who is on the list: 'sent'
             // while today's confirmation cap has room, 'failed' once it is used up. No second email either way.
             return reply_({ ok: true, mail: capFull_() ? 'failed' : 'sent' });
@@ -65,7 +65,7 @@ function doPost(e) {
       }
       sh.appendRow([now, email, row.name, row.who, row.relative, row.heard, row.note, 1, now, row.page, 'sending']);
       newRow = sh.getLastRow();
-      if (friends) open_(sh, newRow, openYes, now);
+      if (asked) open_(sh, newRow, openYes, now);
       // Count this confirmation against today's cap (inside the lock, so two signups can't both take the last slot).
       var props = PropertiesService.getScriptProperties();
       var today = Utilities.formatDate(now, 'America/Los_Angeles', 'yyyy-MM-dd');
