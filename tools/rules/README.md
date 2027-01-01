@@ -17,6 +17,8 @@ archives and the main site, and a pull request that breaks one turns red.
 | **SAME** The three archives stay the same | 11 Dec | existing_checks.js | gh 364 without its two partners fails; with them, passes |
 | **TAP** 44 px, nothing on top | Bible 09, 06 | standing_rules.js | new breaks only; the older small ones are listed |
 | **SAYS** The pull request says what moves or looks different, and the rule it touches | 30 Dec | existing_checks.js, standing_rules.js | 31 Dec test: "nothing" fails when something moved, passes when nothing did |
+| **NAMES** Names keep whole in every script; no lone initials, doubled or invented surnames | 31 Dec; "The short name the family chose" (1 Jan 2027) | names_lead_test.js (archives), search_scripts_check.js (main site) | search_scripts_check: 5 failures on the file before main site 273, none after |
+| **ELSEWHERE** A change to how names, dates, places or sharing work says what a family elsewhere could lose | Teach Us: "Show it when a change is affected" (1 Jan 2027) | existing_checks.js | main site 273 and gh 391: red without the line, green with it. Main site 274 (app links): not asked |
 | Words, links, versions, places, private things | each script's own header | the scripts in each archive's tools/ | |
 
 Every other `tools/` script with `--check` in an archive runs too. If one passes on the live version and not on the change, it is
@@ -31,6 +33,11 @@ and it is still wrong afterwards, it counts as new: whoever changes it leaves it
     Standing rule it touches: the Wheel never changes size
 
 Each run prints the measured list, so the line is copied from it, not remembered.
+
+A change to how names, dates, places or sharing work carries a third. The check asks for it only then, and never for data, tools or
+version stamps. "Nothing, because ..." is a fair answer:
+
+    What a family elsewhere could lose: a Tamil initial could be shown as if it were someone's name; this keeps it with the name
 
 **An exception** is one line in the pull request, with Halley's own go-ahead. It is printed on every run and 06 confirms it:
 

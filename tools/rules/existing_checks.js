@@ -10,6 +10,7 @@
           SAME   a file or a named <style>/<script> block that two archives share stays shared: the other archive's main, or
                  its branch with the same name, must carry the same change (Halley, 11 Dec: no design differences)
           SAYS   the pull request says what moves or looks different, and which standing rule it touches
+          ELSEWHERE  a change to how names, dates, places or sharing work says what a family elsewhere could lose (Teach Us)
    pages  the navigation, page-load and heading checks, in a browser
    The logs are public: this prints script names, file names and counts, never page text. Run the script itself to see the words. */
 'use strict';
@@ -35,7 +36,7 @@ const REQUIRED = [
   ['tools/no_questions_25dec.py', 'ASK', '--check'], ['tools/visitor_text.py', 'ID', '--check'], ['tools/text_floor_26dec.py', 'TEXT', '--check'],
   ['tools/copy_check.js', 'WORDS'], ['tools/linker_check.js', 'LINKS'], ['tools/version_tags.py', 'VERSIONS', '--check'],
   ['tools/storymap/check_moves.py', 'PLACES'], ['tools/check_photo_location.py', 'PRIVATE'], ['tools/wheel_patterns_19dec.py', 'STAGE', '--check'],
-  ['tools/design_mistakes_27dec.py', 'DESIGN', '--check'], ['tools/no_hidden_counts_14dec.py', 'PRIVATE', '--check'],
+  ['tools/names_lead_test.js', 'NAMES'], ['tools/design_mistakes_27dec.py', 'DESIGN', '--check'], ['tools/no_hidden_counts_14dec.py', 'PRIVATE', '--check'],
 ];
 
 function same() {   // shared between archives today, so shared after the change
@@ -61,6 +62,29 @@ function says() {
       Say it in plain words, for example "the picker moves to its own row; the Wheel is 10 px shorter" and "the Wheel never changes size".
       If nothing on screen changes, write "nothing" on each. What this change really moves is listed at the end of The Wheel, Map and stories, and Every page.`);
 }
+// Teach Us (Halley, 1 Jan 2027: "Show it when a change is affected"). A change to how names, dates, places or sharing work says, in the
+// pull request, what a family elsewhere could lose. Code only: not data files, tools, version stamps or very long lines.
+const ELSEWHERE = [
+  ['names', /\.given\b|\bgiven\s*[=:]|\b(surname|maiden|goesBy|otherNames|full_name|fullName|ffNameChoices|ffFirst\w*|nameScore|nmNorm)\b|\.normalize\(/],
+  ['dates', /\b(birthDate|deathDate|dateText|date_text|toLocaleDateString)\b|\bIntl\./],
+  ['places', /\b(placeName|place_name|placeLabel|countryDisplay)\b/],
+  ['sharing', /\b(shareLink|shareBranch\w*|visibleTo|isLiving|isPrivate|consent)\b/]];
+function elsewhere() {
+  if (!PR.given || PR.elsewhere.replace(/[^\p{L}]/gu, '').length >= 4) return;
+  const g = (d, ...a) => execFileSync('git', ['-C', d, ...a], { encoding: 'utf8', maxBuffer: 1 << 28 }), was = new Set(), now = new Set();
+  for (const l of g(HEAD, 'diff', '-U0', g(BASE, 'rev-parse', 'HEAD').trim(), 'HEAD', '--', '*.html', '*.js', ':!tools', ':!*data*.js').split('\n')) {
+    if (/^(\+\+\+|---)/.test(l) || !/^[+-]/.test(l) || l.length > 1500) continue;
+    (l[0] === '+' ? now : was).add(l.slice(1).replace(/\?v=[\w.-]+/g, '').trim());
+  }
+  const lines = [...now].filter(l => !was.has(l)).concat([...was].filter(l => !now.has(l))), hit = ELSEWHERE.filter(([, re]) => lines.some(l => re.test(l))).map(([w]) => w);
+  if (hit.length) fails.push(`ELSEWHERE  this changes how ${hit.join(' and ')} work. Add this line to the pull request's own text (edit its description, no new commit needed):
+
+      What a family elsewhere could lose: ...
+
+      Say it for a real case, such as a Tamil initial, a family name written first, two surnames, a month with no day, a renamed town or a
+      picture a family does not want shown. If nothing could be lost, say why in a few words. If it can be tested, add the made-up case to
+      tools/names_lead_test.js (archives) or tools/search_scripts_check.js (main site).`);
+}
 async function older() {   // every other script with --check
   const known = new Set(REQUIRED.map(r => path.basename(r[0]))), list = fs.readdirSync(path.join(HEAD, 'tools')).filter(f => /\.(py|js)$/.test(f) && !known.has(f) && fs.existsSync(path.join(BASE, 'tools', f)) && /'--check'|"--check"/.test(fs.readFileSync(path.join(HEAD, 'tools', f), 'utf8'))), undone = [];
   await Promise.all([0, 1, 2, 3].map(async () => { while (list.length) { const f = list.shift(), c = [f.endsWith('.js') ? 'node' : 'python3', 'tools/' + f, '--check']; const h = await run(c, HEAD, 60000); if (!h.c) continue; const b = await run(c, BASE, 60000); if (!b.c) undone.push(f); } }));
@@ -71,9 +95,9 @@ async function older() {   // every other script with --check
   const t0 = Date.now(), one = SITE !== 'brand', work = [];
   if (PART === 'quick') {
     if (one) { for (const [f, r, ...a] of REQUIRED) { if (fs.existsSync(path.join(HEAD, f))) work.push([path.basename(f), r, (f.endsWith('.js') ? js : py)(f, ...a)]); else if (fs.existsSync(path.join(BASE, f))) fails.push(`CHECKS  ${f} was removed; it guards a standing rule`); } }
-    else { for (const [f, r, ...a] of [['tools/font_host_check.py', 'FONTS'], ['tools/self_explaining_check.py', 'WORDS']]) work.push([path.basename(f), r, py(f, ...a)]); }
+    else { for (const [f, r, ...a] of [['tools/font_host_check.py', 'FONTS'], ['tools/self_explaining_check.py', 'WORDS'], ['tools/search_scripts_check.js', 'NAMES']]) work.push([path.basename(f), r, (f.endsWith('.js') ? js : py)(f, ...a)]); }
     try { if (one) same(); } catch (e) { broken.push('SAME: ' + String(e.message).split('\n')[0]); }
-    says();
+    says(); try { elsewhere(); } catch (e) { broken.push('ELSEWHERE: ' + String(e.message).split('\n')[0]); }
   } else if (one) for (const [f, r, ...a] of [['nav_position_check.js', 'BUTTONS', '--widths', '1280,390'], ['load_jump_check.js', 'STAGE'], ['nav_controls_check.js', 'BUTTONS']]) work.push([f, r, d => [['node', path.join(BRAND, 'tools', f), '--archives', d, ...a], BRAND]]);
   else for (const [f, r, ...a] of [['compact_header_check.js', 'HEAD'], ['site_header_check.js', 'BUTTONS']]) work.push([f, r, js('tools/' + f, ...a)]);
   await Promise.all([0, 1, 2].map(async () => { while (work.length) { const [n, r, mk] = work.shift(); await pair(n, r, mk); } }));
