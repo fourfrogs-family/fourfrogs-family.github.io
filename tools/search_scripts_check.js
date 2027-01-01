@@ -30,7 +30,8 @@ if (process.argv[2] === '--same') {
   ok('Tamil full name', hits(names[0]), [names[0]]); ok('Tamil first name', hits('கமலா'), [names[0]]); ok('Tamil other name', hits('கமலி'), [names[1]]);
   ok('Tamil second name', hits('ராமன்'), [names[1]]);
   ok('Japanese が is not か', hits('がくじ'), [names[2]]); ok('Japanese か', hits('かくし'), [names[3]]); ok('が typed as two characters', hits('がくじ'.normalize('NFD')), [names[2]]);
-  ok('kanji', hits('山田'), [names[4]]); ok('click letter', hits('ǃNaruseb'), [names[5]]);
+  ok('kanji', hits('山田'), [names[4]]); ok('a given name inside an unspaced name', hits('花子'), [names[4]]); ok('click letter left out', hits('Naruseb'), [names[5]]);
+  ok('click letter', hits('ǃNaruseb'), [names[5]]);
   ok('accents', hits('jose nunez'), [names[6]]); ok('accents 2', hits('jorgen dvorak'), [names[7]]); ok('apostrophe', hits("o'brien"), [names[8]]);
   ok('an emoji is not a word', T.words('❤️ Mary'), ['mary']);
   ok('highlight whole Tamil name', T.mark('கமலா', 'கமலா'), '<mark>கமலா</mark>'); ok('highlight never parts a letter from its mark', T.mark('கமலா', 'கமல'), '<mark>கமலா</mark>');

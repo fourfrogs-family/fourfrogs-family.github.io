@@ -29,6 +29,7 @@
   // Accents on Latin letters never matter. In other scripts the marks are part of the word (Tamil vowel signs, the two dots that
   // turn か into が), so they stay and never split a word (31 Dec 2026).
   function norm(t) { return String(t == null ? '' : t).toLowerCase().replace(/[øæœßłđðþı]/g, function (c) { return ODD[c]; }).normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').replace(/['\u2019\u200c\u200d]/g, '').replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').replace(/(^| )\p{M}+/gu, '$1').replace(/ +/g, ' ').trim(); }
+  var CJK = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;   // names often written with no space: a given name is found inside the whole one (1 Jan 2027)
   function words(t) { var n = norm(t); return n ? n.split(' ') : []; }
   // names people went by; a word finds every name on its own line
   var NICK = ('clinton clint|leonard len lenny leo|margaret peggy peg maggie meg madge daisy greta gretchen marge margie|elizabeth betsy betty beth bess bessie liz lizzie eliza libby elsie elisabeth|'
@@ -61,7 +62,7 @@
       if (t === w) s = 1;
       else if (t.lastIndexOf(w, 0) === 0) s = 0.85;
       else if (names && ALSO[w] && ALSO[w][t]) s = 0.8;
-      else if (w.length >= 4 && t.indexOf(w) > 0) s = 0.4;
+      else if ((w.length >= 4 || CJK.test(w)) && t.indexOf(w) > 0) s = 0.4;
       else if (loose && w.length >= 4 && !/\d/.test(w)) {
         var max = w.length >= 8 ? 2 : 1;
         if (near(w, t, max) <= max || (t.length > w.length + 1 && near(w, t.slice(0, w.length), 1) <= 1 && w.length >= 5)) s = 0.3;
@@ -286,6 +287,7 @@
       var l = links(), i = l.indexOf(document.activeElement);
       if (ev.key === 'ArrowDown' && l.length) { ev.preventDefault(); l[Math.min(l.length - 1, i + 1)].focus(); }
       else if (ev.key === 'ArrowUp' && i >= 0) { ev.preventDefault(); (i ? l[i - 1] : inp).focus(); }
+      else if (ev.key === 'Enter' && ev.target === inp && (ev.isComposing || ev.keyCode === 229)) return;   // Enter only confirms the word being composed
       else if (ev.key === 'Enter' && ev.target === inp) { ev.preventDefault(); clearTimeout(t); load(function () { paint(); var a = out.querySelector('.ffq-here:not(.ffq-add), a'); if (a && norm(inp.value)) a.click(); }); }
     });
     out.addEventListener('click', function (ev) {
