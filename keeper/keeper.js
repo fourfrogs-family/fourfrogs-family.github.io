@@ -82,7 +82,7 @@ const safeStory = u => /^\/(?:georgeson-hiam|harris-ledford-archive)\/[\w.\-]+\.
 function story(sl) { const st = sl.story; if (!st) return ''; const u = safeStory(st.url);
   return `<p class="meta story">For the story ${u ? `<a href="${esc(u)}">${esc(st.title)}</a>` : `<b>${esc(st.title)}</b>`}${st.where ? ' (' + esc(st.where) + ')' : ''}${st.excerpt ? ': ' + esc(st.excerpt) : ''}</p>`; }
 // private clippings open only in the account's Reviews page, so this older page links there
-const zoomBtn = (sl, c) => c.clip ? `<p class="meta"><a href="/account/">See this clipping in your account, under Reviews and approvals</a></p>` : `<button type="button" class="zoom" data-zoom="${esc(sl.id)}|${esc(c.id)}" aria-label="Enlarge: ${esc(c.title)}"><img src="${esc(safeImg(c.img))}" alt="" loading="lazy"${c.whole ? ' style="object-fit:contain"' : ''}></button>`;
+const zoomBtn = (sl, c) => c.clip ? `<p class="meta"><a href="/account/">See this clipping in your account, under Choose pictures</a></p>` : `<button type="button" class="zoom" data-zoom="${esc(sl.id)}|${esc(c.id)}" aria-label="Enlarge: ${esc(c.title)}"><img src="${esc(safeImg(c.img))}" alt="" loading="lazy"${c.whole ? ' style="object-fit:contain"' : ''}></button>`;
 function render() {
   // keep unsaved notes and open note boxes across the rebuild (06 F-kd-a)
   const keepNotes = {}, openBoxes = new Set();

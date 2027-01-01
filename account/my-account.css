@@ -1,0 +1,47 @@
+/* /account/ only, after account.css (which other pages share): the main site's look (Halley's picks, 1 Jan 2027).
+   Always light; the main site's header and footer come from assets/site-header. */
+:root{color-scheme:light;--topH:56px;--bg:#f8f5ee}
+html{scrollbar-gutter:stable}   /* short and long pages keep the top bar in the same place on a computer */
+h1{font:700 23px/1.2 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100;color:#351f38}
+main :is(button,a.btn):not(.zoom,.pen,.t,.frame,.names button){border-radius:22px;padding-inline:16px}
+main .stepbar [aria-label]{padding:0}
+/* title on the left, the way back on the right, on one line */
+.head{flex-wrap:nowrap;margin-bottom:6px;min-height:44px}
+.head h1{padding:6px 0}.head .ret{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:15px;text-align:right;text-underline-offset:3px}
+.ret .lg{white-space:pre}
+h2[tabindex="-1"]:focus,li[tabindex="-1"]:focus{outline:0}
+h2[id]{scroll-margin-top:calc(var(--topH) + 12px)}
+/* the list beside the page: one line each, the place you are marked by a bar and by weight */
+.rail .me{margin:0 0 6px;padding:8px 10px 10px;border-bottom:1px solid var(--line);font-weight:600;overflow-wrap:anywhere}
+.rail a[aria-current]{background:var(--rib);font-weight:600;box-shadow:inset 3px 0 0 var(--pond)}
+.rail .staff{margin-top:10px;border-top:1px solid var(--line);border-radius:0}
+#acctBtn{display:none}#acctBtn::after{content:"";box-sizing:content-box;width:8px;height:8px;margin-left:8px;border-right:2px solid;border-bottom:2px solid;transform:translateY(-2px) rotate(45deg)}#acctBtn[aria-expanded=true]::after{transform:translateY(2px) rotate(-135deg)}
+/* My families: the whole line opens the Wheel; Manage is its own link */
+.one{max-width:860px;display:grid;gap:var(--gap)}.one>*{margin:0!important}
+.fams{border-top:1.5px solid var(--lav)}.fams ul{list-style:none;margin:0;padding:0}
+.fams li{display:grid;grid-template-columns:minmax(0,1fr) 96px;align-items:center;border-bottom:1px solid var(--line)}
+.fams .open{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:2px 12px;align-items:center;min-height:68px;padding:8px 0;color:var(--ink);text-decoration:none}
+.fams .nm{display:grid}.fams .nm b{font-weight:600;font-size:17px;overflow-wrap:anywhere}.fams a.open .nm b{text-decoration:underline;text-underline-offset:3px}
+.fams .go{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;background:var(--plum);color:#f8f5ee;font-weight:600;font-size:15px;white-space:nowrap}
+.fams a.open:hover .go{background:var(--deep)}
+.fams .man{display:inline-flex;align-items:center;justify-content:center;min-height:44px;font-weight:600;font-size:15px;text-underline-offset:3px}
+.can summary{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:15px;color:var(--pond);text-decoration:underline;text-underline-offset:3px;cursor:pointer;list-style:none}
+.can summary::-webkit-details-marker{display:none}.can p{margin:0 0 8px;color:var(--mut);font-size:15px}
+@media (max-width:1200px){.ret.own .lg{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+@media (max-width:900px){
+ #acctHere{display:none!important}header.ffh #acctBtn{display:inline-flex}
+ nav.rail{display:none}
+ nav.rail.open{display:block;position:fixed;z-index:59;top:var(--hdr,56px);left:0;right:0;max-height:calc(100dvh - var(--hdr,56px));padding:4px 16px 12px;border:0;border-top:1px solid #6b4a6f;background:#351f38;box-shadow:0 12px 24px rgba(0,0,0,.3)}
+ .rail .me{color:#f4eee2;border-color:#6b4a6f;padding-inline:12px}.rail h3{display:block;color:#f4eee2;margin:12px 2px 2px;padding-inline:10px}
+ .rail a{min-height:48px;padding-inline:12px;font-size:17px;color:#f4eee2}.rail a:hover{background:#4a2f4e}
+ .rail a[aria-current]{background:#4a2f4e;box-shadow:inset 3px 0 0 #cad942}.rail .staff{border-color:#6b4a6f}
+}
+@media (max-width:900px) and (max-height:500px){nav.rail.open{position:absolute;max-height:none}}
+@media (max-width:600px){
+ .head{flex-wrap:wrap;gap:0 12px}.head .sp{display:none}.head h1{flex:1 1 auto;max-width:100%}.head .ret{text-align:left}
+ .ret .lg{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ .fams li{grid-template-columns:minmax(0,1fr)}.fams .man{justify-self:end;min-width:116px;margin:-8px 0 4px}
+ .fams .open{grid-template-columns:36px minmax(0,1fr) auto;column-gap:10px}.fams .whl{width:36px;height:36px}
+}
+@media (max-width:340px){.fams .whl{display:none}.fams .open{grid-template-columns:minmax(0,1fr)}.fams .go{justify-self:start}.fams .man{justify-self:start;min-width:0;margin:0 0 6px}header.ffh-task :is(a,button){padding-inline:3px}header.ffh #acctBtn::after{margin-left:4px;width:6px;height:6px}header.ffh a.ffh-brand{min-width:24px;padding:0}}
+@media (forced-colors:active){.fams .go{border:1px solid}}
