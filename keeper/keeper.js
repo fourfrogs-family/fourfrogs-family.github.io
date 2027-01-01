@@ -4,7 +4,7 @@ const SB_KEY = 'sb_publishable__l5J_qsoTzeSNX6CfrCviA_U_4ZDwq8'; // publishable:
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
-const safeImg = u => /^img\/[\w.\-]+\.jpg$/.test(u || '') ? '/keeper/' + u : '';
+const safeImg = u => /^img\/[\w.\-]+\.jpg$/.test(u || '') ? '/keeper/' + u : /^\/(georgeson-hiam|harris-ledford-archive)\/(?!.*\.\.)[\w\-.\/]+\.(jpg|png)$/.test(u || '') ? u : '';
 const safeStore = st => { try { st.setItem('_t','1'); st.removeItem('_t'); return st; } catch { return undefined; } };
 let STAY = false; try { STAY = localStorage.getItem('fff-keeper-stay') === '1'; } catch {}
 $('stay').checked = STAY;
@@ -76,12 +76,13 @@ async function load() {
   NOTES = n.data || [];
   render();
 }
-function credit(c) { const s = safeUrl(c.source); return `<small>${c.credit ? esc(c.credit) + ' · ' : ''}${esc(c.licence)}${s ? ` · <a href="${esc(s)}" target="_blank" rel="noopener noreferrer">source</a>` : ''}</small>`; }
+function credit(c) { const s = safeUrl(c.source); return `<small>${esc([c.credit, c.licence].filter(Boolean).join(' · '))}${s ? ` · <a href="${esc(s)}" target="_blank" rel="noopener noreferrer">source</a>` : ''}</small>`; }
 function noteBox(sl) { return `<details><summary>Add a note about this picture</summary><label for="n-${esc(sl.id)}">Note</label><textarea id="n-${esc(sl.id)}" data-note="${esc(sl.id)}" rows="2" maxlength="2000"></textarea><div class="row"><button type="button" class="ghost" data-savenote="${esc(sl.id)}">Save note</button><span class="ok" role="status" id="ns-${esc(sl.id)}"></span></div></details>`; }
-const safeStory = u => /^\/harris-ledford-archive\/[\w.\-]+\.html(\?[\w=&]*)?$/.test(u || '') ? u : '';
+const safeStory = u => /^\/(?:georgeson-hiam|harris-ledford-archive)\/[\w.\-]+\.html(\?[\w=&]*)?$/.test(u || '') ? u : '';
 function story(sl) { const st = sl.story; if (!st) return ''; const u = safeStory(st.url);
   return `<p class="meta story">For the story ${u ? `<a href="${esc(u)}">${esc(st.title)}</a>` : `<b>${esc(st.title)}</b>`}${st.where ? ' (' + esc(st.where) + ')' : ''}${st.excerpt ? ': ' + esc(st.excerpt) : ''}</p>`; }
-const zoomBtn = (sl, c) => `<button type="button" class="zoom" data-zoom="${esc(sl.id)}|${esc(c.id)}" aria-label="Enlarge: ${esc(c.title)}"><img src="${esc(safeImg(c.img))}" alt="" loading="lazy"></button>`;
+// private clippings open only in the account's Reviews page, so this older page links there
+const zoomBtn = (sl, c) => c.clip ? `<p class="meta"><a href="/account/">See this clipping in your account, under Choose pictures</a></p>` : `<button type="button" class="zoom" data-zoom="${esc(sl.id)}|${esc(c.id)}" aria-label="Enlarge: ${esc(c.title)}"><img src="${esc(safeImg(c.img))}" alt="" loading="lazy"${c.whole ? ' style="object-fit:contain"' : ''}></button>`;
 function render() {
   // keep unsaved notes and open note boxes across the rebuild (06 F-kd-a)
   const keepNotes = {}, openBoxes = new Set();
@@ -94,7 +95,7 @@ function renderCards() {
   $('ask').innerHTML = SET.slots.filter(s => s.kind === 'ask').map(sl => { const p = PICKS[sl.id];
     const st = p ? (p.choice === 'none' ? 'You said none of these' : 'You picked: ' + ((sl.cands.find(c => c.id === p.choice) || {}).title || '')) + ' · ' + fmt(p.created_at) : '';
     return `<article class="card" id="s-${esc(sl.id)}"><h3>${esc(sl.label)}</h3>${story(sl)}<p class="meta">${esc(sl.context)}</p><div class="cands">${sl.cands.map(c => { const on = p && p.choice === c.id;
-      return `<div class="cand${on ? ' on' : ''}">${zoomBtn(sl, c)}<b>${esc(c.title)}</b><small>${esc(c.note)}</small>${credit(c)}<button type="button" data-s="${esc(sl.id)}" data-c="${esc(c.id)}" aria-pressed="${on}"${dis}>${on ? '✓ Chosen' : 'Use this'}</button></div>`; }).join('')}</div>
+      return `<div class="cand${on ? ' on' : ''}">${zoomBtn(sl, c)}${c.tag ? `<small>${esc(c.tag)}</small>` : ''}<b>${esc(c.title)}</b><small>${esc(c.note)}</small>${credit(c)}<button type="button" data-s="${esc(sl.id)}" data-c="${esc(c.id)}" aria-pressed="${on}"${dis}>${on ? '✓ Chosen' : 'Use this'}</button></div>`; }).join('')}</div>
       <div class="row"><button type="button" class="ghost" data-s="${esc(sl.id)}" data-c="none" aria-pressed="${!!p && p.choice === 'none'}"${dis}>None of these</button><span class="ok" role="status">${esc(st)}</span></div>${noteBox(sl)}</article>`; }).join('');
   $('pre').innerHTML = SET.slots.filter(s => s.kind === 'pre').map(sl => { const c = sl.cands[0], p = PICKS[sl.id];
     const st = p ? (p.choice === 'keep' ? 'Kept' : 'You said no; we’ll look again') : '';

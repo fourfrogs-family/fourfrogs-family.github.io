@@ -147,32 +147,6 @@
      }
     },
     {
-     "id": "pre-flood",
-     "label": "The last man off Summer Street (Hamilton, Ohio, 1913)",
-     "context": "",
-     "kind": "pre",
-     "cands": [
-      {
-       "id": "c1",
-       "title": "Main Street from A Street looking west, flood at Hamilton, 25 Mar 1913 (Columbus Metropolitan Library)",
-       "credit": "",
-       "licence": "No restrictions",
-       "source": "https://commons.wikimedia.org/wiki/File:Main_Street_from_A_Street_looking_west,_flood_at_Hamilton,_Ohio,_March_25,_1913_-_DPLA_-_72c9989a86dbb3c1e24d58e77d81f19d_(page_1).jpg",
-       "note": "Same town, same day; only Hamilton flood street photo found",
-       "img": "img/pre-flood-t.jpg",
-       "full": "img/pre-flood-f.jpg"
-      }
-     ],
-     "story": {
-      "title": "The last man off Summer Street",
-      "when": "1913",
-      "place": "Hamilton, Ohio",
-      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=31",
-      "where": "Bookshelf",
-      "excerpt": "When the Great Flood came in late March 1913, Lucy Brewer Lunsford was weeks from having her first baby. She and her mother-in-law, Susan Dixon Lunsford, were taken out the kitchen window in a boat. Johnny stayed."
-     }
-    },
-    {
      "id": "pre-chicago",
      "label": "His first ride in an auto (Chicago, 1902)",
      "context": "",
@@ -298,6 +272,1115 @@
       "url": "/harris-ledford-archive/graveyards.html",
       "where": "graveyards page",
       "excerpt": "Where the family is buried. This picture would head the Spring Grove Cemetery entry for Leonard B. Harris."
+     }
+    },
+    {
+     "id": "saw-queen-victoria",
+     "label": "He saw Queen Victoria (1844)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "John W. Stenson",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "John himself, many years later.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-tnct7mgpvv.jpg",
+       "full": "/harris-ledford-archive/images/img-tnct7mgpvv.jpg",
+       "whole": true
+      },
+      {
+       "id": "c2",
+       "title": "The Stenson shoemakers of Nottingham, 1848",
+       "credit": "Lascelles and Hagar's Commercial Directory of Nottingham, 1848, page 70; image from the University of Leicester Special Collections (CC BY-NC)",
+       "licence": "",
+       "source": "",
+       "note": "The city directory, a few years after the royal visit.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-8brmsfzyuz.jpg",
+       "full": "/harris-ledford-archive/images/img-8brmsfzyuz.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "He saw Queen Victoria",
+      "when": "1844",
+      "place": "Nottingham, England",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=1",
+      "where": "Bookshelf",
+      "excerpt": "In December 1843, Queen Victoria and Prince Albert passed through Nottingham on their way to visit the Duke of Rutland at Belvoir Castle. John William Stenson saw them as a teenager."
+     }
+    },
+    {
+     "id": "kept-his-word",
+     "label": "He kept his word (1849)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "Emigrants on the road to California",
+       "credit": "Engraving, 1850, Library of Congress",
+       "licence": "No known restrictions",
+       "source": "https://commons.wikimedia.org/wiki/File:Emigrant_party_on_the_road_to_California_LCCN2002716775.jpg",
+       "note": "An ox-team company of the kind John nearly joined.",
+       "img": "img/kept-his-word-c1-t.jpg",
+       "full": "img/kept-his-word-c1-f.jpg",
+       "tag": "General picture"
+      },
+      {
+       "id": "c2",
+       "title": "John W. Stenson",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "John himself, many years later.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-tnct7mgpvv.jpg",
+       "full": "/harris-ledford-archive/images/img-tnct7mgpvv.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "He kept his word",
+      "when": "1849",
+      "place": "Canton, Illinois",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=4",
+      "where": "Bookshelf",
+      "excerpt": "In 1849 the California gold fever reached John William Stenson. Ox teams were being fitted out all over the West, and he put his name down for a place in one of the companies if anyone dropped out."
+     }
+    },
+    {
+     "id": "father-never-arrived",
+     "label": "The father who never arrived (1850)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "The Stenson shoemakers of Nottingham, 1848",
+       "credit": "Lascelles and Hagar's Commercial Directory of Nottingham, 1848, page 70; image from the University of Leicester Special Collections (CC BY-NC)",
+       "licence": "",
+       "source": "",
+       "note": "Lists two John Stensons, two years before the crossing.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-8brmsfzyuz.jpg",
+       "full": "/harris-ledford-archive/images/img-8brmsfzyuz.jpg",
+       "whole": true
+      },
+      {
+       "id": "c2",
+       "title": "John W. Stenson",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "The son, many years later.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-tnct7mgpvv.jpg",
+       "full": "/harris-ledford-archive/images/img-tnct7mgpvv.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "The father who never arrived",
+      "when": "1850",
+      "place": "Niagara Falls, New York",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=6",
+      "where": "Bookshelf",
+      "excerpt": "John William Stenson and his brother and sister were pooling their wages to bring the rest of the family over from England when letters came saying their father had sailed. They were waiting for him."
+     }
+    },
+    {
+     "id": "deborah-home-place",
+     "label": "Deborah buys the home place (1853)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "Leonard B. Harris",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "Deborah’s husband, who farmed the land.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-29nzwfs5c6.jpg",
+       "full": "/harris-ledford-archive/images/img-29nzwfs5c6.jpg",
+       "whole": true
+      },
+      {
+       "id": "c2",
+       "title": "A portrait kept as Deborah",
+       "credit": "Shared on Ancestry by an Ancestry member, 2018; saved to John Carl Harris's family tree",
+       "licence": "",
+       "source": "",
+       "note": "The family tree names Deborah, who died at 37. This woman looks older, so it may be someone else.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-ig9q8gp7gx.jpg",
+       "full": "/harris-ledford-archive/images/img-ig9q8gp7gx.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "Deborah buys the home place",
+      "when": "1853",
+      "place": "College Hill, Ohio",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=7",
+      "where": "Bookshelf",
+      "excerpt": "The North Bend Road land came into the family by a deed of 15 June 1853, from John L. Scott to Deborah Harris. Years later a lawyer traced its ownership back for Deborah’s grandson, Leonard Stenson Harris."
+     }
+    },
+    {
+     "id": "draft-club",
+     "label": "The draft club (1861)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "John W. Stenson",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "John himself, who told the story.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-tnct7mgpvv.jpg",
+       "full": "/harris-ledford-archive/images/img-tnct7mgpvv.jpg",
+       "whole": true
+      },
+      {
+       "id": "c2",
+       "title": "The Stensons in the 1870 census",
+       "credit": "1870 U.S. census, household of John Stinson, dwelling 112, family 114. National Archives; image from Ancestry",
+       "licence": "",
+       "source": "",
+       "note": "The family a few years after the war.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-yey7ac7ytm.jpg",
+       "full": "/harris-ledford-archive/images/img-yey7ac7ytm.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "The draft club",
+      "when": "1861",
+      "place": "DeKalb County, Illinois",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=9",
+      "where": "Bookshelf",
+      "excerpt": "During the Civil War, John William Stenson and about fifty neighbours near DeKalb pooled $2,500 in a club in case any of them were drafted."
+     }
+    },
+    {
+     "id": "barbed-wire-again",
+     "label": "The barbed-wire chance (1874)",
+     "context": "The patent drawing was turned down on 14 December, so here is another choice.",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "John W. Stenson",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "John himself, who told the story.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-tnct7mgpvv.jpg",
+       "full": "/harris-ledford-archive/images/img-tnct7mgpvv.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "The barbed-wire chance",
+      "when": "1874",
+      "place": "DeKalb, Illinois",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=10",
+      "where": "Bookshelf",
+      "excerpt": "John William Stenson called it the one great chance of his life."
+     }
+    },
+    {
+     "id": "grasshopper-picnic",
+     "label": "A grasshopper picnic (1876)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "Farmers against grasshoppers",
+       "credit": "Henry Worrall, 1874–75",
+       "licence": "Public domain",
+       "source": "https://commons.wikimedia.org/wiki/File:Grangers_vs_Hoppers.jpg",
+       "note": "A drawing that suits John’s joking.",
+       "img": "img/grasshopper-picnic-c1-t.jpg",
+       "full": "img/grasshopper-picnic-c1-f.jpg",
+       "tag": "General picture"
+      },
+      {
+       "id": "c2",
+       "title": "The Rocky Mountain locust",
+       "credit": "Julius Bien, 1902",
+       "licence": "Public domain",
+       "source": "https://commons.wikimedia.org/wiki/File:Rocky_Mountain_locust.jpg",
+       "note": "The insect that ate the crops.",
+       "img": "img/grasshopper-picnic-c2-t.jpg",
+       "full": "img/grasshopper-picnic-c2-f.jpg",
+       "tag": "General picture",
+       "whole": true
+      },
+      {
+       "id": "c3",
+       "title": "John W. Stenson",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "John himself, who told the story.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-tnct7mgpvv.jpg",
+       "full": "/harris-ledford-archive/images/img-tnct7mgpvv.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "A grasshopper picnic",
+      "when": "1876",
+      "place": "Americus, Kansas",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=11",
+      "where": "Bookshelf",
+      "excerpt": "In July 1876 John William Stenson traded his town property for a farm near Americus, Kansas, and moved there with about $3,000 in cash. Then the grasshoppers came."
+     }
+    },
+    {
+     "id": "promised-dance",
+     "label": "A cabin and a promised dance (1889)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "Joseph and Dolly Brewer in the 1900 census",
+       "credit": "1900 U.S. census, Magisterial District 1, Jackson County, Kentucky, enumeration district 56, sheet 3B, household of Joseph Brewer, dwelling 43 (roll 527). National Archives; image from the Internet Archive",
+       "licence": "",
+       "source": "",
+       "note": "The family eleven years on, with Lucy, 9.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-c9gptndecf.jpg",
+       "full": "/harris-ledford-archive/images/img-c9gptndecf.jpg",
+       "whole": true
+      },
+      {
+       "id": "c2",
+       "title": "Joseph at 16, 1880 census",
+       "credit": "1880 U.S. census, Kentucky, household of Howel T. Brewer. National Archives; image from Ancestry",
+       "licence": "",
+       "source": "",
+       "note": "Joseph with his parents, nine years before the wedding.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-vgc44w54sh.jpg",
+       "full": "/harris-ledford-archive/images/img-vgc44w54sh.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "A cabin and a promised dance",
+      "when": "1889",
+      "place": "Sand Lick, Kentucky",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=14",
+      "where": "Bookshelf",
+      "excerpt": "Joseph and Dolly Brewer married in 1889 and began married life in a one-room log cabin, with a kitchen built onto one side, at Sand Lick, a few miles north of McKee, Kentucky."
+     }
+    },
+    {
+     "id": "college-bargain",
+     "label": "The college bargain (1897)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "Leonard B. Harris",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "The father who made the bargain.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-29nzwfs5c6.jpg",
+       "full": "/harris-ledford-archive/images/img-29nzwfs5c6.jpg",
+       "whole": true
+      },
+      {
+       "id": "c2",
+       "title": "Edith’s marriage record, 1908",
+       "credit": "Hamilton County, Ohio, Probate Court marriage records, 1908; image from Ancestry",
+       "licence": "",
+       "source": "",
+       "note": "Edith’s own record, eleven years later.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-cqipkpjy2q.jpg",
+       "full": "/harris-ledford-archive/images/img-cqipkpjy2q.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "The college bargain",
+      "when": "1897",
+      "place": "Cincinnati, Ohio",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=16",
+      "where": "Bookshelf",
+      "excerpt": "Edith Harris, a daughter of Leonard B. Harris’s second marriage, was 18 and wanted to go to the University of Cincinnati. John Carl Harris’s notes tell the bargain."
+     }
+    },
+    {
+     "id": "hoe-cakes",
+     "label": "Hoe-cakes at seven (1898)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "John and Lucy Lunsford",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "Lucy in later life, with John.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-9zjim5bvf4.jpg",
+       "full": "/harris-ledford-archive/images/img-9zjim5bvf4.jpg",
+       "whole": true
+      },
+      {
+       "id": "c2",
+       "title": "Lucy, 9, in the 1900 census",
+       "credit": "1900 U.S. census, Magisterial District 1, Jackson County, Kentucky, enumeration district 56, sheet 3B, household of Joseph Brewer, dwelling 43 (roll 527). National Archives; image from the Internet Archive",
+       "licence": "",
+       "source": "",
+       "note": "The family two years after the hoe-cakes.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-c9gptndecf.jpg",
+       "full": "/harris-ledford-archive/images/img-c9gptndecf.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "Hoe-cakes at seven",
+      "when": "1898",
+      "place": "Sand Lick, Kentucky",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=17",
+      "where": "Bookshelf",
+      "excerpt": "Her parents were out gathering corn, so seven-year-old Lucy Brewer took charge of dinner and made hoe-cakes on the fire."
+     }
+    },
+    {
+     "id": "four-sisters",
+     "label": "Four sisters come home to a surprise (1899)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "The Brewers in the 1900 census",
+       "credit": "1900 U.S. census, Magisterial District 1, Jackson County, Kentucky, enumeration district 56, sheet 3B, household of Joseph Brewer, dwelling 43 (roll 527). National Archives; image from the Internet Archive",
+       "licence": "",
+       "source": "",
+       "note": "The parents and five children, the next year.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-c9gptndecf.jpg",
+       "full": "/harris-ledford-archive/images/img-c9gptndecf.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "Four sisters come home to a surprise",
+      "when": "1899",
+      "place": "Kentucky",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=50",
+      "where": "Bookshelf",
+      "excerpt": "The Brewer children went to stay with Uncle John Sandlin. When they came home, their father was holding a baby with a head full of dark hair. Lucy remembered how pleased everyone was."
+     }
+    },
+    {
+     "id": "with-the-sopranos",
+     "label": "Singing with the sopranos (1900)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "John and Lucy Lunsford",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "Lucy in later life, with John.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-9zjim5bvf4.jpg",
+       "full": "/harris-ledford-archive/images/img-9zjim5bvf4.jpg",
+       "whole": true
+      },
+      {
+       "id": "c2",
+       "title": "Joseph and Lucy in the 1900 census",
+       "credit": "1900 U.S. census, Magisterial District 1, Jackson County, Kentucky, enumeration district 56, sheet 3B, household of Joseph Brewer, dwelling 43 (roll 527). National Archives; image from the Internet Archive",
+       "licence": "",
+       "source": "",
+       "note": "The same year as the story.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-c9gptndecf.jpg",
+       "full": "/harris-ledford-archive/images/img-c9gptndecf.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "Singing with the sopranos",
+      "when": "1900",
+      "place": "Sand Lick, Kentucky",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=19",
+      "where": "Bookshelf",
+      "excerpt": "Joseph Brewer was an ordained Baptist minister. He taught people to sing in parts and kept the pitch with a tuning fork."
+     }
+    },
+    {
+     "id": "came-for-the-sale",
+     "label": "He came for the sale and stayed (1904)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "Leonard Stenson Harris, 1930s",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "Leonard on that land, about thirty years later.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-73xhu9tain.jpg",
+       "full": "/harris-ledford-archive/images/img-73xhu9tain.jpg",
+       "whole": true
+      },
+      {
+       "id": "c2",
+       "title": "Leonard as a boy",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "A much earlier portrait.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-bu9shc7jr3.jpg",
+       "full": "/harris-ledford-archive/images/img-bu9shc7jr3.jpg",
+       "whole": true
+      },
+      {
+       "id": "c3",
+       "title": "Leonard’s marriage licence, 1905",
+       "credit": "Hamilton County, Ohio, Probate Court marriage records, licence No. 103, 1905; image from Ancestry",
+       "licence": "",
+       "source": "",
+       "note": "A year after the sale, with College Hill as home.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-jicmghcgr6.jpg",
+       "full": "/harris-ledford-archive/images/img-jicmghcgr6.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "He came for the sale and stayed",
+      "when": "1904",
+      "place": "College Hill, Ohio",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=24",
+      "where": "Bookshelf",
+      "excerpt": "In 1902 Janet Rogler, a daughter of Leonard B. Harris, asked the court to divide the old home place on North Bend Road. Nobody bid at $6,750. Nobody bid at $5,000."
+     }
+    },
+    {
+     "id": "seven-generations",
+     "label": "Seven generations (1905)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "John W. Stenson",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "John himself, who counted the generations.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-tnct7mgpvv.jpg",
+       "full": "/harris-ledford-archive/images/img-tnct7mgpvv.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "Seven generations",
+      "when": "1905",
+      "place": "Surprise, Nebraska",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=25",
+      "where": "Bookshelf",
+      "excerpt": "Early in 1905, visiting the village of Surprise, Nebraska, John William Stenson met his daughter Annie’s two-year-old grandson, “smart as a whip”."
+     }
+    },
+    {
+     "id": "licence-in-lewistown",
+     "label": "A licence in Lewistown (1906)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "John W. Stenson",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "John himself.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-tnct7mgpvv.jpg",
+       "full": "/harris-ledford-archive/images/img-tnct7mgpvv.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "A licence in Lewistown",
+      "when": "1906",
+      "place": "Vermont, Illinois",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=26",
+      "where": "Bookshelf",
+      "excerpt": "John William Stenson fell for a widow, Eliza Sexton, and wrote to ask for her hand. She said no. A few months later she said yes."
+     }
+    },
+    {
+     "id": "black-snake-john",
+     "label": "Black Snake John (1906)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "John and Lucy Lunsford",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "Lucy in later life, with John.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-9zjim5bvf4.jpg",
+       "full": "/harris-ledford-archive/images/img-9zjim5bvf4.jpg",
+       "whole": true
+      },
+      {
+       "id": "c2",
+       "title": "Joseph and Lucy in the 1900 census",
+       "credit": "1900 U.S. census, Magisterial District 1, Jackson County, Kentucky, enumeration district 56, sheet 3B, household of Joseph Brewer, dwelling 43 (roll 527). National Archives; image from the Internet Archive",
+       "licence": "",
+       "source": "",
+       "note": "Six years before the ride.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-c9gptndecf.jpg",
+       "full": "/harris-ledford-archive/images/img-c9gptndecf.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "Black Snake John",
+      "when": "1906",
+      "place": "Rockcastle County, Kentucky",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=27",
+      "where": "Bookshelf",
+      "excerpt": "Lucy Brewer, about fifteen, rode behind her father, Joseph Brewer, on his horse to a Baptist association meeting, a yearly gathering of the district’s Baptist churches."
+     }
+    },
+    {
+     "id": "armildas-farm",
+     "label": "Armilda’s farm, ten years apart (1910)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "A Ledford family group",
+       "credit": "Shared on Ancestry by an Ancestry member, 2013; saved to John Carl Harris's family tree",
+       "licence": "",
+       "source": "",
+       "note": "Kept with Taylor’s pictures. The names aren’t known.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-2ww9wgy2d4.jpg",
+       "full": "/harris-ledford-archive/images/img-2ww9wgy2d4.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "Armilda’s farm, ten years apart",
+      "when": "1910",
+      "place": "Big Creek, Kentucky",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=51",
+      "where": "Bookshelf",
+      "excerpt": "In 1900 Taylor and Armilda Ledford lived on a rented farm with their little boy Loyd. Ten years later, Loyd was eleven and one of six children at home. This time the census listed Armilda first."
+     }
+    },
+    {
+     "id": "banana-leaves",
+     "label": "Washing the banana leaves (1926)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "Bud Harris as a young man, 1930s",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "Bud with a pail beside a truck.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-hzfv94ae4w.jpg",
+       "full": "/harris-ledford-archive/images/img-hzfv94ae4w.jpg",
+       "whole": true
+      },
+      {
+       "id": "c2",
+       "title": "Bud with his friend Harry Barnett, 1930s",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "Two young men in work clothes.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-wb9qeav52j.jpg",
+       "full": "/harris-ledford-archive/images/img-wb9qeav52j.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "Washing the banana leaves",
+      "when": "1926",
+      "place": "College Hill, Ohio",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=33",
+      "where": "Bookshelf",
+      "excerpt": "Bud Harris went home at Christmas in the seventh grade and never went back to school. He milked cows on his father’s dairy and hauled the milk to Coors Dairy."
+     }
+    },
+    {
+     "id": "hauling-fish",
+     "label": "Hauling fish (1939)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "Bud Harris as a young man, 1930s",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "Beside a truck, a few years before the fish.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-hzfv94ae4w.jpg",
+       "full": "/harris-ledford-archive/images/img-hzfv94ae4w.jpg",
+       "whole": true
+      },
+      {
+       "id": "c2",
+       "title": "Bud with his friend Harry Barnett, 1930s",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "Two young men in work clothes.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-wb9qeav52j.jpg",
+       "full": "/harris-ledford-archive/images/img-wb9qeav52j.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "Hauling fish",
+      "when": "1939",
+      "place": "Hamilton, Ohio",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=36",
+      "where": "Bookshelf",
+      "excerpt": "Bud Harris built two fishing lakes: Sunburg Lake, later called Lake Nina, and then Tanglewood Lake on his farm on the Hamilton-Cleves Road."
+     }
+    },
+    {
+     "id": "checkers",
+     "label": "Checkers till milking time (1950)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "John and Lucy Lunsford",
+       "credit": "Family photo uploaded to Ancestry by John Carl Harris",
+       "licence": "",
+       "source": "",
+       "note": "The visiting aunt and uncle.",
+       "tag": "From your archive",
+       "img": "/harris-ledford-archive/images/img-9zjim5bvf4.jpg",
+       "full": "/harris-ledford-archive/images/img-9zjim5bvf4.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "Checkers till milking time",
+      "when": "1950",
+      "place": "Sand Lick, Kentucky",
+      "url": "/harris-ledford-archive/discoveries.html?view=stories&book=38",
+      "where": "Bookshelf",
+      "excerpt": "A niece remembered the visits. When her aunt and uncle, Lucy and Johnnie Lunsford, came down from Ohio, Johnnie and her father, Sam Brewer, would sit up all night playing checkers."
+     }
+    }
+   ]
+  },
+  {
+   "set": "gh-stories",
+   "archive": "GH",
+   "slots": [
+    {
+     "id": "deacon-john-house",
+     "label": "The house Deacon John built (1688)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "The Loomis Homestead, postcard about 1910",
+       "credit": "Postcard, about 1910",
+       "licence": "Public domain",
+       "source": "https://commons.wikimedia.org/wiki/File:PostcardWindsorCTLoomisHomestead1910.jpg",
+       "note": "The house itself, about 220 years after it was built.",
+       "img": "img/deacon-john-house-c1-t.jpg",
+       "full": "img/deacon-john-house-c1-f.jpg",
+       "tag": "The real thing"
+      },
+      {
+       "id": "c2",
+       "title": "The Loomis Homestead today",
+       "credit": "Photo by Swampyank, 2021",
+       "licence": "CC BY-SA 4.0",
+       "source": "https://commons.wikimedia.org/wiki/File:Loomis_Homestead_House_circa_1640_to_1688_on_Loomis_Chaffee_School_campus_in_Windsor_Connecticut_1.jpg",
+       "note": "The house itself, in a modern photo.",
+       "img": "img/deacon-john-house-c2-t.jpg",
+       "full": "img/deacon-john-house-c2-f.jpg",
+       "tag": "The real thing"
+      }
+     ],
+     "story": {
+      "title": "The house Deacon John built",
+      "when": "1688",
+      "place": "Windsor, Connecticut",
+      "url": "/georgeson-hiam/discoveries.html?view=stories&book=5",
+      "where": "Bookshelf",
+      "excerpt": "Joseph and Mary Loomis came ashore in 1638. Fifty years later, in 1688, Deacon John Loomis built a house on the site of Joseph’s 1640 home. The Loomis Homestead is one of the oldest houses in New England."
+     }
+    },
+    {
+     "id": "zimmermann-colony",
+     "label": "The colony called Zimmermann (1767)",
+     "context": "No open picture of Moor itself turned up. These show Norka, another German colony on the Volga.",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "Church in the Volga colony of Norka, 1881",
+       "credit": "Wikimedia Commons",
+       "licence": "CC BY-SA 4.0",
+       "source": "https://commons.wikimedia.org/wiki/File:%D0%A0%D0%B5%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%82%D1%81%D0%BA%D0%B0%D1%8F_%D0%BA%D0%B8%D1%80%D1%85%D0%B0_%D0%B2_%D0%BA%D0%BE%D0%BB%D0%BE%D0%BD%D0%B8%D0%B8_%D0%9D%D0%BE%D1%80%D0%BA%D0%B0.jpg",
+       "note": "A neighboring kind of colony, not Moor. Small picture.",
+       "img": "img/zimmermann-colony-c1-t.jpg",
+       "full": "img/zimmermann-colony-c1-f.jpg",
+       "tag": "General picture",
+       "whole": true
+      },
+      {
+       "id": "c2",
+       "title": "Norka, a German colony on the Volga",
+       "credit": "Photographer unknown, norkarussia.info",
+       "licence": "CC BY-SA 4.0",
+       "source": "https://commons.wikimedia.org/wiki/File:Panorama_of_the_German_colony_Norka.jpg",
+       "note": "A wide view of the same colony, not Moor.",
+       "img": "img/zimmermann-colony-c2-t.jpg",
+       "full": "img/zimmermann-colony-c2-f.jpg",
+       "tag": "General picture",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "The colony called Zimmermann",
+      "when": "1767",
+      "place": "Moor colony, Volga, Russia",
+      "url": "/georgeson-hiam/discoveries.html?view=stories&book=12",
+      "where": "Bookshelf",
+      "excerpt": "In 1767 the first settlers of Moor, a German colony on the Volga in Russia, were written down family by family. Georg Henrich Zimmermann headed family no. 1, as the colony’s mayor."
+     }
+    },
+    {
+     "id": "home-from-yorktown",
+     "label": "Home from Yorktown (1781)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "The surrender at Yorktown, painted in 1820",
+       "credit": "John Trumbull, 1820",
+       "licence": "Public domain",
+       "source": "https://commons.wikimedia.org/wiki/File:Surrender_of_Lord_Cornwallis.jpg",
+       "note": "The event James was at. James is not shown.",
+       "img": "img/home-from-yorktown-c1-t.jpg",
+       "full": "img/home-from-yorktown-c1-f.jpg",
+       "tag": "General picture"
+      }
+     ],
+     "story": {
+      "title": "Home from Yorktown",
+      "when": "1781",
+      "place": "Bethel, Vermont",
+      "url": "/georgeson-hiam/discoveries.html?view=stories&book=16",
+      "where": "Bookshelf",
+      "excerpt": "James L. Dean was at Yorktown in 1781, the last major battle of the Revolution. When the war was over he came home and settled in Bethel, Vermont."
+     }
+    },
+    {
+     "id": "eureka-wedding",
+     "label": "A third wedding at Eureka (1905)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "F Street, Eureka, early 1900s",
+       "credit": "Postcard, early 1900s",
+       "licence": "Public domain",
+       "source": "https://commons.wikimedia.org/wiki/File:1900s_Eureka_F_Street_Looking_N.jpg",
+       "note": "The town where they married, at about the right time.",
+       "img": "img/eureka-wedding-c1-t.jpg",
+       "full": "img/eureka-wedding-c1-f.jpg",
+       "tag": "The real place"
+      }
+     ],
+     "story": {
+      "title": "A third wedding at Eureka",
+      "when": "1905",
+      "place": "Eureka, California",
+      "url": "/georgeson-hiam/discoveries.html?view=stories&book=49",
+      "where": "Bookshelf",
+      "excerpt": "In February 1905 a Canadian-born widow, Margaret C. Neal, married William P. Cowie, a widower from Louisiana, before a justice of the peace at Eureka, California. Both gave their home as Arcata."
+     }
+    },
+    {
+     "id": "wedding-on-her-birthday",
+     "label": "A wedding on her birthday (1928)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "Jenny aboard the Resolute, about 1925",
+       "credit": "Family photo",
+       "licence": "",
+       "source": "",
+       "note": "Jenny is in the front row in a white knitted hat, at about 16.",
+       "tag": "From your archive",
+       "img": "/georgeson-hiam/img-r5vn8tq3wk.jpg",
+       "full": "/georgeson-hiam/img-r5vn8tq3wk.jpg",
+       "whole": true
+      },
+      {
+       "id": "c2",
+       "title": "Jenny, undated",
+       "credit": "Family records",
+       "licence": "",
+       "source": "",
+       "note": "A quiet portrait of Jenny alone, from later in life.",
+       "tag": "From your archive",
+       "img": "/georgeson-hiam/img-7i2hr2xi9t.jpg",
+       "full": "/georgeson-hiam/img-7i2hr2xi9t.jpg",
+       "whole": true
+      },
+      {
+       "id": "c3",
+       "title": "Walter and Jenny in the 1930 census",
+       "credit": "1930 U.S. census, Chicago, Cook Co., Ill., ward 40, ED 16-1429, sheet 22A, lines 32–33",
+       "licence": "",
+       "source": "",
+       "note": "Two years after the wedding, in Chicago.",
+       "tag": "From your archive",
+       "img": "/georgeson-hiam/img-hnr93tyig6.jpg",
+       "full": "/georgeson-hiam/img-hnr93tyig6.jpg",
+       "whole": true
+      },
+      {
+       "id": "c4",
+       "title": "State Street, Chicago, at night",
+       "credit": "Curt Teich postcard, Newberry Library",
+       "licence": "Public domain",
+       "source": "https://commons.wikimedia.org/wiki/File:Night_In_Chicago,_State_St._Looking_South_(NBY_415793).jpg",
+       "note": "An old postcard of the city where they married. The date isn’t known.",
+       "img": "img/wedding-on-her-birthday-c4-t.jpg",
+       "full": "img/wedding-on-her-birthday-c4-f.jpg",
+       "tag": "The real place"
+      }
+     ],
+     "story": {
+      "title": "A wedding on her birthday",
+      "when": "1928",
+      "place": "Chicago, Illinois",
+      "url": "/georgeson-hiam/discoveries.html?view=stories&book=64",
+      "where": "Bookshelf",
+      "excerpt": "Machinist Walter Rosenow married Jenny Raymann in Chicago on June 30, 1928, her 19th birthday. It was a Saturday, as were both daughters’ reported wedding dates."
+     }
+    },
+    {
+     "id": "three-spellings",
+     "label": "Three spellings and a lost farm (1935)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "Lars and Kirsten Georgson",
+       "credit": "Family photograph. Identified as Lars and Kirsten by the family",
+       "licence": "",
+       "source": "",
+       "note": "A family portrait from their years on that farm.",
+       "tag": "From your archive",
+       "img": "/georgeson-hiam/img-pgcdxukk3z.jpg",
+       "full": "/georgeson-hiam/img-pgcdxukk3z.jpg",
+       "whole": true
+      },
+      {
+       "id": "c2",
+       "title": "John and Gertrude “Yorkson,” 1902",
+       "credit": "Two Waupaca/Milwaukee newspaper clippings, May 1902 (\"Sixtieth Anniversary\" and \"Diamond Jubilee of Waupaca Couple\")",
+       "licence": "",
+       "source": "",
+       "note": "One of the three spellings, with their photograph.",
+       "tag": "From your archive",
+       "img": "/georgeson-hiam/img-8ytk5dzv2v.jpg",
+       "full": "/georgeson-hiam/img-8ytk5dzv2v.jpg",
+       "whole": true
+      },
+      {
+       "id": "c3",
+       "title": "A farmer in the Depression, 1932",
+       "credit": "Department of Agriculture, 1932, National Archives",
+       "licence": "Public domain",
+       "source": "https://commons.wikimedia.org/wiki/File:Farmer_in_despair_over_the_depression_in_1932._-_NARA_-_512819.jpg",
+       "note": "A farmer in the same years. This is not Louie Georgeson.",
+       "img": "img/three-spellings-c3-t.jpg",
+       "full": "img/three-spellings-c3-f.jpg",
+       "tag": "General picture"
+      }
+     ],
+     "story": {
+      "title": "Three spellings and a lost farm",
+      "when": "1935",
+      "place": "Town of Waupaca, Wisconsin",
+      "url": "/georgeson-hiam/discoveries.html?view=stories&book=67",
+      "where": "Bookshelf",
+      "excerpt": "On the family farm four miles north of Waupaca the name went from Georgsen to Yorkson to Georgeson. The farm stayed in the family seventy years. Then, in the Depression, Louie Georgeson lost it."
+     }
+    },
+    {
+     "id": "two-third-places",
+     "label": "Two sisters, two third places (1949)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "A Guernsey, about 1941–42",
+       "credit": "Library of Congress",
+       "licence": "Public domain",
+       "source": "https://commons.wikimedia.org/wiki/File:Guernsey_cow_or_calf_lying_on_the_ground,_ca_1941-42.jpg",
+       "note": "The breed Marian showed. This is not Marian’s animal.",
+       "img": "img/two-third-places-c1-t.jpg",
+       "full": "img/two-third-places-c1-f.jpg",
+       "tag": "General picture"
+      },
+      {
+       "id": "c2",
+       "title": "The Rosenow farm in the 1950 census",
+       "credit": "1950 U.S. census, Town of Buena Vista, Portage Co., Wis., ED 49-10, sheet 13, lines 1–2",
+       "licence": "",
+       "source": "",
+       "note": "Lists Marian, 18, doing farm work, a year after the fair.",
+       "tag": "From your archive",
+       "img": "/georgeson-hiam/img-xwx6n7e3ze.jpg",
+       "full": "/georgeson-hiam/img-xwx6n7e3ze.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "Two sisters, two third places",
+      "when": "1949",
+      "place": "Portage County, Wisconsin",
+      "url": "/georgeson-hiam/discoveries.html?view=stories&book=79",
+      "where": "Bookshelf",
+      "excerpt": "At the 1949 Portage County fair, Irene Rosenow placed third with a yearling Holstein. Her sister Marian placed third in a different class, with a yearling Guernsey. Both belonged to Lucky Clover 4-H."
+     }
+    },
+    {
+     "id": "two-sisters-two-brothers",
+     "label": "Two sisters, two brothers (1964)",
+     "context": "",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "The Dailey family in the 1920 census",
+       "credit": "1920 U.S. Federal Census, Town of St. Lawrence, Waupaca County, Wisconsin, E.D. 147, sheet 8A, dwelling 133",
+       "licence": "",
+       "source": "",
+       "note": "Mary E. at home with her parents, brothers and sisters.",
+       "tag": "From your archive",
+       "img": "/georgeson-hiam/img-fhhr3uy87c.jpg",
+       "full": "/georgeson-hiam/img-fhhr3uy87c.jpg",
+       "whole": true
+      },
+      {
+       "id": "c2",
+       "title": "Clitus Georgeson’s draft card, 1940",
+       "credit": "U.S., World War II Draft Registration Cards, 1940–1947, Wisconsin, D.S.S. Form 1, serial 116, order 189. Back of card not yet seen",
+       "licence": "",
+       "source": "",
+       "note": "One of the two brothers, with his signature.",
+       "tag": "From your archive",
+       "img": "/georgeson-hiam/img-p3ct4zdcsy.jpg",
+       "full": "/georgeson-hiam/img-p3ct4zdcsy.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "Two sisters, two brothers",
+      "when": "1964",
+      "place": "Ogdensburg, Wisconsin",
+      "url": "/georgeson-hiam/discoveries.html?view=stories&book=75",
+      "where": "Bookshelf",
+      "excerpt": "The records point to two Dailey sisters marrying two Georgeson brothers. When Lucy Dailey died in 1964, her obituary listed her daughters as Mrs. Clitus Georgeson of Waupaca and Mrs."
+     }
+    },
+    {
+     "id": "school-lunches",
+     "label": "Thirty-one years of school lunches",
+     "context": "No good open picture of a one-room school nearby turned up.",
+     "kind": "ask",
+     "cands": [
+      {
+       "id": "c1",
+       "title": "The Berg family in the 1925 census",
+       "credit": "North Dakota state census 1925, Ramsey Co., sheet 3",
+       "licence": "",
+       "source": "",
+       "note": "Justin, Marie and seven of the children.",
+       "tag": "From your archive",
+       "img": "/georgeson-hiam/img-923ik2kt4z.jpg",
+       "full": "/georgeson-hiam/img-923ik2kt4z.jpg",
+       "whole": true
+      }
+     ],
+     "story": {
+      "title": "Thirty-one years of school lunches",
+      "when": "",
+      "place": "Near Doyon, Ramsey County, North Dakota",
+      "url": "/georgeson-hiam/discoveries.html?view=stories&book=83",
+      "where": "Bookshelf",
+      "excerpt": "Three of Justin and Anna Berg’s children recalled that Anna packed school lunches while Justin took the children to school by horse, both for 31 years. The family had eleven children."
      }
     }
    ]

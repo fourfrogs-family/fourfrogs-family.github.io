@@ -74,9 +74,10 @@
   // Inside the example archive, its own link only confuses (persona review, 7 Dec 2026): leave it out there.
   if (/^\/mustermann-vandersample(\/|$)/.test(location.pathname)) EXPLORE = EXPLORE.filter(function (x) { return x[1].indexOf('/mustermann-vandersample/') < 0; });
   if (!archive) EXPLORE.push(['Helpful guides', 'https://fourfrogs.family/resources/']);   // was linked only from the homepage (Council navigation review, 31 Dec 2026)
-  // Prices sit in the footer, never in the main navigation (founder, 13 Dec 2026: pricing is found when needed, not pushed).
-  var COMPANY = archive ? [['Join the waitlist', 'https://fourfrogs.family/your-family/#waitlist'], ['Prices', 'https://fourfrogs.family/pricing/'], ['Help & Contact', 'https://fourfrogs.family/contact/'], ['Privacy notice', 'https://fourfrogs.family/privacy/']]   // waitlist: founder, 6 Dec, 2:56 am; About us removed (founder, 7 Dec 2026, 8:20 pm: page taken off the site)
-    : [['Join the waitlist', 'https://fourfrogs.family/your-family/#waitlist'], ['Prices', 'https://fourfrogs.family/pricing/'], ['Help & Contact', 'https://fourfrogs.family/contact/'], ['Privacy notice', 'https://fourfrogs.family/privacy/']];
+  // No Prices link here or in the main navigation: prices are behind "Get one for your family" (founder, 1 Jan 2027), so the two waitlist
+  // pages these links open, /family-and-friends/ and /your-family/, each carry "See the prices". Keep that link if either page changes.
+  var COMPANY = archive ? [['Join the waitlist', 'https://fourfrogs.family/your-family/#waitlist'], ['Help & Contact', 'https://fourfrogs.family/contact/'], ['Privacy notice', 'https://fourfrogs.family/privacy/']]   // waitlist: founder, 6 Dec, 2:56 am; About us removed (founder, 7 Dec 2026, 8:20 pm: page taken off the site)
+    : [['Join the waitlist', 'https://fourfrogs.family/your-family/#waitlist'], ['Help & Contact', 'https://fourfrogs.family/contact/'], ['Privacy notice', 'https://fourfrogs.family/privacy/']];
   // A real family's archive (not the fictional example): relatives it was shared with are pointed to the family and
   // friends waitlist instead of the general one (founder, 13 Dec 2026: "point her to a special family waitlist").
   if (archive && !/^\/mustermann-vandersample(\/|$)/.test(location.pathname)) COMPANY[0] = ['Get one for your family', 'https://fourfrogs.family/family-and-friends/'];
@@ -89,7 +90,7 @@
     'stroke-width="2" stroke-linecap="round"/><ellipse cx="17" cy="58" rx="8" ry="4" fill="#a9b636"/>' +
     '<ellipse cx="47" cy="58" rx="8" ry="4" fill="#a9b636"/></svg>';
 
-  var CSS =
+  var CSS = 'html.ff-app-no-money .ff-money{display:none!important}' +   // inside the phone apps (ff-app-mode.js)
     '.ffcf{--p:#351f38;--dp:#4a2f4e;--c:#f1e7cf;--l:#cad942;background:var(--p);color:var(--c);border-top:6px solid var(--dp);' +
       'font:400 17px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;text-align:left;margin:12px 0 0;box-sizing:border-box}' +
     /* line breaks: headings balance, paragraphs avoid a single last word (Design Bible 04 §10); :where() so any page rule wins */
@@ -183,8 +184,12 @@
     '.ffts-more p{margin:8px 0 0;font-size:15px;color:#4a3d4c}.ffts-more a{color:#351f38;text-underline-offset:.25em}.ffts-more :focus-visible{outline-color:#6b4a6f}' +
     '@media (max-width:560px){.ffts-lang span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.ffts-row{gap:6px}.ffts select{width:7.2em}.ffts-more ul{grid-template-columns:1fr}.ffts-b,.ffts select{padding:0 11px}}';
 
+  // Inside the installed phone apps, links to prices and the waitlist are not shown (Council app stores review, 31 Dec 2026).
+  // /assets/app-mode/ff-app-mode.js decides; pages that did not load it in their head get it here.
+  var MONEY = /^https:\/\/fourfrogs\.family\/(pricing|gift|family-and-friends|your-family)\//;
+  if (!window.FFApp) { var am = document.createElement('script'); am.src = 'https://fourfrogs.family/assets/app-mode/ff-app-mode.js'; document.head.appendChild(am); }
   function links(items) {
-    return '<ul>' + items.map(function (x) { return '<li><a href="' + x[1] + '"' + (x[1].replace('https://fourfrogs.family', '').split('#')[0] === location.pathname ? ' aria-current="page"' : '') + '>' + x[0] + '</a></li>'; }).join('') + '</ul>';
+    return '<ul>' + items.map(function (x) { return '<li' + (MONEY.test(x[1]) ? ' class="ff-money"' : '') + '><a href="' + x[1] + '"' + (x[1].replace('https://fourfrogs.family', '').split('#')[0] === location.pathname ? ' aria-current="page"' : '') + '>' + x[0] + '</a></li>'; }).join('') + '</ul>';
   }
   var SETBTN = '<li><button type="button" class="ffcf-set" aria-haspopup="dialog">Preferences</button></li>';
   function footerHTML(idp) {

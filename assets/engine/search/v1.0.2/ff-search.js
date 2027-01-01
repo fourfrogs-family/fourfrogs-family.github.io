@@ -26,7 +26,10 @@
 
   /* ---- words ---- */
   var ODD = { 'ø': 'o', 'æ': 'ae', 'œ': 'oe', 'ß': 'ss', 'ł': 'l', 'đ': 'd', 'ð': 'd', 'þ': 'th', 'ı': 'i' };
-  function norm(t) { return String(t == null ? '' : t).toLowerCase().replace(/[øæœßłđðþı]/g, function (c) { return ODD[c]; }).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['\u2019]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); }
+  // Accents on Latin letters never matter. In other scripts the marks are part of the word (Tamil vowel signs, the two dots that
+  // turn か into が), so they stay and never split a word (31 Dec 2026).
+  function norm(t) { return String(t == null ? '' : t).toLowerCase().replace(/[øæœßłđðþı]/g, function (c) { return ODD[c]; }).normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').replace(/['\u2019\u200c\u200d]/g, '').replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').replace(/(^| )\p{M}+/gu, '$1').replace(/ +/g, ' ').trim(); }
+  var CJK = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;   // names often written with no space: a given name is found inside the whole one (1 Jan 2027)
   function words(t) { var n = norm(t); return n ? n.split(' ') : []; }
   // names people went by; a word finds every name on its own line
   var NICK = ('clinton clint|leonard len lenny leo|margaret peggy peg maggie meg madge daisy greta gretchen marge margie|elizabeth betsy betty beth bess bessie liz lizzie eliza libby elsie elisabeth|'
@@ -59,7 +62,7 @@
       if (t === w) s = 1;
       else if (t.lastIndexOf(w, 0) === 0) s = 0.85;
       else if (names && ALSO[w] && ALSO[w][t]) s = 0.8;
-      else if (w.length >= 4 && t.indexOf(w) > 0) s = 0.4;
+      else if ((w.length >= 4 || CJK.test(w)) && t.indexOf(w) > 0) s = 0.4;
       else if (loose && w.length >= 4 && !/\d/.test(w)) {
         var max = w.length >= 8 ? 2 : 1;
         if (near(w, t, max) <= max || (t.length > w.length + 1 && near(w, t.slice(0, w.length), 1) <= 1 && w.length >= 5)) s = 0.3;
@@ -153,12 +156,13 @@
   var GLASS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.4-4.4"/></svg>', CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
   var box, inp, out, live, go, more = {}, last = '';
   function phone() { return matchMedia('(max-width:899px)').matches; }
+  function end(t, n) { return n + (t.slice(n).match(/^\p{M}*/u) || [''])[0].length; }   // never part a letter from its mark
   function mark(name, q) {   // show which letters matched, only at the start of a word
     var ws = words(q).filter(function (w) { return w.length > 1; });
     return String(name).split(/(\s+)/).map(function (p) {
       var lead = (p.match(/^[^\p{L}\p{N}]*/u) || [''])[0], rest = p.slice(lead.length), n = norm(rest);
       var w = ws.filter(function (x) { return n.lastIndexOf(x, 0) === 0; }).sort(function (a, b) { return b.length - a.length; })[0];
-      return w && n.length === rest.replace(/[^\p{L}\p{N}]+$/u, '').length ? esc(lead) + '<mark>' + esc(rest.slice(0, w.length)) + '</mark>' + esc(rest.slice(w.length)) : esc(p);
+      return w && n.length === rest.replace(/[^\p{L}\p{M}\p{N}]+$/u, '').length ? esc(lead) + '<mark>' + esc(rest.slice(0, end(rest, w.length))) + '</mark>' + esc(rest.slice(end(rest, w.length))) : esc(p);
     }).join('');
   }
   // one place name, spelled out ("Englevale / Hanson Twp., North Dakota" shows as "Englevale, North Dakota"); the search still finds the other names
@@ -240,6 +244,28 @@
     if (back) { if (phone()) go.focus({ preventScroll: true }); else if (document.activeElement !== inp) { skip = true; inp.focus({ preventScroll: true }); } }   // skip is set first: the focus it causes must not open the results again
   }
   var skip = false;
+  // 31 Dec 2026 (Council): Back from a result brings the results back as they were: the words, any opened group, the place in
+  // the list and the result you chose. Kept in this tab only, for half an hour, never in the address or the page's title.
+  // Not on the example archive for now.
+  var KEEP = 'ff-search-back', KEEPS = !/^\/mustermann-vandersample\//.test(base);
+  function keep(a) {
+    if (!KEEPS) return;
+    try { sessionStorage.setItem(KEEP, JSON.stringify({ at: location.pathname + location.search, q: inp.value.trim(), more: more, n: [].indexOf.call(out.querySelectorAll('a'), a), top: out.scrollTop, t: Date.now() })); } catch (e) {}
+  }
+  function bring() {
+    var k = null; if (!KEEPS) return false;
+    try { k = JSON.parse(sessionStorage.getItem(KEEP)); } catch (e) {}
+    if (!k || k.at !== location.pathname + location.search || !k.q) return false;
+    try { sessionStorage.removeItem(KEEP); } catch (e) {}
+    if (Date.now() - k.t > 18e5) return false;
+    load(function () {
+      close(false); inp.value = k.q; last = k.q; more = k.more || {};
+      box.classList.add('open'); document.documentElement.classList.add('ffq-open'); paint();
+      var a = out.querySelectorAll('a')[k.n]; if (a) a.focus({ preventScroll: true });   // the result itself, so a phone's keyboard stays down
+      out.scrollTop = k.top;
+    });
+    return true;
+  }
   function links() { return [].slice.call(out.querySelectorAll('a,button')); }
   function build(ctx) {
     var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
@@ -261,6 +287,7 @@
       var l = links(), i = l.indexOf(document.activeElement);
       if (ev.key === 'ArrowDown' && l.length) { ev.preventDefault(); l[Math.min(l.length - 1, i + 1)].focus(); }
       else if (ev.key === 'ArrowUp' && i >= 0) { ev.preventDefault(); (i ? l[i - 1] : inp).focus(); }
+      else if (ev.key === 'Enter' && ev.target === inp && (ev.isComposing || ev.keyCode === 229)) return;   // Enter only confirms the word being composed
       else if (ev.key === 'Enter' && ev.target === inp) { ev.preventDefault(); clearTimeout(t); load(function () { paint(); var a = out.querySelector('.ffq-here:not(.ffq-add), a'); if (a && norm(inp.value)) a.click(); }); }
     });
     out.addEventListener('click', function (ev) {
@@ -271,6 +298,7 @@
       if (/^wheel-[0-9a-f]+\.html$/.test(page)) { var w = a.getAttribute('href'); if (w.indexOf('wheel.html?') === 0) a.href = page + w.slice(10); }
       // on the map, a place opens where you are; nothing reloads
       if (a.dataset.place && page === 'storymap.html' && window.ffOpenPlace && ffOpenPlace(a.dataset.place)) { ev.preventDefault(); close(false); return; }
+      keep(a);
       var u = new URL(a.href, location.href);
       if (u.pathname === location.pathname && u.search === location.search) { ev.preventDefault(); close(false); location.hash = u.hash; location.reload(); }
     });
@@ -286,7 +314,10 @@
     }
     fit(); new MutationObserver(fit).observe(ctx, { childList: true, subtree: true }); addEventListener('resize', fit);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
-    addEventListener('pageshow', function (e) { if (e.persisted) close(false); });
+    addEventListener('pageshow', function (e) { if (e.persisted && !bring()) close(false); });
+    addEventListener('popstate', function () { bring(); });
+    var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if (nav && nav.type === 'back_forward') bring();
     // a word the page remembered (Back from a profile) shows in this box, so Clear search is in reach
     setInterval(mirror, 400);
   }

@@ -7,13 +7,13 @@ The page builders (landing, pricing, faq) call apply() on what they write, so a 
   python3 tools/site_header.py           write every page
   python3 tools/site_header.py --check   exit 1 if a page is out of date
 
-Prices stay in the footer, not here (founder, 13 Dec 2026). Family archives have their own header.
+No Prices link here (founder, 13 Dec 2026) or in the footer (founder, 1 Jan 2027): the two waitlist pages link to them. Family archives have their own header.
 """
 import glob, hashlib, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FULL = ['index.html', '404.html', 'about/index.html', 'pricing/index.html', 'pricing/thank-you/index.html', 'gift/index.html',
         'our-philosophy/index.html', 'resources/index.html', 'your-family/index.html', 'family-and-friends/index.html',
-        'privacy/index.html', 'hello/index.html', 'account/delete/index.html']
+        'privacy/index.html', 'terms/index.html', 'hello/index.html', 'account/delete/index.html']
 NAV = [('Example family', '/mustermann-vandersample/', None), ('Helpful guides', '/resources/', 'resources/'), ('About', '/about/', 'about/'), ('Help', '/faq/', 'faq/')]
 BIG = '<button type="button" data-ffh="big" aria-pressed="false">Bigger text</button>'
 HELP = '<a href="/faq/">Help</a>'
@@ -23,10 +23,12 @@ TASK = {
     'create-account/index.html': '<a class="acct" id="backLink" href="/" hidden>← Back</a><a class="acct" id="signIn" href="/sign-in/">Sign in</a>' + HELP + BIG,
     'join/index.html': HELP + '<button type="button" id="big" aria-pressed="false">Bigger text</button>',
     'add/index.html': '<label class="ffh-sr" for="arc">Adding to</label><select id="arc" hidden></select><button type="button" id="big" aria-pressed="false">Bigger text</button><a href="/account/">My account</a>',
+    # My account (1 Jan 2027): Account is where you are on a computer, and opens the page's own menu on a phone
+    'account/index.html': HELP + BIG + '<a id="acctHere" href="#home" aria-current="true">Account</a><button type="button" id="acctBtn" aria-expanded="false" aria-controls="rail">Account</button><button type="button" id="signOut" hidden>Sign out</button>',
     'app/index.html': '<a href="/account/">My account</a>' + HELP + BIG,
 }
 ZOOM = {'sign-in/index.html', 'app/index.html', '404.html'}   # no other Bigger text rule on these
-TIGHT = {'create-account/index.html', 'add/index.html', 'app/index.html'}
+TIGHT = {'account/index.html', 'create-account/index.html', 'add/index.html', 'app/index.html'}
 FOOT = '''<!-- FF-FOOT --><footer class="ffh-foot"><p><a href="/about/">Hi, I’m Halley. I built this.</a><br>Four Frogs Family is a service of Halley Day L.L.C.</p><a href="/faq/">Help &amp; Contact</a><a href="/privacy/">Privacy notice</a></footer><!-- /FF-FOOT -->'''
 
 
@@ -62,12 +64,16 @@ def apply(rel, html):
     if m and 'id=' not in m.group(1): html = html[:m.start()] + '<main id="main" tabindex="-1"%s>' % m.group(1) + html[m.end():]
     elif m and 'tabindex' not in m.group(1): html = html[:m.start()] + '<main%s tabindex="-1">' % m.group(1) + html[m.end():]
     html = re.sub(r'\n?<link rel="stylesheet" href="/assets/site-header/.*?</script>', '', html, flags=re.S)
-    tags = '<link rel="stylesheet" href="/assets/site-header/site-header.css?v=%s">\n<script src="/assets/site-header/site-header.js?v=%s"></script>' % (ver('assets/site-header/site-header.css'), ver('assets/site-header/site-header.js'))
+    html = re.sub(r'\n?<script src="/assets/app-mode/ff-app-mode\.js[^"]*"></script>', '', html)
+    html = re.sub(r'\n?<link rel="stylesheet" href="/assets/app-mode/ff-app-mode\.css[^"]*">', '', html)
+    tags = '<link rel="stylesheet" href="/assets/app-mode/ff-app-mode.css?v=%s">\n<script src="/assets/app-mode/ff-app-mode.js?v=%s"></script>\n' % (ver('assets/app-mode/ff-app-mode.css'), ver('assets/app-mode/ff-app-mode.js'))   # first, so the app's rule is known before anything is drawn
+    tags += '<link rel="stylesheet" href="/assets/site-header/site-header.css?v=%s">\n<script src="/assets/site-header/site-header.js?v=%s"></script>' % (ver('assets/site-header/site-header.css'), ver('assets/site-header/site-header.js'))
     html = html.replace('</head>', tags + '\n</head>', 1) if '\n</head>' in html else html.replace('</head>', '\n' + tags + '\n</head>', 1)
     if rel == '404.html': html = html.replace('<body>', '<body class="ffh-404">', 1)
     if rel in TASK or rel == '404.html':
         html = re.sub(r'\n?<!-- FF-FOOT -->.*?<!-- /FF-FOOT -->', '', html, flags=re.S)
-        html = html.replace('</main>', '</main>\n' + FOOT, 1)
+        end = '</main>\n</div>' if rel == 'account/index.html' else '</main>'   # My account's menu and page share one frame; the footer goes under both
+        html = html.replace(end, end + '\n' + FOOT, 1)
     return html
 
 

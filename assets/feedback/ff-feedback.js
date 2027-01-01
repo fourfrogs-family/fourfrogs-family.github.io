@@ -50,6 +50,7 @@
     '.fffb.full .fffb-open{min-height:40px;height:40px;border-color:#8a6a8d;box-shadow:none;font-size:15px}' +
     '.fffb.full .fffb-min{display:none}' +
     '.fffb.inbar{position:absolute}' +
+    '.fffb{transition:none!important}' +   /* its place is measured as it is set: with Less motion on, a 0.01 ms transition gave the old place, and the button landed on the map (31 Dec 2026) */
     '.fffb button{cursor:pointer;font:inherit}' +
     '.fffb-open{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 18px 0 14px;border:2px solid #fbf6ea;border-radius:999px;' +
       'background:#351f38;color:#fbf6ea;box-shadow:0 4px 14px rgba(26,22,27,.35)}' +
@@ -331,6 +332,11 @@
     box.innerHTML = msg; box.hidden = false;
   }
 
+  // Where they live, asked once before a note goes (31 Dec 2026). Our email address stays in view either way.
+  function mayGo() {
+    return (window.FFCountry ? Promise.resolve() : new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '/ff-country.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }))
+      .then(function () { return window.FFCountry.check({ email: EMAIL }); });
+  }
   function send(f) {
     var note = f.note.value.trim(), name = f.name.value.trim(), contact = f.contact.value.trim();
     var err = f.querySelector('.fffd-err'); err.hidden = true;
@@ -344,6 +350,14 @@
     if (ctx && ctx.about) note = '[' + ctx.about + '] ' + note;   // a flag from a picture viewer says which picture
     var d = details();
     if (!ready) { location.href = mailHref(note, name, contact, d); return; }
+    var go = f.querySelector('.fffd-go'); go.disabled = true;
+    mayGo().then(function (yes) {
+      go.disabled = false; if (yes && dlg && dlg.contains(f)) post(f, note, name, contact, d);
+    }, function () {
+      go.disabled = false; fail(f, 'That didn\'t send. Try again, or write to <a href="mailto:' + esc(EMAIL) + '">' + esc(EMAIL) + '</a>.');
+    });
+  }
+  function post(f, note, name, contact, d) {
     var go = f.querySelector('.fffd-go');
     go.disabled = true; go.textContent = 'Sending…';
     var body = { kind: 'feedback', note: note, name: name, contact: contact, website: f.website.value,

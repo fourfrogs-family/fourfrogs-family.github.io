@@ -2,10 +2,10 @@
      node tools/site_header_check.js [--shots DIR] */
 const { chromium } = require('playwright'), H = require('./add/harness'), path = require('path');
 const B = 'https://fourfrogs.family', shots = process.argv.includes('--shots') ? process.argv[process.argv.indexOf('--shots') + 1] : '';
-const FULL = ['/', '/404.html', '/about/', '/pricing/', '/pricing/thank-you/', '/gift/', '/our-philosophy/', '/resources/', '/your-family/', '/family-and-friends/', '/privacy/', '/hello/', '/account/delete/', '/faq/', '/faq/ask/'];
+const FULL = ['/', '/404.html', '/about/', '/pricing/', '/pricing/thank-you/', '/gift/', '/our-philosophy/', '/resources/', '/your-family/', '/family-and-friends/', '/privacy/', '/terms/', '/hello/', '/account/delete/', '/faq/', '/faq/ask/'];
 const TASK = ['/sign-in/', '/create-account/', '/join/', '/add/', '/app/'];
 (async () => {
-  const b = await chromium.launch(); let bad = 0; const ok = (l, c, got) => { if (!c) { bad++; console.log('FAIL ' + l + ' ' + JSON.stringify(got)); } };
+  const b = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] }); let bad = 0; const ok = (l, c, got) => { if (!c) { bad++; console.log('FAIL ' + l + ' ' + JSON.stringify(got)); } };
   const queue = []; for (const u of [...FULL, ...TASK]) for (const w of [1440, 800, 390, 320]) for (const big of [0, 1]) queue.push([u, w, big]);
   let n = 0; const one = async ([u, w, big]) => {
     const { ctx, page } = await H.open(b, { target: 'mock', persona: null, viewport: { width: w, height: 800 } }), L = `${u} ${w}${big ? ' Bigger' : ''}`, errs = []; page.on('pageerror', e => errs.push(e.message));

@@ -10,39 +10,42 @@
           "rec": 1,
           "name": "Caring for photographs",
           "provider": "Library of Congress (US)",
-          "does": "How to handle and store prints safely: clean hands or clean nitrile gloves, no tape or clips, and a cool, dry place away from attics and basements.",
+          "does": "How to handle, store and display photographs and negatives, and when to ask a photograph conservator.",
           "cost": "Free to read",
           "where": "Published in the United States.",
-          "limits": "The page shows no date.",
+          "limits": "Covers prints and negatives, not digital image files. Created 15 October 2026.",
           "links": [
             [
               "Read the guide (Library of Congress)",
-              "https://loc.gov/preservation/care/photo.html"
+              "https://guides.loc.gov/preserving-photographs"
             ]
           ],
           "lang": "English.",
           "tasks": [
             "care"
-          ]
+          ],
+          "checked": "1 Jan 2027",
+          "keywords": "old photo photos picture pictures print prints"
         },
         {
           "rec": 2,
-          "name": "Top tips for caring for photographs",
-          "provider": "The National Archives (UK)",
-          "does": "Handling, storage, light, labelling lightly in pencil, and what not to clean.",
+          "own": true,
+          "name": "Negatives and slides",
+          "provider": "Four Frogs Family",
+          "does": "Keep negatives and slides with the sleeves and labels they came in, hold them by the edges, and don’t wash or wipe them.",
           "cost": "Free to read",
-          "where": "UK.",
-          "limits": "A blog post from about March 2020.",
+          "where": "Anywhere.",
+          "lang": "English.",
           "links": [
             [
-              "Read the tips (The National Archives)",
-              "https://blog.nationalarchives.gov.uk/top-tips-for-caring-for-photographs/"
+              "Read about negatives and slides",
+              "/faq/q/what-about-negatives-and-slides/"
             ]
           ],
-          "lang": "English.",
           "tasks": [
             "care"
-          ]
+          ],
+          "_note": "Replaces The National Archives (UK) blog post, which returned 410 Gone on 1 Jan 2027 (Council review)."
         },
         {
           "rec": 5,
@@ -96,7 +99,7 @@
           "rec": 4,
           "name": "Home movies and film",
           "provider": "US National Archives",
-          "does": "Check old film before playing it, choose a transfer service, ask for good copies, and keep the film afterwards.",
+          "does": "Check old film before playing it, choose a transfer service, ask for good copies, and keep the film afterwards. It covers film reels, not videotape.",
           "cost": "Free to read. Transfer services cost money.",
           "where": "US.",
           "limits": "Technical in places. Its list of services covers the Washington, DC area only.",
@@ -236,7 +239,7 @@
           "rec": 10,
           "name": "After a flood: saving damaged family papers and photographs",
           "provider": "US National Archives",
-          "does": "Put your safety first. The guide explains ways to stabilize water-damaged papers, books and photographs. Different materials need different treatment; ask a conservator before treating valuable or unidentified items.",
+          "does": "Put your safety first. The guide explains ways to stabilize water-damaged papers, books and photographs. Wet books and papers that can’t be air dried within two days should be frozen to slow mold. Never freeze old photographs or negatives; most can be air dried face up. Ask a conservator before treating valuable or unidentified items.",
           "cost": "Free to read",
           "where": "US.",
           "limits": "Page last reviewed 15 August 2016; the text dates from 1993.",
@@ -254,7 +257,8 @@
           "lang": "English.",
           "tasks": [
             "damaged"
-          ]
+          ],
+          "keywords": "wet soaked flood flooded water damage damaged mold mould basement"
         }
       ]
     },
@@ -294,6 +298,8 @@
           "does": "Volunteers can help older and disabled people with computers and phones, including at home, across the UK.",
           "cost": "Support is free; normal telephone charges may apply.",
           "where": "UK only.",
+          "notice": "AbilityNet has paused new requests. It plans to reopen them on Monday 4 January 2027.",
+          "checked": "30 Dec 2026",
           "limits": "Check current helpline hours on AbilityNet’s page.",
           "links": [
             [

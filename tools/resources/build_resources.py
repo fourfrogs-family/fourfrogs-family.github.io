@@ -17,7 +17,7 @@ directory notice) are printed exactly as the Research Desk / Marketing / Counsel
   - internal review fields (rec numbers, _note, _held, keywords) never reach the page text.
 Without JavaScript the tools stay hidden and every guide is listed.
 """
-import html, json, os, re, sys
+import html, json, os, re, subprocess, sys
 
 root = os.getcwd()
 data = json.load(open(os.path.join(root, 'tools/resources/resources.json'), encoding='utf-8'))
@@ -119,29 +119,34 @@ def card(it):
     t0 = it['tasks'][0]
     tags = ', '.join(TASK[t]['label'] for t in it['tasks'])
     words = ' '.join([it['name'], it['provider'], it['does'], it.get('keywords', '')] + [TASK[t]['label'] + ' ' + TASK[t]['keywords'] for t in it['tasks']]).lower()
+    own = ' '.join([it['name'], it.get('keywords', '')]).lower()   # what this entry itself is about: ranks search results
     first = ''.join(f'<p><span class="sr">{e(FIELD[f])}: </span>{e(it[f])}</p>' for f in it.get('surface', []) if it.get(f))
     rows = [('Where it applies', it['where']), ('Cost', it['cost'])]
     if it.get('lang'):
         rows.append(('Language', it['lang']))
     if it.get('limits'):
         rows.append(('Limits', it['limits']))
-    if it.get('sponsored'):
+    if it.get('own'):
+        pass   # one of our own Help answers: no outside-source fields
+    elif it.get('sponsored'):
         rows += [('Relationship', 'Advertisement paid for by ' + it['sponsor'])]
     else:
         rows += [('Accessibility', 'Not yet checked'), ('Relationship', 'External directory' if it.get('dir') else 'External resource'),
                  ('Four Frogs last checked', it.get('checked', data['checked']))]
     dl = ''.join(f'<dt>{e(k)}</dt><dd>{e(v)}</dd>' for k, v in rows)
+    if it.get('notice'):   # a service that has paused or changed: said before the link
+        first = f'<p>{e(it["notice"])}</p>' + first
     if it.get('dir'):
         first += f'<p>{e(DIR_NOTE)}</p>'   # Counsel G4 directory notice, shown before the link
     first = f'<div class="first">{first}</div>' if first else ''
     links = ''.join(
         f'<a href="{e(l[1])}"{(" lang=\"" + l[2] + "\" hreflang=\"" + l[2] + "\"") if len(l) > 2 else ""} rel="noopener noreferrer">'
-        f'{e(l[0])}{"" if l[1].startswith("tel:") else EXT + "<span class=\"sr\"> (another website)</span>"}</a>'
+        f'{e(l[0])}{"" if l[1].startswith(("tel:", "/")) else EXT + "<span class=\"sr\"> (another website)</span>"}</a>'
         for l in it['links'])
     ad = '<p class="ad">Advertisement</p>' if it.get('sponsored') else ''
     area = ' '.join(it.get('area', []))
     hid = f'h-r{it["rec"]}'
-    return (f'    <li class="card" id="r{it["rec"]}" style="--k:{COL[t0]}" data-t="{" ".join(it["tasks"])}" data-a="{area}" data-w="{e(words)}">'
+    return (f'    <li class="card" id="r{it["rec"]}" style="--k:{COL[t0]}" data-t="{" ".join(it["tasks"])}" data-a="{area}" data-o="{e(own)}" data-w="{e(words)}">'
             f'{ad}<p class="tag">{e(tags)}</p><h2 id="{hid}">{e(it["name"])}</h2><p class="by">{e(it["provider"])}</p>'
             f'<p class="do">{e(it["does"])}</p>{first}<p class="go">{links}</p>'
             f'<details><summary>Details<span class="sr"> about {e(it["name"])}</span></summary><dl>{dl}</dl></details></li>\n')
@@ -182,7 +187,7 @@ var tools=document.getElementById('tools'),q=document.getElementById('q'),pl=doc
     LEG=%s,PW=%s,key='',N=cards.length,STOP={};
 'the an and of in on at to for from my our me we how do does can could with what where who should my need want help find get some about into'.split(' ').forEach(function(w){STOP[w]=1;});
 tools.hidden=false;
-cards.forEach(function(c,i){c._i=i;c._w=c.dataset.w.split(/[^a-z0-9\\u00c0-\\u024f]+/);});
+cards.forEach(function(c,i){c._i=i;c._w=c.dataset.w.split(/[^a-z0-9\\u00c0-\\u024f]+/);c._o=c.dataset.o.split(/[^a-z0-9\\u00c0-\\u024f]+/);});
 function stem(w){return w.length>4?w.replace(/(ing|es|s)$/,''):w;}
 function words(s){return s.toLowerCase().replace(/[^a-z0-9\\u00c0-\\u024f ]+/g,' ').split(/\\s+/).filter(function(w){return w.length>1&&!STOP[w];});}
 function run(){
@@ -195,9 +200,11 @@ function run(){
     var ok=(ws.length||!key||(' '+c.dataset.t+' ').indexOf(' '+key+' ')>-1)&&(!a||!c.dataset.a||(' '+c.dataset.a+' ').indexOf(' '+a+' ')>-1);
     if(ok&&ws.length)ok=ws.every(function(x){return c._w.some(function(w){return w.indexOf(x)===0;});});
     c.hidden=!ok;if(ok)n++;
+    // Best match first: entries that are themselves about the words typed, or whose main topic is the one chosen.
+    c._r=ws.length?ws.filter(function(x){return !c._o.some(function(w){return w.indexOf(x)===0;});}).length:(key&&c.dataset.t.split(' ')[0]!==key?1:0);
     c._p=a&&c.dataset.a&&(' '+c.dataset.a+' ').indexOf(' '+a+' ')>-1?0:1;});
   // Services for the chosen place come first; otherwise the book order.
-  cards.slice().sort(function(x,y){return (a?x._p-y._p:0)||x._i-y._i;}).forEach(function(c){list.appendChild(c);});
+  cards.slice().sort(function(x,y){return (a?x._p-y._p:0)||x._r-y._r||x._i-y._i;}).forEach(function(c){list.appendChild(c);});
   none.hidden=n>0;
   var f=key||a||ws.length;
   st.innerHTML=f?(n+' of '+N+' guides shown. <button type="button" class="st-reset">Show all</button>'):(N+' guides');
@@ -206,7 +213,7 @@ function run(){
 }
 function setKey(k){key=k;keys.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.k===k));});}
 function reveal(){var c=cards.filter(function(c){return !c.hidden;}).sort(function(x,y){return x.getBoundingClientRect().top-y.getBoundingClientRect().top;})[0];
-  var t=document.querySelector('header.top'),hb=t?t.getBoundingClientRect().bottom:0;if(c&&c.getBoundingClientRect().top>innerHeight*0.6)scrollBy(0,c.getBoundingClientRect().top-hb-8);}
+  var t=document.getElementById('ffh'),hb=t&&getComputedStyle(t).position==='sticky'?t.getBoundingClientRect().bottom:0;if(c&&c.getBoundingClientRect().top>innerHeight*0.6)scrollBy(0,c.getBoundingClientRect().top-hb-8);}
 keys.forEach(function(b){b.addEventListener('click',function(){setKey(b.dataset.k);run();reveal();});});
 q.addEventListener('input',function(){if(key)setKey('');run();});
 pl.addEventListener('change',function(){run();});
@@ -220,4 +227,6 @@ out.append('</div>\n</div>\n')
 out.append(tail.replace('</body>', js + '</body>', 1))
 os.makedirs(os.path.join(root, 'resources'), exist_ok=True)
 open(os.path.join(root, 'resources/index.html'), 'w', encoding='utf-8').write(''.join(out))
+# The shared header (Council navigation review, 31 Dec 2026) is stamped on by its own tool.
+subprocess.run([sys.executable, os.path.join(root, 'tools/site_header.py')], check=True)
 print('resources/index.html', len(items), 'resources')
