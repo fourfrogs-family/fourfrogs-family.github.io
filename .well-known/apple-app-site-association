@@ -1,0 +1,46 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["VPZG2ACJ2T.family.fourfrogs.app"],
+        "components": [
+          {"/": "/app/*"},
+          {"/": "/join/*"},
+          {"/": "/sign-in/*"},
+          {"/": "/create-account/*"},
+          {"/": "/account/*"},
+          {"/": "/add/*"},
+          {"/": "/georgeson-hiam/*"},
+          {"/": "/harris-ledford-archive/*"},
+          {"/": "/mustermann-vandersample/*"},
+          {"/": "/berg"},
+          {"/": "/berg/*"},
+          {"/": "/clint"},
+          {"/": "/clint/*"},
+          {"/": "/georgeson"},
+          {"/": "/georgeson/*"},
+          {"/": "/georgeson-rosenow"},
+          {"/": "/georgeson-rosenow/*"},
+          {"/": "/gibson"},
+          {"/": "/gibson/*"},
+          {"/": "/harris"},
+          {"/": "/harris/*"},
+          {"/": "/harris-lunsford"},
+          {"/": "/harris-lunsford/*"},
+          {"/": "/hiam"},
+          {"/": "/hiam/*"},
+          {"/": "/hiam-berg"},
+          {"/": "/hiam-berg/*"},
+          {"/": "/ledford"},
+          {"/": "/ledford/*"},
+          {"/": "/ledford-gibson"},
+          {"/": "/ledford-gibson/*"},
+          {"/": "/lunsford"},
+          {"/": "/lunsford/*"},
+          {"/": "/rosenow"},
+          {"/": "/rosenow/*"}
+        ]
+      }
+    ]
+  }
+}
