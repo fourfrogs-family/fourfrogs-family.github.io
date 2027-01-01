@@ -23,10 +23,12 @@ TASK = {
     'create-account/index.html': '<a class="acct" id="backLink" href="/" hidden>← Back</a><a class="acct" id="signIn" href="/sign-in/">Sign in</a>' + HELP + BIG,
     'join/index.html': HELP + '<button type="button" id="big" aria-pressed="false">Bigger text</button>',
     'add/index.html': '<label class="ffh-sr" for="arc">Adding to</label><select id="arc" hidden></select><button type="button" id="big" aria-pressed="false">Bigger text</button><a href="/account/">My account</a>',
+    # My account (1 Jan 2027): Account is where you are on a computer, and opens the page's own menu on a phone
+    'account/index.html': HELP + BIG + '<a id="acctHere" href="#home" aria-current="true">Account</a><button type="button" id="acctBtn" aria-expanded="false" aria-controls="rail">Account</button><button type="button" id="signOut" hidden>Sign out</button>',
     'app/index.html': '<a href="/account/">My account</a>' + HELP + BIG,
 }
 ZOOM = {'sign-in/index.html', 'app/index.html', '404.html'}   # no other Bigger text rule on these
-TIGHT = {'create-account/index.html', 'add/index.html', 'app/index.html'}
+TIGHT = {'account/index.html', 'create-account/index.html', 'add/index.html', 'app/index.html'}
 FOOT = '''<!-- FF-FOOT --><footer class="ffh-foot"><p><a href="/about/">Hi, I’m Halley. I built this.</a><br>Four Frogs Family is a service of Halley Day L.L.C.</p><a href="/faq/">Help &amp; Contact</a><a href="/privacy/">Privacy notice</a></footer><!-- /FF-FOOT -->'''
 
 
@@ -70,7 +72,8 @@ def apply(rel, html):
     if rel == '404.html': html = html.replace('<body>', '<body class="ffh-404">', 1)
     if rel in TASK or rel == '404.html':
         html = re.sub(r'\n?<!-- FF-FOOT -->.*?<!-- /FF-FOOT -->', '', html, flags=re.S)
-        html = html.replace('</main>', '</main>\n' + FOOT, 1)
+        end = '</main>\n</div>' if rel == 'account/index.html' else '</main>'   # My account's menu and page share one frame; the footer goes under both
+        html = html.replace(end, end + '\n' + FOOT, 1)
     return html
 
 

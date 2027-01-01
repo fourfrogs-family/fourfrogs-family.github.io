@@ -1,12 +1,12 @@
 /* Bigger text on My account (31 Dec 2026). Only /account/ loads this file, and only html.ff-big uses it: the choice in Preferences
-   said "Saved." and nothing here grew. Same 1.25 as Join, Create an account and Add something; the top bar keeps its size and
+   said "Saved." and nothing here grew. Same 1.25 as Join, Create an account and Add something; the top bar keeps its size (site-header.css) and
    place, as it does on every other page. Sizes set from the screen (vh, vw) are divided by 1.25 so nothing runs off it. */
-html.ff-big{zoom:1.25;--topH:41.6px}
-html.ff-big .top{zoom:.8}
+html.ff-big{zoom:1.25;--topH:44.8px}
+html.ff-big body{min-height:80vh}
 html.ff-big nav.rail{max-height:calc(80vh - var(--topH))}
 html.ff-big dialog#zoomDlg{width:min(76.8vw,1100px);max-height:75.2vh}
 html.ff-big dialog.pondz{width:76.8vw}
 html.ff-big #zImg:not(.full){max-height:57.6vh}
 html.ff-big .pfr.big .frame{height:min(44.8vh,620px)}
-@media (max-width:900px){html.ff-big nav.rail{max-height:none}}
+@media (max-width:900px){html.ff-big nav.rail{max-height:calc(80dvh - var(--hdr,44.8px))}}
 @media (max-width:600px){html.ff-big .pfr.big .frame{height:min(33.6vh,420px)}}
