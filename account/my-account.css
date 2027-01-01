@@ -1,6 +1,7 @@
 /* /account/ only, after account.css (which other pages share): the main site's look (Halley's picks, 1 Jan 2027).
    Always light; the main site's header and footer come from assets/site-header. */
 :root{color-scheme:light;--topH:56px;--bg:#f8f5ee}
+html{scrollbar-gutter:stable}   /* short and long pages keep the top bar in the same place on a computer */
 h1{font:700 23px/1.2 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100;color:#351f38}
 main :is(button,a.btn):not(.zoom,.pen,.t,.frame,.names button){border-radius:22px;padding-inline:16px}
 main .stepbar [aria-label]{padding:0}

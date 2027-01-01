@@ -314,11 +314,11 @@ async function closeNow() {
   if (rm && !RM_SENT) { stop(false); $('clS').textContent = `The request to remove things didn’t send, so nothing was closed. Please try again or write to ${HELP}.`; return; }
   $('clS').textContent = 'Closing…';
   const { data, error } = await sb.rpc('account_close_self');
-  if (error) { stop(false); const m = error.message || '';
-    if (/sign in again/i.test(m)) { $('clS').innerHTML = `For your safety, please sign in again first, then come back here. <button type="button" class="q" id="clRe">Sign in again</button>`; $('clRe').addEventListener('click', async () => { await sb.auth.signOut({ scope: 'local' }); location.assign('/sign-in/?next=' + encodeURIComponent('/account/#close')); }); $('clRe').focus(); return; }
+  if (error) { stop(false); const m = error.message || '', sent = rm ? ' Your request to remove things was sent and stays open.' : '';
+    if (/sign in again/i.test(m)) { $('clS').innerHTML = `For your safety, please sign in again first, then come back here.${sent} <button type="button" class="q" id="clRe">Sign in again</button>`; $('clRe').addEventListener('click', async () => { await sb.auth.signOut({ scope: 'local' }); location.assign('/sign-in/?next=' + encodeURIComponent('/account/#close')); }); $('clRe').focus(); return; }
     if (/only keeper of/i.test(m)) { const fams = m.replace(/^.*only keeper of\s*/i, '').replace(/:.*$/, '').split(/,\s*/).filter(Boolean).map(askName);   // 06 L-cl-d: names, not codes
-      $('clS').textContent = `You’re the only keeper of ${fams.join(' and ') || 'a family'}. Ask another keeper to take it on first, or write to ${HELP}.`; return; }
-    $('clS').textContent = `That didn’t work, so nothing was closed. Please try again or write to ${HELP}.`; return; }
+      $('clS').textContent = `You’re the only keeper of ${fams.join(' and ') || 'a family'}. Ask another keeper to take it on first, or write to ${HELP}.${sent}`; return; }
+    $('clS').textContent = `That didn’t work, so nothing was closed. Please try again or write to ${HELP}.${sent}`; return; }
   const when = exactTime(data.erase_after); $('signOut').hidden = $('acctBtn').hidden = $('acctHere').hidden = $('rail').hidden = true;
   CLOSING = null; M().innerHTML = `<div class="head"><h1 tabindex="-1">Your account is closing</h1></div><section class="box"><p>You’re signed out everywhere and out of every family’s Wheel.</p><p>Changed your mind? Sign in before <b>${esc(when)}</b> and press <b>Keep my account</b>. Your place in each family comes back, unless something about it changed in the meantime. After that your sign-in is erased for good.</p><p class="mut">We don’t send an email about this, so please note the date.</p>${rm ? '<p class="mut">Your request to remove what you added is with a person, who will check with you exactly what it covers.</p>' : ''}<div class="row"><a class="btn q" href="/">Go to the home page</a></div></section>`;
   M().querySelector('h1').focus();
