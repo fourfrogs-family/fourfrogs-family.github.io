@@ -18,7 +18,7 @@ document.documentElement.classList.toggle('ff-big', curPrefs().big); // Bigger t
 const FROM = (() => { const ok = n => n && n.length < 400 && /^\/(?![\/\\])[\w\-.\/%?=&#~]*$/.test(n) && !/^\/(account|sign-in)\//.test(n);
   const n = new URLSearchParams(location.search).get('from'); if (location.search) history.replaceState(null, '', location.pathname + location.hash);
   try { if (ok(n)) sessionStorage.setItem('ff-acct-from', n); const v = sessionStorage.getItem('ff-acct-from'); return ok(v) ? v : ''; } catch { return ok(n) ? n : ''; } })();
-let INV = [], SAIDNO = [], CANNO = false, ACC = {}, REQS = [], ASKS = [], DECL = [], JOINQ = {}, REQERR = false, MEMERR = false, CLOSING = null, STAFF = false, BIGNOW = false;
+let INV = [], SAIDNO = [], CANNO = false, ACC = {}, REQS = [], ASKS = [], DECL = [], JOINQ = {}, REQERR = false, MEMERR = false, CLOSING = null, STAFF = false, BIGNOW = false, TERMS;   // TERMS: the version still to agree to, '' when none, undefined until checked
 // public family pages name their own Wheel; a request never learns a family's name from the database (0037)
 const NAMES = { GH: 'the Georgeson–Hiam family', HLA: 'the Harris–Ledford family', MV: 'the example family' };
 const askName = c => NAMES[c] || 'this family';
@@ -107,6 +107,7 @@ async function load() {
     if (a.code && !ARCS.some(x => x.code === a.code)) ARCS.push({ id: a.id, code: a.code, name: a.name, role: 'contributor', keeper: false }); });
   ARCS.sort((a, b) => a.name.localeCompare(b.name));
   DECL = DECL.filter(r => !INV.some(i => i.code === r.archive_code) && !ARCS.some(a => a.code === r.archive_code));
+  if (TERMS === undefined && !CLOSING) TERMS = FFF.terms ? await FFF.terms() : '';
   const ff = ACC.preferences && ACC.preferences.ff; if (ff && !BIGNOW) applyPrefs(ff);
 }
 const setOf = a => SETS.find(s => s.archive === a.code);
@@ -160,7 +161,7 @@ function origin() {
   return { at, fam, text: a ? (pl ? famShort(a) + ' ' + pl : famName(a)) : fam[1] === 'MV' ? 'the example family' : 'the family site' };
 }
 function wayBack() {
-  const o = origin(); if (!o || CLOSING) return '';
+  const o = origin(); if (!o || CLOSING || TERMS) return '';
   return `<a class="ret" id="backLink" href="${esc(o.at)}"${o.text ? ` aria-label="Back to ${esc(o.text)}"` : ''}><span><span aria-hidden="true">← </span>${o.text ? `<span class="lg">Back to </span>${esc(o.text)}` : 'Back'}</span></a>`;
 }
 document.addEventListener('click', e => {
@@ -204,6 +205,19 @@ document.addEventListener('click', async e => {
   await load(); rail(); render(); const h = M().querySelector('h1'); if (h) { h.tabIndex = -1; h.focus(); }
   const s = document.createElement('p'); s.className = 'mut'; s.setAttribute('role', 'status'); s.textContent = 'Your account is kept.'; M().querySelector('.head')?.after(s);
 });
+// Terms of Use (Counsel's words, 1 Jan 2027): asked once per version before anything about a family. Details, security, copies,
+// help and closing stay open without agreeing.
+function agree() {
+  view('Terms of Use', `<section class="box"><p>Please read the <a href="/terms/" target="_blank" rel="noopener" aria-label="Terms of Use, opens in a new tab">Terms of Use</a> and agree before you continue into your family archive.</p><div class="row"><button type="button" id="tgGo">Agree and continue</button></div><p id="tgS" class="mut" role="status"></p><p class="mut">You can still <a href="/faq/">get help</a>, <a href="#download">request a copy you’re allowed to receive</a>, or <a href="#close">close your account</a>.</p></section>`);
+  $('tgGo').addEventListener('click', async () => {
+    $('tgGo').disabled = true; $('tgS').textContent = 'Saving…';
+    let error; try { ({ error } = await sb.rpc('terms_agree', { p_version: TERMS, p_page: '/account/' })); } catch { error = {}; }
+    if (error) { $('tgGo').disabled = false; $('tgS').textContent = 'That didn’t save. Please reload the page and try again.'; return; }
+    TERMS = '';
+    if (location.hash === '#agree') { if (FROM) { location.replace(FROM); return; } history.replaceState(null, '', '#home'); }
+    render(); M().focus({ preventScroll: true });
+  });
+}
 function home() {
   if (MEMERR && !ARCS.length) { view('My families', `<section class="box">${famErr()}</section>`); return; }
   if (!ARCS.length) { start(); return; }
@@ -632,6 +646,7 @@ function render() {
   menu(false); rail();
   $('rail').hidden = $('acctBtn').hidden = !!CLOSING;
   if (CLOSING && h !== 'download') closingView();
+  else if (TERMS && !/^(profile|prefs|notify|security|privacy|help|download|support|close)$/.test(h)) agree();
   else if (m) { const [, , sec, sub] = m;
     if (sec === 'pond' && ARC.keeper) { if (sub) FFPond.batch(ARC, sub); else FFPond.list(ARC); }
     else if (sec === 'family' && ARC.keeper) FFPond.family(ARC);

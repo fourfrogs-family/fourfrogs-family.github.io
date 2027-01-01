@@ -7,7 +7,7 @@ The page builders (landing, pricing, faq) call apply() on what they write, so a 
   python3 tools/site_header.py           write every page
   python3 tools/site_header.py --check   exit 1 if a page is out of date
 
-Prices stay in the footer, not here (founder, 13 Dec 2026). Family archives have their own header.
+No Prices link here (founder, 13 Dec 2026) or in the footer (founder, 1 Jan 2027): the two waitlist pages link to them. Family archives have their own header.
 """
 import glob, hashlib, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

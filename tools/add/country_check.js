@@ -28,7 +28,7 @@ const KEY = 'ffg_' + 'a'.repeat(43);
     ok('no page errors', !errs.length, errs); await ctx.close();
   };
   const back = page => page.addInitScript(k => { localStorage.setItem('ff-guest:GH', JSON.stringify({ key: k, name: 'Reed', relation: '' })); sessionStorage.setItem('ff-guest-me:GH', JSON.stringify({ id: k.slice(4, 16), t: Date.now() })); }, KEY);   // the same visit: a new one asks for the name first (shared_phone_check.js)
-  const guestForm = async page => { await page.goto(B + '/add/?archive=GH'); await page.waitForSelector('#gWhere'); await page.fill('#gName', 'Cousin Reed'); await page.check('#gMine'); await page.check('#gAdult'); };
+  const guestForm = async page => { await page.goto(B + '/add/?archive=GH'); await page.waitForSelector('#gWhere'); await page.fill('#gName', 'Cousin Reed'); await page.check('#gTerms'); await page.check('#gMine'); await page.check('#gAdult'); };
   const jobs = [];
   for (const [w, big] of [[390, 0], [320, 1], [1280, 0]]) jobs.push(run(`new guest abroad ${w}${big ? ' bigger text' : ''}`, async ({ page, ok, shot, calls, h, wide }) => {
     if (big) await page.addInitScript(() => localStorage.setItem('ff-bigger-text', '1'));
@@ -41,7 +41,7 @@ const KEY = 'ffg_' + 'a'.repeat(43);
     ok('says so kindly', /your country yet/.test(await h()) && /Philippines/.test(await page.textContent('#out')), await h());
     ok('heading has focus', await page.evaluate(() => document.activeElement.tagName === 'H2')); ok('fits the screen after', await wide() <= 0);
     ok('no key kept', await page.evaluate(() => !localStorage.getItem('ff-guest:GH'))); ok('only the question was sent', calls.length === 1, calls);
-    await page.click('#cBack'); await page.waitForSelector('#gWhere'); await page.fill('#gName', 'Reed'); await page.selectOption('#gWhere', 'US'); await page.check('#gMine'); await page.check('#gAdult'); await page.click('#gGo');
+    await page.click('#cBack'); await page.waitForSelector('#gWhere'); await page.fill('#gName', 'Reed'); await page.selectOption('#gWhere', 'US'); await page.check('#gTerms'); await page.check('#gMine'); await page.check('#gAdult'); await page.click('#gGo');
     await page.waitForSelector('#form:not([hidden])'); ok('a wrong choice can be put right', true);
   }, { open: { viewport: { width: w, height: 900 } } }));
   jobs.push(run('returning guest', async ({ page, ok, shot, calls, h }) => {
