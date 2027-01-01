@@ -655,31 +655,48 @@ function yn(id, key) {
   const v = (PREFS.privacy || {})[key] || '';
   $(id).innerHTML = YN.map(([k, l]) => `<label class="pill"><input type="radio" name="${key}" value="${k}"${v === k ? ' checked' : ''}> ${l}</label>`).join('');
 }
-// Someone tells it, a niece types it (Council 31 Dec 2026, Halley "Yes, all four"; no voice recording). Drawn here, not in the
-// page, so each family's own add.html has it too. The answers go to the keeper beside
-// the sender's name, never inside the words (06 F-ts-a). Not answered = not read back, and ask them first.
+// Someone tells it, a niece types it (Council 31 Dec 2026, Halley "Yes, all four"; no voice recording). The labels are Counsel's,
+// word for word (1 Jan 2027, section 3). Drawn here, not in the page, so each family's own add.html has it too. Country and
+// permission come first: until both are yes there is no name box, and nothing can be sent for them. Permission to send, a check of
+// the words and the credit are three separate answers; one left alone goes to the keeper as "Not confirmed". They go beside the
+// sender's name, never inside the words (06 F-ts-a).
 const HOW = [['in_person', 'In person'], ['phone', 'By phone'], ['letter', 'In a letter']], SIGN = [['name', 'Use their name'], ['family', 'Say “a family member”'], ['ask', 'Ask them first']];
-const pills = (key, list, v) => list.map(([k, l]) => `<label class="pill"><input type="radio" name="${key}" value="${k}"${v === k ? ' checked' : ''}> ${l}</label>`).join('');
+const pills = (key, list) => list.map(([k, l]) => `<label class="pill"><input type="radio" name="${key}" value="${k}"> ${l}</label>`).join('');
 const words = () => allItems().some(it => it.memory_text.trim());
+const ticked = n => document.querySelector(`input[name=${n}]:checked`)?.value || '';
+const LEAVE_OUT = 'Please leave out their name and story for now. You can <a href="mailto:ribbit@fourfrogs.family">ask us</a> how to proceed without sending either.';
 function teller() {
-  let b = $('forTold');
-  if (!b) { b = document.createElement('div'); b.id = 'forTold'; $('forBox').append(b); }
-  b.innerHTML = `<fieldset class="yn"><legend>They told me</legend><div class="row">${pills('told', HOW)}</div></fieldset>` + (words() ? `<b id="forSaidL">Their words</b><div id="forSaid" role="group" aria-labelledby="forSaidL" tabindex="0"></div><label class="chk"><input type="checkbox" id="forRead"> I read the words back to them, and they agreed</label><fieldset class="yn"><legend>If a keeper adds it to the archive</legend><div class="row">${pills('sign', SIGN)}</div></fieldset>` : '');
+  $('forOther').parentElement.lastChild.textContent = ' I’m sending this story for someone else.';
+  $('forBox').innerHTML = `<fieldset class="yn"><legend>Does the person who told the story live in the United States?</legend><div class="row">${pills('forUS', [['yes', 'Yes'], ['no', 'No'], ['unsure', 'I’m not sure']])}</div></fieldset>
+    <p id="forNo" role="status"></p>
+    <div id="forOkL" hidden><label class="chk"><input type="checkbox" id="forOk"> They gave me permission to send this story to the archive keepers for review.</label></div>
+    <div id="forTold" hidden><label for="forName">Their name</label><input id="forName" type="text" maxlength="120" autocomplete="off" aria-describedby="forNameH"><p class="mut" id="forNameH">For the keeper, who checks with them before showing it.</p>
+    <fieldset class="yn"><legend>They told me</legend><div class="row">${pills('told', HOW)}</div></fieldset>` + (words() ? `<b id="forSaidL">Their words</b><div id="forSaid" role="group" aria-labelledby="forSaidL" tabindex="0"></div><label class="chk"><input type="checkbox" id="forRead"> They checked these words and said they were right.</label><fieldset class="yn"><legend>How did they ask to be credited if the story is added?</legend><div class="row">${pills('sign', SIGN)}</div></fieldset>` : '') + '</div>';
   const s = $('forSaid'); if (!s) return;   // the words themselves, so they can be read out from here (as text, never as markup)
   s.textContent = allItems().map(it => it.memory_text.trim()).filter(Boolean).join('\n\n');
   Object.assign(s.style, { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxHeight: '40vh', overflow: 'auto', borderLeft: '3px solid', padding: '2px 0 2px 12px', margin: '6px 0 4px' });
 }
-const ticked = n => document.querySelector(`input[name=${n}]:checked`)?.value || '';
+// each answer opens the next. Taking one back forgets everything that came after it.
+$('forBox').addEventListener('change', e => {
+  if (e.target.name !== 'forUS' && e.target.id !== 'forOk') return;
+  const us = ticked('forUS'), okL = $('forOkL'), told = $('forTold');
+  $('forNo').innerHTML = us && us !== 'yes' ? LEAVE_OUT : ''; $('bErr').hidden = true;
+  okL.hidden = us !== 'yes'; if (okL.hidden) $('forOk').checked = false;
+  told.hidden = !$('forOk').checked;
+  if (told.hidden) told.querySelectorAll('input').forEach(i => { if (i.type === 'text') i.value = ''; else i.checked = false; });
+});
+// an older page kept a sending for someone else without these answers: it goes back to the form, where they are asked
+const unasked = () => !!D.on_behalf_of && !D.batch_id && !(D.on_behalf_of.permission === true && D.on_behalf_of.lives_in_us === true);
 $('send').addEventListener('click', () => {
   if (!allItems().length || undecided()) return;
   if (D.profile && allItems().some(it => !it.memory_text.trim() && !it.files.length)) {
     say('Write a few words or attach a file for each item.',true); $('more').open = true; $('fMem').focus(); return;
   }
   yn('qLiving', 'living'); yn('qKids', 'children');
-  $('forOther').checked = !!PREFS.forOther; $('forBox').hidden = !PREFS.forOther; $('forName').value = PREFS.forName || ''; $('forOk').checked = false; teller();
+  $('forOther').checked = false; $('forBox').hidden = true; teller();
   $('bErr').hidden = true; show('before'); shownAt = Date.now(); focusH('beforeH');
 });
-$('forOther').addEventListener('change', e => { $('forBox').hidden = !e.target.checked; if (e.target.checked) $('forName').focus(); });
+$('forOther').addEventListener('change', e => { if (!e.target.checked) teller(); $('forBox').hidden = !e.target.checked; $('bErr').hidden = true; if (e.target.checked) document.querySelector('input[name=forUS]').focus(); });
 $('back').addEventListener('click', () => { show('form'); $('send').focus(); });
 let shownAt = 0;   // Send now sits where Send was: a double tap must not answer for the person
 $('go').addEventListener('click', async () => {
@@ -688,12 +705,14 @@ $('go').addEventListener('click', async () => {
   const err = (t, el) => { $('bErr').textContent = t; $('bErr').hidden = false; (el || $('bErr')).focus(); };
   if (!living) return err('Please say whether any of it shows someone who is still living. “Not sure” is fine.', document.querySelector('input[name=living]'));
   if (!children) return err('Please say whether any of it shows a child. “Not sure” is fine.', document.querySelector('input[name=children]'));
-  const forOther = $('forOther').checked, forName = $('forName').value.trim();
-  if (forOther && !forName) return err('Please type the name of the person you’re adding this for.', $('forName'));
-  if (forOther && !$('forOk').checked) return err('Please tick that they asked you to do it for them.', $('forOk'));
+  const forOther = $('forOther').checked, us = ticked('forUS'), forName = $('forName').value.trim();
+  if (forOther && !us) return err('Please say whether the person who told the story lives in the United States.', document.querySelector('input[name=forUS]'));
+  if (forOther && us !== 'yes') return err('This can’t be sent for them yet. Nothing has left this device.', document.querySelector('input[name=forUS]:checked'));
+  if (forOther && !$('forOk').checked) return err('Please tick that they gave you permission. Without it, please don’t send their story.', $('forOk'));
+  if (forOther && !forName) return err('Please type the name of the person who told the story.', $('forName'));
   PREFS = {};
   if (hasContent(D.cur)) { putBack(); D.cur = newItem(nextKind()); }
-  D.privacy = { living, children }; D.on_behalf_of = forOther ? { name: forName, how: ticked('told') || 'other', ...(words() ? { read_back: !!$('forRead')?.checked, credit: ticked('sign') || 'ask' } : {}) } : null; D.status = 'sending'; await save();
+  D.privacy = { living, children }; D.on_behalf_of = forOther ? { name: forName, permission: true, lives_in_us: true, how: ticked('told') || 'other', ...($('forRead')?.checked ? { read_back: true } : {}), ...(ticked('sign') ? { credit: ticked('sign') } : {}) } : null; D.status = 'sending'; await save();
   run();
 });
 
@@ -1264,6 +1283,7 @@ async function guestBoot() {
   }
   if (!D.archive_id && D.status === 'editing') D.archive_id = TARGETS[0].id;   // only one family to choose from: more than one asks first
   arcs();
+  const again = D.status === 'sending' && unasked(); if (again) { D.status = 'editing'; D.on_behalf_of = null; await save(); }
   if (D.status === 'sending') { $('prog').textContent = 'Picking up where it stopped…'; run(); return; }
   if (new URLSearchParams(location.search).get('what') === 'date' && !D.profile && !hasContent(D.cur)) {
     D.cur.kind = 'date'; seedEvent(); const q = new URLSearchParams(location.search), m = +q.get('month'), d = +q.get('day');
@@ -1273,7 +1293,8 @@ async function guestBoot() {
   if (D.profile) profileForm(D.profile);
   // things kept from before belong to another family than the one this visit came from: ask, never move them
   if (wanted && kept && !D.profile && !D.batch_id && D.archive_id !== wanted.id) { const s = $('arc'); s.value = wanted.id; s.dispatchEvent(new Event('change')); }
-  if (allItems().length) say(`Your ${plural(allItems().length, 'thing')} from before ${allItems().length === 1 ? 'is' : 'are'} still here.`);
+  if (again) say('Nothing was sent yet. Please press Send: there is a new question about the person who told the story.', true);
+  else if (allItems().length) say(`Your ${plural(allItems().length, 'thing')} from before ${allItems().length === 1 ? 'is' : 'are'} still here.`);
   if (!(await FFQ.persistent())) say('This browser won’t keep pictures if the page closes. Send before you leave.', true);
 })().catch(e => { if (e?.code !== 'not_signed_in') throw e; });  // a changed session or key reloads the page (06 L-gs-a)
 }
