@@ -832,7 +832,8 @@ function watchAccess(sb, identity, check, invalidate, resume) {
         '<p class="mut">A keeper of this family will look at it. Nothing on the Wheel changes until they add it. You can see it under <a href="/account/">My account</a>.</p>' +
         '<div class="adds"><button type="button" class="link" id="ffwe-done2">Done editing</button></div>';
       $('ffwe-done2').onclick = function () { leave(true); }; $('ffwe-h').focus();
-    } else say(r2 && r2.status === 403 ? 'You can’t send suggestions to this family right now.' : 'That didn’t send. Press Send again; it won’t be sent twice.', true);
+    } else if (r2 && /^country_/.test(r2.data.error || '')) { say('We need to know which country you live in first. Open Add something to tell us, then come back and press Send again.', true); }
+    else say(r2 && r2.status === 403 ? 'You can’t send suggestions to this family right now.' : 'That didn’t send. Press Send again; it won’t be sent twice.', true);
   }
 
   /* ------------------------------------------------------------ Explore: relatives from the record in the card */
