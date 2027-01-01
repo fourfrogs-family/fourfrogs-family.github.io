@@ -14,13 +14,15 @@ function bigText(on) { document.documentElement.classList.toggle('ff-big', on); 
 try { bigText(localStorage.getItem('ff-bigger-text') === '1'); } catch { bigText(false); }
 $('big').addEventListener('click', () => { const on = !document.documentElement.classList.contains('ff-big'); try { localStorage.setItem('ff-bigger-text', on ? '1' : '0'); } catch {} bigText(on); });
 $('showPw').addEventListener('click', () => { const on = $('pw').type === 'password'; $('pw').type = on ? 'text' : 'password'; $('showPw').setAttribute('aria-pressed', String(on)); $('showPw').textContent = on ? 'Hide' : 'Show'; });
+const TERMS = '2027-01-01';   // the version of /terms/ this page shows; must match the database's current version
 const MSG = {
   not_usable: 'That invite didn’t work with this email. Check it’s the email your keeper used. If it still doesn’t work, the link may have been used or stopped: ask your keeper for a new one.',
   weak_password: 'Please choose a different password: at least 10 characters, with letters and numbers, and not a common one.',
   adult_required: 'Please tick “I’m 18 or older”. Younger family members join with a grown-up’s help.',
+  terms_required: 'Please read the Terms of Use and tick the box to agree.',
   rate_limited: 'Too many tries just now. Please wait a few minutes and try again.',
 };
-const FOCUS = { not_usable: 'email', weak_password: 'pw', adult_required: 'adult' };
+const FOCUS = { not_usable: 'email', weak_password: 'pw', adult_required: 'adult', terms_required: 'terms' };
 function err(t, id) { $('err').textContent = t; $('err').hidden = false; (id ? $(id) : $('err')).focus(); }
 $('f').addEventListener('submit', async e => {
   e.preventDefault(); $('err').hidden = true;
@@ -29,8 +31,9 @@ $('f').addEventListener('submit', async e => {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return err('Please type your email address, like name@example.com.', 'email');
   if (password.length < 10 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) return err('Your password needs at least 10 characters, with letters and numbers.', 'pw');
   if (!$('adult').checked) return err(MSG.adult_required, 'adult');
+  if (!$('terms').checked) return err(MSG.terms_required, 'terms');
   $('go').disabled = true; $('busy').textContent = 'Joining…';
-  const r = await FFF.fn('invite-signup', { code: CODE, email, password, name, adult: true });
+  const r = await FFF.fn('invite-signup', { code: CODE, email, password, name, adult: true, terms: TERMS });
   $('go').disabled = false; $('busy').textContent = '';
   if (!r.ok || !r.data.access_token) { const c = r.data.error; return err(MSG[c] || 'Couldn’t reach the archive. Check your connection and try again.', FOCUS[c]); }
   const sb = FFF.setStay($('stay').checked);
@@ -65,7 +68,7 @@ async function reset() {
     if (error || !data?.user?.email) return unavailable(expired);
     user = data.user;
   } catch { return unavailable('We couldn’t check this link.'); }
-  for (const id of ['name','adult','stay']) {
+  for (const id of ['name','adult','terms','stay']) {
     const el = $(id);
     (el.closest('label.chk') || el).hidden = true;
     const label = document.querySelector('label[for=' + id + ']');

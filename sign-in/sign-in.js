@@ -75,7 +75,10 @@ FFF.sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') FFF.signOu
 async function route() {
   const w = await FFF.where();
   if (w === 'admin') { $('busy').hidden = false; location.replace(adminPage()); return; }
-  if (w === 'account') { $('busy').hidden = false; dropAdminPage(); location.replace(next); return; }
+  if (w === 'account') { $('busy').hidden = false; dropAdminPage();
+    // Terms of Use still to agree to: My account asks, then sends the person on to where they were going
+    const ask = !/^\/account\//.test(next) && FFF.terms && await FFF.terms();
+    location.replace(ask ? '/account/?from=' + encodeURIComponent(next) + '#agree' : next); return; }
   show(w); const f = { signin: 'email', newpw: 'np1', mfa: 'code' }[w]; if (f && w !== 'signin') $(f).focus();
 }
 route();

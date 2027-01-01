@@ -1039,6 +1039,34 @@ function askCountry() {
   });
 }
 
+// ---------- the Terms of Use (platform 0064) ----------
+const TERMS = '2027-01-01';   // the page's effective date; the archive says which version it wants from someone it already knows
+const TERMS_LINK = '<a href="/terms/" target="_blank" rel="noopener" aria-label="Terms of Use, opens in a new tab">Terms of Use</a>';
+const termsBoxes = (a, b) => `<label class="chk"><input type="checkbox" id="${a}"> <span>I agree to the Four Frogs Family ${TERMS_LINK}.</span></label>` +
+  `<label class="chk"><input type="checkbox" id="${b}"> <span>I have the right to share this material and to let Four Frogs Family use it as described in the ${TERMS_LINK}.</span></label>`;
+function termsMissing(a, b, s) {   // both are needed, and each is its own answer
+  if (!$(a).checked) { $(s).textContent = 'Please tick that you agree to the Terms of Use.'; $(a).focus(); return true; }
+  if (!$(b).checked) { $(s).textContent = 'Please tick that you have the right to share this.'; $(b).focus(); return true; }
+  return false;
+}
+// Someone who can already add here but hasn't agreed to this version. Resolves once the archive has kept their answer.
+async function askTerms(version) {
+  const out = $('out'), h2 = out.querySelector('h2'), row = out.querySelector('.row');
+  const d = await FFQ.get(draftKey()).catch(() => null), kept = !!d && d.owner === owner && d.status !== 'sent' && (d.items?.length || hasContent(d.cur));
+  h2.textContent = 'Terms of Use'; h2.tabIndex = -1;
+  out.querySelector('p').textContent = 'Please read the Terms of Use and agree before you add something.' + (kept ? ' What you started is still on this device.' : '');
+  out.querySelector('p.mut').hidden = true; row.hidden = false; row.className = 'row gform';
+  row.innerHTML = termsBoxes('tAgree', 'tMine') + '<button type="button" id="tGo">Agree and continue</button><p id="tS" class="mut" role="status"></p>';
+  show('out'); h2.focus({ preventScroll: true });
+  return new Promise(resolve => $('tGo').addEventListener('click', async () => {
+    if (termsMissing('tAgree', 'tMine', 'tS')) return;
+    $('tGo').disabled = true; $('tS').textContent = 'One moment…';
+    const r = await cfn({ op: 'agree', version }); await sameSession();
+    if (r.ok) { $('gate').textContent = 'Opening…'; show('gate'); resolve(); return; }
+    $('tGo').disabled = false; $('tS').textContent = 'That didn’t work. Check your connection and try again.';
+  }));
+}
+
 // ---------- no account: which family, then a guest key ----------
 const CODE_OF = { 'georgeson-hiam': 'GH', 'harris-ledford-archive': 'HLA' };
 // Which family? Only from where this visit came from: a Wheel card link (?archive=GH), the page that sent them here
@@ -1137,7 +1165,7 @@ async function guestBoot() {
   row.innerHTML = (!sure ? '<fieldset class="gfam"><legend>Which family is this for?</legend>' + codes.map(c => `<label class="chk"><input type="radio" name="gfam" value="${esc(c)}"> ${esc(famName(c))}</label>`).join('') + '<button type="button" class="q" id="gOther">Another family</button></fieldset>' : '') +
     '<label for="gName">Your name</label><input id="gName" autocomplete="name" maxlength="120" required aria-describedby="gNameH"><p id="gNameH" class="mut">So the keeper knows who sent it.</p>' +
     '<label for="gRel">How are you related? <span class="mut">(optional)</span></label><input id="gRel" maxlength="80" autocomplete="off" placeholder="For example, a cousin">' + countryField('gWhere') +
-    '<label class="chk"><input type="checkbox" id="gMine"> These are mine to share, or I have permission</label>' +
+    termsBoxes('gTerms', 'gMine') +
     '<label class="chk"><input type="checkbox" id="gAdult"> I’m 18 or older</label>' +
     '<button type="button" id="gGo">Start adding</button><a class="btn q" href="/sign-in/?next=' + encodeURIComponent(returnTo()) + '">I have an account: sign in</a><p id="gS" class="mut" role="status"></p>';
   show('out');
@@ -1152,11 +1180,11 @@ async function guestBoot() {
       if (!$('gName').value.trim()) { $('gS').textContent = 'Please type your name, so the keeper knows who sent it.'; $('gName').focus(); return; }
       const at = $('gWhere');
       if (!at.value) { $('gS').textContent = 'Please choose the country you live in.'; at.focus(); return; }
-      if (!$('gMine').checked) { $('gS').textContent = 'Please tick that these are yours to share, or that you have permission.'; $('gMine').focus(); return; }
+      if (termsMissing('gTerms', 'gMine', 'gS')) return;
       if (!$('gAdult').checked) { $('gS').textContent = 'Please tick “I’m 18 or older”. Younger family members add things with a grown-up’s help.'; $('gAdult').focus(); return; }
       $('gGo').disabled = true; $('gS').textContent = 'One moment…';
       let r = null;
-      try { r = await fetch(FFF.url + '/functions/v1/contribute', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: FFF.key }, body: JSON.stringify({ op: 'guest_start', archive_code: code, adult: true, mine_to_share: true, country: at.value }), credentials: 'omit', referrerPolicy: 'no-referrer' }); } catch {}
+      try { r = await fetch(FFF.url + '/functions/v1/contribute', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: FFF.key }, body: JSON.stringify({ op: 'guest_start', archive_code: code, adult: true, mine_to_share: true, country: at.value, terms: TERMS }), credentials: 'omit', referrerPolicy: 'no-referrer' }); } catch {}
       const d = r ? await r.json().catch(() => ({})) : {};
       if (d.error === 'country_held') { countryHeld(picked(at), false, () => { row.className = 'row'; guestBoot().then(resolve); }); return; }
       if (!r || !r.ok || !d.guest_key) {
@@ -1206,6 +1234,7 @@ async function guestBoot() {
   if (D && D.owner === owner && D.status !== 'sent' && !TARGETS.some(a=>a.id===D.archive_id) && keptN()) { held(); return; }
   if (!TARGETS.length) { await nothingYet(); return; }
   if (t.data.country && t.data.country !== 'ok') { await askCountry(); await sameSession(); }   // an older archive function doesn't say: carry on
+  if (t.data.terms && t.data.terms.state === 'needed') { await askTerms(t.data.terms.version); await sameSession(); }   // the same: no answer means nobody is asked
   // the family this visit points at (card link, the page it came from, or the family card it arrived by)
   const from = GUEST ? { codes: [], sure: false } : guestCodes(), want = from.sure ? from.codes[0] : from.practice && TARGETS.some(a => a.code === 'MV') ? 'MV' : '';
   const wanted = want && TARGETS.find(a => a.code === want), sending = !!D && D.status === 'sending', kept = !!D && D.status === 'editing' && keptN() > 0;

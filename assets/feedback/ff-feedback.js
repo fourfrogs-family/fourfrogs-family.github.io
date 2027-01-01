@@ -332,6 +332,11 @@
     box.innerHTML = msg; box.hidden = false;
   }
 
+  // Where they live, asked once before a note goes (31 Dec 2026). Our email address stays in view either way.
+  function mayGo() {
+    return (window.FFCountry ? Promise.resolve() : new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '/ff-country.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }))
+      .then(function () { return window.FFCountry.check({ email: EMAIL }); });
+  }
   function send(f) {
     var note = f.note.value.trim(), name = f.name.value.trim(), contact = f.contact.value.trim();
     var err = f.querySelector('.fffd-err'); err.hidden = true;
@@ -345,6 +350,14 @@
     if (ctx && ctx.about) note = '[' + ctx.about + '] ' + note;   // a flag from a picture viewer says which picture
     var d = details();
     if (!ready) { location.href = mailHref(note, name, contact, d); return; }
+    var go = f.querySelector('.fffd-go'); go.disabled = true;
+    mayGo().then(function (yes) {
+      go.disabled = false; if (yes && dlg && dlg.contains(f)) post(f, note, name, contact, d);
+    }, function () {
+      go.disabled = false; fail(f, 'That didn\'t send. Try again, or write to <a href="mailto:' + esc(EMAIL) + '">' + esc(EMAIL) + '</a>.');
+    });
+  }
+  function post(f, note, name, contact, d) {
     var go = f.querySelector('.fffd-go');
     go.disabled = true; go.textContent = 'Sending…';
     var body = { kind: 'feedback', note: note, name: name, contact: contact, website: f.website.value,

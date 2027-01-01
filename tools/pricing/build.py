@@ -340,6 +340,7 @@ thanks = """<div class="box" role="status" tabindex="-1" id="ok">
 </div>"""
 
 # Founder card 14 Dec 2026, 9:35 am PT: during the family preview this page shows no prices.
+# Founder, 1 Jan 2027: the footer has no Prices link; prices are behind "Get one for your family", so this page links to them.
 FF_PRICE_LINE = ('' if FAMILY_PREVIEW else
                  f"Your archive costs less ({P['ff_build']} to build, then {P['month']} a month) and takes longer, because we build these when we have room. <a class=\"link\" href=\"/pricing/\">See all prices</a>")
 ff = f"""<section class="box" aria-labelledby="wl-h">
@@ -353,6 +354,7 @@ ff = f"""<section class="box" aria-labelledby="wl-h">
   <p class="wl-msg" id="wl-msg" role="status" aria-live="polite"></p>
   <div class="wl-trap" aria-hidden="true"><label for="wl-web">Leave this empty</label><input id="wl-web" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
  </form>
+ <p><a class="link" style="display:inline-flex;align-items:center;min-height:44px" href="/pricing/">See the prices</a></p>
 </section>"""
 
 # The form script is the waitlist page's own, unchanged except the no-email line below. It posts page=/family-and-friends/,
