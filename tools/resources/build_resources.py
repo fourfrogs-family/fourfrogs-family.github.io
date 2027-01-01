@@ -20,6 +20,7 @@ EXT = ('<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focus
 
 css = """
 /* Helpful guides, option B (1 Jan 2027). Headings with a thin line, no boxes round the content. */
+body .ffh-skip{min-height:44px;box-sizing:border-box}   /* the shared header draws it 43 px tall; take this out once that is fixed there */
 .hg{max-width:60em;margin:0 auto;padding:12px 0 32px}
 .ph{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;min-height:44px;margin:0 0 12px;border-bottom:1px solid var(--line)}
 .ph h1{margin:0;font:600 17px/1.3 Inter,system-ui,sans-serif;color:var(--purple)}
