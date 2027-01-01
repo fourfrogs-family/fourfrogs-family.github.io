@@ -988,14 +988,15 @@ const COUNTRY_CODES = 'ADAEAFAGAIALAMAOAQARASATAUAWAXAZBABBBDBEBFBGBHBIBJBLBMBNB
 function countryField(id) {
   let nm = c => c; try { const n = new Intl.DisplayNames(['en'], { type: 'region' }); nm = c => n.of(c) || c; } catch {}
   const o = c => `<option value="${c}">${esc(nm(c))}</option>`, rest = COUNTRY_CODES.filter(c => c !== 'US').sort((a, b) => nm(a).localeCompare(nm(b), 'en'));
-  return `<label for="${id}">The country you live in</label><select id="${id}" autocomplete="country" aria-describedby="${id}H"><option value="">Choose a country</option>${o('US')}${rest.map(o).join('')}</select><p id="${id}H" class="mut">We can’t take things from every country yet.</p>`;
+  return `<label for="${id}">Where do you live?</label><select id="${id}" autocomplete="country" aria-describedby="${id}H"><option value="">Choose a place</option>${o('US')}${rest.map(o).join('')}</select><p id="${id}H" class="mut">We ask because we can currently accept contributions only from approved places.</p>`;
 }
-// Not from there yet: said before anything is sent, with a way back for a wrong choice.
+// Not from there yet: said before anything is sent, with a way back for a wrong choice. Words: Counsel, 1 Jan 2027.
+const thePlace = n => /( Islands|Republic|Territor(y|ies))$|^(Philippines|Netherlands|Bahamas|Gambia|Maldives|Seychelles|Comoros|United |Isle )/.test(n) ? 'the ' + n : n;
 function countryHeld(name, kept, back) {
   const out = $('out'), h2 = out.querySelector('h2'), row = out.querySelector('.row');
-  h2.textContent = 'We can’t take things from your country yet'; h2.tabIndex = -1;
-  out.querySelector('p').textContent = `You chose ${name}. Nothing was sent, and we didn’t keep your answer.${kept ? ' What you started is still on this device.' : ''} You can still look around your family’s Wheel.`;
-  out.querySelector('p.mut').hidden = true; row.hidden = false; row.className = 'row'; row.innerHTML = '<button type="button" class="q" id="cBack">Choose a different country</button>';
+  h2.textContent = `We can’t accept contributions from ${thePlace(name)} yet`; h2.tabIndex = -1;
+  out.querySelector('p').textContent = `We did not accept your contribution.${kept ? ' What you started is still on this device.' : ''} If you have a family link, you can still open the pages you’re allowed to see.`;
+  out.querySelector('p.mut').hidden = true; row.hidden = false; row.className = 'row'; row.innerHTML = '<button type="button" class="q" id="cBack">Choose a different place</button>';
   show('out'); h2.focus({ preventScroll: true }); $('cBack').addEventListener('click', back);
 }
 const picked = s => s.options[s.selectedIndex].textContent;
@@ -1012,7 +1013,7 @@ function askCountry() {
       show('out'); h2.focus({ preventScroll: true });
       $('cGo').addEventListener('click', async () => {
         const s = $('cWhere'), name = picked(s);
-        if (!s.value) { $('cS').textContent = 'Please choose the country you live in.'; s.focus(); return; }
+        if (!s.value) { $('cS').textContent = 'Please choose where you live.'; s.focus(); return; }
         $('cGo').disabled = true; $('cS').textContent = 'One moment…';
         const r = await cfn({ op: 'country', country: s.value }); await sameSession();
         if (r.ok) { $('gate').textContent = 'Opening…'; show('gate'); resolve(); return; }
@@ -1164,7 +1165,7 @@ async function guestBoot() {
       if (prev) { guestUse(prev); $('gate').textContent = 'Opening…'; show('gate'); resolve(true); return; }
       if (!$('gName').value.trim()) { $('gS').textContent = 'Please type your name, so the keeper knows who sent it.'; $('gName').focus(); return; }
       const at = $('gWhere');
-      if (!at.value) { $('gS').textContent = 'Please choose the country you live in.'; at.focus(); return; }
+      if (!at.value) { $('gS').textContent = 'Please choose where you live.'; at.focus(); return; }
       if (termsMissing('gTerms', 'gMine', 'gS')) return;
       if (!$('gAdult').checked) { $('gS').textContent = 'Please tick “I’m 18 or older”. Younger family members add things with a grown-up’s help.'; $('gAdult').focus(); return; }
       $('gGo').disabled = true; $('gS').textContent = 'One moment…';
