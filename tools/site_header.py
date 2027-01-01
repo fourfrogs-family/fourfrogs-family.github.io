@@ -29,7 +29,7 @@ TASK = {
 }
 ZOOM = {'sign-in/index.html', 'app/index.html', '404.html'}   # no other Bigger text rule on these
 TIGHT = {'account/index.html', 'create-account/index.html', 'add/index.html', 'app/index.html'}
-FOOT = '''<!-- FF-FOOT --><footer class="ffh-foot"><p><a href="/about/">Hi, I’m Halley. I built this.</a><br>Four Frogs Family is a service of Halley Day L.L.C.</p><a href="/faq/">Help &amp; Contact</a><a href="/privacy/">Privacy notice</a></footer><!-- /FF-FOOT -->'''
+FOOT = '''<!-- FF-FOOT --><footer class="ffh-foot"><p><a href="/about/">Hi, I’m Halley. I built this.</a><br>Four Frogs Family is a service of Halley Day L.L.C.</p><a href="/faq/">Help &amp; Contact</a><a href="/privacy/">Privacy notice</a><a href="/terms/">Terms</a></footer><!-- /FF-FOOT -->'''
 
 
 def ver(rel):
