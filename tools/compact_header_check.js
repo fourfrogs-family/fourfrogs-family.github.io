@@ -30,8 +30,6 @@ const ROOT = path.resolve(__dirname, '..');
 const ALLOW = {
   'index.html': 'home page keeps one headline (§1, home page)',
   'migrations/': 'each close-up’s journey name is its content title (§1); the globe page hides its h1',
-  'our-philosophy/': 'founder’s verbatim essay; title is content (her call, flagged 14 Dec)',
-  'hello/': 'held birthday page (noindex), not in the site',
   'keeper/': 'sign-in form page: title and one short line (§2.5)',
   'sign-in/': 'sign-in form page: title and one short line (§2.5)',
   'pricing/thank-you/': 'short feedback after an action (§1 exception)',

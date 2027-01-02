@@ -2,7 +2,7 @@
      node tools/site_header_check.js [--shots DIR] */
 const { chromium } = require('playwright'), H = require('./add/harness'), path = require('path');
 const B = 'https://fourfrogs.family', shots = process.argv.includes('--shots') ? process.argv[process.argv.indexOf('--shots') + 1] : '';
-const FULL = ['/', '/404.html', '/about/', '/pricing/', '/pricing/thank-you/', '/gift/', '/our-philosophy/', '/resources/', '/resources/wet-or-damaged/', '/resources/photos-letters-and-keepsakes/', '/resources/copies-phones-and-tapes/', '/resources/family-stories/', '/resources/names-and-records/', '/resources/after-a-death/', '/resources/find-a-conservator/', '/resources/help-with-a-computer/', '/your-family/', '/family-and-friends/', '/privacy/', '/terms/', '/hello/', '/account/delete/', '/faq/', '/faq/ask/'];
+const FULL = ['/', '/404.html', '/about/', '/pricing/', '/pricing/thank-you/', '/gift/', '/our-philosophy/', '/resources/', '/resources/wet-or-damaged/', '/resources/photos-letters-and-keepsakes/', '/resources/copies-phones-and-tapes/', '/resources/family-stories/', '/resources/names-and-records/', '/resources/after-a-death/', '/resources/find-a-conservator/', '/resources/help-with-a-computer/', '/your-family/', '/family-and-friends/', '/privacy/', '/terms/', '/account/delete/', '/faq/', '/faq/ask/'];
 const TASK = ['/sign-in/', '/create-account/', '/join/', '/add/', '/app/'];
 (async () => {
   const b = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] }); let bad = 0; const ok = (l, c, got) => { if (!c) { bad++; console.log('FAIL ' + l + ' ' + JSON.stringify(got)); } };
