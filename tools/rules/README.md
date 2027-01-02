@@ -19,6 +19,7 @@ archives and the main site, and a pull request that breaks one turns red.
 | **SAYS** The pull request says what moves or looks different, and the rule it touches | 30 Dec | existing_checks.js, standing_rules.js | 31 Dec test: "nothing" fails when something moved, passes when nothing did |
 | **NAMES** Names keep whole in every script; no lone initials, doubled or invented surnames | 31 Dec; "The short name the family chose" (1 Jan 2027) | names_lead_test.js (archives), search_scripts_check.js (main site) | search_scripts_check: 5 failures on the file before main site 273, none after |
 | **ELSEWHERE** A change to how names, dates, places or sharing work says what a family elsewhere could lose | Teach Us: "Show it when a change is affected" (1 Jan 2027) | existing_checks.js | main site 273 and gh 391: red without the line, green with it. Main site 274 (app links): not asked |
+| **HEADS** No picture frame cuts off a head | "no bad cropping like this should happen" (2 Jan 2027) | heads_check.js, picture_heads_2jan.py (archives) | live 2 Jan, with the marks added: 80 places fail (mv 51, gh 18, hl 11); with the fix, none |
 | Words, links, versions, places, private things | each script's own header | the scripts in each archive's tools/ | |
 
 Every other `tools/` script with `--check` in an archive runs too. If one passes on the live version and not on the change, it is
@@ -67,6 +68,10 @@ must fail) and on the fix (it must pass), and add the row above. Then move the p
 
 The Wheel is also walked before its fonts arrive, because wider letters must not push it. A page that will not open, a button that
 is gone or a copy that is missing counts as "could not be checked", never as a pass.
+
+**A new picture** needs one line in the archive's tools/picture_heads.json: where the heads are, or that nobody is in it. Look at the
+picture; face finders took a forearm for a face. Until then it is shown whole and the check is red. HEADS can't see family-only
+pictures that load from the private store.
 
 **Not measured by a machine:** whether words are compelling, whether a page has a point of view, Safari, Firefox, real phones,
 and screen readers. 06 still looks at those. The logs are public, so nothing here prints page text or anyone's name.
