@@ -45,6 +45,8 @@ version stamps. "Nothing, because ..." is a fair answer:
 
 **Anything that would turn a pull request red is looked at twice**, on both versions, and counts only if it is there both times.
 What was seen once is listed, so a real fault that comes and goes is still visible.
+The older scripts are run a second time too. A complaint there is the page and the rule, not the words the page showed, so a changed
+footer word does not make an old complaint new. For the main site's header script the log names the page address and the rule.
 
 **Which result counts:** the one called "Standing rules" (in the archives "rules / Standing rules"). It is green only when all
 five parts are. A pull request that conflicts with main gets no run at all until the conflict is fixed, so its result stays
