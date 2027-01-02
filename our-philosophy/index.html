@@ -21,105 +21,34 @@
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="stylesheet" href="/fonts/fonts.css" />
 <style>
-/* Our Philosophy (MKT-PHILOSOPHY-001, founder-approved copy, 6 Dec 2026). Same statement blocks as About; self-hosted fonts. */
+/* Our Philosophy: Halley's own essay, word for word (founder-approved copy, 6 Dec 2026). Same look as About
+   (Halley's card, 2 Jan 2027: "A, and Hello opens About"): compact title row, one text size, no coloured box. */
 @font-face{font-family:"Grandstander";font-weight:700;font-display:swap;src:url("/grandstander-latin-ext-700-normal.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Grandstander";font-weight:700;font-display:swap;src:url("/grandstander-latin-700-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-:root{--purple:#351f38;--deep:#4a2f4e;--lav:#8a6a8d;--lime:#cad942;--green:#688243;--mustard:#d9982b;--orange:#c65c44;--cream:#f8f5ee;--ribbon:#f1e7cf;--ink:#1a161b;--soft:#3e3744;--line:#e2d9cb}
+:root{color-scheme:light;--purple:#351f38;--deep:#4a2f4e;--lime:#cad942;--ribbon:#f1e7cf;--page:#f8f5ee;--ink:#2a1a2c;--line:#e2d9cb}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--cream);color:var(--ink);font:400 17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
-a{color:var(--deep)}a:hover{color:var(--purple)}
-a,button{touch-action:manipulation}
-a:focus-visible,button:focus-visible{outline:3px solid var(--purple);outline-offset:3px}
-/* Focus ring: purple on light backgrounds (mustard was 2.3:1 on cream, under 3:1; 06 B-20, 11 Dec 2026); mustard stays on purple areas. */
-.top :focus-visible,.band :focus-visible,.middle :focus-visible,.st.dark :focus-visible{outline-color:var(--mustard)}
-h1,h2,h3{font-variation-settings:"SOFT" 100;margin:0;font-family:"Fraunces","Playfair Display",Georgia,serif;font-weight:700;line-height:1.15;color:var(--purple);text-wrap:balance}
-h1{font-size:48px}h2{font-size:30px}h3{font-size:24px}
-p{margin:0}
+body{margin:0;background:var(--page);color:var(--ink);font:400 17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{touch-action:manipulation}
+a:focus-visible{outline:3px solid var(--purple);outline-offset:3px}
 .top{background:var(--purple);position:sticky;top:0;z-index:50}
-html{scroll-padding-top:72px}
-@media (max-height:500px){.top{position:static}html{scroll-padding-top:0!important}}
-.top .in{max-width:1080px;margin:0 auto;padding:6px max(3vw,16px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.brand{color:#f4eee2;text-decoration:none;font:700 19px "Grandstander",system-ui,sans-serif;word-spacing:.22em;display:flex;align-items:center;gap:8px;min-height:44px}
-.topnav{display:flex;gap:6px;flex-wrap:wrap}
-.topnav a{color:#f4eee2;text-decoration:none;font:600 15px Inter,system-ui,sans-serif;min-height:44px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px}
-.topnav a:hover{background:var(--deep)}
-.topnav a[aria-current]{background:var(--lime);color:var(--purple)}
-@media (max-width:899px){html{scroll-padding-top:104px}.top .in{padding:4px 8px;gap:0;row-gap:0}.brand{font-size:17px;min-height:40px}.topnav{flex-wrap:nowrap;overflow-x:auto;gap:0;justify-content:space-between;width:100%;scrollbar-width:none}.topnav::-webkit-scrollbar{display:none}.topnav a{flex:none;font-size:15px;min-height:40px;padding:0 7px;white-space:nowrap}}
-.wrap{max-width:1080px;margin:0 auto;padding:0 max(3vw,16px)}
-section{padding:48px 0}
-.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding-top:56px}
-.eyebrow{font-size:15px;font-weight:600;color:var(--deep);letter-spacing:.02em;margin-bottom:10px}
-.lede{font-size:20px;line-height:1.55;color:var(--soft);margin-top:18px;max-width:34em}
+.top a:focus-visible,.band a:focus-visible{outline-color:var(--lime)}
+@media (max-height:500px){.top{position:static}}
+.top .in{max-width:1080px;margin:0 auto;padding:4px 16px}
+.brand{color:var(--ribbon);text-decoration:none;font:700 19px "Grandstander",system-ui,sans-serif;word-spacing:.22em;display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.wrap{max-width:1080px;margin:0 auto;padding:12px 16px 32px}
+.ph{display:flex;align-items:center;min-height:44px;margin:0 0 12px;border-bottom:1px solid var(--line)}
+h1{margin:0;font:700 20px/1.3 Inter,system-ui,sans-serif;color:var(--purple)}
+.letter{padding:12px 0 24px;display:grid;gap:24px;grid-template-columns:minmax(0,38em) minmax(0,1fr);align-items:start}
+.letter a:not(.btn){color:var(--purple);font-weight:600;text-underline-offset:3px;overflow-wrap:anywhere}.letter p{margin:0}.letter p+p{margin-top:12px}
 .frogs svg{display:block;width:100%;height:auto}
-.frog{animation:hop 5.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
-.frog:nth-of-type(2){animation-delay:-1.3s}.frog:nth-of-type(3){animation-delay:-2.6s}.frog:nth-of-type(4){animation-delay:-3.9s}
-@keyframes hop{0%,70%,100%{transform:translateY(0)}78%{transform:translateY(-14px)}86%{transform:translateY(0)}}
-.split{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
-.split p+p{margin-top:14px}
-.band2{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.four{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.four li{background:var(--cream);border:1px solid var(--line);border-radius:18px;padding:18px 16px;text-align:center}
-.four svg{width:56px;height:54px;display:block;margin:0 auto 8px}
-.four strong{display:block;font-size:17px;color:var(--purple)}
-.four span{font-size:15px;color:var(--soft)}
-.middle{margin-top:28px;background:var(--purple);color:#f4eee2;border-radius:22px;padding:28px 30px;display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center}
-.middle h3{color:#f4eee2}
-.middle p{color:#e9dfee;margin-top:8px}
-.middle svg{width:72px;height:70px}
-.pillars{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
-.pillars li{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 18px;display:flex;flex-direction:column;gap:6px;border-top:6px solid var(--c)}
-.pillars h3{font-size:24px}
-.pillars p{font-size:17px;color:var(--soft)}
-.commit{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:26px}
-.commit div{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 24px}
-.commit h3{font-size:24px;margin-bottom:6px}
-.commit p{color:var(--soft)}
-.everyone{text-align:center;max-width:44em;margin:0 auto}
-.everyone p{font-size:20px;color:var(--soft);margin-top:14px}
-.cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:26px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:999px;background:var(--purple);color:#fff;font:600 17px Inter,system-ui,sans-serif;text-decoration:none}
-.btn:hover{background:var(--deep);color:#fff}
-.btn.line{background:transparent;color:var(--purple);border:2px solid var(--purple)}
-.btn.line:hover{background:var(--purple);color:#fff}
-.signoff{margin-top:22px;font-size:15px;color:var(--soft)}
-.band{background:var(--purple);color:#f4eee2;text-align:center;padding:18px 16px 22px}
-.band a{color:#f4eee2;text-decoration:none;font:700 19px "Grandstander",system-ui,sans-serif;word-spacing:.22em;display:inline-flex;align-items:center;gap:10px}
-@media (max-width:900px){.pillars{grid-template-columns:repeat(2,1fr)}.pillars li:last-child{grid-column:1/-1}}
-@media (max-width:760px){h1{font-size:34px}h2{font-size:26px}.hero,.split{grid-template-columns:1fr;gap:24px}.hero{padding-top:36px}.frogs{max-width:420px}
-  .four{grid-template-columns:repeat(2,1fr)}.commit{grid-template-columns:1fr}.middle{grid-template-columns:1fr;text-align:left}section{padding:36px 0}.lede{font-size:17px}.everyone p{font-size:17px}}
-@media (max-width:480px){.pillars{grid-template-columns:1fr}.cta .btn{width:100%}}
-@media (prefers-reduced-motion: reduce){.frog{animation:none}}
-
-/* Short statements, no visible section headings (founder, 6 Dec 2026, 4:22 pm: "shorter blocks, not with headers, just broken up into small mission statements") */
-.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.hero{grid-template-columns:1.1fr .9fr;padding:56px 0 32px}
-.say{display:grid;gap:32px 40px;margin-top:36px}
-.say.two{grid-template-columns:1.3fr 1fr}
-.say.grid4{grid-template-columns:repeat(2,1fr)}
-/* Plain sections by default; .dark is the one block on the page that gets a colour (Design Bible 04 §10) */
-.st{padding:0;font:400 20px/1.5 "Fraunces","Playfair Display",Georgia,serif;color:var(--ink);text-wrap:pretty}
-.st.big{font-size:30px;line-height:1.3;color:var(--purple)}
-.st p{margin:0}
-.st.dark{padding:30px 32px;border-radius:20px;background:var(--purple);color:#f4eee2}
-.st.lime{color:var(--purple)}
-.frogrow{display:grid;gap:14px;align-content:center}
-.fr4{display:flex;gap:10px}
-.fr4 svg{width:52px;height:50px}
-.pil{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
-.pil li{border-top:6px solid var(--c);padding:12px 0 0;font-size:17px;line-height:1.45;color:var(--soft)}
-.pil b{display:block;font:700 24px "Fraunces","Playfair Display",Georgia,serif;color:var(--purple);margin-bottom:4px}
-.cta{margin-top:40px}
-.signoff{margin:20px 0 56px}
-@media (max-width:900px){.pil{grid-template-columns:repeat(2,1fr)}.pil li:last-child{grid-column:1/-1}}
-@media (max-width:760px){.say.two,.say.grid4{grid-template-columns:1fr}.st{font-size:19px}.st.big{font-size:24px}.st.dark{padding:24px 22px}.hero{grid-template-columns:1fr;padding:36px 0 20px}}
-@media (max-width:480px){.pil{grid-template-columns:1fr}}
-.lede{font-family:"Fraunces","Playfair Display",Georgia,serif;font-style:italic;font-weight:600;font-size:30px;color:var(--deep);margin-top:14px}
-.gen,.team{display:flex;align-items:flex-end;gap:10px;margin-bottom:10px}
-.gen svg:nth-child(1){width:64px;height:62px}.gen svg:nth-child(2){width:54px;height:52px}.gen svg:nth-child(3){width:44px;height:43px}.gen svg:nth-child(4){width:34px;height:33px}
-.team svg{width:48px;height:46px}
-.st.vis{display:grid;align-content:start}
-@media (max-width:760px){.lede{font-size:24px}}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 24px;border-radius:999px;border:2px solid var(--purple);color:var(--purple);font:600 17px/1.2 Inter,system-ui,sans-serif;text-decoration:none;text-align:center}
+.btn:hover{text-decoration:underline;text-underline-offset:3px}
+.band{background:var(--purple);text-align:center;padding:18px 16px 22px}
+.band a{color:var(--ribbon);text-decoration:none;font:700 19px "Grandstander",system-ui,sans-serif;word-spacing:.22em;display:inline-flex;align-items:center;gap:10px;min-height:44px}
+@media (max-width:760px){.letter{grid-template-columns:1fr;padding:8px 0 20px;gap:16px}.frogs{order:-1;max-width:220px}}
+@media (max-width:480px){.go .btn{width:100%}}
 </style>
 <link rel="stylesheet" href="/assets/app-mode/ff-app-mode.css?v=c0e8f6ed1797">
 <script src="/assets/app-mode/ff-app-mode.js?v=b58dea345a17"></script>
@@ -131,54 +60,34 @@ section{padding:48px 0}
 
 <!-- FF-HEADER --><a class="ffh-skip" href="#main">Skip to content</a>
 <header class="ffh" id="ffh"><a class="ffh-brand" href="/"><img src="/favicon.svg" alt="" width="30" height="30"><span>Four Frogs Family</span></a><nav id="ffh-nav" aria-label="Main"><ul><li><a href="/mustermann-vandersample/">Example family</a></li><li><a href="/resources/">Helpful guides</a></li><li><a href="/about/">About</a></li><li><a href="/faq/">Help</a></li><li><button type="button" data-ffh="big" aria-pressed="false">Bigger text</button></li><li><button type="button" data-ffh="prefs" aria-haspopup="dialog">Preferences</button></li></ul></nav><a class="ffh-in" href="/sign-in/">Sign in</a><button type="button" class="ffh-menu" aria-expanded="false" aria-controls="ffh-nav">Menu</button></header><!-- /FF-HEADER -->
-<main id="main" tabindex="-1">
-<div class="wrap">
-
-<section class="hero" aria-labelledby="h-top">
+<main id="main" tabindex="-1" class="wrap">
+<div class="ph"><h1>Everyone&rsquo;s story is interesting.</h1></div>
+<article class="letter">
   <div>
-    <h1 id="h-top">Everyone&rsquo;s story is interesting.</h1>
-    <p class="lede">We all notice different things.</p>
+    <p>We all notice different things.</p>
+    <p>We like knowing things. Where people lived, what they did for a living, why they moved halfway across the world and who decided that a particular piece of furniture was worth taking with them. Sometimes the interesting question is why they only moved down the street.</p>
+    <p>We like knowing where our information came from, too. Sometimes we have an answer. Sometimes we have three answers. Sometimes we have a photograph and absolutely no idea who&rsquo;s in it. The things we don&rsquo;t know belong in the story just as much as the things we do.</p>
+    <p>People are complicated. They make good decisions and terrible ones, occasionally on the same afternoon. A person can have a history worth understanding even if they didn&rsquo;t live an admirable life. The difficult parts of someone&rsquo;s life deserve care.</p>
+    <p>And family history isn&rsquo;t only about the people we&rsquo;re related to. Places, communities, friendships and traditions can be just as much a part of our heritage. We want to make history interesting to people who have spent forty years researching it and people who have never given it much thought. They don&rsquo;t necessarily want to know the same things. That&rsquo;s fine.</p>
+    <p>We also don&rsquo;t think someone should have to be particularly good with technology to learn about their own family. We&rsquo;re building with different ages, abilities, languages and ways of learning in mind. There&rsquo;s still plenty for us to learn.</p>
+    <p>Not everything worth keeping needs to be shared. Being related to someone doesn&rsquo;t mean we&rsquo;re entitled to know everything about them. We believe people should have a say in what happens to their information and be able to keep a copy of their own history.</p>
+    <p>A handwritten recipe might tell us very little about the history of the world. It might tell us quite a lot about a Tuesday in someone&rsquo;s house. We think both are worth knowing.</p>
+    <p>We&rsquo;ll show you what we find interesting. What you find interesting is entirely up to you.</p>
+    <p>Made with every generation in mind.<br>Made with every person in mind.<br>Built for everywhere.</p>
+    <div class="go"><a data-btn="philosophy-waitlist" class="btn" href="/your-family/#waitlist">Join the waitlist</a></div>
   </div>
   <div class="frogs">
-    <svg viewBox="-28 0 476 220" role="img" aria-label="Four frogs sitting together on a lavender branch">
+    <svg viewBox="-28 66 476 130" role="img" aria-label="Four frogs sitting together on a lavender branch">
       <path d="M8 178 C110 160 300 162 412 176" fill="none" stroke="#8a6a8d" stroke-width="14" stroke-linecap="round"/>
       <use href="/leaves.svg#leaf-tip-left" x="8" y="178"/>
       <use href="/leaves.svg#leaf-tip-right" x="412" y="176"/>
-      <g class="frog" style="--c:#688243;--f:#556b36"><use href="#frogsym" x="34" y="96" width="76" height="74"/></g>
-      <g class="frog" style="--c:#d9982b;--f:#b07b20"><use href="#frogsym" x="124" y="80" width="88" height="86"/></g>
-      <g class="frog" style="--c:#cad942;--f:#a9b636"><use href="#frogsym" x="226" y="96" width="76" height="74"/></g>
-      <g class="frog" style="--c:#c65c44;--f:#a64a36"><use href="#frogsym" x="314" y="116" width="58" height="56"/></g>
+      <g style="--c:#688243;--f:#556b36"><use href="#frogsym" x="34" y="96" width="76" height="74"/></g>
+      <g style="--c:#d9982b;--f:#b07b20"><use href="#frogsym" x="124" y="80" width="88" height="86"/></g>
+      <g style="--c:#cad942;--f:#a9b636"><use href="#frogsym" x="226" y="96" width="76" height="74"/></g>
+      <g style="--c:#c65c44;--f:#a64a36"><use href="#frogsym" x="314" y="116" width="58" height="56"/></g>
     </svg>
   </div>
-
-</section>
-
-<h2 class="sr">What we believe</h2>
-<div class="say">
-  <p class="st big dark">We like knowing things. Where people lived, what they did for a living, why they moved halfway across the world and who decided that a particular piece of furniture was worth taking with them. Sometimes the interesting question is why they only moved down the street.</p>
-</div>
-<div class="say grid4">
-  <p class="st">We like knowing where our information came from, too. Sometimes we have an answer. Sometimes we have three answers. Sometimes we have a photograph and absolutely no idea who&rsquo;s in it. The things we don&rsquo;t know belong in the story just as much as the things we do.</p>
-  <p class="st">People are complicated. They make good decisions and terrible ones, occasionally on the same afternoon. A person can have a history worth understanding even if they didn&rsquo;t live an admirable life. The difficult parts of someone&rsquo;s life deserve care.</p>
-  <p class="st">And family history isn&rsquo;t only about the people we&rsquo;re related to. Places, communities, friendships and traditions can be just as much a part of our heritage. We want to make history interesting to people who have spent forty years researching it and people who have never given it much thought. They don&rsquo;t necessarily want to know the same things. That&rsquo;s fine.</p>
-  <p class="st">We also don&rsquo;t think someone should have to be particularly good with technology to learn about their own family. We&rsquo;re building with different ages, abilities, languages and ways of learning in mind. There&rsquo;s still plenty for us to learn.</p>
-</div>
-<div class="say">
-  <p class="st">Not everything worth keeping needs to be shared. Being related to someone doesn&rsquo;t mean we&rsquo;re entitled to know everything about them. We believe people should have a say in what happens to their information and be able to keep a copy of their own history.</p>
-</div>
-<div class="say">
-  <p class="st big lime">A handwritten recipe might tell us very little about the history of the world. It might tell us quite a lot about a Tuesday in someone&rsquo;s house. We think both are worth knowing.</p>
-</div>
-<div class="say">
-  <p class="st big">We&rsquo;ll show you what we find interesting. What you find interesting is entirely up to you.</p>
-</div>
-
-<div class="cta">
-  <a data-btn="philosophy-waitlist" class="btn" href="/your-family/#waitlist">Join the waitlist</a>
-</div>
-<p class="signoff">Made with every generation in mind.<br>Made with every person in mind.<br>Built for everywhere.</p>
-
-</div>
+</article>
 </main>
 
 <footer class="band">
