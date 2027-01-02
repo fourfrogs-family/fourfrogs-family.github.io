@@ -1,1 +1,2 @@
 Sitemap: https://fourfrogs.family/sitemap.xml
+Sitemap: https://fourfrogs.family/faq/sitemap.xml
