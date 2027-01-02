@@ -57,8 +57,8 @@ const list = f => fs.readFileSync(path.join(ROOT, f), 'utf8').match(/CODES = '([
       await page.goto(`${B}/${a ? a + '/' : ''}${F.page}`); await F.send(page); await D.waitFor();
       say(!S.sent.length && !S.asked.length, T + 'asks before anything is sent', [S.sent.length, S.asked]); await shot('ask');
       say(await page.evaluate(() => { const r = document.querySelector('dialog.ffc').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; }), T + 'fits the screen');
-      await D.locator('.ffc-go').click(); say(/choose the country/.test(await D.textContent()), T + 'asks when left empty');
-      await D.locator('select').selectOption('PH'); await D.locator('.ffc-go').click(); await D.locator('text=your country yet').waitFor(); await shot('held');
+      await D.locator('.ffc-go').click(); say(/choose where you live/.test(await D.textContent()), T + 'asks when left empty');
+      await D.locator('select').selectOption('PH'); await D.locator('.ffc-go').click(); await D.locator('text=/accept contributions from .+ yet/').waitFor(); await shot('held');
       say(!S.sent.length && /Philippines/.test(await D.textContent()) && await page.evaluate(() => !localStorage.getItem('ff-country')), T + 'not approved: told, nothing sent, not remembered', S.sent);
       if (F.mail) say(await D.locator('a').evaluate(x => [...new Set([...x.childNodes].filter(n => n.nodeType === 3).flatMap(n => { const r = document.createRange(); r.selectNode(n); return [new Set([...r.getClientRects()].map(q => Math.round(q.top))).size]; }))].join() === '1' && /<wbr>/.test(x.innerHTML)), T + 'the address breaks only after the @'); if (F.mail) say(await D.locator('a[href="mailto:ribbit@fourfrogs.family"]').isVisible(), T + 'our email address is in view');
       await page.keyboard.press('Escape'); await D.waitFor({ state: 'detached' }); say(!S.sent.length, T + 'Escape closes it and sends nothing');
@@ -68,7 +68,7 @@ const list = f => fs.readFileSync(path.join(ROOT, f), 'utf8').match(/CODES = '([
       for (let i = 0; i < 40 && !S.sent.length; i++) await page.waitForTimeout(100);
       say(S.sent.length === 1, T + 'approved: sent once', S.sent.length); say(!/ff-country|"country"/.test(S.sent.join()), T + 'the country is not in what is sent');
       if (name === 'Mysteries answer') { await page.reload(); await F.send(page); for (let i = 0; i < 40 && S.sent.length < 2; i++) await page.waitForTimeout(100); say(S.sent.length === 2 && !await D.count(), T + 'asked only once on this device', S.sent.length);
-        S.closed = true; await page.reload(); await F.send(page); await D.locator('text=your country yet').waitFor(); say(S.sent.length === 2, T + 'approval withdrawn: held at once'); }
+        S.closed = true; await page.reload(); await F.send(page); await D.locator('text=/accept contributions from .+ yet/').waitFor(); say(S.sent.length === 2, T + 'approval withdrawn: held at once'); }
     } catch (e) { say(false, T + e.message.split('\n').slice(0, 3).join(' '), [S.asked, S.sent.length]); }
     say(!errs.length, T + 'no page errors', errs); await c.close();
   };

@@ -78,6 +78,20 @@ def summary(a, q=None):
     first = re.split(r'(?<=[.?!])\s', a.strip().split('\n\n')[0], maxsplit=1)[0]   # never runs into a list of steps
     return first
 
+def describe(q):
+    """What a search result shows under the title: the answer's own opening sentences, not just "Yes." (1 Jan 2027)."""
+    if q.get('sum'):   # written to stand alone: the price never appears without "Payments are paused for now."
+        return q['sum']
+    text = re.sub(r'\s+', ' ', re.sub(r'(?m)^- ', '', q['a'])).strip()
+    out = ''
+    for s in re.split(r'(?<=[.?!])\s', text):
+        if out and len(out) + 1 + len(s) > 160:
+            break
+        out = (out + ' ' + s).strip()
+        if len(out) >= 110:
+            break
+    return out
+
 def linkify(text):
     t = esc(text)
     t = t.replace(EMAIL, '<a href="mailto:%s">%s</a>' % (EMAIL, EMAIL))
@@ -194,7 +208,7 @@ def main():
                 '<p class="teach"><a href="/faq/ask/">Suggest a correction</a></p></article>'
                 '<section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Related questions</h2><ul class="cards two">%s</ul></section>') % (
             esc(q['q']), paras(q['a']), ''.join(card(x['url'], x['q'], summary(x['a'], x)) for x in rel))
-        write(os.path.join(OUT, 'q', q['slug'], 'index.html'), page('%s | Help | Four Frogs Family' % q['q'], summary(q['a'], q), body, back('/faq/%s/' % TSLUG[q['topic']], 'Back to %s' % q['topic'], True), q['url']))
+        write(os.path.join(OUT, 'q', q['slug'], 'index.html'), page('%s | Help | Four Frogs Family' % q['q'], describe(q), body, back('/faq/%s/' % TSLUG[q['topic']], 'Back to %s' % q['topic'], True), q['url']))
     # ask
     opts = ''.join('<option>%s</option>' % esc(t) for t, _ in TOPICS)
     body = ('<section class="ask"><h1 class="ph">Send us a question</h1><p class="ask-note">Tell us which page you were on and what you were trying to do. Please leave out passwords, sign-in codes, payment details, and private family records.</p>'
@@ -208,6 +222,11 @@ def main():
             '<p class="addr">This opens a draft in your own email app with your note filled in. Nothing is sent until you send it there. Or write to us directly at <a href="mailto:%s">%s</a>.</p>'
             '</form></section>') % (EMAIL, opts, EMAIL, EMAIL)
     write(os.path.join(OUT, 'ask', 'index.html'), page('Send us a question | Four Frogs Family', 'Email a question to the Four Frogs Family team. No account is required.', body, back('/faq/', 'Back to all questions'), '/faq/ask/'))
+    # The Help pages' own list for search engines, rebuilt here so a hidden or new question never leaves it out of date.
+    # robots.txt names it beside /sitemap.xml (tools/sitemap.py writes that one, for every other page).
+    urls = ['/faq/'] + ['/faq/%s/' % g[2] for g in groups] + [q['url'] for q in PUB] + ['/faq/ask/']
+    write(os.path.join(OUT, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+          + ''.join('  <url><loc>https://fourfrogs.family%s</loc></url>\n' % u for u in urls) + '</urlset>\n')
     # version tags for the shared css/js
     import hashlib
     cv = hashlib.sha1(open(os.path.join(OUT, 'faq.css'), 'rb').read()).hexdigest()[:8]

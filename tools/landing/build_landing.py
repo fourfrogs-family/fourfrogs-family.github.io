@@ -219,8 +219,18 @@ GLIMPSE = '''<figure class="glimpse"><div class="stage"><img src="/assets/home/e
 
 head = h[:h.index('<style>')]
 head = head.replace('<title>Four Frogs Family</title>', '<title>Four Frogs Family</title>\n<link rel="stylesheet" href="/fonts/fonts.css">\n<link rel="stylesheet" href="/assets/engine/tokens/v1.0.0/ff-tokens.css">')
-desc = 'Four Frogs Family is building a new way to preserve and explore family history. Explore an example family, or join the waitlist to bring your own.'
+# What Google shows (1 Jan 2027): the welcome's own sentence, the site's name, and one address for the home page.
+desc = 'We build your family a website for your photos, stories and the places you’ve called home. Explore an example family, or join the waitlist.'
 head = re.sub(r'(name="description" content=")[^"]*', r'\g<1>' + desc, head)
+head = head.replace('<title>Four Frogs Family</title>', '<title>Four Frogs Family: a website for your family’s photos and stories</title>\n<link rel="canonical" href="https://fourfrogs.family/">')
+head = head.replace('<meta property="og:type"', '<meta property="og:site_name" content="Four Frogs Family">\n<meta property="og:type"', 1)
+head += '''<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebSite","@id":"https://fourfrogs.family/#website","name":"Four Frogs Family","url":"https://fourfrogs.family/","publisher":{"@id":"https://fourfrogs.family/#organization"}},
+{"@type":"Organization","@id":"https://fourfrogs.family/#organization","name":"Four Frogs Family","url":"https://fourfrogs.family/","logo":"https://fourfrogs.family/apple-touch-icon.png"}
+]}
+</script>
+'''
 
 page = f'''{head}<style>
 {fontface}{wm_css}{CSS}{CSS_B if look == 'b' else ''}
