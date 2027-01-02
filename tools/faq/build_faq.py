@@ -80,6 +80,8 @@ def summary(a, q=None):
 
 def describe(q):
     """What a search result shows under the title: the answer's own opening sentences, not just "Yes." (1 Jan 2027)."""
+    if q.get('sum'):   # written to stand alone: the price never appears without "Payments are paused for now."
+        return q['sum']
     text = re.sub(r'\s+', ' ', re.sub(r'(?m)^- ', '', q['a'])).strip()
     out = ''
     for s in re.split(r'(?<=[.?!])\s', text):
