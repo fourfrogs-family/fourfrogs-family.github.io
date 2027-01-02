@@ -16,7 +16,7 @@ body.faq{margin:0;background:#F8F5EE;color:#2A1A2C;font:400 17px/1.6 Inter,syste
 .sub{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 24px;background:#F1E7CF;border-bottom:1px solid #E4DCCF}
 .sub .sp{flex:1}
 .faq .sub h1.ph{border:0;padding:0}
-.sub .ask-us{flex:none}
+.sub .ask-us{flex:none;border-radius:10px;font-weight:600;font-size:15px}
 .search{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
 .search[hidden]{display:none}
 .search label{flex:1 0 100%;font-weight:600;font-size:15px}
