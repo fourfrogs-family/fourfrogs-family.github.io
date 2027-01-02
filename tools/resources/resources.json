@@ -59,7 +59,8 @@
      "_limits": "Last reviewed 15 August 2016; text dates from 1993.",
      "boost": 2
     }
-   ]
+   ],
+   "about": "What to do with wet or damaged family photos, letters and books, starting with your own safety after a flood."
   },
   {
    "id": "photos-letters-and-keepsakes",
@@ -135,7 +136,8 @@
      "keywords": "book books paper papers leaflet bible",
      "checked": "1 January 2027"
     }
-   ]
+   ],
+   "about": "How to store old family photos, albums, negatives, letters and heirlooms, and keep the story that goes with them."
   },
   {
    "id": "copies-phones-and-tapes",
@@ -233,7 +235,8 @@
      "checked": "1 January 2027",
      "note": "Technical in places. Copying services charge."
     }
-   ]
+   ],
+   "about": "How to copy old photos with a scanner or phone, and what to do with VHS tapes, sound recordings and film reels."
   },
   {
    "id": "family-stories",
@@ -285,7 +288,8 @@
      "checked": "1 January 2027",
      "note": "A longer guide, written for interviewers."
     }
-   ]
+   ],
+   "about": "Easy ways to start a family story with a relative, and how to record one with their permission."
   },
   {
    "id": "names-and-records",
@@ -349,7 +353,8 @@
      "Where large groups of people moved, and when.",
      "migration migrations immigration emigrate moved"
     ]
-   ]
+   ],
+   "about": "First steps for family names and old records: unnamed faces, old handwriting, dates that disagree and US records."
   },
   {
    "id": "after-a-death",
@@ -412,7 +417,8 @@
       "uk"
      ]
     }
-   ]
+   ],
+   "about": "Small first steps after a death in the family, and official pages on who to tell in the United States and the UK."
   },
   {
    "id": "find-a-conservator",
@@ -501,7 +507,8 @@
       "ie"
      ]
     }
-   ]
+   ],
+   "about": "Where to find a conservator to repair a damaged photograph, book or keepsake, by country."
   },
   {
    "id": "help-with-a-computer",
@@ -577,7 +584,8 @@
       "au"
      ]
     }
-   ]
+   ],
+   "about": "Short beginner lessons for computers, email and the web, and where to find help in the UK and Australia."
   }
  ]
 }

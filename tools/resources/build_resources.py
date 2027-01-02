@@ -104,7 +104,7 @@ for t in topics:
         moved[f'r{i["rec"]}'] = url + f'#r{i["rec"]}'
         name = i['title'] if t['id'] != 'find-a-conservator' else 'Find a conservator: ' + i['title']
         index.append({'t': name, 's': i['by'], 'u': url + f'#r{i["rec"]}', 'k': i['keywords'], 'b': 1, **({'w': i['boost']} if i.get('boost') else {}), **({'p': i['places']} if i.get('places') else {})})
-    page(f'resources/{t["id"]}/', t['title'] + ' | Helpful guides', t['step'] + ' ' + t['open'][0], m)
+    page(f'resources/{t["id"]}/', t['title'] + ' | Helpful guides | Four Frogs Family', t['about'], m)   # about = what search engines show; it is not on the page
 moved['r2'] = '/faq/q/what-about-negatives-and-slides/'
 
 m = ('<div class="ph"><h1>Helpful guides</h1></div>\n'
@@ -154,6 +154,6 @@ f.addEventListener('focusout',function(ev){if(ev.relatedTarget&&!f.contains(ev.r
 })();
 </script>
 """ % (json.dumps(moved), json.dumps(index, ensure_ascii=False).replace('</', '<\\/'))
-page('resources/', 'Helpful guides | Four Frogs Family', DESC, m, js)
+page('resources/', 'Helpful guides for family photos, papers and stories | Four Frogs Family', DESC, m, js)
 subprocess.run([sys.executable, os.path.join(root, 'tools/site_header.py')], check=True)
 print('resources:', len(topics), 'topics,', sum(len(t['out']) for t in topics), 'outside sources')
