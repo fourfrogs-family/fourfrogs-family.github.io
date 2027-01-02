@@ -52,21 +52,21 @@
       if (!words.length) return { hits: [] };
       var all = [], some = [];
       idx.forEach(function (x) {
-        var score = 0, n = 0, strong = 0;
+        var score = 0, n = 0, strong = 0, named = words.every(function (w) { return inside(x.t1, w); });
         // a phrase people use for this answer, word for word, comes first
         x.o.forEach(function (p) { if (p.length === words.length && words.every(function (w) { return inside(p, w); })) score = 40; });
         words.forEach(function (w) {
           var s = inside(x.t1, w) ? 8 : inside(x.o1, w) ? 6 : inside(x.k1, w) ? 1 : 0;
           if (s) n++; if (s > 1) strong++; score += s;
         });
-        var h = { x: x, s: score, strong: strong };
+        var h = { x: x, s: score, strong: strong, named: named };
         if (n === words.length) all.push(h); else if (strong && strong * 2 >= words.length) some.push(h);
       });
       var by = function (a, b) { return b.s - a.s; };
       if (all.length) {
         all.sort(by);
-        // words that only turn up in passing are left out once a real match exists
-        if (all[0].strong) all = all.filter(function (h) { return h.strong && h.s > all[0].s * .3; });
+        // answers that only mention the words are left out once a real match exists; one with the words in its own title never is (06 F-hs-a)
+        if (all[0].strong) all = all.filter(function (h) { return h.named || h.strong && h.s > all[0].s * .3; });
         return { near: !all[0].strong, hits: all.slice(0, 8).map(function (h) { return h.x; }) };
       }
       return { near: true, hits: some.sort(by).slice(0, 4).map(function (h) { return h.x; }) };

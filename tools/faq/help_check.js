@@ -36,6 +36,11 @@ const FIRST = {   // what people typed in Council's 35 searches -> part of the f
       await p.fill('#q', q); await p.press('#q', 'Enter');
       const g = await p.evaluate(() => ({ t: [...document.querySelectorAll('#results .card h3')].map(x => x.textContent), ask: !!document.querySelector('.count a[href="/faq/ask/"]'), tasks: document.querySelector('.tasks').offsetHeight > 0 }));
       say(g.tasks && (want ? (g.t[0] || '').includes(want) : !g.t.length && g.ask), 'search: ' + q, g); }
+    // a word from an answer's own title always shows that answer (06 F-hs-a), unless more than eight have it
+    const lost = await p.evaluate(async () => { const q = document.getElementById('q'), f = document.querySelector('.search'), out = [], stop = /^(what|when|where|will|with|does|have|from|that|them|they|this|your|dont|isnt|doesnt|cant|someone|something|just|there)$/;
+      for (const x of JSON.parse(document.getElementById('faq-index').textContent)) for (const w of x.t.toLowerCase().replace(/[\u2019']/g, '').split(/[^a-z]+/)) { if (w.length < 4 || stop.test(w)) continue;
+        q.value = w; f.requestSubmit(); const g = [...document.querySelectorAll('#results .card')].map(a => a.getAttribute('href')); if (!g.includes(x.u) && g.length < 8) out.push(w + ': ' + x.t); } return out; });
+    say(!lost.length, 'a word from a title shows that answer', lost);
     await p.fill('#q', 'locked out'); await p.press('#q', 'Enter'); await p.click('#results .card'); await p.goBack();
     say(await p.inputValue('#q') === 'locked out' && await p.isVisible('#results'), 'Back shows the same search'); await c.close(); }
   // every Help page kind: nothing sideways, nothing small, Ask us in one place
