@@ -13,6 +13,7 @@ window.FFCountry = (function () {
   function keep(c) { try { if (c) localStorage.setItem(STORE, c); else localStorage.removeItem(STORE); } catch (e) {} }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function nameOf(c) { try { return new Intl.DisplayNames(['en'], { type: 'region' }).of(c) || c; } catch (e) { return c; } }
+  function thePlace(n) { return /( Islands|Republic|Territor(y|ies))$|^(Philippines|Netherlands|Bahamas|Gambia|Maldives|Seychelles|Comoros|United |Isle )/.test(n) ? 'the ' + n : n; }
   // -> 'ok' | 'held' | 'busy' | 'no'
   function ask(c) {
     var stop = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (stop) stop.abort(); }, 15000);
@@ -41,17 +42,17 @@ window.FFCountry = (function () {
       d.addEventListener('keydown', function (e) { e.stopPropagation(); });
       d.addEventListener('click', function (e) { e.stopPropagation(); });
       function form(msg, c) {
-        d.innerHTML = '<h2 id="ffc-h" tabindex="-1">Before this goes</h2><p>We ask everyone this once.</p><label for="ffc-c">The country you live in</label>' +
-          '<select id="ffc-c" autocomplete="country" aria-describedby="ffc-n"><option value="">Choose a country</option>' +
+        d.innerHTML = '<h2 id="ffc-h" tabindex="-1">Before this goes</h2><p>We ask everyone this once.</p><label for="ffc-c">Where do you live?</label>' +
+          '<select id="ffc-c" autocomplete="country" aria-describedby="ffc-n"><option value="">Choose a place</option>' +
           ['US'].concat(CODES.filter(function (x) { return x !== 'US'; }).sort(function (a, b) { return nameOf(a).localeCompare(nameOf(b), 'en'); }))
             .map(function (x) { return '<option value="' + x + '">' + esc(nameOf(x)) + '</option>'; }).join('') + '</select>' +
-          '<p id="ffc-n">We can\u2019t take things from every country yet.</p><p class="ffc-e" role="alert"></p>' + mail +
+          '<p id="ffc-n">We ask because we can currently accept contributions only from approved places.</p><p class="ffc-e" role="alert"></p>' + mail +
           '<div class="ffc-r"><button type="button" class="ffc-go">Send</button><button type="button" class="ffc-x">Not now</button></div>';
         if (c) $('select').value = c; $('.ffc-e').textContent = msg || '';
         $('.ffc-x').addEventListener('click', function () { finish(false); });
         $('.ffc-go').addEventListener('click', function () {
           var v = $('select').value, go = $('.ffc-go'), er = $('.ffc-e'); er.textContent = '';
-          if (!v) { er.textContent = 'Please choose the country you live in.'; $('select').focus(); return; }
+          if (!v) { er.textContent = 'Please choose where you live.'; $('select').focus(); return; }
           go.disabled = true;
           ask(v).then(function (r) {
             if (r === 'ok') { keep(v); okNow = true; finish(true); return; }
@@ -61,8 +62,8 @@ window.FFCountry = (function () {
         });
       }
       function held(v) {
-        d.innerHTML = '<h2 id="ffc-h" tabindex="-1">We can\u2019t take things from your country yet</h2><p>You chose ' + esc(nameOf(v)) + '. Nothing was sent, and we didn\u2019t keep your answer. You can still look around' + (mail ? '.' : ' your family\u2019s Wheel.') + '</p>' + mail +
-          '<div class="ffc-r"><button type="button" class="ffc-go">Close</button><button type="button" class="ffc-b">Choose a different country</button></div>';
+        d.innerHTML = '<h2 id="ffc-h" tabindex="-1">We can\u2019t accept contributions from ' + esc(thePlace(nameOf(v))) + ' yet</h2><p>We did not accept your contribution. If you have a family link, you can still open the pages you\u2019re allowed to see.</p>' + mail +
+          '<div class="ffc-r"><button type="button" class="ffc-go">Close</button><button type="button" class="ffc-b">Choose a different place</button></div>';
         $('.ffc-go').addEventListener('click', function () { finish(false); });
         $('.ffc-b').addEventListener('click', function () { form(); $('select').focus(); });
         $('h2').focus();
