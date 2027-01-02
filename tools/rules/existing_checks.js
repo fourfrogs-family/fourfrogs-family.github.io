@@ -11,7 +11,7 @@
                  its branch with the same name, must carry the same change (Halley, 11 Dec: no design differences)
           SAYS   the pull request says what moves or looks different, and which standing rule it touches
           ELSEWHERE  a change to how names, dates, places or sharing work says what a family elsewhere could lose (Teach Us)
-   pages  the navigation, page-load and heading checks, in a browser
+   pages  the navigation, page-load and heading checks, and HEADS (no frame cuts off a head), in a browser
    The logs are public: this prints script names, file names and counts, never page text. Run the script itself to see the words. */
 'use strict';
 const fs = require('fs'), path = require('path'), { spawn, execFileSync } = require('child_process');
@@ -52,6 +52,7 @@ const REQUIRED = [
   ['tools/copy_check.js', 'WORDS'], ['tools/linker_check.js', 'LINKS'], ['tools/version_tags.py', 'VERSIONS', '--check'],
   ['tools/storymap/check_moves.py', 'PLACES'], ['tools/check_photo_location.py', 'PRIVATE'], ['tools/wheel_patterns_19dec.py', 'STAGE', '--check'],
   ['tools/names_lead_test.js', 'NAMES'], ['tools/design_mistakes_27dec.py', 'DESIGN', '--check'], ['tools/no_hidden_counts_14dec.py', 'PRIVATE', '--check'],
+  ['tools/picture_heads_2jan.py', 'HEADS', '--check'],
 ];
 
 function same() {   // shared between archives today, so shared after the change
@@ -114,7 +115,8 @@ async function older() {   // every other script with --check
     else { for (const [f, r, ...a] of [['tools/font_host_check.py', 'FONTS'], ['tools/self_explaining_check.py', 'WORDS'], ['tools/search_scripts_check.js', 'NAMES']]) work.push([path.basename(f), r, (f.endsWith('.js') ? js : py)(f, ...a)]); }
     try { if (one) same(); } catch (e) { broken.push('SAME: ' + String(e.message).split('\n')[0]); }
     says(); try { elsewhere(); } catch (e) { broken.push('ELSEWHERE: ' + String(e.message).split('\n')[0]); }
-  } else if (one) for (const [f, r, ...a] of [['nav_position_check.js', 'BUTTONS', '--widths', '1280,390'], ['load_jump_check.js', 'STAGE'], ['nav_controls_check.js', 'BUTTONS']]) work.push([f, r, d => [['node', path.join(BRAND, 'tools', f), '--archives', d, ...a], BRAND]]);
+  } else if (one) { for (const [f, r, ...a] of [['nav_position_check.js', 'BUTTONS', '--widths', '1280,390'], ['load_jump_check.js', 'STAGE'], ['nav_controls_check.js', 'BUTTONS']]) work.push([f, r, d => [['node', path.join(BRAND, 'tools', f), '--archives', d, ...a], BRAND]]);
+    work.push(['heads_check.js', 'HEADS', d => [['node', path.join(__dirname, 'heads_check.js'), '--site', SITE, '--head', d, '--brand', BRAND], BRAND]]); }
   else for (const [f, r, ...a] of [['compact_header_check.js', 'HEAD'], ['site_header_check.js', 'BUTTONS']]) work.push([f, r, js('tools/' + f, ...a)]);
   await Promise.all([0, 1, 2].map(async () => { while (work.length) { const [n, r, mk] = work.shift(); await pair(n, r, mk); } }));
   if (PART === 'quick' && one) await older();
