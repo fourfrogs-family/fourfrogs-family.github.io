@@ -102,7 +102,7 @@ for t in topics:
     m += f'<p class="seen">We last opened these pages on {e(max(days))}.</p>\n' if len(days) == 1 else ''
     for i in t['out']:
         moved[f'r{i["rec"]}'] = url + f'#r{i["rec"]}'
-        name = i['title'] if t['id'] != 'find-a-conservator' else 'Find a conservator: ' + i['title']
+        name = i['title'] if t['id'] != 'find-a-conservator' or 'onserv' in i['title'] else 'Find a conservator: ' + i['title']
         index.append({'t': name, 's': i['by'], 'u': url + f'#r{i["rec"]}', 'k': i['keywords'], 'b': 1, **({'w': i['boost']} if i.get('boost') else {}), **({'p': i['places']} if i.get('places') else {})})
     page(f'resources/{t["id"]}/', t['title'] + ' | Helpful guides | Four Frogs Family', t['about'], m)   # about = what search engines show; it is not on the page
 moved['r2'] = '/faq/q/what-about-negatives-and-slides/'

@@ -1,5 +1,5 @@
 {
- "_note": "Helpful guides, option B (Halley, 1 Jan 2027; Council review 1 Jan 2027). One record per outside source; keys that start with _ are never shown. Held and not listed: 11, 15, 17, 18 (Research Desk) and the Spanish copying guide. Safety, directory and eligibility wording needs Counsel before release.",
+ "_note": "Helpful guides, option B (Halley, 1 Jan 2027; Council review 1 Jan 2027). One record per outside source; keys that start with _ are never shown. Held and not listed: 11, 15, 17, 18 (Research Desk) and the Spanish copying guide. Counsel answered 1 Jan 2027 and the lines follow its wording; ask again before changing safety, directory, recording or eligibility lines. The line about how links are chosen waits for Halley.",
  "topics": [
   {
    "id": "wet-or-damaged",
@@ -42,7 +42,7 @@
      "rec": 10,
      "title": "Wet family papers and photos",
      "by": "US National Archives",
-     "text": "Wet books and papers that can’t be air dried within two days should be frozen to slow mold. Never freeze old photographs or negatives; most can be air dried face up.",
+     "text": "Once it’s safe to handle them, lay loose papers and photo prints flat to air dry. Put photos picture side up on clean, absorbent material. Leave stuck pages or photos together.",
      "links": [
       [
        "Read about wet family items",
@@ -55,7 +55,7 @@
      ],
      "keywords": "wet soaked flood flooded water damage damaged mold mould stuck photo photos picture pictures basement letter book moldy mouldy",
      "checked": "1 January 2027",
-     "note": "Ask a conservator first about anything valuable, or anything you can’t identify.",
+     "note": "If you have a lot to dry, or if something is valuable or hard to identify, ask a conservator for help right away.",
      "_limits": "Last reviewed 15 August 2016; text dates from 1993.",
      "boost": 2
     }
@@ -194,7 +194,7 @@
      "rec": 20,
      "title": "VHS and other videotapes",
      "by": "US National Archives",
-     "text": "Why old tapes are usually a job for a copying service, and what to ask for.",
+     "text": "Why old tapes are usually a job for a copying service, and what to ask for. Technical in places.",
      "links": [
       [
        "Read about video",
@@ -203,13 +203,13 @@
      ],
      "keywords": "vhs video videotape videotapes tape tapes camcorder betamax home movie movies dvd",
      "checked": "1 January 2027",
-     "note": "Technical in places. Copying services charge."
+     "note": "The guide is free. If you hire someone to make copies, ask what it costs and when you’ll get your originals back."
     },
     {
      "rec": 21,
      "title": "Old sound recordings",
      "by": "US National Archives",
-     "text": "Why old recordings are usually a job for a copying service, and what to ask for.",
+     "text": "Why old recordings are usually a job for a copying service, and what to ask for. Technical in places.",
      "links": [
       [
        "Read about sound recordings",
@@ -218,13 +218,13 @@
      ],
      "keywords": "cassette cassettes audio sound tape tapes recording recordings record records vinyl reel voice",
      "checked": "1 January 2027",
-     "note": "Technical in places. Copying services charge."
+     "note": "The guide is free. If you hire someone to make copies, ask what it costs and when you’ll get your originals back."
     },
     {
      "rec": 4,
      "title": "Home movies on film reels",
      "by": "US National Archives",
-     "text": "Check old film before playing it, and choose someone to copy it. It doesn’t cover videotape.",
+     "text": "Check old film before playing it, and choose someone to copy it. It doesn’t cover videotape. Technical in places.",
      "links": [
       [
        "Read about film reels",
@@ -233,7 +233,7 @@
      ],
      "keywords": "film reel reels 8mm 16mm super movie movies home projector",
      "checked": "1 January 2027",
-     "note": "Technical in places. Copying services charge."
+     "note": "The guide is free. If you hire someone to make copies, ask what it costs and when you’ll get your originals back."
     }
    ],
    "about": "How to copy old photos with a scanner or phone, and what to do with VHS tapes, sound recordings and film reels."
@@ -248,7 +248,7 @@
    "keywords": "story stories grandma grandmother grandpa grandfather mom mother dad father interview record recording voice memory memories song songs sign signed dementia",
    "open": [
     "Start with an invitation: “I’d love to hear how you made this. We can leave the recorder off.”",
-    "Stop whenever they want to."
+    "Ask everyone taking part before you record. If anyone says no, leave the recorder off. Stop whenever anyone asks. Let the speaker review the recording and agree before you share it."
    ],
    "help": [
     {
@@ -429,7 +429,8 @@
    "step": "Find a specialist for a damaged photograph, book or keepsake.",
    "keywords": "conservator conservation restorer repair repairs fix mend restore restoration expert professional specialist appraise",
    "open": [
-    "Other organizations keep these lists. We haven’t checked the people on them. Ask about qualifications, fees and terms before you agree to any work."
+    "These organizations run their own lists. We haven’t checked individual specialists. Before you agree to any work, ask about their experience with your kind of item, what they’ll do and what it will cost.",
+    "A conservator is trained to repair and protect old photographs, books and objects."
    ],
    "help": [],
    "out": [
@@ -491,12 +492,12 @@
     },
     {
      "rec": 9,
-     "title": "Europe",
+     "title": "Conservation organizations in Europe",
      "by": "European Confederation of Conservator-Restorers’ Organisations",
-     "text": "National associations that can point you to someone.",
+     "text": "A list of member organizations by country.",
      "links": [
       [
-       "Find a national association",
+       "Open the European list",
        "https://www.ecco-eu.org/directory/"
       ]
      ],
