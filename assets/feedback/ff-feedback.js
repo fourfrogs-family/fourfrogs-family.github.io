@@ -14,11 +14,12 @@
    before they send it: the page address, the screen size, their Bigger text / Less motion settings and
    the kind of browser (for example "Safari on iPhone"). No cookies, no tracking, nothing sent until they
    press Send. It goes to the keeper's review sheet (Apps Script kind "feedback", Code.gs version 5,
-   "Feedback" tab) and an email notice. Until version 5 is deployed it offers to send the note by email.
+   "Feedback" tab) and an email notice. Send always means this website; email is its own link under it, and only ever
+   opens when the visitor picks it (Council 2 Jan 2027: the button used to change from "Send by email" to "Send" by itself).
    Pictures (Halley, 13 Dec 2026: "they can add screenshots / upload photos"): up to 3, each redrawn in the browser
    as a JPEG no longer than 1600 px on its longest side. Redrawing drops everything stored inside the file
    (camera details and GPS location), so only the picture itself is sent. They go to a "Feedback pictures" folder
-   beside the review sheet (Code.gs version 6). In email mode the visitor is asked to attach them to the email.
+   beside the review sheet (Code.gs version 6). In an email the visitor is asked to attach them.
    The only thing kept in this browser is whether the button was made small (localStorage ff-feedback-small). */
 (function () {
   var ON = true;   // <- the one switch. false = the button is gone from every page.
@@ -105,7 +106,7 @@
     '.fffd-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}' +
     '.fffd-go,.fffd-alt{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:999px;' +
       'font:700 17px/1.1 Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}' +
-    '.fffd-go{border:2px solid #351f38;background:#351f38;color:#fbf6ea}' +
+    '.fffd-go{min-width:9.4em;border:2px solid #351f38;background:#351f38;color:#fbf6ea}' +
     '.fffd-alt{border:2px solid #351f38;background:#fff;color:#351f38}' +
     '.fffd-go[disabled]{opacity:.6;cursor:wait}' +
     '.fffd :is(button,a,summary):focus-visible{outline:3px solid #cad942;outline-offset:2px}' +
@@ -120,6 +121,7 @@
     '.fffd-picnote{margin:6px 0 0;font-size:16px;color:#5b4a5d}' +
     '.fffd-err{margin:10px 0 0;padding:10px 12px;border-left:4px solid #a1302b;background:#fdecea;color:#5d1a16}' +
     '.fffd-ok{margin:4px 0 0;padding:12px 14px;border-left:4px solid #4d6b1f;background:#eef3dd;color:#2b3d0f}' +
+    '.fffd p.fffd-how{margin:12px 0 0;font-size:16px}.fffd-how a{display:inline-block;padding:11px 0;color:#351f38}' +
     '.fffd-small{margin-top:14px;padding:0;border:0;background:none;color:#351f38;font:inherit;font-size:16px;text-decoration:underline;cursor:pointer;min-height:44px}' +
     /* Bigger text: archives already zoom the whole page (their brand.css); brand pages leave dialogs out of their zoom, so enlarge here */
     'html.ffb.ff-big .fffd{font-size:20px}html.ffb.ff-big .fffd h2{font-size:24px}';
@@ -191,7 +193,6 @@
     pick.disabled = pics.length >= MAX_PICS;
     pick.lastChild.textContent = pics.length ? 'Add another picture' : 'Add a picture';
     if (say != null) dlg.querySelector('.fffd-picnote').textContent = say;
-    showMode();
   }
 
   function addFiles(list) {
@@ -213,14 +214,14 @@
       });
   }
 
+  // Can the website take notes right now? Asked when the card opens, so Send rarely waits; asked again after a no.
   function probe() {
-    if (ready !== null) return;
-    ready = false;
-    try {
+    return ready || (ready = new Promise(function (ok) {
+      setTimeout(function () { ok(false); }, 15000);
       fetch(ENDPOINT, { method: 'GET' }).then(function (r) { return r.json(); })
-        .then(function (j) { ready = !!(j && j.ok && +j.version >= NEEDS_VERSION); showMode(); })
-        .catch(function () { ready = false; showMode(); });
-    } catch (e) { ready = false; }
+        .then(function (j) { ok(!!(j && j.ok && +j.version >= NEEDS_VERSION)); })
+        .catch(function () { ok(false); });
+    }).then(function (yes) { if (!yes) ready = null; return yes; }));
   }
 
   function mailHref(note, name, contact, d) {
@@ -228,16 +229,6 @@
       (name ? 'From: ' + name + '\n' : '') + (contact ? 'Reach me at: ' + contact + '\n' : '') +
       '\nPage: ' + d.page + '\nScreen: ' + d.screen + '\nSettings: ' + d.settings + '\nBrowser: ' + d.browser;
     return 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('Site feedback: ' + (document.title || d.page)) + '&body=' + encodeURIComponent(body);
-  }
-
-  function showMode() {
-    if (!dlg) return;
-    var go = dlg.querySelector('.fffd-go'), hint = dlg.querySelector('.fffd-how');
-    if (!go) return;
-    go.textContent = ready ? 'Send' : 'Send by email';
-    hint.textContent = ready ? '' : 'This opens your email with the note filled in. Or write to ' + EMAIL + '.' +
-      (pics.length ? ' Please attach your pictures there.' : '');
-    hint.hidden = !!ready;
   }
 
   function form() {
@@ -258,7 +249,7 @@
         '</div>' +
         '<label for="fffd-name">Your name <span>(optional)</span></label>' +
         '<input id="fffd-name" name="name" maxlength="120" autocomplete="name">' +
-        '<label for="fffd-contact">Email or phone, for a reply <span>(optional)</span></label>' +
+        '<label for="fffd-contact">Email, for a reply <span>(optional)</span></label>' +
         '<input id="fffd-contact" name="contact" maxlength="200" autocomplete="email">' +
         '<div class="fffd-trap" aria-hidden="true"><label for="fffd-web">Leave this empty</label><input id="fffd-web" name="website" tabindex="-1" autocomplete="off"></div>' +
         '<details><summary>What else we send</summary>' +
@@ -266,9 +257,9 @@
           '<dt>Settings</dt><dd>' + esc(d.settings) + '</dd><dt>Browser</dt><dd>' + esc(d.browser) + '</dd></dl>' +
           'That\'s all. No tracking.</details>' +
         '<div class="fffd-err" role="alert" hidden></div>' +
-        '<p class="fffd-how" hidden></p>' +
-        '<div class="fffd-row"><button type="submit" class="fffd-go">Send</button>' +
+        '<div class="fffd-row"><button type="submit" class="fffd-go">Send message</button>' +
           '<button type="button" class="fffd-alt fffd-cancel">Close</button></div>' +
+        '<p class="fffd-how">Email instead: <a href="mailto:' + esc(EMAIL) + '">' + esc(EMAIL).replace('@', '@<wbr>') + '</a></p>' +
       '</form>' +
       (!toggleable() || ctx ? '' : small ? '<button type="button" class="fffd-small" data-big>Make the button bigger</button>'
              : '<button type="button" class="fffd-small" data-sm>Make the button smaller</button>') +
@@ -290,8 +281,12 @@
     dlg.innerHTML = '<div class="fffd-hd"><h2 id="fffd-h">' + esc(ctx && ctx.heading || 'Tell us what\'s not right') + '</h2>' +
       '<button type="button" class="fffd-x" aria-label="Close">Close</button></div>' + form();
     document.body.appendChild(dlg);
-    showMode();
     var f = dlg.querySelector('form');
+    // "Email instead" takes the words along; it is never opened for them
+    dlg.querySelector('.fffd-how a').addEventListener('click', function () {
+      var n = f.note.value.trim(), nm = f.name.value.trim(), c = f.contact.value.trim();
+      this.href = n || pics.length ? mailHref(about(n), nm, c, details()) : 'mailto:' + EMAIL;
+    });
     dlg.querySelector('.fffd-x').addEventListener('click', function () { dlg.close(); });
     var fileIn = dlg.querySelector('.fffd-file');
     dlg.querySelector('.fffd-pick').addEventListener('click', function () { fileIn.value = ''; fileIn.click(); });
@@ -337,6 +332,7 @@
     return (window.FFCountry ? Promise.resolve() : new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '/ff-country.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }))
       .then(function () { return window.FFCountry.check({ email: EMAIL }); });
   }
+  function about(note) { return ctx && ctx.about ? '[' + ctx.about + '] ' + note : note; }   // a flag from a picture viewer says which picture
   function send(f) {
     var note = f.note.value.trim(), name = f.name.value.trim(), contact = f.contact.value.trim();
     var err = f.querySelector('.fffd-err'); err.hidden = true;
@@ -347,9 +343,8 @@
       return;
     }
     f.note.removeAttribute('aria-invalid');
-    if (ctx && ctx.about) note = '[' + ctx.about + '] ' + note;   // a flag from a picture viewer says which picture
+    note = about(note);
     var d = details();
-    if (!ready) { location.href = mailHref(note, name, contact, d); return; }
     var go = f.querySelector('.fffd-go'); go.disabled = true;
     mayGo().then(function (yes) {
       go.disabled = false; if (yes && dlg && dlg.contains(f)) post(f, note, name, contact, d);
@@ -363,11 +358,15 @@
     var body = { kind: 'feedback', note: note, name: name, contact: contact, website: f.website.value,
       page: d.page, screen: d.screen, settings: d.settings, browser: d.browser, title: document.title || '',
       files: pics.map(function (s) { return { type: 'image/jpeg', data: s.slice(s.indexOf(',') + 1) }; }) };
-    var sent = pics.length;
-    fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
-      .then(function (r) { return r.json(); })
+    var sent = pics.length, went = false, refused = false;   // went: it left this page. refused: our side answered no
+    probe().then(function (yes) {
+      if (!yes) throw new Error('not now');
+      went = true;
+      return fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+    }).then(function (r) { return r.json(); })
       .then(function (j) {
-        if (!j || !j.ok) throw new Error(j && j.error || 'server');
+        if (!dlg || !dlg.contains(f)) return;
+        if (!j || !j.ok) { refused = true; throw new Error(j && j.error || 'server'); }
         var bd = dlg.querySelector('.fffd-bd');
         bd.innerHTML = '<p class="fffd-ok" role="status" tabindex="-1">Thank you' + (name ? ', ' + esc(name) : '') + '. We got your note' + (sent ? ' and ' + (sent === 1 ? 'picture' : sent + ' pictures') : '') + '.' +
           (j.receipt && /^FF-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(j.receipt) ? ' Your reference is <b>' + j.receipt + '</b>, if you want to ask us about it.' : '') + '</p>' +
@@ -377,8 +376,10 @@
         bd.querySelector('.fffd-ok').focus();
       })
       .catch(function () {
-        go.disabled = false; go.textContent = 'Try again';
-        fail(f, 'That didn\'t send. Try again, or <a href="' + esc(mailHref(note, name, contact, d)) + '">send it by email</a>.');
+        if (!dlg || !dlg.contains(f)) return;
+        go.disabled = false; go.textContent = 'Send message';
+        fail(f, (!went ? 'We can\'t send this from the site right now.' : refused ? 'That didn\'t send.' : 'We couldn\'t tell if that arrived.') +
+          ' Your words are still here. Try again, or <a href="' + esc(mailHref(note, name, contact, d)) + '">send it by email</a>.');
       });
   }
 

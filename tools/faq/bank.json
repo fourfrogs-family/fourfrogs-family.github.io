@@ -15,7 +15,7 @@
   "q": "Is Four Frogs Family available yet?",
   "topic": "Getting started",
   "rev": "V",
-  "a": "Not for customer archives yet. You can explore the public pages and any examples linked from them. They're there to show what we're making, not to take your family information.",
+  "a": "Not for new families yet. If your family already has an archive, its keeper can invite you now. If it doesn't, the waitlist is how you'll hear when we're ready. You can also look around our fictional example family.",
   "whi": false,
   "publish": true
  },
@@ -63,7 +63,12 @@
   "a": "For the first 50 founding families, building your Family Wheel and looking after it costs $99 for one year, $149 for three years or $199 for five. You pay once, and it doesn’t renew. Payments are paused for now, and joining the waitlist is free. The details are on our Prices page. Paying never opens an archive.",
   "whi": false,
   "publish": true,
-  "sum": "$99 for one year, $149 for three years or $199 for five, for the first 50 founding families. Payments are paused for now."
+  "sum": "$99 for one year, $149 for three years or $199 for five, for the first 50 founding families. Payments are paused for now.",
+  "also": [
+   "price",
+   "cost",
+   "how much"
+  ]
  },
  {
   "id": "08",
@@ -99,7 +104,12 @@
   "rev": "V",
   "a": "Yes. To stop waitlist updates, email ribbit@fourfrogs.family from the address you joined with. You can also ask us to delete your waitlist information. Our privacy notice explains the difference, including the limited information we may retain to prevent further contact.",
   "whi": false,
-  "publish": true
+  "publish": true,
+  "also": [
+   "unsubscribe",
+   "stop emails",
+   "leave the waitlist"
+  ]
  },
  {
   "id": "12",
@@ -126,7 +136,8 @@
   "rev": "P",
   "a": "Keep it anyway. Write down where it came from and what you know. “Might be Aunt May, according to Dad” gives the next person something to work with. If someone remembers it differently, write that down too.",
   "whi": false,
-  "publish": true
+  "publish": true,
+  "sum": "Keep an unidentified photo, with any clues you have."
  },
  {
   "id": "15",
@@ -180,7 +191,14 @@
   "rev": "V",
   "a": "Tell us what doesn't look right and what you know about it. Corrections should make the record clearer without erasing the evidence behind an earlier version.",
   "whi": false,
-  "publish": true
+  "publish": true,
+  "also": [
+   "mistake",
+   "wrong",
+   "correction",
+   "suggest a correction",
+   "error"
+  ]
  },
  {
   "id": "21",
@@ -225,7 +243,13 @@
   "rev": "V",
   "a": "If you have a concern about information relating to you, contact ribbit@fourfrogs.family. Please don't send identity documents or sensitive family details in an ordinary first message. We'll explain a safe next step.",
   "whi": true,
-  "publish": true
+  "publish": true,
+  "also": [
+   "my photo is on here",
+   "someone added me",
+   "safety",
+   "worried"
+  ]
  },
  {
   "id": "26",
@@ -234,7 +258,18 @@
   "rev": "V",
   "a": "You can contact us with a concern about information relating to you. What can be corrected or removed depends on the information and the rights involved; we'll explain the applicable process rather than promise an automatic deletion.",
   "whi": true,
-  "publish": true
+  "publish": true,
+  "also": [
+   "remove a photo",
+   "remove me",
+   "take down",
+   "take me off",
+   "delete my information",
+   "delete a photo",
+   "correct a mistake about me",
+   "remove my name",
+   "privacy request"
+  ]
  },
  {
   "id": "27",
@@ -261,7 +296,19 @@
   "rev": "V",
   "a": "We're designing with people in different places in mind, but we haven't confirmed customer availability country by country. A waitlist signup is not a promise that a service will launch in your region.",
   "whi": false,
-  "publish": true
+  "publish": true,
+  "also": [
+   "canada",
+   "uk",
+   "australia",
+   "philippines",
+   "india",
+   "mexico",
+   "ireland",
+   "country",
+   "countries",
+   "abroad"
+  ]
  },
  {
   "id": "30",
@@ -270,7 +317,19 @@
   "rev": "V",
   "a": "The site is in English only for now. We plan to add other languages, and we’ll say here when they’re ready.",
   "whi": false,
-  "publish": true
+  "publish": true,
+  "also": [
+   "spanish",
+   "español",
+   "espanol",
+   "french",
+   "tagalog",
+   "filipino",
+   "tamil",
+   "translate",
+   "language",
+   "idioma"
+  ]
  },
  {
   "id": "31",
@@ -279,7 +338,13 @@
   "rev": "V",
   "a": "We won’t claim compatibility for a particular screen reader or device until that experience has been tested. If you can’t use part of the site, tell us which page you were on and what you were trying to do. If you’re comfortable sharing your device, browser, or screen reader, that can help us understand what happened.",
   "whi": false,
-  "publish": true
+  "publish": true,
+  "also": [
+   "blind",
+   "screen reader",
+   "voiceover",
+   "talkback"
+  ]
  },
  {
   "id": "32",
@@ -315,16 +380,44 @@
   "rev": "V",
   "a": "Try reloading the page. If the problem continues, tell us the page address, your device or browser if you know it, and what happened. Never send a password or sign-in code.",
   "whi": false,
-  "publish": true
+  "publish": true,
+  "also": [
+   "iphone",
+   "app",
+   "phone app",
+   "android",
+   "phone",
+   "tablet",
+   "ipad",
+   "not working",
+   "broken",
+   "blank page"
+  ]
  },
  {
   "id": "36",
   "q": "What if I lose access to my account?",
   "topic": "Technical help",
   "rev": "V",
-  "a": "On the Sign in page, choose “Forgot your password?” and we'll email you a link to set a new one. If you just made your account, open the link in the confirmation email first. You can ask for a new link from the Sign in page. If you can't open that email address any more, email ribbit@fourfrogs.family from another one and a person will help. We never ask for your password.",
+  "a": "Most of the time, a new password fixes it.\n\n- Open the Sign in page and choose “Forgot your password?”\n- Open the email we send you, and use its link to set a new password.\n- If you just made your account, open the link in the confirmation email first. You can ask for a new link from the Sign in page.\n\nIf you can't open that email address any more, email ribbit@fourfrogs.family from another one and a person will help. We never ask for your password.",
   "whi": false,
-  "publish": true
+  "publish": true,
+  "sum": "Set a new password from the Sign in page, or email us if you can't open your old email.",
+  "also": [
+   "locked out",
+   "lost password",
+   "forgot password",
+   "reset password",
+   "password",
+   "login",
+   "log in",
+   "sign in",
+   "cannot sign in",
+   "cant get in",
+   "old email",
+   "recover account",
+   "email not arriving"
+  ]
  },
  {
   "id": "37",
@@ -369,7 +462,16 @@
   "rev": "V",
   "a": "There is no need to make every decision about their history at once. Preserving memories, deciding what can be shared and managing an account are different matters. We'll explain actual account responsibilities before archives open.",
   "whi": true,
-  "publish": true
+  "publish": true,
+  "also": [
+   "death",
+   "died",
+   "passed away",
+   "funeral",
+   "my mum died",
+   "my mom died",
+   "bereavement"
+  ]
  },
  {
   "id": "42",
@@ -414,7 +516,23 @@
   "rev": "V",
   "a": "Of course. Send us a question about the site or waitlist at ribbit@fourfrogs.family. Leave out passwords, sign-in codes, payment details, and private family records. We can’t promise a particular reply time.",
   "whi": false,
-  "publish": true
+  "publish": true,
+  "also": [
+   "contact",
+   "contact us",
+   "phone number",
+   "talk to someone",
+   "i need a person",
+   "speak to a human",
+   "real person",
+   "email address",
+   "who is there",
+   "customer service",
+   "chat",
+   "complaint",
+   "complain",
+   "support"
+  ]
  },
  {
   "id": "M01",
@@ -442,7 +560,12 @@
   "rev": "V",
   "a": "Yes, where the site links to our fictional example family. Its people and family records are invented to demonstrate the experience; any real historical setting is only context.",
   "whi": false,
-  "publish": true
+  "publish": true,
+  "also": [
+   "example",
+   "demo",
+   "sample"
+  ]
  },
  {
   "id": "M05",
@@ -487,7 +610,8 @@
   "rev": "V",
   "a": "Please do. Names, dates, studio stamps and even a puzzling scribble are part of its story.\n\n- Photograph the front first. Then turn the picture over in the same spot and photograph the back.\n- Use daylight from a window, out of direct sun, with the flash off.\n- Hold your phone flat above the picture so the writing isn't slanted, and leave a little room around the edges.\n- Zoom in to check you can read the writing before you move on.\n- Give the two files names that keep them together, like “wedding-front” and “wedding-back”.\n\nTry not to write on the picture at all. A note on its sleeve or envelope is better. If you must, use a soft pencil, lightly, on the back near the edge. Never use pen, tape or sticky notes. More in the photo care guide on our resources page.",
   "whi": false,
-  "publish": true
+  "publish": true,
+  "sum": "Photograph the back, too. Look for names, dates and studio stamps."
  },
  {
   "id": "M10",
@@ -746,7 +870,7 @@
   "q": "What if my grandparent isn't comfortable with technology?",
   "topic": "Participation and sharing",
   "rev": "V",
-  "a": "Start with a conversation. Ask your grandparent about one photograph. Write down what they remember and anything they’re unsure about. Nobody should need to master a new tool just to share what they remember. Customer archives aren’t open yet; we’ll explain how relatives can take part when they are.",
+  "a": "Start with a conversation. Ask your grandparent about one photograph. Write down what they remember and anything they’re unsure about. Nobody should need to master a new tool just to share what they remember. If they'd like it in the archive, someone who has joined can add it for them: on the Add something page, tick “I'm adding this for someone else”.",
   "whi": false,
   "publish": true
  },
@@ -782,7 +906,7 @@
   "q": "Can I contribute just one thing?",
   "topic": "Participation and sharing",
   "rev": "V",
-  "a": "One careful contribution is worthwhile. Customer archives aren’t open yet; we’ll explain how occasional contributors can add something when they are.",
+  "a": "One careful contribution is worthwhile. If your family's keeper has invited you, you can add one photo or story and leave it there.",
   "whi": false,
   "publish": true
  },
@@ -793,7 +917,13 @@
   "rev": "V",
   "a": "A family's keeper can. They choose who to invite, and whether that person can see the family's Wheel or only add to it. If you aren't the keeper, ask them. Please don't send us other people's contact details through general support.",
   "whi": false,
-  "publish": true
+  "publish": true,
+  "also": [
+   "keeper",
+   "invite",
+   "invite someone",
+   "what a keeper can do"
+  ]
  },
  {
   "id": "M44",
@@ -856,7 +986,15 @@
   "rev": "V",
   "a": "Keep the original tree and its source notes. Import and reconciliation features haven't been verified for customer archives yet.",
   "whi": false,
-  "publish": true
+  "publish": true,
+  "also": [
+   "gedcom",
+   "ancestry",
+   "familysearch",
+   "myheritage",
+   "import",
+   "family tree file"
+  ]
  },
  {
   "id": "M51",
@@ -890,18 +1028,28 @@
   "q": "Can I print something for a relative?",
   "topic": "Printing and keeping copies",
   "rev": "V",
-  "a": "Printing is useful, especially when a screen isn’t. You can print any help answer on this site with Print this guide. Customer archives aren’t open yet, so printing or exporting from an archive isn’t available. For now, keep your own original files organized.",
+  "a": "Printing is useful, especially when a screen isn’t. You can print any help answer on this site with Print answer. Keep your own original files organized.",
   "whi": false,
-  "publish": true
+  "publish": true,
+  "also": [
+   "print"
+  ]
  },
  {
   "id": "M55",
   "q": "Will there be larger print or listening options?",
   "topic": "Printing and keeping copies",
   "rev": "V",
-  "a": "Readable text and different ways to use the site matter. On these help pages, A+ Larger text makes the words bigger. We’ll name other options only once they’re built and tested.",
+  "a": "Readable text and different ways to use the site matter. Choose Bigger text at the top of the page to make the words bigger. On a phone it’s under Menu. We’ll name other options only once they’re built and tested.",
   "whi": false,
-  "publish": true
+  "publish": true,
+  "also": [
+   "bigger text",
+   "larger text",
+   "font size",
+   "cannot read",
+   "too small"
+  ]
  },
  {
   "id": "M56",
@@ -947,5 +1095,125 @@
   "a": "Use Suggest a correction at the end of any answer. Tell us which answer you’re reading and what you’d change. We will review suggestions; they won’t become verified facts automatically.",
   "whi": false,
   "publish": true
+ },
+ {
+  "id": "T01",
+  "q": "How do I use the Wheel?",
+  "topic": "Exploring history",
+  "rev": "V",
+  "a": "Tap a name to meet that person.\n\n- Their card opens with what the family has on them.\n- Tap an underlined name on the card to go to that person.\n- Close the card with the × in its corner.\n- Use Zoom in and Zoom out to change the size. Reset wheel puts it back.\n- If you'd rather read names in a list, choose Show as a list.\n\nYou can try it with our fictional example family.",
+  "whi": false,
+  "publish": true,
+  "sum": "Tap a name to open their card. Zoom, reset, or read the names as a list.",
+  "also": [
+   "wheel",
+   "family wheel",
+   "use the wheel",
+   "zoom",
+   "move around",
+   "find someone"
+  ]
+ },
+ {
+  "id": "T02",
+  "q": "How do I join my family's Wheel?",
+  "topic": "Participation and sharing",
+  "rev": "V",
+  "a": "Your family's keeper invites you.\n\n- If they sent you a link, open it from their message. Add your name, email and a password, then press Join and start adding. This lets you add things; it doesn't open the Wheel by itself.\n- If they invited you to see the Wheel, sign in and open My account. Choose Invitations and requests, then press Accept.\n\nIf a link has stopped working, ask your keeper for a new one.",
+  "whi": false,
+  "publish": true,
+  "sum": "Your family's keeper invites you. Open their link, or accept the invitation in My account.",
+  "also": [
+   "join",
+   "join a family",
+   "invitation",
+   "invite link",
+   "where is my invitation",
+   "lost my code",
+   "family code",
+   "accept invitation",
+   "codeword"
+  ]
+ },
+ {
+  "id": "T03",
+  "q": "How do I add a photo or story?",
+  "topic": "Participation and sharing",
+  "rev": "V",
+  "a": "You need to have joined with your keeper's invite link first.\n\n- Open the Add something page and sign in.\n- Choose Take photos, or Choose photos or files.\n- Add what you know: who is in it, when, where, and the story. You can skip any of it.\n- Press Send and answer the last questions.\n- Press Send now.\n\nNothing is shown to anyone else until your family's keeper has looked at it.",
+  "whi": false,
+  "publish": true,
+  "sum": "Open Add something, sign in, and choose your photos or files.",
+  "also": [
+   "add a photo",
+   "upload",
+   "upload a photo",
+   "add a picture",
+   "add a story",
+   "send a photo",
+   "share a photo",
+   "add a memory",
+   "scan and upload"
+  ]
+ },
+ {
+  "id": "T04",
+  "q": "How do I get help with a payment or gift?",
+  "topic": "Waitlist and early access",
+  "rev": "V",
+  "a": "Payments are paused for now. To use a gift code, type it on the gift page and send us the email it writes.\n\nFor help with a payment you've already made, or a gift that hasn't worked, email ribbit@fourfrogs.family. Say what it was for and roughly when. Please leave out card details and the gift code.",
+  "whi": false,
+  "publish": true,
+  "sum": "Payments are paused for now. Use a gift code on the gift page, or email us about a payment you've already made.",
+  "also": [
+   "payment",
+   "refund",
+   "cancel",
+   "gift",
+   "gift code",
+   "gift card",
+   "lost my code",
+   "help with a payment",
+   "receipt",
+   "charged",
+   "money back",
+   "cancel subscription"
+  ]
+ },
+ {
+  "id": "T05",
+  "q": "How do I close my account?",
+  "topic": "Privacy and your choices",
+  "rev": "V",
+  "a": "You can do it yourself.\n\n- Sign in and open My account.\n- Choose Privacy and copies, then Close my account.\n- Tick the box, then press Close my account.\n\nYou have 30 days to change your mind: sign in and press Keep my account. What you added stays with the family unless you also ask for it to come out. If you can't sign in, email ribbit@fourfrogs.family.",
+  "whi": false,
+  "publish": true,
+  "sum": "In My account, choose Privacy and copies, then Close my account. You have 30 days to change your mind.",
+  "also": [
+   "close my account",
+   "delete account",
+   "delete my account",
+   "cancel account",
+   "leave"
+  ]
+ },
+ {
+  "id": "T06",
+  "q": "How do I follow up on a message I sent?",
+  "topic": "Contact and feedback",
+  "rev": "V",
+  "a": "You don't need to start again.\n\n- If we've emailed you, reply to that email.\n- If we haven't, email ribbit@fourfrogs.family. Say roughly when you wrote and give your reference if you have one. It starts with FF.\n- If you asked from My account, sign in and look under Invitations and requests.",
+  "whi": false,
+  "publish": true,
+  "sum": "Reply to our email, or write to ribbit@fourfrogs.family with your reference if you have one.",
+  "also": [
+   "follow up",
+   "reference",
+   "reference number",
+   "no reply",
+   "nobody answered",
+   "check my message",
+   "waiting for an answer"
+  ]
  }
 ]

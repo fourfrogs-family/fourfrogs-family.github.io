@@ -47,7 +47,7 @@ const list = f => fs.readFileSync(path.join(ROOT, f), 'utf8').match(/CODES = '([
     const f = p.locator('form.rq-form').first(); await f.waitFor({ state: 'attached' });
     await f.evaluate(n => n.requestSubmit()); } };   // the form sits inside a closed question; its own submit handler is what is checked
   FORMS['Tell us'] = { page: 'index.html', mail: true, send: async p => {
-    if (!await p.locator('dialog.fffd[open]').count()) { await p.waitForFunction(() => window.FFFeedback); await p.evaluate(() => FFFeedback.open()); await p.locator('#fffd-note').fill('A made-up note'); await p.waitForFunction(() => document.querySelector('.fffd-go').textContent === 'Send'); }
+    if (!await p.locator('dialog.fffd[open]').count()) { await p.waitForFunction(() => window.FFFeedback); await p.evaluate(() => FFFeedback.open()); await p.locator('#fffd-note').fill('A made-up note'); }
     await p.locator('.fffd-go').click(); } };
   const run = async (a, name, vp, big) => {
     const F = FORMS[name]; if (F.skip && F.skip(a)) return;
