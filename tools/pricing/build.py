@@ -350,6 +350,7 @@ ff = f"""<section class="box" aria-labelledby="wl-h">
   <label for="wl-email">Email address</label>
   <input id="wl-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="wl-notice wl-msg" />
   <p class="notice" id="wl-notice">Free, for adults 18 and over. We send one email to confirm. Joining doesn&rsquo;t reserve or buy an archive. You don&rsquo;t need to tell us who shared theirs. <a href="/privacy/">Privacy notice</a></p>
+  <label class="wl-open" for="wl-open"><input id="wl-open" name="open" type="checkbox" /><span>Email me once if a family and friends place opens. I can leave the list at any time.</span></label>
   <button class="btn" id="wl-go" type="submit">Join the waitlist</button>
   <p class="wl-msg" id="wl-msg" role="status" aria-live="polite"></p>
   <div class="wl-trap" aria-hidden="true"><label for="wl-web">Leave this empty</label><input id="wl-web" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
@@ -371,6 +372,11 @@ UPD = "We\\u2019ll be in touch from time to time with updates."
 assert UPD in FORM_JS
 FORM_JS = FORM_JS.replace(UPD, "You don\\u2019t need to do anything else.")
 assert ENDPOINT in FORM_JS
+# Counsel, 1 Jan 2027: a separate unticked box for the one opening email. The script keeps the choice and its date (column L).
+# The Google script must take it before this page goes live, or the choice is lost.
+SENT = "page: location.pathname };"
+assert FORM_JS.count(SENT) == 1
+FORM_JS = FORM_JS.replace(SENT, "page: location.pathname, open: document.getElementById('wl-open').checked };")
 
 # Founder 15 Dec 2026: gift codes are ready-made and handled by hand (no code system yet). This page is where a
 # receiver "redeems" one: it opens an email to us with the code. Nothing is checked or stored on the site, and a code
@@ -414,12 +420,13 @@ thanks_js = "<script>document.getElementById('ok').focus();</script>"
 # The floating Tell us button steps aside while the form is in use on a small screen (same rule as PR 234).
 # These three pages sit on the page with no boxed card, like Prices (Design Bible 04 section 10).
 FFFB = '<style>main .box,main .box:focus{background:none;border:0;box-shadow:none;outline:0;padding:0}@media(max-width:599px){body:has(form.wl:focus-within) .fffb{visibility:hidden}}</style>\n'
+OPEN_CSS = '<style>form.wl .wl-open{display:flex;align-items:center;gap:12px;min-height:44px;margin:4px 0 12px;font-weight:400}.wl-open input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--purple)}</style>\n'
 out = {
     'pricing/index.html': page('/pricing/', 'Prices', 'What a Four Frogs Family archive costs.', pricing, PRICING_JS if FAMILY_PREVIEW else '').replace('</style>', WAIT_CSS + '</style>', 1),
     'pricing/thank-you/index.html': page('/pricing/thank-you/', 'Checking a payment', 'Help with a Four Frogs Family payment.', thanks, FFFB + thanks_js),
     'gift/index.html': page('/gift/', 'Use a gift code', 'Use a Four Frogs Family gift code.', gift, FFFB + GIFT_JS),
     'family-and-friends/index.html': page('/family-and-friends/', 'Family and friends waitlist',
-                                          'Join the Four Frogs Family family and friends waitlist.', ff, FFFB + FORM_JS),
+                                          'Join the Four Frogs Family family and friends waitlist.', ff, FFFB + OPEN_CSS + FORM_JS),
 }
 assert STATUS_TEST or not any('/test_' in v for v in CHECKOUT.values()), 'test link with STATUS_TEST off'
 # Guard (founder correction 14 Dec 2026): no lede, hero or subtitle under a page heading on these pages.
