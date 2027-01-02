@@ -57,7 +57,8 @@ body .ffh-skip{min-height:44px;box-sizing:border-box}   /* the shared header dra
 .rows .go a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px;border-radius:14px;line-height:1.3;border:1.5px solid var(--ff-rust,#a8412b);color:var(--ff-rust,#a8412b);font-weight:600;text-decoration:none;font-size:16px}
 .rows .go a:hover{text-decoration:underline}
 .rows .go svg{flex:none}
-.seen{margin:18px 0 0;font-size:15px;color:var(--soft)}
+.seen{max-width:42em;margin:18px 0 0;font-size:15px;color:var(--soft)}
+.seen+.seen{margin-top:6px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media print{.ffh,.ffh-skip,.find,.ph a,footer{display:none!important}.rows li{break-inside:avoid}.rows .go a{border:0;padding:0;color:var(--ink)}.rows .go a::after{content:" (" attr(href) ")";font-weight:400;word-break:break-all}.rows .go svg,.rows .go .sr{display:none}}
 """
@@ -100,6 +101,9 @@ for t in topics:
     m += '<h2>From other organizations</h2>\n<ul class="rows">\n' + ''.join(row(i) for i in t['out']) + '</ul>\n'
     days = {i['checked'] for i in t['out']}
     m += f'<p class="seen">We last opened these pages on {e(max(days))}.</p>\n' if len(days) == 1 else ''
+    # Counsel's words, 1 Jan 2027; Halley confirmed the facts the same day. If any link ever pays or brings another benefit,
+    # take this line out and say so beside that link.
+    m += '<p class="seen">We choose these links ourselves. We receive no payment or other benefit for listing them or when you use them.</p>\n'
     for i in t['out']:
         moved[f'r{i["rec"]}'] = url + f'#r{i["rec"]}'
         name = i['title'] if t['id'] != 'find-a-conservator' or 'onserv' in i['title'] else 'Find a conservator: ' + i['title']
