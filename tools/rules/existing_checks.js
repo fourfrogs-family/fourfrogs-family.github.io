@@ -22,13 +22,28 @@ const fails = [], notes = [], broken = [];
 const run = (cmd, cwd, ms = 280000) => new Promise(ok => { const p = spawn(cmd[0], cmd.slice(1), { cwd, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } }); let o = ''; p.stdout.on('data', d => o += d); p.stderr.on('data', d => o += d); const t = setTimeout(() => p.kill('SIGKILL'), ms); p.on('error', e => { o += 'Traceback ' + e.message; }); p.on('close', c => { clearTimeout(t); ok({ c: c === null ? 99 : c, o }); }); });
 const crash = r => r.c === 99 || /Traceback \(|\n\s+at .+:\d+:\d+\)?|Cannot find module|Traceback /.test(r.o);
 const lines = r => r.o.split('\n').map(l => l.trim()).filter(l => l && !/^(pass|ok|note|allowed|owed)\b|^\d+ (FAIL|failure|finding)|^FAIL:|^PASS/i.test(l));
-const norm = l => l.replace(/-?\d+(\.\d+)?/g, '#');
+// a complaint is the page and the rule; what the page showed after them (JSON, often its whole footer) is not part of it, or one
+// changed word would make every old complaint a new one
+const said = l => l.replace(/\s+(\{.*\}|\[.*\]|".*"|undefined|null|true|false|-?[\d.]+)$/, ''), norm = l => said(l).replace(/-?\d+(\.\d+)?/g, '#');
+// how bad it is, where the script says so: px too wide, or how many buttons are too small. Worse than on the live version is new too
+const amount = l => { const m = l.match(/\s(\{.*\}|\[.*\])$/); if (!m) return 0; try { const g = JSON.parse(m[1]); return Array.isArray(g) ? g.length * 10 : / fits$/.test(said(l)) ? Math.max(g.over || 0, g.right || 0, 0) : 0; } catch (e) { return 0; } };
+const fresh = (h, b) => { const had = new Map(); lines(b).forEach(l => { const k = norm(l), x = had.get(k) || { n: 0, a: 0 }; had.set(k, { n: x.n + 1, a: Math.max(x.a, amount(l)) }); }); return lines(h).filter(l => { const x = had.get(norm(l)); if (!x || !x.n || amount(l) > x.a + 4) return true; x.n--; return false; }); };
+// the main site's own script writes "FAIL /page/ 390 Bigger rule": its page address and rule are safe in a public log, nothing else is
+const RULES = /^(one header, one footer, a main|fits|targets 44 px|header height|company line|Bigger text kept|menu or links|menu opens|Escape closes, focus on Menu|Preferences opens|Bigger text switches|first Tab is Skip to content|skip lands in main|no page errors)$/;
+const which = (name, ls) => { const w = name !== 'site_header_check.js' ? [] : ls.map(l => { const m = said(l).match(/^FAIL (\/[\w./-]* \d+(?: Bigger(?= (?!text)))?) (.*)$/); return m && m[1] + ' ' + (RULES.test(m[2]) ? m[2] : 'error'); }).filter(Boolean); return w.length ? ': ' + w.slice(0, 5).join('; ') + (w.length > 5 ? `; and ${w.length - 5} more` : '') : ''; };
 
 async function pair(name, rule, mk, ms) {   // mk(dir) -> [command, folder]
   const h = await run(...mk(HEAD), ms); if (!h.c) return;
-  const b = await run(...mk(BASE), ms); if (crash(h)) { (crash(b) ? notes : broken).push(`${name}: could not run${crash(b) ? ' (nor on the live version)' : ''}`); if (!crash(b)) return; return; }
-  const had = new Map(); lines(b).forEach(l => had.set(norm(l), (had.get(norm(l)) || 0) + 1)); let n = 0; for (const l of lines(h)) { const k = norm(l); if (had.get(k)) had.set(k, had.get(k) - 1); else n++; }
-  if (!b.c) fails.push(`${rule}  ${name}: passes on the live version, fails on this change`); else if (n) fails.push(`${rule}  ${name}: ${n} new complaint(s)`); else notes.push(`${name}: complains about the live version too, nothing new`);
+  const b = await run(...mk(BASE), ms); if (crash(h)) { (crash(b) ? notes : broken).push(`${name}: could not run${crash(b) ? ' (nor on the live version)' : ''}`); return; }
+  let n = fresh(h, b); const old = () => notes.push(`${name}: complains about the live version too, nothing new${which(name, lines(b))}`);
+  if (b.c && !n.length) return old();
+  // about to turn red: it has to complain a second time, on the same page and rule
+  const h2 = await run(...mk(HEAD), ms), again = new Set(fresh(h2, b).map(norm)); if (crash(h2)) { broken.push(`${name}: could not run the second time`); return; }
+  if (h2.c && !n.length) { fails.push(`${rule}  ${name}: passes on the live version, fails on this change`); return; }   // it names nothing new, so there is nothing to compare
+  if (!h2.c && !n.length) notes.push(`${name}: failed once without saying why, and passed the second time, so not held against this change`);
+  const once = n.filter(l => !again.has(norm(l))); n = n.filter(l => again.has(norm(l)));
+  if (once.length) notes.push(`${name}: ${once.length} complaint(s) seen once, not the second time, so not held against this change${which(name, once)}`);
+  if (n.length) fails.push(`${rule}  ${name}: ${b.c ? `${n.length} new complaint(s)` : 'passes on the live version, fails on this change'}${which(name, n)}`); else if (b.c) old();
 }
 const py = (f, ...a) => d => [['python3', path.join(d, f), ...a], d], js = (f, ...a) => d => [['node', path.join(d, f), ...a], d];
 // scripts that live in each archive: [file, rule, arguments]

@@ -39,7 +39,7 @@ header.ffh{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:
 /* phones: three links on a sign-in style page leave room for the frog, not the name, so it stays one row */
 @media (max-width:480px){.ffh-tight .ffh-brand span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 /* the narrowest windows (320 px less a scrollbar): sign-in style pages show the frog alone, and with Bigger text Help is left to the short footer */
-@media (max-width:340px){header.ffh{padding:6px 5px}.ffh a.ffh-brand{gap:4px;padding-right:2px}.ffh a.ffh-brand img{width:24px;height:24px}.ffh-task .ffh-brand span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+@media (max-width:340px){header.ffh{padding:6px 5px}.ffh a.ffh-brand{gap:4px;padding-right:2px}.ffh a.ffh-brand img{width:24px;height:24px}.ffh:not(.ffh-task) a:not(.ffh-brand),.ffh:not(.ffh-task)>button:not(.ffh-from){padding:0 5px}.ffh .ffh-menu::after{margin-left:5px}.ffh-task .ffh-brand span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 /* the way back to a family's site: beside the frog, so nothing else in the row moves */
 .ffh-has-from .ffh a.ffh-brand{margin-right:0}
 .ffh button.ffh-from{margin-right:auto;border:1.5px solid #8a6a8d}

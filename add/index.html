@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="/assets/codeword/ff-codeword.css?v=ae27d75f">
 <link rel="stylesheet" href="/assets/app-mode/ff-app-mode.css?v=c0e8f6ed1797">
 <script src="/assets/app-mode/ff-app-mode.js?v=b58dea345a17"></script>
-<link rel="stylesheet" href="/assets/site-header/site-header.css?v=f3d2c6bd0371">
+<link rel="stylesheet" href="/assets/site-header/site-header.css?v=bfded6eb394a">
 <script src="/assets/site-header/site-header.js?v=6dbe31fc795b"></script>
 </head>
 <body class="add">
@@ -87,6 +87,7 @@
     <label class="chk"><input type="checkbox" id="forOther"> I’m adding this for someone else</label>
     <div id="forBox" hidden><label for="forName">Their name</label><input id="forName" type="text" maxlength="120" autocomplete="off"><label class="chk"><input type="checkbox" id="forOk"> They asked me to do it for them</label></div>
     <p class="mut" id="bTo">Only your family keeper sees what you send. Nothing is shown to anyone else until they have looked at it.</p>
+    <p class="mut" id="bWho">If the keeper adds this for everyone with the archive link, anyone who has that link can see it.</p>
     <p class="err" id="bErr" role="alert" hidden></p>
     <div class="row"><button type="button" id="go">Send now</button><button type="button" class="q" id="back">Back</button></div>
   </section>
@@ -110,7 +111,7 @@
     <div class="row"><button type="button" id="again">Add more</button><a class="btn q" href="/account/">My account</a></div>
   </section>
 </main>
-<!-- FF-FOOT --><footer class="ffh-foot"><p><a href="/about/">Hi, I’m Halley. I built this.</a><br>Four Frogs Family is a service of Halley Day L.L.C.</p><a href="/faq/">Help &amp; Contact</a><a href="/privacy/">Privacy notice</a></footer><!-- /FF-FOOT -->
+<!-- FF-FOOT --><footer class="ffh-foot"><p><a href="/about/">Hi, I’m Halley. I built this.</a><br>Four Frogs Family is a service of Halley Day L.L.C.</p><a href="/faq/">Help &amp; Contact</a><a href="/privacy/">Privacy notice</a><a href="/terms/">Terms</a></footer><!-- /FF-FOOT -->
 <noscript><p class="gate">Adding pictures needs JavaScript switched on in your browser.</p></noscript>
 <script src="/keeper/vendor/supabase-2.45.4.js"></script>
 <script src="/fff-auth.js?v=19da8a718546"></script>
