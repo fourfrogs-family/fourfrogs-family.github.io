@@ -297,6 +297,20 @@ WAIT_CSS = """  /* phones: Tell us steps aside while someone is in the waitlist 
 .wl-row{display:flex;flex-wrap:wrap;gap:12px}
 .wl-row input[type=email]{flex:1 1 16em;width:auto}
 @media (max-width:600px){.wl-row .btn{flex:1 1 100%}}
+/* Halley's card, 2 Jan 2027: on a computer the waitlist sits beside the prices, and the two lower parts share a row.
+   Phones and tablets keep one column, and so does Bigger text until each column has room. */
+@media (min-width:900px){
+main:has(>.cl+.first){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 48px;align-items:start}
+main:has(>.cl+.first)>.ph{grid-column:1/-1}
+main:has(>.cl+.first)>section{max-width:none;width:100%}
+.cl+.first{border-top:0;padding-top:0}
+.cl .link{margin:-10px 0}
+}
+@media (min-width:900px) and (max-width:1124px){
+html.ff-big main:has(>.cl+.first){display:block}
+html.ff-big main:has(>.cl+.first)>section{max-width:44em}
+html.ff-big .cl+.first{border-top:1px solid var(--line);padding-top:16px}
+}
 """
 # Halley's card, 31 Dec 2026 ("Prices first, then the waitlist"): title Prices, one list by length of time, the pause line,
 # then the waitlist. Chip in, gift card and support keep Counsel's words and fold away at the bottom. What happens when
