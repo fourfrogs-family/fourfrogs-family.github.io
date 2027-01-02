@@ -1,464 +1,592 @@
 {
-  "_note": "Draft. Source: Research Desk collection (handbook inbox/to-chatgpt/2026-12-08-from-research-desk-to-cso-00b-marketing-resource-library-initial-collection.md), READY records only (1-10, 12-14, 16), with Marketing G7's controlling copy (9-10 Dec) and Counsel G4's directory notice. HOLD records 11, 15, 17, 18 are left out. Nothing here is approved for release.",
-  "checked": "8 Dec 2026",
-  "groups": [
+ "_note": "Helpful guides, option B (Halley, 1 Jan 2027; Council review 1 Jan 2027). One record per outside source; keys that start with _ are never shown. Held and not listed: 11, 15, 17, 18 (Research Desk) and the Spanish copying guide. Counsel answered 1 Jan 2027 and the lines follow its wording; ask again before changing safety, directory, recording or eligibility lines. The line about how links are chosen waits for Halley.",
+ "topics": [
+  {
+   "id": "wet-or-damaged",
+   "legacy": [
+    "flood",
+    "damaged"
+   ],
+   "title": "Wet or damaged things",
+   "step": "Stay out of floodwater. Leave the box until you’re safe.",
+   "keywords": "wet soaked basement flood flooded water damage damaged mold mould stuck fire smoke torn ripped",
+   "open": [
+    "Stay out of floodwater. It can hide live power lines and sewage. If you’re in danger, call your local emergency number.",
+    "Once you’re safe, don’t pull stuck pages or pictures apart."
+   ],
+   "help": [
     {
-      "id": "care",
-      "title": "Looking after photographs and papers",
-      "items": [
-        {
-          "rec": 1,
-          "name": "Caring for photographs",
-          "provider": "Library of Congress (US)",
-          "does": "How to handle, store and display photographs and negatives, and when to ask a photograph conservator.",
-          "cost": "Free to read",
-          "where": "Published in the United States.",
-          "limits": "Covers prints and negatives, not digital image files. Created 15 October 2026.",
-          "links": [
-            [
-              "Read the guide (Library of Congress)",
-              "https://guides.loc.gov/preserving-photographs"
-            ]
-          ],
-          "lang": "English.",
-          "tasks": [
-            "care"
-          ],
-          "checked": "1 Jan 2027",
-          "keywords": "old photo photos picture pictures print prints"
-        },
-        {
-          "rec": 2,
-          "own": true,
-          "name": "Negatives and slides",
-          "provider": "Four Frogs Family",
-          "does": "Keep negatives and slides with the sleeves and labels they came in, hold them by the edges, and don’t wash or wipe them.",
-          "cost": "Free to read",
-          "where": "Anywhere.",
-          "lang": "English.",
-          "links": [
-            [
-              "Read about negatives and slides",
-              "/faq/q/what-about-negatives-and-slides/"
-            ]
-          ],
-          "tasks": [
-            "care"
-          ],
-          "_note": "Replaces The National Archives (UK) blog post, which returned 410 Gone on 1 Jan 2027 (Council review)."
-        },
-        {
-          "rec": 5,
-          "name": "Preservation leaflets",
-          "provider": "Northeast Document Conservation Center (US nonprofit)",
-          "does": "Leaflets on storage, photographs, emergencies, copying, and choosing a conservator.",
-          "cost": "Free to read (PDF files)",
-          "where": "US.",
-          "limits": "Some leaflets are written for libraries and museums rather than families.",
-          "links": [
-            [
-              "Browse the leaflets (NEDCC)",
-              "https://www.nedcc.org/free-resources/preservation-leaflets/overview"
-            ]
-          ],
-          "lang": "English.",
-          "tasks": [
-            "care",
-            "copies",
-            "damaged",
-            "pro"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "digital",
-      "title": "Making digital copies",
-      "items": [
-        {
-          "rec": 3,
-          "name": "Digitizing family papers and photographs",
-          "provider": "US National Archives",
-          "does": "How to make digital copies of family papers and photographs, label the files, and keep a backup. Keep the originals after you make copies.",
-          "cost": "Free to read. Scanning equipment or professional help may cost money.",
-          "where": "US.",
-          "limits": "English page last reviewed 26 May 2021.",
-          "links": [
-            [
-              "Read the guide in English (National Archives)",
-              "https://www.archives.gov/preservation/family-archives/digitizing"
-            ]
-          ],
-          "lang": "English.",
-          "_held": "Spanish link (https://www.archives.gov/espanol/digitalizando, label 'Leer la guía en español (National Archives)') held until a qualified speaker reviews the label (Marketing G7, Counsel G4 #3).",
-          "tasks": [
-            "copies"
-          ]
-        },
-        {
-          "rec": 4,
-          "name": "Home movies and film",
-          "provider": "US National Archives",
-          "does": "Check old film before playing it, choose a transfer service, ask for good copies, and keep the film afterwards. It covers film reels, not videotape.",
-          "cost": "Free to read. Transfer services cost money.",
-          "where": "US.",
-          "limits": "Technical in places. Its list of services covers the Washington, DC area only.",
-          "links": [
-            [
-              "Read the guide (National Archives)",
-              "https://www.archives.gov/preservation/formats/motion-picture-film-playback-digitize.html"
-            ]
-          ],
-          "lang": "English.",
-          "tasks": [
-            "copies"
-          ],
-          "surface": [
-            "cost"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "pro",
-      "title": "Finding a conservator",
-      "intro": "A conservator is a trained professional who repairs and protects photographs, papers, books, textiles and objects.",
-      "items": [
-        {
-          "rec": 6,
-          "dir": true,
-          "name": "Find a conservator: United States",
-          "provider": "American Institute for Conservation",
-          "does": "Search for a professional member by the kind of item you need help with.",
-          "cost": "Search fee not confirmed. Conservators may charge for their work.",
-          "where": "US.",
-          "limits": "Members choose whether to be listed.",
-          "links": [
-            [
-              "Search the U.S. conservator directory (AIC)",
-              "https://www.culturalheritage.org/about-conservation/find-a-conservator"
-            ]
-          ],
-          "lang": "English.",
-          "tasks": [
-            "pro"
-          ],
-          "area": [
-            "us"
-          ],
-          "surface": [
-            "cost"
-          ]
-        },
-        {
-          "rec": 7,
-          "dir": true,
-          "name": "Find a conservator: UK, Ireland and some other countries",
-          "provider": "Institute of Conservation (Icon)",
-          "does": "Search for an accredited conservator, with filters for UK regions, the Republic of Ireland and some other countries.",
-          "cost": "Search fee not confirmed. Conservators may charge for their work.",
-          "where": "UK, Ireland and some other countries.",
-          "limits": "Members choose whether to be listed.",
-          "links": [
-            [
-              "Search the Icon conservator directory",
-              "https://www.icon.org.uk/conservation-hub/find-a-conservator.html"
-            ]
-          ],
-          "lang": "English.",
-          "tasks": [
-            "pro"
-          ],
-          "area": [
-            "uk",
-            "ie",
-            "other"
-          ],
-          "surface": [
-            "cost"
-          ]
-        },
-        {
-          "rec": 8,
-          "dir": true,
-          "name": "Find a conservator: Australia",
-          "provider": "Australian Institute for the Conservation of Cultural Material",
-          "does": "Search professional members by material, including photographs and audiovisual.",
-          "cost": "Search fee not confirmed. Conservators may charge for their work.",
-          "where": "Australia.",
-          "limits": "",
-          "links": [
-            [
-              "Search the Australian conservator directory (AICCM)",
-              "https://aiccm.org.au/find-a-conservator/"
-            ]
-          ],
-          "lang": "English.",
-          "tasks": [
-            "pro"
-          ],
-          "area": [
-            "au"
-          ],
-          "surface": [
-            "cost"
-          ]
-        },
-        {
-          "rec": 9,
-          "dir": true,
-          "name": "Conservator associations in Europe",
-          "provider": "European Confederation of Conservator-Restorers' Organisations (E.C.C.O.)",
-          "does": "Find listed national professional bodies, which can point you to a conservator. Coverage varies.",
-          "cost": "Free to read.",
-          "where": "Europe.",
-          "limits": "Lists associations, not individual conservators.",
-          "links": [
-            [
-              "Find a European conservator association (E.C.C.O.)",
-              "https://www.ecco-eu.org/directory/"
-            ]
-          ],
-          "lang": "Language varies by association.",
-          "tasks": [
-            "pro"
-          ],
-          "area": [
-            "eu",
-            "uk",
-            "ie"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "flood",
-      "title": "After a flood",
-      "items": [
-        {
-          "rec": 10,
-          "name": "After a flood: saving damaged family papers and photographs",
-          "provider": "US National Archives",
-          "does": "Put your safety first. The guide explains ways to stabilize water-damaged papers, books and photographs. Wet books and papers that can’t be air dried within two days should be frozen to slow mold. Never freeze old photographs or negatives; most can be air dried face up. Ask a conservator before treating valuable or unidentified items.",
-          "cost": "Free to read",
-          "where": "US.",
-          "limits": "Page last reviewed 15 August 2016; the text dates from 1993.",
-          "checked": "11 Dec 2026",
-          "links": [
-            [
-              "Read the family guide (National Archives)",
-              "https://www.archives.gov/preservation/conservation/flood-damage.html"
-            ],
-            [
-              "Read about disaster safety (National Archives)",
-              "https://www.archives.gov/preservation/disaster-response"
-            ]
-          ],
-          "lang": "English.",
-          "tasks": [
-            "damaged"
-          ],
-          "keywords": "wet soaked flood flooded water damage damaged mold mould basement"
-        }
-      ]
-    },
-    {
-      "id": "stories",
-      "title": "Recording family stories",
-      "items": [
-        {
-          "rec": 12,
-          "name": "Recording family stories well",
-          "provider": "Oral History Association (US)",
-          "does": "How to ask permission before recording, let the speaker review it before you share it, and keep a backup copy.",
-          "cost": "Free to read",
-          "where": "US.",
-          "limits": "Written for oral history interviewers.",
-          "links": [
-            [
-              "Read the best practices (OHA)",
-              "https://oralhistory.org/best-practices/"
-            ]
-          ],
-          "lang": "English.",
-          "tasks": [
-            "stories"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "tech",
-      "title": "Free help with technology",
-      "items": [
-        {
-          "rec": 13,
-          "name": "Free help with technology at home: UK",
-          "provider": "AbilityNet (UK charity)",
-          "does": "Volunteers can help older and disabled people with computers and phones, including at home, across the UK.",
-          "cost": "Support is free; normal telephone charges may apply.",
-          "where": "UK only.",
-          "notice": "AbilityNet has paused new requests. It plans to reopen them on Monday 4 January 2027.",
-          "checked": "30 Dec 2026",
-          "limits": "Check current helpline hours on AbilityNet’s page.",
-          "links": [
-            [
-              "Ask for free help (AbilityNet)",
-              "https://abilitynet.org.uk/free-tech-support-and-info/request-free-it-support-home"
-            ],
-            [
-              "Call AbilityNet: 0300 180 0028",
-              "tel:+443001800028"
-            ]
-          ],
-          "lang": "English.",
-          "tasks": [
-            "assist"
-          ],
-          "area": [
-            "uk"
-          ],
-          "surface": [
-            "where"
-          ],
-          "keywords": "computer phone tablet technology internet email lessons class volunteer"
-        },
-        {
-          "rec": 14,
-          "name": "Free help with technology: Australia",
-          "provider": "Be Connected (Australian Government)",
-          "does": "Free online lessons for older Australians, plus classes at libraries and community centres.",
-          "cost": "Free",
-          "where": "Australia only.",
-          "limits": "",
-          "links": [
-            [
-              "Explore Be Connected lessons and classes",
-              "https://beconnected.esafety.gov.au/about-beconnected"
-            ]
-          ],
-          "lang": "Not stated.",
-          "tasks": [
-            "assist"
-          ],
-          "area": [
-            "au"
-          ],
-          "surface": [
-            "where"
-          ],
-          "keywords": "computer phone tablet technology internet email lessons class volunteer"
-        }
-      ]
-    },
-    {
-      "id": "death",
-      "title": "After a death",
-      "items": [
-        {
-          "rec": 16,
-          "name": "Tell Us Once: UK",
-          "provider": "UK Government",
-          "does": "Tell most government departments about a death at once, instead of calling each one.",
-          "cost": "Free",
-          "where": "England, Scotland and Wales only. Not Northern Ireland, and not for someone who lived abroad permanently.",
-          "limits": "Register the death first. If an inquest prevents registration, ask the coroner for an interim death certificate and then ask the registrar for a Tell Us Once reference. Use the reference within 28 days.",
-          "links": [
-            [
-              "Read about Tell Us Once (GOV.UK)",
-              "https://gov.uk/after-a-death/organisations-you-need-to-contact-and-tell-us-once"
-            ]
-          ],
-          "tasks": [
-            "assist"
-          ],
-          "area": [
-            "uk"
-          ],
-          "surface": [
-            "where"
-          ],
-          "keywords": "death died dies funeral bereavement government benefits pension"
-        }
-      ]
+     "href": "/faq/q/should-i-restore-a-damaged-picture-first/",
+     "label": "Before restoring a picture",
+     "keywords": "torn faded restore restoration repair fix colorize photo photos picture"
     }
-  ],
-  "_presentation": "Helpful guides (Council redesign 14 Dec 2026): 'tasks' = visitor tasks a resource helps with (first = its colour); 'area' = places where a service can be used (only place-bound services carry it; guides you can read anywhere have none and are never hidden by the place filter); 'surface' = fields shown on the card before the link, because they limit who can use it or say it costs money; everything else sits under Details. 'keywords' on tasks and items are search words only, never shown. A listing with 'sponsored': true is an advertisement and must carry 'sponsor' (who paid).",
-  "tasks": [
+   ],
+   "out": [
     {
-      "id": "care",
-      "label": "Care for photos and papers",
-      "legacy": [
-        "care"
-      ],
-      "keywords": "photo photograph picture print album paper papers letter document store storage keep box handle gloves light attic basement label shoebox safe safely"
+     "rec": 19,
+     "title": "Floodwater and your safety",
+     "by": "US Centers for Disease Control and Prevention",
+     "text": "What can be in floodwater, and what to do if you’ve touched it.",
+     "links": [
+      [
+       "Read about floodwater",
+       "https://www.cdc.gov/floods/safety/floodwater-after-a-disaster-or-emergency-safety.html"
+      ]
+     ],
+     "keywords": "flood flooded water basement sewage",
+     "checked": "1 January 2027",
+     "note": "US guidance. Follow your local emergency instructions.",
+     "boost": 3
     },
     {
-      "id": "copies",
-      "label": "Make copies",
-      "legacy": [
-        "digital"
+     "rec": 10,
+     "title": "Wet family papers and photos",
+     "by": "US National Archives",
+     "text": "Once it’s safe to handle them, lay loose papers and photo prints flat to air dry. Put photos picture side up on clean, absorbent material. Leave stuck pages or photos together.",
+     "links": [
+      [
+       "Read about wet family items",
+       "https://www.archives.gov/preservation/conservation/flood-damage.html"
       ],
-      "keywords": "copy copies scan scanner scanning digital digitize digitise film movie video home movies reel transfer backup"
-    },
-    {
-      "id": "stories",
-      "label": "Record stories",
-      "legacy": [
-        "stories"
-      ],
-      "keywords": "story stories record recording interview voice audio oral history grandparent permission grandma grandmother grandpa grandfather mother father mom dad parent memories memory"
-    },
-    {
-      "id": "pro",
-      "label": "Find professional help",
-      "legacy": [
-        "pro"
-      ],
-      "keywords": "conservator conservation restorer restore restoration repair fix professional expert specialist torn faded photo photograph picture print paper book torn ripped tear damaged broken old fix mend"
-    },
-    {
-      "id": "damaged",
-      "label": "Damaged items",
-      "legacy": [
-        "flood"
-      ],
-      "keywords": "damage damaged flood water wet mould mold fire emergency disaster torn stuck"
-    },
-    {
-      "id": "assist",
-      "label": "Practical help",
-      "legacy": [
-        "tech",
-        "death"
-      ],
-      "keywords": "practical"
+      [
+       "More about disasters",
+       "https://www.archives.gov/preservation/disaster-response"
+      ]
+     ],
+     "keywords": "wet soaked flood flooded water damage damaged mold mould stuck photo photos picture pictures basement letter book moldy mouldy",
+     "checked": "1 January 2027",
+     "note": "If you have a lot to dry, or if something is valuable or hard to identify, ask a conservator for help right away.",
+     "_limits": "Last reviewed 15 August 2016; text dates from 1993.",
+     "boost": 2
     }
-  ],
-  "areas": [
+   ],
+   "about": "What to do with wet or damaged family photos, letters and books, starting with your own safety after a flood."
+  },
+  {
+   "id": "photos-letters-and-keepsakes",
+   "legacy": [
+    "care"
+   ],
+   "title": "Photos, letters and keepsakes",
+   "step": "Keep the envelope with the pictures. A name on it may be your only clue.",
+   "keywords": "photo photos picture pictures shoebox box letter letters keepsake store storage keep care old album bible quilt dress medal medals jewelry jewellery",
+   "open": [
+    "Keep a family Bible with its loose notes, and write down which page held each one.",
+    "For a quilt, a wedding dress, a medal or a ring, start with who kept it and why."
+   ],
+   "help": [
+    {
+     "href": "/faq/q/should-i-take-apart-an-old-album/",
+     "label": "Old albums",
+     "keywords": "album albums scrapbook glue magnetic"
+    },
+    {
+     "href": "/faq/q/what-about-negatives-and-slides/",
+     "label": "Negatives and slides",
+     "keywords": "negative negatives slide slides film vinegar"
+    },
+    {
+     "href": "/faq/q/do-recipes-count-as-family-history/",
+     "label": "Family recipes",
+     "keywords": "recipe recipes cookbook cooking"
+    },
+    {
+     "href": "/faq/q/can-an-object-tell-a-family-story/",
+     "label": "The story of a keepsake",
+     "keywords": "heirloom object quilt wedding dress medal medals jewelry jewellery ring furniture tools bible"
+    },
+    {
+     "href": "/faq/q/how-should-i-photograph-an-heirloom/",
+     "label": "Photographing a keepsake",
+     "keywords": "heirloom object quilt wedding dress medal medals jewelry jewellery furniture"
+    },
+    {
+     "href": "/faq/q/what-if-i-dont-know-where-an-heirloom-came-from/",
+     "label": "A keepsake with an unknown history",
+     "keywords": "heirloom object provenance"
+    }
+   ],
+   "out": [
+    {
+     "rec": 1,
+     "title": "How to store old photos",
+     "by": "Library of Congress",
+     "text": "How to handle, store and display photographs and negatives, and when to ask a photograph conservator.",
+     "links": [
+      [
+       "Read about photo care",
+       "https://guides.loc.gov/preserving-photographs"
+      ]
+     ],
+     "keywords": "old photo photos picture pictures print prints store storage box frame display negative negatives",
+     "checked": "1 January 2027",
+     "_limits": "Not digital image files. Created 15 October 2026."
+    },
+    {
+     "rec": 5,
+     "title": "More about books and papers",
+     "by": "Northeast Document Conservation Center",
+     "text": "Leaflets on caring for books, papers and photographs. Some are written for museums and libraries.",
+     "links": [
+      [
+       "Browse the leaflets",
+       "https://www.nedcc.org/free-resources/preservation-leaflets/overview"
+      ]
+     ],
+     "keywords": "book books paper papers leaflet bible",
+     "checked": "1 January 2027"
+    }
+   ],
+   "about": "How to store old family photos, albums, negatives, letters and heirlooms, and keep the story that goes with them."
+  },
+  {
+   "id": "copies-phones-and-tapes",
+   "legacy": [
+    "digital",
+    "copies"
+   ],
+   "title": "Copies, phones and tapes",
+   "step": "Start with one picture. Check that the copy opens.",
+   "keywords": "copy copies scan scanner scanning digitize digitise digital phone iphone backup tape tapes film reel",
+   "open": [
+    "Read the label first. A film reel, a VHS tape and a sound cassette each need a different machine.",
+    "Keep the original after you’ve made a copy."
+   ],
+   "help": [
+    {
+     "href": "/faq/q/should-i-scan-everything-now/",
+     "label": "Choosing what to scan",
+     "keywords": "scan scanner scanning start first"
+    },
+    {
+     "href": "/faq/q/can-i-take-a-phone-picture-of-an-old-photograph/",
+     "label": "Using a phone camera",
+     "keywords": "phone iphone camera scan"
+    },
+    {
+     "href": "/faq/q/should-i-photograph-the-back-of-a-picture/",
+     "label": "The back of a picture",
+     "keywords": "back writing stamp reverse"
+    },
+    {
+     "href": "/faq/q/what-if-i-have-several-copies-of-the-same-photograph/",
+     "label": "Extra copies",
+     "keywords": "duplicate duplicates copies same"
+    }
+   ],
+   "out": [
+    {
+     "rec": 3,
+     "title": "Make a digital copy",
+     "by": "US National Archives",
+     "text": "How to copy photographs and papers, name the files and keep a backup.",
+     "links": [
+      [
+       "Read about making copies",
+       "https://www.archives.gov/preservation/family-archives/digitizing"
+      ]
+     ],
+     "keywords": "scan scanner scanning digitize digitise backup back up file files copy copies photo photos",
+     "checked": "1 January 2027",
+     "_limits": "Last reviewed 26 May 2021."
+    },
+    {
+     "rec": 20,
+     "title": "VHS and other videotapes",
+     "by": "US National Archives",
+     "text": "Why old tapes are usually a job for a copying service, and what to ask for. Technical in places.",
+     "links": [
+      [
+       "Read about video",
+       "https://www.archives.gov/preservation/formats/video-playback-digitize.html"
+      ]
+     ],
+     "keywords": "vhs video videotape videotapes tape tapes camcorder betamax home movie movies dvd",
+     "checked": "1 January 2027",
+     "note": "The guide is free. If you hire someone to make copies, ask what it costs and when you’ll get your originals back."
+    },
+    {
+     "rec": 21,
+     "title": "Old sound recordings",
+     "by": "US National Archives",
+     "text": "Why old recordings are usually a job for a copying service, and what to ask for. Technical in places.",
+     "links": [
+      [
+       "Read about sound recordings",
+       "https://www.archives.gov/preservation/formats/audio-playback-digitize.html"
+      ]
+     ],
+     "keywords": "cassette cassettes audio sound tape tapes recording recordings record records vinyl reel voice",
+     "checked": "1 January 2027",
+     "note": "The guide is free. If you hire someone to make copies, ask what it costs and when you’ll get your originals back."
+    },
+    {
+     "rec": 4,
+     "title": "Home movies on film reels",
+     "by": "US National Archives",
+     "text": "Check old film before playing it, and choose someone to copy it. It doesn’t cover videotape. Technical in places.",
+     "links": [
+      [
+       "Read about film reels",
+       "https://www.archives.gov/preservation/formats/motion-picture-film-playback-digitize.html"
+      ]
+     ],
+     "keywords": "film reel reels 8mm 16mm super movie movies home projector",
+     "checked": "1 January 2027",
+     "note": "The guide is free. If you hire someone to make copies, ask what it costs and when you’ll get your originals back."
+    }
+   ],
+   "about": "How to copy old photos with a scanner or phone, and what to do with VHS tapes, sound recordings and film reels."
+  },
+  {
+   "id": "family-stories",
+   "legacy": [
+    "stories"
+   ],
+   "title": "Family stories",
+   "step": "Ask about a familiar dish and who used to make it.",
+   "keywords": "story stories grandma grandmother grandpa grandfather mom mother dad father interview record recording voice memory memories song songs sign signed dementia",
+   "open": [
+    "Start with an invitation: “I’d love to hear how you made this. We can leave the recorder off.”",
+    "Ask everyone taking part before you record. If anyone says no, leave the recorder off. Stop whenever anyone asks. Let the speaker review the recording and agree before you share it."
+   ],
+   "help": [
+    {
+     "href": "/faq/q/can-i-include-stories-without-documents/",
+     "label": "Stories without papers",
+     "keywords": "proof evidence lore"
+    },
+    {
+     "href": "/faq/q/what-if-two-people-remember-things-differently/",
+     "label": "Different memories",
+     "keywords": "disagree argument"
+    },
+    {
+     "href": "/faq/q/what-if-a-relative-doesnt-want-to-participate/",
+     "label": "When someone would rather not",
+     "keywords": "refuse private no"
+    },
+    {
+     "href": "/faq/q/can-i-record-my-own-life-story/",
+     "label": "Your own life story",
+     "keywords": "memoir myself autobiography"
+    }
+   ],
+   "out": [
+    {
+     "rec": 12,
+     "title": "Planning a recorded interview",
+     "by": "Oral History Association",
+     "text": "How to ask permission, and let the speaker review the recording before you share it.",
+     "links": [
+      [
+       "Read the interview guide",
+       "https://oralhistory.org/best-practices/"
+      ]
+     ],
+     "keywords": "interview record recording oral history permission consent",
+     "checked": "1 January 2027",
+     "note": "A longer guide, written for interviewers."
+    }
+   ],
+   "about": "Easy ways to start a family story with a relative, and how to record one with their permission."
+  },
+  {
+   "id": "names-and-records",
+   "legacy": [],
+   "title": "Names and records",
+   "step": "Write a name down exactly as it appears, and where you found it.",
+   "keywords": "record records genealogy ancestor ancestors ancestry census name names family tree research birth certificate death marriage military cemetery grave newspaper immigration ship passenger adoption",
+   "open": [
+    "Keep the name your family uses beside the name in the record.",
+    "Mark a word you can’t read as [unclear]. That’s better than a guess."
+   ],
+   "help": [
+    {
+     "href": "/faq/q/what-if-i-dont-know-whos-in-a-photograph/",
+     "label": "Unnamed faces",
+     "keywords": "who unknown identify face faces people photo"
+    },
+    {
+     "href": "/faq/q/what-about-letters-and-handwriting/",
+     "label": "Reading old handwriting",
+     "keywords": "handwriting letter letters read cursive transcribe"
+    },
+    {
+     "href": "/faq/q/what-if-a-record-has-the-wrong-date/",
+     "label": "Dates that disagree",
+     "keywords": "wrong date dates error mistake"
+    },
+    {
+     "href": "/faq/q/what-if-a-name-is-written-in-another-language-or-script/",
+     "label": "Names in another language or script",
+     "keywords": "language script translate translation spelling german spanish"
+    },
+    {
+     "href": "/faq/q/what-if-i-dont-know-when-a-photo-was-taken/",
+     "label": "Dating a picture",
+     "keywords": "date when year old photo"
+    }
+   ],
+   "out": [
+    {
+     "rec": 22,
+     "title": "Start looking for US records",
+     "by": "US National Archives",
+     "text": "An introduction to census, military, immigration and land records.",
+     "links": [
+      [
+       "Start a US records search",
+       "https://www.archives.gov/research/genealogy/start-research"
+      ]
+     ],
+     "keywords": "record records genealogy census military immigration naturalization ship passenger land ancestor ancestors ancestry",
+     "checked": "1 January 2027",
+     "note": "Covers records the US National Archives holds. States and counties keep many others.",
+     "_limits": "Birth, marriage and death certificates are not held here."
+    }
+   ],
+   "own": [
     [
-      "us",
-      "United States"
-    ],
-    [
-      "uk",
-      "United Kingdom"
-    ],
-    [
-      "ie",
-      "Ireland"
-    ],
-    [
-      "au",
-      "Australia"
-    ],
-    [
-      "eu",
-      "Europe"
-    ],
-    [
-      "other",
-      "Other countries"
+     "Historical migrations",
+     "/migrations/",
+     "Where large groups of people moved, and when.",
+     "migration migrations immigration emigrate moved"
     ]
-  ]
+   ],
+   "about": "First steps for family names and old records: unnamed faces, old handwriting, dates that disagree and US records."
+  },
+  {
+   "id": "after-a-death",
+   "legacy": [
+    "death"
+   ],
+   "title": "After a death and handing things on",
+   "step": "Make a note of where things are. Sorting can wait.",
+   "keywords": "death dead died dies funeral bereavement obituary inherit inheritance hand pass will estate executor",
+   "open": [
+    "One line on paper is a good start: “The blue album is in the hall closet.” Leave passwords off it.",
+    "Who to tell officially depends on where the person lived."
+   ],
+   "help": [
+    {
+     "href": "/faq/q/what-if-someone-dies/",
+     "label": "When someone in the archive dies",
+     "keywords": "died death dies"
+    },
+    {
+     "href": "/faq/q/can-i-print-something-for-a-relative/",
+     "label": "Printing for a relative",
+     "keywords": "print printed paper booklet book"
+    }
+   ],
+   "out": [
+    {
+     "rec": 23,
+     "title": "Reporting a death in the United States",
+     "by": "USA.gov",
+     "text": "The agencies, banks and other places you may need to tell.",
+     "links": [
+      [
+       "Read the US checklist",
+       "https://www.usa.gov/report-a-death"
+      ]
+     ],
+     "keywords": "death died dies someone funeral social security",
+     "checked": "1 January 2027",
+     "note": "Reading the list doesn’t notify anyone.",
+     "places": [
+      "us"
+     ]
+    },
+    {
+     "rec": 16,
+     "title": "Tell Us Once",
+     "by": "GOV.UK",
+     "text": "Tell most UK government departments about a death in one go.",
+     "links": [
+      [
+       "Read about Tell Us Once",
+       "https://www.gov.uk/after-a-death/organisations-you-need-to-contact-and-tell-us-once"
+      ]
+     ],
+     "keywords": "death died dies someone funeral",
+     "checked": "1 January 2027",
+     "note": "Only if the person lived in England, Scotland or Wales.",
+     "places": [
+      "uk"
+     ]
+    }
+   ],
+   "about": "Small first steps after a death in the family, and official pages on who to tell in the United States and the UK."
+  },
+  {
+   "id": "find-a-conservator",
+   "legacy": [
+    "pro"
+   ],
+   "title": "Someone to repair an object",
+   "step": "Find a specialist for a damaged photograph, book or keepsake.",
+   "keywords": "conservator conservation restorer repair repairs fix mend restore restoration expert professional specialist appraise",
+   "open": [
+    "These organizations run their own lists. We haven’t checked individual specialists. Before you agree to any work, ask about their experience with your kind of item, what they’ll do and what it will cost.",
+    "A conservator is trained to repair and protect old photographs, books and objects."
+   ],
+   "help": [],
+   "out": [
+    {
+     "rec": 6,
+     "title": "United States",
+     "by": "American Institute for Conservation",
+     "text": "Search by place and by the kind of item.",
+     "links": [
+      [
+       "Open the US directory",
+       "https://www.culturalheritage.org/professional-membership/find-a-professional"
+      ]
+     ],
+     "keywords": "conservator repair restore fix expert",
+     "checked": "1 January 2027",
+     "places": [
+      "us"
+     ],
+     "_limits": "Search fee not stated."
+    },
+    {
+     "rec": 7,
+     "title": "UK, Ireland, Canada and some other countries",
+     "by": "Institute of Conservation (Icon)",
+     "text": "Filter by country, region and kind of work.",
+     "links": [
+      [
+       "Open the Icon directory",
+       "https://www.icon.org.uk/conservation-hub/find-a-conservator.html"
+      ]
+     ],
+     "keywords": "conservator repair restore fix expert",
+     "checked": "1 January 2027",
+     "places": [
+      "uk",
+      "ie",
+      "ca"
+     ],
+     "_limits": "A country filter does not guarantee a listing there. Search fee not stated."
+    },
+    {
+     "rec": 8,
+     "title": "Australia",
+     "by": "Australian Institute for the Conservation of Cultural Material",
+     "text": "Filter by state and kind of work.",
+     "links": [
+      [
+       "Open the Australian directory",
+       "https://aiccm.org.au/find-a-conservator/"
+      ]
+     ],
+     "keywords": "conservator repair restore fix expert",
+     "checked": "1 January 2027",
+     "places": [
+      "au"
+     ],
+     "_limits": "Search fee not stated."
+    },
+    {
+     "rec": 9,
+     "title": "Conservation organizations in Europe",
+     "by": "European Confederation of Conservator-Restorers’ Organisations",
+     "text": "A list of member organizations by country.",
+     "links": [
+      [
+       "Open the European list",
+       "https://www.ecco-eu.org/directory/"
+      ]
+     ],
+     "keywords": "conservator repair restore fix expert",
+     "checked": "1 January 2027",
+     "places": [
+      "eu",
+      "ie"
+     ]
+    }
+   ],
+   "about": "Where to find a conservator to repair a damaged photograph, book or keepsake, by country."
+  },
+  {
+   "id": "help-with-a-computer",
+   "legacy": [
+    "tech",
+    "assist"
+   ],
+   "title": "Help with a computer",
+   "step": "Short lessons you can follow at home.",
+   "keywords": "computer internet mouse keyboard email lesson lessons password passwords tablet phone technology online learn class",
+   "open": [
+    "For trouble with this site, start with our own help."
+   ],
+   "help": [
+    {
+     "href": "/faq/technical-help/",
+     "label": "Help with this site",
+     "keywords": "password passwords login sign page load"
+    },
+    {
+     "href": "/faq/q/what-if-my-grandparent-isnt-comfortable-with-technology/",
+     "label": "Helping a grandparent",
+     "keywords": "grandparent older"
+    }
+   ],
+   "out": [
+    {
+     "rec": 24,
+     "title": "Beginner computer lessons",
+     "by": "DigitalLearn, Public Library Association (US)",
+     "text": "Short lessons on using a computer, email and the web.",
+     "links": [
+      [
+       "Browse computer lessons",
+       "https://www.digitallearn.org/"
+      ]
+     ],
+     "keywords": "computer internet email mouse lesson lessons beginner",
+     "checked": "1 January 2027"
+    },
+    {
+     "rec": 13,
+     "title": "Help at home in the UK",
+     "by": "AbilityNet",
+     "text": "Volunteers help older and disabled people with computers and phones.",
+     "links": [
+      [
+       "Check whether requests are open",
+       "https://abilitynet.org.uk/free-tech-support-and-info/request-free-it-support-home"
+      ]
+     ],
+     "keywords": "computer phone volunteer older disabled",
+     "checked": "1 January 2027",
+     "note": "New requests are paused. AbilityNet plans to reopen them on Monday 4 January 2027.",
+     "places": [
+      "uk"
+     ]
+    },
+    {
+     "rec": 14,
+     "title": "Lessons and classes in Australia",
+     "by": "Be Connected, Australian Government",
+     "text": "Free lessons for older Australians, plus classes at libraries.",
+     "links": [
+      [
+       "See Be Connected",
+       "https://beconnected.esafety.gov.au/about-beconnected"
+      ]
+     ],
+     "keywords": "computer phone lesson lessons class older",
+     "checked": "1 January 2027",
+     "places": [
+      "au"
+     ]
+    }
+   ],
+   "about": "Short beginner lessons for computers, email and the web, and where to find help in the UK and Australia."
+  }
+ ]
 }

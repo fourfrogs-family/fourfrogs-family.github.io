@@ -79,7 +79,8 @@ def apply(rel, html):
 
 def pages():
     faq = sorted(os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, 'faq', '**', 'index.html'), recursive=True))
-    return FULL + list(TASK) + faq
+    guides = sorted(os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, 'resources', '*', 'index.html')))
+    return FULL + list(TASK) + guides + faq
 
 
 def main():
