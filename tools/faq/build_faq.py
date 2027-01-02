@@ -37,14 +37,16 @@ TOPICS = [
 ]
 WHI = ('What happens if\u2026', 'Harder moments: an upsetting find, a death, a relative who says no, a record that seems wrong.')
 
-FEATURED = [   # (label, bank id, summary) from the founder handoff
-    ('Do I need a family tree?', '03', 'No. Start with one photograph, one name, or a story you’ve heard a dozen times.'),
-    ('Can I keep a recipe?', 'M16', 'Yes\u2014handwriting, substitutions, and who made it matter too.'),
-    ('Should I photograph the back?', 'M09', 'Please do. Names, dates, and studio stamps tell its story.'),
-    ('Why show migrations on a globe?', 'M32', 'Let\u2019s see where curiosity takes us across borders and time.'),
-    ('Can I start with one name?', 'M06', 'Start with what you already have and what you\u2019d like to know.'),
-    ('How much will it cost?', '07', None),   # None: card uses bank 'sum' = the answer's own first sentence, same words (founder 10 Dec: same answer everywhere; 14 Dec: cards keep one size)
+# The first screen starts with what people came to do (Council, 2 Jan 2027, design A). Each goes to the answer that is true today.
+TASKS = [   # (label, bank id); reads down the left column first on a computer, top to bottom on a phone
+    ('I can\u2019t sign in', '36'),
+    ('Join a family', 'T02'),
+    ('Add a photo or story', 'T03'),
+    ('Use the Wheel', 'T01'),
+    ('Remove something about me', '26'),
+    ('Get help with a payment or gift', 'T04'),
 ]
+FOLLOW = 'T06'
 
 def slug(s):
     s = s.lower().replace('\u2019', '').replace("'", '')
@@ -101,6 +103,12 @@ def linkify(text):
     t = t.replace('conservator directories on our resources page', 'conservator directories on our <a href="/resources/#pro">resources page</a>')
     t = t.replace('preservation leaflets on our resources page', 'preservation leaflets on our <a href="/resources/#r5">resources page</a>')
     t = t.replace('our Prices page', 'our <a href="/pricing/">Prices page</a>')
+    t = t.replace('the Sign in page', 'the <a href="/sign-in/">Sign in page</a>', 1)
+    t = t.replace('the Add something page', 'the <a href="/add/">Add something page</a>', 1)
+    t = t.replace('the gift page', 'the <a href="/gift/">gift page</a>', 1)
+    t = t.replace('open My account', 'open <a href="/account/">My account</a>', 1)
+    # "contact us" or "tell us which page" says where to (Council 2 Jan 2027); only the first in a paragraph
+    t = re.sub(r'\b(send us a question|contact us|tell us(?= (?:which|the page|what (?:you\u2019re|you\u2019d|doesn\u2019t|needs))))', r'<a href="/faq/ask/">\1</a>', t, count=1, flags=re.I)
     t = t.replace('our fictional example family', '<a href="/mustermann-vandersample/">our fictional example family</a>')
     return t
 
@@ -120,7 +128,8 @@ def paras(a):
 
 # The "Tell us" button tag is part of the template (tools/feedback/feedback_install.py adds it to hand-made pages);
 # without it a rebuild would drop the button from every Help page.
-def page(title, desc, body, sub, canonical):
+def page(title, desc, body, sub, canonical, home=False):
+    bar = '<div class="sub">%s</div>' % sub if home else '<nav class="sub" aria-label="Help">%s</nav>' % sub
     return '''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -138,29 +147,26 @@ def page(title, desc, body, sub, canonical):
 <a class="skip" href="#main">Skip to the questions</a>
 <header class="top"><a class="mark" href="/">Four Frogs Family</a>
 <div class="top-r"><button type="button" class="lt-btn" aria-pressed="false" hidden><span aria-hidden="true">A+</span><span class="ltt"> Larger text</span></button><a class="home" href="/">Home</a></div></header>
-<nav class="sub" aria-label="Help">%s</nav>
-<main id="main" class="wrap">
+%s<main id="main" class="%s">
 %s
 <p class="bigger">Your family is part of something bigger.</p>
-</main>
+%s</main>
 <script src="/faq/faq.js?v=JSV" defer></script>
 <script src="/assets/engine/%s/ff-footer.js" defer></script>
 </body>
 </html>
-''' % (esc(title), esc(desc), canonical, sub, body, FOOT_TAG)
+''' % (esc(title), esc(desc), canonical, '' if home else bar + '\n', 'home' if home else 'wrap', bar + '\n<div class="wrap">' + body if home else body, '</div>\n' if home else '', FOOT_TAG)
 
 def card(href, title, text, h='h3'):
     return '<li><a class="card" href="%s"><%s>%s</%s><span>%s</span></a></li>' % (href, h, esc(title), h, esc(text))
 
-def fallback():
-    return ('<section class="help" aria-labelledby="help-h"><h2 id="help-h">Still looking for something specific?</h2>'
-            '<a class="btn" href="/faq/ask/">Send us a question</a></section>')
+ASK = '<a class="btn ask-us" href="/faq/ask/">Ask us</a>'   # the same place on every Help page
 
-def back(href, label, printable=False):
-    s = '<a class="back" href="%s"><span aria-hidden="true">\u2190</span> <span class="bt">%s</span></a>' % (href, esc(label))
+def back(href, label, printable=False, ask=True):
+    s = '<a class="back" href="%s"><span aria-hidden="true">\u2190</span> <span class="bt"><span class="pw">Back to </span>%s</span></a><span class="sp"></span>' % (href, esc(label))
     if printable:
-        s += '<button type="button" class="print" hidden>Print this guide</button>'
-    return s
+        s += '<button type="button" class="print" hidden>Print<span class="pw"> answer</span></button>'
+    return s + (ASK if ask else '')
 
 import sys; sys.dont_write_bytecode = True   # no __pycache__: the site copy publish loop stops on any unexpected file
 import sys as _sys; _sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'tools')); import site_header
@@ -176,27 +182,26 @@ def main():
             if os.path.isdir(p): shutil.rmtree(p)
             elif name.endswith('.html'): os.remove(p)
     # landing
-    index = [{'t': q['q'], 's': summary(q['a'], q), 'u': q['url'], 'k': q['topic'] + ' ' + q['a']} for q in PUB]
-    feat = ''.join(card(BYID[i]['url'], lab, s or summary(BYID[i]['a'], BYID[i])) for lab, i, s in FEATURED if i in BYID)   # a hidden question drops out of the front row
+    index = [dict({'t': q['q'], 's': summary(q['a'], q), 'u': q['url'], 'p': q['topic'], 'k': q['a']}, **({'o': q['also']} if q.get('also') else {})) for q in PUB]
+    tasks = ''.join('<li><a class="task" href="%s">%s</a></li>' % (BYID[i]['url'], esc(lab)) for lab, i in TASKS if i in BYID)   # a hidden answer drops out of the list
+    follow = '<a href="%s">Follow up</a>' % BYID[FOLLOW]['url'] if FOLLOW in BYID else ''
     topics = ''.join('<li><a class="pill" href="/faq/%s/">%s</a></li>' % (TSLUG[t], esc(t)) for t, _ in TOPICS)
-    # Founder correction 14 Dec 2026 (Design Bible 04 §1, §2.4): compact h1 row, no lede; the first choice follows at once.
-    body = ('<h1 class="ph">How can we help?</h1>'
-            '<section id="results" class="results" aria-labelledby="res-h" hidden><h2 id="res-h">Matching questions</h2><p class="count" aria-live="polite"></p><ul class="cards one"></ul></section>'
-            '<div id="browse">'
-            '<section aria-labelledby="feat-h"><h2 id="feat-h">Questions people ask first</h2><ul class="cards three">%s</ul></section>'
-            '<section aria-labelledby="top-h"><h2 id="top-h">Browse by topic</h2><ul class="pills">%s</ul></section>'
-            '</div>%s'
-            '<script type="application/json" id="faq-index">%s</script>') % (feat, topics, fallback(), json.dumps(index, ensure_ascii=False).replace('<', '\\u003c'))   # every < escaped: '<!--<script' in an answer must not break the page (06 F-sc-a)
-    sub = ('<form class="search" role="search" hidden><label for="q">Search help</label>'
-           '<input id="q" type="search" placeholder="Try \u2018old photos\u2019 or \u2018waitlist\u2019" autocomplete="off"></form>'
-           '<a class="pill whi" href="/faq/what-happens-if/">What happens if\u2026</a>')
-    write(os.path.join(OUT, 'index.html'), page('Help and questions | Four Frogs Family', 'Find answers about the waitlist, using this site, and looking after family photos, records, and stories.', body, sub, '/faq/'))
+    # Results open between the search and the tasks; the tasks and topics stay on the page (they used to vanish).
+    body = ('<form class="search" role="search" hidden><label for="q">Search Help</label>'
+            '<input id="q" type="search" placeholder="Try \u2018password\u2019" autocomplete="off"><button type="submit">Search</button></form>'
+            '<section id="results" class="results" aria-labelledby="res-h" hidden><div class="res-top"><h2 id="res-h" tabindex="-1">Matching answers</h2><button type="button" class="clear">Clear search</button></div><p class="count" role="status"></p><ul class="cards one"></ul></section>'
+            '<ul class="tasks">%s</ul>'
+            '<p class="ways">%s<a href="/faq/what-happens-if/">What happens if\u2026</a><a href="/resources/">Helpful guides</a></p>'
+            '<section id="topics" aria-labelledby="top-h"><h2 id="top-h">Browse all topics</h2><ul class="pills">%s</ul></section>'
+            '<script type="application/json" id="faq-index">%s</script>') % (tasks, follow, topics, json.dumps(index, ensure_ascii=False).replace('<', '\\u003c'))   # every < escaped: '<!--<script' in an answer must not break the page (06 F-sc-a)
+    sub = '<h1 class="ph">Help</h1><span class="sp"></span>' + ASK
+    write(os.path.join(OUT, 'index.html'), page('Help and questions | Four Frogs Family', 'Find answers about the waitlist, using this site, and looking after family photos, records, and stories.', body, sub, '/faq/', True))
     # topics and the What happens if page
     groups = [(t, d, TSLUG[t], [q for q in PUB if q['topic'] == t]) for t, d in TOPICS]
     groups.append((WHI[0], WHI[1], 'what-happens-if', [q for q in PUB if q['whi']]))
     for t, d, s, qs in groups:
-        body = '<h1 class="ph">%s</h1><ul class="cards two">%s</ul>%s' % (esc(t), ''.join(card(q['url'], q['q'], summary(q['a'], q), 'h2') for q in qs), fallback())
-        write(os.path.join(OUT, s, 'index.html'), page('%s | Help | Four Frogs Family' % t.rstrip('\u2026'), d, body, back('/faq/', 'Back to all questions'), '/faq/%s/' % s))
+        body = '<h1 class="ph">%s</h1><ul class="cards two">%s</ul>' % (esc(t), ''.join(card(q['url'], q['q'], summary(q['a'], q), 'h2') for q in qs))
+        write(os.path.join(OUT, s, 'index.html'), page('%s | Help | Four Frogs Family' % t.rstrip('\u2026'), d, body, back('/faq/', 'Help'), '/faq/%s/' % s))
     # articles
     for q in PUB:
         same = [x for x in PUB if x['topic'] == q['topic'] and x is not q]
@@ -205,23 +210,24 @@ def main():
         # Compact row (founder, 14 Dec 2026): the question is a slim h1, not a big serif title; the topic link above it
         # repeated the Back button in the row above, so it is gone (say it once).
         body = ('<article class="answer"><h1 class="ph q">%s</h1>%s'
-                '<p class="teach"><a href="/faq/ask/">Suggest a correction</a></p></article>'
-                '<section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Related questions</h2><ul class="cards two">%s</ul></section>') % (
-            esc(q['q']), paras(q['a']), ''.join(card(x['url'], x['q'], summary(x['a'], x)) for x in rel))
-        write(os.path.join(OUT, 'q', q['slug'], 'index.html'), page('%s | Help | Four Frogs Family' % q['q'], describe(q), body, back('/faq/%s/' % TSLUG[q['topic']], 'Back to %s' % q['topic'], True), q['url']))
+                '<p class="teach"><a href="/faq/ask/?about=%s">Correct this answer</a></p></article>'
+                '<section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Related help</h2><ul class="cards two">%s</ul><p class="ways"><a href="/faq/%s/">All of %s</a></p></section>') % (
+            esc(q['q']), paras(q['a']), q['slug'], ''.join(card(x['url'], x['q'], summary(x['a'], x)) for x in rel), TSLUG[q['topic']], esc(q['topic']))
+        write(os.path.join(OUT, 'q', q['slug'], 'index.html'), page('%s | Help | Four Frogs Family' % q['q'], describe(q), body, back('/faq/', 'Help', True), q['url']))
     # ask
-    opts = ''.join('<option>%s</option>' % esc(t) for t, _ in TOPICS)
-    body = ('<section class="ask"><h1 class="ph">Send us a question</h1><p class="ask-note">Tell us which page you were on and what you were trying to do. Please leave out passwords, sign-in codes, payment details, and private family records.</p>'
+    # One message box. The button opens an email draft, and says so first; a correction carries the answer's name (Council 2 Jan 2027).
+    names = json.dumps({q['slug']: q['q'] for q in PUB}, ensure_ascii=False).replace('<', '\\u003c')
+    body = ('<section class="ask"><h1 class="ph">Ask us</h1>'
             '<form id="ask" class="askf" action="mailto:%s" method="get" novalidate>'
-            '<p><label for="ask-topic">What do you need help with?</label><select id="ask-topic" name="topic">%s</select></p>'
-            '<p><label for="ask-name">Your name (optional)</label><input id="ask-name" name="name" type="text" autocomplete="name"></p>'
-            '<p><label for="ask-email">Email address where we can reply</label><input id="ask-email" name="email" type="email" autocomplete="email"></p>'
-            '<p><label for="ask-msg">Tell us what happened or what you need</label><textarea id="ask-msg" name="message" rows="6"></textarea></p>'
-            '<div class="reassure"><p>You do not need an account to ask for a name or photo to be removed, or to ask about a relative who has died.</p></div>'
-            '<p class="act"><button type="submit" class="btn">Open email draft</button></p>'
-            '<p class="addr">This opens a draft in your own email app with your note filled in. Nothing is sent until you send it there. Or write to us directly at <a href="mailto:%s">%s</a>.</p>'
-            '</form></section>') % (EMAIL, opts, EMAIL, EMAIL)
-    write(os.path.join(OUT, 'ask', 'index.html'), page('Send us a question | Four Frogs Family', 'Email a question to the Four Frogs Family team. No account is required.', body, back('/faq/', 'Back to all questions'), '/faq/ask/'))
+            '<p id="ask-about" class="about" hidden>About: <b></b> <button type="button" class="clear">Remove title</button></p>'
+            '<p><label for="ask-msg">Your message</label><textarea id="ask-msg" name="body" rows="6" required aria-describedby="ask-h"></textarea></p>'
+            '<p id="ask-err" class="err" role="alert" hidden>Write a few words so we know what you need.</p>'
+            '<p id="ask-h" class="hint">Please leave out passwords, sign-in codes, payment details and private family records. You don\u2019t need an account to ask for a name or photo to be removed, or to ask about a relative who has died.</p>'
+            '<p class="hint">This opens your email app with your words filled in. Send the email there.</p>'
+            '<p class="act"><button type="submit" class="btn">Write an email</button></p>'
+            '<p class="addr">Or write to <a href="mailto:%s">%s</a> <button type="button" class="clear copy" hidden>Copy address</button> <span class="copied" role="status"></span></p>'
+            '</form><script type="application/json" id="ask-names">%s</script></section>') % (EMAIL, EMAIL, EMAIL, names)
+    write(os.path.join(OUT, 'ask', 'index.html'), page('Ask us | Four Frogs Family', 'Email a question to the Four Frogs Family team. No account is required.', body, back('/faq/', 'Help', ask=False), '/faq/ask/'))
     # The Help pages' own list for search engines, rebuilt here so a hidden or new question never leaves it out of date.
     # robots.txt names it beside /sitemap.xml (tools/sitemap.py writes that one, for every other page).
     urls = ['/faq/'] + ['/faq/%s/' % g[2] for g in groups] + [q['url'] for q in PUB] + ['/faq/ask/']

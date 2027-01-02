@@ -12,7 +12,7 @@
 {
 "id": "02",
 "q": "Is Four Frogs Family available yet?",
-"a": "Not for customer archives yet. You can explore the public pages and any examples linked from them. They’re there to show what we’re making, not to take your family information.",
+"a": "Not for new families yet. If your family already has an archive, its keeper can invite you now. If it doesn’t, the waitlist is how you’ll hear when we’re ready. You can also look around our fictional example family.",
 "sum": "",
 "topic": "Getting started",
 "url": "/faq/q/is-four-frogs-family-available-yet/",
@@ -121,7 +121,7 @@
 "id": "14",
 "q": "What if I don’t know who’s in a photograph?",
 "a": "Keep it anyway. Write down where it came from and what you know. “Might be Aunt May, according to Dad” gives the next person something to work with. If someone remembers it differently, write that down too.",
-"sum": "",
+"sum": "Keep an unidentified photo, with any clues you have.",
 "topic": "Getting your history together",
 "url": "/faq/q/what-if-i-dont-know-whos-in-a-photograph/",
 "edit": 0
@@ -273,8 +273,8 @@
 {
 "id": "36",
 "q": "What if I lose access to my account?",
-"a": "On the Sign in page, choose “Forgot your password?” and we’ll email you a link to set a new one. If you just made your account, open the link in the confirmation email first. You can ask for a new link from the Sign in page. If you can’t open that email address any more, email ribbit@fourfrogs.family from another one and a person will help. We never ask for your password.",
-"sum": "",
+"a": "Most of the time, a new password fixes it.\n\n- Open the Sign in page and choose “Forgot your password?”\n- Open the email we send you, and use its link to set a new password.\n- If you just made your account, open the link in the confirmation email first. You can ask for a new link from the Sign in page.\n\nIf you can’t open that email address any more, email ribbit@fourfrogs.family from another one and a person will help. We never ask for your password.",
+"sum": "Set a new password from the Sign in page, or email us if you can’t open your old email.",
 "topic": "Technical help",
 "url": "/faq/q/what-if-i-lose-access-to-my-account/",
 "edit": 0
@@ -400,7 +400,7 @@
 "id": "M09",
 "q": "Should I photograph the back of a picture?",
 "a": "Please do. Names, dates, studio stamps and even a puzzling scribble are part of its story.\n\n- Photograph the front first. Then turn the picture over in the same spot and photograph the back.\n- Use daylight from a window, out of direct sun, with the flash off.\n- Hold your phone flat above the picture so the writing isn’t slanted, and leave a little room around the edges.\n- Zoom in to check you can read the writing before you move on.\n- Give the two files names that keep them together, like “wedding-front” and “wedding-back”.\n\nTry not to write on the picture at all. A note on its sleeve or envelope is better. If you must, use a soft pencil, lightly, on the back near the edge. Never use pen, tape or sticky notes. More in the photo care guide on our resources page.",
-"sum": "",
+"sum": "Photograph the back, too. Look for names, dates and studio stamps.",
 "topic": "Getting your history together",
 "url": "/faq/q/should-i-photograph-the-back-of-a-picture/",
 "edit": 0
@@ -660,7 +660,7 @@
 {
 "id": "M38",
 "q": "What if my grandparent isn’t comfortable with technology?",
-"a": "Start with a conversation. Ask your grandparent about one photograph. Write down what they remember and anything they’re unsure about. Nobody should need to master a new tool just to share what they remember. Customer archives aren’t open yet; we’ll explain how relatives can take part when they are.",
+"a": "Start with a conversation. Ask your grandparent about one photograph. Write down what they remember and anything they’re unsure about. Nobody should need to master a new tool just to share what they remember. If they’d like it in the archive, someone who has joined can add it for them: on the Add something page, tick “I’m adding this for someone else”.",
 "sum": "",
 "topic": "Participation and sharing",
 "url": "/faq/q/what-if-my-grandparent-isnt-comfortable-with-technology/",
@@ -687,7 +687,7 @@
 {
 "id": "M42",
 "q": "Can I contribute just one thing?",
-"a": "One careful contribution is worthwhile. Customer archives aren’t open yet; we’ll explain how occasional contributors can add something when they are.",
+"a": "One careful contribution is worthwhile. If your family’s keeper has invited you, you can add one photo or story and leave it there.",
 "sum": "",
 "topic": "Participation and sharing",
 "url": "/faq/q/can-i-contribute-just-one-thing/",
@@ -795,7 +795,7 @@
 {
 "id": "M54",
 "q": "Can I print something for a relative?",
-"a": "Printing is useful, especially when a screen isn’t. You can print any help answer on this site with Print this guide. Customer archives aren’t open yet, so printing or exporting from an archive isn’t available. For now, keep your own original files organized.",
+"a": "Printing is useful, especially when a screen isn’t. You can print any help answer on this site with Print answer. Keep your own original files organized.",
 "sum": "",
 "topic": "Printing and keeping copies",
 "url": "/faq/q/can-i-print-something-for-a-relative/",
@@ -804,7 +804,7 @@
 {
 "id": "M55",
 "q": "Will there be larger print or listening options?",
-"a": "Readable text and different ways to use the site matter. On these help pages, A+ Larger text makes the words bigger. We’ll name other options only once they’re built and tested.",
+"a": "Readable text and different ways to use the site matter. Choose Bigger text at the top of the page to make the words bigger. On a phone it’s under Menu. We’ll name other options only once they’re built and tested.",
 "sum": "",
 "topic": "Printing and keeping copies",
 "url": "/faq/q/will-there-be-larger-print-or-listening-options/",
@@ -835,6 +835,60 @@
 "sum": "",
 "topic": "Contact and feedback",
 "url": "/faq/q/what-if-an-answer-doesnt-sound-right/",
+"edit": 0
+},
+{
+"id": "T01",
+"q": "How do I use the Wheel?",
+"a": "Tap a name to meet that person.\n\n- Their card opens with what the family has on them.\n- Tap an underlined name on the card to go to that person.\n- Close the card with the × in its corner.\n- Use Zoom in and Zoom out to change the size. Reset wheel puts it back.\n- If you’d rather read names in a list, choose Show as a list.\n\nYou can try it with our fictional example family.",
+"sum": "Tap a name to open their card. Zoom, reset, or read the names as a list.",
+"topic": "Exploring history",
+"url": "/faq/q/how-do-i-use-the-wheel/",
+"edit": 0
+},
+{
+"id": "T02",
+"q": "How do I join my family’s Wheel?",
+"a": "Your family’s keeper invites you.\n\n- If they sent you a link, open it from their message. Add your name, email and a password, then press Join and start adding. This lets you add things; it doesn’t open the Wheel by itself.\n- If they invited you to see the Wheel, sign in and open My account. Choose Invitations and requests, then press Accept.\n\nIf a link has stopped working, ask your keeper for a new one.",
+"sum": "Your family’s keeper invites you. Open their link, or accept the invitation in My account.",
+"topic": "Participation and sharing",
+"url": "/faq/q/how-do-i-join-my-familys-wheel/",
+"edit": 0
+},
+{
+"id": "T03",
+"q": "How do I add a photo or story?",
+"a": "You need to have joined with your keeper’s invite link first.\n\n- Open the Add something page and sign in.\n- Choose Take photos, or Choose photos or files.\n- Add what you know: who is in it, when, where, and the story. You can skip any of it.\n- Press Send and answer the last questions.\n- Press Send now.\n\nNothing is shown to anyone else until your family’s keeper has looked at it.",
+"sum": "Open Add something, sign in, and choose your photos or files.",
+"topic": "Participation and sharing",
+"url": "/faq/q/how-do-i-add-a-photo-or-story/",
+"edit": 0
+},
+{
+"id": "T04",
+"q": "How do I get help with a payment or gift?",
+"a": "Payments are paused for now. To use a gift code, type it on the gift page and send us the email it writes.\n\nFor help with a payment you’ve already made, or a gift that hasn’t worked, email ribbit@fourfrogs.family. Say what it was for and roughly when. Please leave out card details and the gift code.",
+"sum": "Payments are paused for now. Use a gift code on the gift page, or email us about a payment you’ve already made.",
+"topic": "Waitlist and early access",
+"url": "/faq/q/how-do-i-get-help-with-a-payment-or-gift/",
+"edit": 0
+},
+{
+"id": "T05",
+"q": "How do I close my account?",
+"a": "You can do it yourself.\n\n- Sign in and open My account.\n- Choose Privacy and copies, then Close my account.\n- Tick the box, then press Close my account.\n\nYou have 30 days to change your mind: sign in and press Keep my account. What you added stays with the family unless you also ask for it to come out. If you can’t sign in, email ribbit@fourfrogs.family.",
+"sum": "In My account, choose Privacy and copies, then Close my account. You have 30 days to change your mind.",
+"topic": "Privacy and your choices",
+"url": "/faq/q/how-do-i-close-my-account/",
+"edit": 0
+},
+{
+"id": "T06",
+"q": "How do I follow up on a message I sent?",
+"a": "You don’t need to start again.\n\n- If we’ve emailed you, reply to that email.\n- If we haven’t, email ribbit@fourfrogs.family. Say roughly when you wrote and give your reference if you have one. It starts with FF.\n- If you asked from My account, sign in and look under Invitations and requests.",
+"sum": "Reply to our email, or write to ribbit@fourfrogs.family with your reference if you have one.",
+"topic": "Contact and feedback",
+"url": "/faq/q/how-do-i-follow-up-on-a-message-i-sent/",
 "edit": 0
 }
 ]
